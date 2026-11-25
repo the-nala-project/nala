@@ -39,6 +39,8 @@ A ranking used in matching, search order and the hull page. It is **not** an adm
 | **4** | Europe | Swan, Abeking & Rasmussen, Dutch yards (Claasen, VMG…) |
 | **5** | Hong Kong (pre-1997) and Taiwan | Cheoy Lee, American Marine; Taiwan-built Little Harbors |
 
+**Named builder overrides (rank 1, "Maine boost"):** **Tartan** (built in Ohio, ranked with Maine by Bernard's call, Nov 25). Only Bernard adds overrides.
+
 Set by Bernard, Nov 25, 2026. Note: the brand's home doesn't count; the hull's build location does. E.g. Concordia yawls built by A&R in Germany rank 4, and Little Harbors with Taiwan-built hulls rank 5.
 
 ## 3. Pedigree points (Tier 3 needs 3 of 6)
