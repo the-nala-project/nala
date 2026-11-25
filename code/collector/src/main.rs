@@ -42,14 +42,22 @@ enum Cmd {
         #[arg(long)] sitemap: Option<Url>,
         #[arg(long, default_value_t = 5)] limit: usize,
     },
+    /// Run listing::parse on pages already saved in bronze_local/<host>/ (no network)
+    Parse {
+        #[arg(long, default_value = "bronze_local/hinckleybrokerage.com")] dir: String,
+    },
 }
 
 #[tokio::main]
 async fn main() -> Result<()> {
     let cli = Cli::parse();
+    if let Cmd::Parse { dir } = &cli.cmd {
+        return parse_saved(dir);
+    }
     let policies = policy::load(&cli.policy)?;
     let scope_rules = scope::load(&cli.scope)?;
     match cli.cmd {
+        Cmd::Parse { .. } => unreachable!(),
         Cmd::List { site, filter, sitemap } => {
             let p = policy::check(&policies, &site)?;
             eprintln!("policy OK: {} ({}, checked {})", p.firm, p.verdict, p.checked_on);
@@ -77,6 +85,23 @@ async fn main() -> Result<()> {
                     "scope": kind, "sail_check": if kind == "sail" { "none" } else { "rig present and SA/D >= 12" }}))?;
                 eprintln!("{} {} {}", page.status, &page.sha256[..12], u);
             }
+        }
+    }
+    Ok(())
+}
+
+/// Reads manifest.jsonl, loads each saved page, runs Bernard's parser, prints the result as JSON.
+fn parse_saved(dir: &str) -> Result<()> {
+    let manifest = std::fs::read_to_string(format!("{dir}/manifest.jsonl"))?;
+    for line in manifest.lines() {
+        let m: serde_json::Value = serde_json::from_str(line)?;
+        let (Some(url), Some(sha)) = (m["url"].as_str(), m["sha256"].as_str()) else { continue };
+        if m["status"].as_u64() != Some(200) || url.contains("/sold-inventory/") { continue; }
+        let html = std::fs::read_to_string(format!("{dir}/{sha}.html"))?;
+        let url = Url::parse(url)?;
+        match listing::parse(&url, &html)? {
+            Some(l) => println!("{}", serde_json::to_string_pretty(&l)?),
+            None => eprintln!("not a listing: {url}"),
         }
     }
     Ok(())
