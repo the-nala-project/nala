@@ -1,0 +1,10 @@
+hull_no,name,former_names,year_built,mark,rig,official_no,sail_no,call_sign,loa,lwl,draft_min,sail_area_sqft,engine,sailmaker,home_port,source,source_ref,confidence,notes
+1,HUNTRESS,,1960,Custom,yawl,,,,,,,,,,,PS;WIKI,Practical Sailor review; Wikipedia Bermuda 40,multi_source,First B-40
+17,CHARISMA,,1961,Custom,yawl,,,,,,,,,,Gulf Coast (2009),GOB,Good Old Boat Issue 68 (2009),single_source,Restored by Hinckley 2005-06
+,EGGEMOGGIN,,1963,Custom (racing rig),yawl,,,,,,,,,,,MB-NOST,Maine Boats Homes & Harbors #149,single_source,Name given by 1974 owner; earlier name unknown; later mizzen removed
+,OLINA II,ARCTURUS,1969,Mk II (by date),yawl (c.b.),520884,2491,WZY7725,40-8,27-8,4-1,725,Westerbeke 4cyl 35BHP '69,Hood '69,"Five Islands, Maine",LRY,Lloyd's Register of Yachts 1976/1977/1979/1980 (archive.org lloyds-register-of-yachts-1980 line 37164),lloyds_register,Built Southwest Harbor by Henry R. Hinckley & Co.; designer William H. Tripp Jr.
+,ACTAEA,,1971,Mk III prototype,yawl,,USA 3815,,40.8,28.8,4.4,,,,Philadelphia,CCA-ACT;BR-2014,CCA yacht profile; 2014 Bermuda Race results,multi_source,MMSI 366895790; built for Peter Cooper (Sound Spar)
+,DEUX BELLES,,1971,Custom (per caption),,,,,,,,,,,,PS,Practical Sailor photo caption,single_source,
+,PHANTOM,,1973,Mk III (by date),yawl,543190,,,40-9,28-5,4-4,950,Westerbeke 4cyl 40BHP '73,Haastick '73,"Portsmouth, New Hampshire",LRY,Lloyd's Register of Yachts 1975/1976/1977/1979 (archive.org lloyds-register-of-yachts-1975 line 139453),lloyds_register,OCR read official no. as $43190; 950 sq ft area basis unclear
+,CAPER,,1978,Mk III,,,,,,,,,,,"Oxford, MD (listing)",SRCH-MKT,boats.com listing 2025-26,broker_claimed,Ask $189K
+,SABRINA,,1961,,,,,,,,,,,,"Westbrook, CT (listing)",SRCH-ROSTER,Brewer Yacht Sales listing,broker_claimed,
