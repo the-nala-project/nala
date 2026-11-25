@@ -29,6 +29,14 @@ Tiers 1 and 2 are admitted by builder/designer reputation, plus the hard rules i
 
 Only Bernard adds brands to this list.
 
+## 2a. Build-origin preference (decision 30)
+A ranking used in matching, search order and the hull page. It is **not** an admission rule and is separate from the pedigree tiers.
+| Origin rank | Build origin | Status |
+|---|---|---|
+| **1 (preferred)** | **USA-built** | Bernard, Nov 25 |
+| 2 | Europe (e.g. Swan, Abeking & Rasmussen, Dutch yards) | Proposed by Claude, to confirm |
+| **3** | **Hong Kong (pre-1997)** and Taiwan | Hong Kong: Bernard, Nov 25. Taiwan: proposed (Bernard called a Taiwan build LAMLASH's "only knock") |
+
 ## 3. Pedigree points (Tier 3 needs 3 of 6)
 | # | Test | What counts |
 |---|---|---|
