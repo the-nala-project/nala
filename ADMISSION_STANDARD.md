@@ -33,9 +33,10 @@ Only Bernard adds brands to this list.
 A ranking used in matching, search order and the hull page. It is **not** an admission rule and is separate from the pedigree tiers.
 | Origin rank | Build origin | Examples |
 |---|---|---|
-| **1** | **Maine, USA** | Hinckley, Lyman-Morse, Brooklin, Morris, Hodgdon |
-| **2** | Rest of USA | Little Harbor (RI), Concordia Co. (MA), Herreshoff (RI) |
-| **3** | Pacific Northwest and Canada | Canadian yards; Pacific Northwest builders |
+| **1 · Maine / New England** | Maine, NH, MA, RI, CT (a boatbuilding capital) | Hinckley, Lyman-Morse, Brooklin, Morris, Hodgdon (ME); **Ted Hood / Little Harbor yards in RI and Marblehead before production moved to Taiwan**; Herreshoff (RI); Concordia Co. (MA) |
+| **1 · Pacific Northwest** | Washington, Oregon, British Columbia (the other boatbuilding capital) | Pacific Northwest yards (to curate) |
+| **2** | Rest of USA | |
+| **3** | Rest of Canada | |
 | **4** | Europe | Swan, Abeking & Rasmussen, Dutch yards (Claasen, VMG…) |
 | **5** | Hong Kong (pre-1997) and Taiwan | Cheoy Lee, American Marine; Taiwan-built Little Harbors |
 
@@ -75,6 +76,7 @@ Icons admitted even below the $200K all-in floor, because buyers and owners want
 | Cal 39 | to check | | Bernard flagged it as a hull to track; whether the Hall of Fame boat is the Cal 39 or the Cal 40 is to be checked | Pending |
 | Sabre (larger models only) | various | 3 | P4 build quality, P5 resale, P6 owners; score per model | Pending, per model |
 | Tartan, Gozzard, Pacific Seacraft | various | 3 | Score per model | Pending |
+| **Shannon** (Bristol, RI), **Bristol Yachts** (RI) | various | 3 | Bernard: "solid 3rd tier"; score per model | Pending, per model |
 | Any Hunter, Catalina, Beneteau, Jeanneau or Bavaria | | | | **Banned** |
 
 ## 7. Outliers: the other 20% (decision 26, Nov 25, 2026)
