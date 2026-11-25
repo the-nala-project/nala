@@ -14,7 +14,7 @@ Tiers 1 and 2 are admitted by builder/designer reputation, plus the hard rules i
 ## 2. Hard rules (all tiers, all required)
 1. **35 ft LOA or more.**
 2. **$200K or more all-in** (purchase plus estimated restoration; decision 13), **or** on the pedigree exception list (§4).
-3. **Not built in mainland China**, judged per hull by build country (decision 7). Taiwan builds are allowed.
+3. **Not built in mainland China**, judged per hull by build country (decision 7). Taiwan builds are allowed. **Exception (decision 29): Hong Kong builds completed before the July 1, 1997 handover are allowed.** Hong Kong builds from the handover on count as China. Hulls built during 1997 go to curator review with the build or launch date.
 4. **Not a banned brand.**
 5. **Not ferro-cement** (decision 26). Other materials follow §7.1.
 

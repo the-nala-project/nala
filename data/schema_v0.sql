@@ -98,7 +98,12 @@ CREATE TABLE hull (
     keel           keel_type,                                             -- D5
     flag_state     char(2),                                               -- D10
     duty_status    text CHECK (duty_status IN ('us_duty_paid','foreign_duty_unpaid','unknown')),
-    in_scope       boolean GENERATED ALWAYS AS (build_country <> 'CN') STORED, -- no PRC builds (decision 7)
+    -- No PRC builds (decision 7). Hong Kong builds allowed only before the 1 Jul 1997 handover (decision 29);
+    -- 1997 HK hulls are excluded here and go to curator review with their exact build date.
+    in_scope       boolean GENERATED ALWAYS AS (
+                     build_country <> 'CN'
+                     AND NOT (build_country = 'HK' AND COALESCE(year_built, 9999) >= 1997)
+                   ) STORED,
     notes          text
 );
 
