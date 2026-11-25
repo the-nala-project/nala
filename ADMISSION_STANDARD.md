@@ -111,6 +111,9 @@ Allowed (Bernard). Some of Ted Hood's larger boats are twin-screw and motor like
 - **Sail check (Bernard, Nov 25):** sail area/displacement ratio ≥ 12. This keeps out trawlers with a token mast. The curator can override with reasons.
 - Shown as hull type `motorsailer` with propulsion details (single/twin screw, hp, range), so motorsailer buyers can filter for them and pure-sail buyers can filter them out.
 
+### 7.4 Open questions
+None. All outlier questions decided by Bernard on Nov 25, 2026 (decisions 26 and 27).
+
 ### 7.5 Traditional wooden boats: tracked, not graded (Bernard, Nov 25)
 Bernard: *"I do not know classic wooden boats nor traditional wooden boat construction well enough to curate properly."*
 
@@ -132,4 +135,3 @@ Bernard: *"I do not know classic wooden boats nor traditional wooden boat constr
 
 **Personal connection:** Bernard visited Bud McIntosh's schooner builds at his shed in Eliot, Maine; his father was friends with McIntosh. Worth a story, and possibly a contact path into the wooden-boat community when this phase opens.
 
-### 7.4 Still to decide
