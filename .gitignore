@@ -23,3 +23,6 @@ media_local/
 backend.hcl
 crash.log
 .terraform.lock.hcl.bak
+
+# Collector raw pages (local bronze before Blob upload)
+bronze_local/

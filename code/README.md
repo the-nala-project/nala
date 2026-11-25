@@ -8,3 +8,10 @@ Planned crates:
 - `api`: `axum` service returning hull provenance JSON
 
 Toolchain: Homebrew Rust 1.100.0, cargo, clippy, rustfmt. Add rust-analyzer in VS Code.
+
+## collector (Nov 25, 2026)
+Scripted Rust CLI: policy-gated (refuses anything not YELLOW_OK/GREEN in data/site_policy.csv), polite (bot UA, 2 s delay, robots.txt), sitemap-driven.
+- `cargo run --manifest-path code/Cargo.toml -- list  --site https://hinckleybrokerage.com`
+- `cargo run --manifest-path code/Cargo.toml -- fetch --site https://hinckleybrokerage.com --limit 2` → bronze_local/ (git-ignored)
+- **Bernard's file:** `collector/src/listing.rs` (Listing struct + parser).
+- Next: Blob upload + bronze.source insert (sqlx, needs migration 6 applied), then proposed claims → curator queue; curator console = axum + server-rendered HTML + htmx.

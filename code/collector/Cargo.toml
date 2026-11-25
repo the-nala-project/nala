@@ -1,0 +1,19 @@
+[package]
+name = "collector"
+version = "0.1.0"
+edition = "2024"
+description = "The Nala Project: polite, policy-gated listing collector (bronze layer)"
+
+[dependencies]
+anyhow = "1"
+clap = { version = "4", features = ["derive"] }
+csv = "1"
+hex = "0.4"
+reqwest = { version = "0.12", default-features = false, features = ["rustls-tls", "gzip"] }
+roxmltree = "0.20"
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+sha2 = "0.10"
+tokio = { version = "1", features = ["macros", "rt-multi-thread", "time"] }
+url = "2"
+# Next step (after migration 6 is applied): sqlx = { version = "0.8", features = ["runtime-tokio", "tls-rustls", "postgres", "json", "time"] }
