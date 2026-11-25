@@ -51,6 +51,8 @@ Tags: **[D]** demo, **[P]** product, **[B]** both. Status: todo / doing / done /
 | todo | [B] | Designer pages: S&S, Ted Hood, Stephens Waring, Hoek |
 | todo | [B] | Refit yard profiles: Lyman-Morse, Brooklin, Hinckley Service, Rockport, Hodgdon, IYRS |
 | parked | [P] | Brokerage arm (needs licence) |
+| parked | [B] | Phase-2 traditional wood track (carvel/lapstrake/plank-on-frame): wooden-boat expert curator, restoration-cost model for refastening/reframing/replanking (decision 27) |
+| parked | [P] | Contact path into the wooden-boat community (Bud McIntosh connection; WoodenBoat school/surveyors) when Phase-2 wood opens |
 
 ## Critical gaps to cover inside the frozen scope (no new features)
 | Status | Tag | Task |

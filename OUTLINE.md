@@ -47,8 +47,8 @@ AI agents keep each file current by searching for the yacht's names and identifi
 **US historic classics (core, added):**
 | Builder | Where / when | Notes |
 |---|---|---|
-| Herreshoff Manufacturing Co. | Bristol, RI; 1878–1945 | N.G. Herreshoff designs; America's Cup defenders; NY 40/50, Fishers Island 31 etc. The Herreshoff Marine Museum hull registry and Haffenreffer-Herreshoff archives (MIT) are the key sources. Many famous designs are under 35 ft, so consider an exception to the 35 ft rule for Herreshoff. |
-| Concordia Company | South Dartmouth, MA | Concordia 39/41 yawls, about 100 built 1950s–60s by **Abeking & Rasmussen** in Germany (builder ≠ brand: record both). Strong owner community and documented hull histories. |
+| Herreshoff Manufacturing Co. *(traditional wood: provenance only until Phase 2, decision 27)* | Bristol, RI; 1878–1945 | N.G. Herreshoff designs; America's Cup defenders; NY 40/50, Fishers Island 31 etc. The Herreshoff Marine Museum hull registry and Haffenreffer-Herreshoff archives (MIT) are the key sources. Many famous designs are under 35 ft, so consider an exception to the 35 ft rule for Herreshoff. |
+| Concordia Company *(traditional wood: provenance only until Phase 2, decision 27)* | South Dartmouth, MA | Concordia 39/41 yawls, about 100 built 1950s–60s by **Abeking & Rasmussen** in Germany (builder ≠ brand: record both). Strong owner community and documented hull histories. |
 | L. Francis Herreshoff designs | various builders | Track under designers (Ticonderoga, Bounty, Marco Polo). |
 
 **US additions:** Rockport Marine, Hodgdon, Alerion.

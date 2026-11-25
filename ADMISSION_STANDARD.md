@@ -70,7 +70,7 @@ The tiers and points cover about 80% of boats (series-built and semi-custom hull
 | Material | Policy | Extra evidence required | Status |
 |---|---|---|---|
 | Fiberglass (solid, cored, infused) | Allowed | Normal rules | Bernard |
-| Wood: carvel / strip / traditional plank | Allowed | Recent survey; refastening/refit history | Bernard |
+| Wood: **traditional plank construction** (carvel, plank-on-frame, lapstrake, strip) | **Deferred to a later phase** (§7.5). Tracked, not graded | n/a until a wooden-boat expert curator joins | Bernard |
 | Wood: cold-molded veneer (e.g. ANNA) | Allowed | Builder or designer documentation of the laminate schedule; survey | Bernard |
 | Wood: **cold-molded or sheet plywood one-off** | Allowed **only via outlier review** ("can be exquisite or a backyard basket case") | Designer of record, named builder (pro or amateur), build photos or log, survey with moisture/delamination readings | Bernard |
 | **Aluminum** | Allowed, case by case | Survey with ultrasonic thickness and corrosion/galvanic check; builder documented (e.g. custom racer yards) | **Bernard: yes** (Nov 25) |
@@ -95,7 +95,7 @@ The tiers and points cover about 80% of boats (series-built and semi-custom hull
 ### 7.2 One-off route (Tier 1 "outlier review")
 A one-off is admitted when it passes the hard rules (§2) **and** all four checks:
 1. **Designer of record** is known and documented (drawings, design number or designer's list). A known designer is required; an unknown designer is not admitted.
-2. **Builder identified**: a professional yard (any reputation) **or** a named amateur builder. Defunct or poor-reputation yards are allowed, but the yard's reputation is shown on the hull page.
+2. **Builder identified**: a professional yard (any reputation). **No amateur design/build boats** (Bernard, Nov 25). Defunct or poor-reputation yards are allowed, but the yard's reputation is shown on the hull page.
 3. **Build-quality evidence** from at least one of: a recent survey (≤5 years), a documented refit by a known yard, a builder or designer statement, or press coverage of the build.
 4. **Curator approval** with written reasons (logged as an event, CURATION_USE_CASES UC-5).
 
@@ -103,8 +103,7 @@ Shown to members as a **build-quality flag**, so a buyer always sees the risk:
 - `pro-reputable`
 - `pro-defunct`
 - `pro-poor-reputation`
-- `amateur-documented`
-- `amateur-undocumented` (not admitted)
+- `amateur` (not admitted)
 
 ### 7.3 Motorsailers and big twin-screw sailing yachts
 Allowed (Bernard). Some of Ted Hood's larger boats are twin-screw and motor like cabin cruisers.
@@ -112,5 +111,25 @@ Allowed (Bernard). Some of Ted Hood's larger boats are twin-screw and motor like
 - **Sail check (Bernard, Nov 25):** sail area/displacement ratio ≥ 12. This keeps out trawlers with a token mast. The curator can override with reasons.
 - Shown as hull type `motorsailer` with propulsion details (single/twin screw, hp, range), so motorsailer buyers can filter for them and pure-sail buyers can filter them out.
 
+### 7.5 Traditional wooden boats: tracked, not graded (Bernard, Nov 25)
+Bernard: *"I do not know classic wooden boats nor traditional wooden boat construction well enough to curate properly."*
+
+**Applies to:**
+- Carvel, plank-on-frame, lapstrake and other traditional wood.
+- Boats in constant restoration.
+- Classes on the bubble: **Concordia yawls** (A&R-built), Herreshoff Manufacturing boats, L. Francis Herreshoff designs, and the traditional schooners of builders like Bud McIntosh.
+
+**The line:**
+- **Tracked:** hull identity, names, history, regattas, press, media, listings. Facts and provenance only; history is safe to record without expert judgement.
+- **Not graded** in v1: no condition or restoration grade, no restoration-cost estimate, no tier/points admission, no buyer matching.
+- Shown to members as **"Traditional wood: provenance only (not yet curated)"**.
+
+**Unlocks when:**
+- A **wooden-boat expert curator** joins (e.g. a wooden-boat surveyor or a builder from that world), or Bernard decides he is ready.
+- Then a decision opens a Phase-2 "traditional wood" track with its own restoration-cost model (refastening, reframing, replanking, rot repair).
+
+**Not affected:** modern engineered wood (cold-molded veneer, wood-epoxy composites like ANNA) stays in v1 under §7.1.
+
+**Personal connection:** Bernard visited Bud McIntosh's schooner builds at his shed in Eliot, Maine; his father was friends with McIntosh. Worth a story, and possibly a contact path into the wooden-boat community when this phase opens.
+
 ### 7.4 Still to decide
-- Amateur builds: is "documented" (designer of record + build record + survey) enough, or do you want amateur builds limited to famous designers only?
