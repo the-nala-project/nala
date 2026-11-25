@@ -70,7 +70,7 @@ Results, Nov 25:
 
 Names follow `sqlx migrate`, so the Rust app can apply them with `sqlx migrate run` once Bernard approves.
 
-## Migration 5 — yards (written + tested, NOT yet applied)
+## Migration 5 — yards (APPLIED to dev Nov 25, 2026)
 **The "three-body problem"** (builders / repair-restoration-refit yards / both, e.g. Brooklin, Hinckley, Lyman-Morse): a yard's role lives on the **relationship to a hull for a period**, not on the yard.
 - New job edges: `hull_completed_by` (Taiwan hull, US finish), `restored_by`, `rebuilt_by`, `repaired_by`, `repowered_by`, `re_rigged_by`, `maintained_by`, `stored_at`, `surveyed_by`.
 - New yard attributes:
