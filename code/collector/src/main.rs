@@ -25,9 +25,19 @@ struct Cli {
 #[derive(Subcommand)]
 enum Cmd {
     /// List listing URLs from the site's sitemaps
-    List { #[arg(long)] site: Url, #[arg(long, default_value = "inventory")] filter: String },
+    List {
+        #[arg(long)] site: Url,
+        #[arg(long, default_value = "inventory")] filter: String,
+        /// Sitemap URL, if the site keeps it somewhere non-standard
+        #[arg(long)] sitemap: Option<Url>,
+    },
     /// Fetch listing pages politely into bronze_local/
-    Fetch { #[arg(long)] site: Url, #[arg(long, default_value = "inventory")] filter: String, #[arg(long, default_value_t = 5)] limit: usize },
+    Fetch {
+        #[arg(long)] site: Url,
+        #[arg(long, default_value = "inventory")] filter: String,
+        #[arg(long)] sitemap: Option<Url>,
+        #[arg(long, default_value_t = 5)] limit: usize,
+    },
 }
 
 #[tokio::main]
@@ -35,19 +45,19 @@ async fn main() -> Result<()> {
     let cli = Cli::parse();
     let policies = policy::load(&cli.policy)?;
     match cli.cmd {
-        Cmd::List { site, filter } => {
+        Cmd::List { site, filter, sitemap } => {
             let p = policy::check(&policies, &site)?;
             eprintln!("policy OK: {} ({}, checked {})", p.firm, p.verdict, p.checked_on);
             let mut f = fetch::Polite::new(&site).await?;
-            let urls = listing_urls(&mut f, &site, &filter).await?;
+            let urls = listing_urls(&mut f, &site, sitemap.as_ref(), &filter).await?;
             for u in &urls { println!("{u}"); }
             eprintln!("{} listing URLs", urls.len());
         }
-        Cmd::Fetch { site, filter, limit } => {
+        Cmd::Fetch { site, filter, sitemap, limit } => {
             let p = policy::check(&policies, &site)?;
             eprintln!("policy OK: {} ({})", p.firm, p.verdict);
             let mut f = fetch::Polite::new(&site).await?;
-            let urls = listing_urls(&mut f, &site, &filter).await?;
+            let urls = listing_urls(&mut f, &site, sitemap.as_ref(), &filter).await?;
             let dir = format!("bronze_local/{}", site.host_str().unwrap_or("site"));
             std::fs::create_dir_all(&dir)?;
             let mut manifest = std::fs::OpenOptions::new().create(true).append(true).open(format!("{dir}/manifest.jsonl"))?;
@@ -63,8 +73,11 @@ async fn main() -> Result<()> {
     Ok(())
 }
 
-async fn listing_urls(f: &mut fetch::Polite, site: &Url, filter: &str) -> Result<Vec<Url>> {
-    let all = sitemap::urls(f, &site.join("/sitemap_index.xml")?, filter).await?;
+async fn listing_urls(f: &mut fetch::Polite, site: &Url, explicit: Option<&Url>, filter: &str) -> Result<Vec<Url>> {
+    let robots = f.sitemaps.clone();
+    let candidates = sitemap::candidates(site, explicit, &robots)?;
+    let (used, all) = sitemap::discover(f, &candidates, filter).await?;
+    eprintln!("sitemap: {used}");
     // keep only real listing pages (skip the index pages like /yachts-for-sale/)
     Ok(all.into_iter().filter(|u| u.path().trim_end_matches('/').matches('/').count() >= 2).collect())
 }

@@ -21,6 +21,8 @@ pub struct Polite {
     disallow: Vec<String>,
     delay: Duration,
     first: bool,
+    /// `Sitemap:` lines from robots.txt (they apply to every user agent)
+    pub sitemaps: Vec<Url>,
 }
 
 impl Polite {
@@ -29,7 +31,7 @@ impl Polite {
         let robots = client.get(site.join("/robots.txt")?).send().await?.text().await.unwrap_or_default();
         let rules = parse_robots(&robots);
         let delay = rules.crawl_delay.map_or(DELAY, |s| DELAY.max(Duration::from_secs(s)));
-        Ok(Self { client, disallow: rules.disallow, delay, first: true })
+        Ok(Self { client, disallow: rules.disallow, delay, first: true, sitemaps: rules.sitemaps })
     }
 
     pub async fn get(&mut self, url: &Url) -> Result<Page> {
@@ -52,6 +54,7 @@ impl Polite {
 struct Robots {
     disallow: Vec<String>,
     crawl_delay: Option<u64>,
+    sitemaps: Vec<Url>,
 }
 
 /// Reads the rules for `*` or NalaProjectBot. A Crawl-delay before any User-agent line
@@ -59,7 +62,7 @@ struct Robots {
 fn parse_robots(txt: &str) -> Robots {
     let mut ours = false;
     let mut seen_ua = false;
-    let mut out = Robots { disallow: vec![], crawl_delay: None };
+    let mut out = Robots { disallow: vec![], crawl_delay: None, sitemaps: vec![] };
     for line in txt.lines().map(|l| l.split('#').next().unwrap_or("").trim()) {
         let Some((key, val)) = line.split_once(':') else { continue };
         let (key, val) = (key.trim().to_ascii_lowercase(), val.trim());
@@ -69,6 +72,9 @@ fn parse_robots(txt: &str) -> Robots {
                 ours = val == "*" || val.eq_ignore_ascii_case("NalaProjectBot");
             }
             "disallow" if ours => out.disallow.push(val.to_string()),
+            "sitemap" => {
+                if let Ok(u) = Url::parse(val) { out.sitemaps.push(u); }
+            }
             "crawl-delay" if ours || !seen_ua => {
                 if let Ok(secs) = val.parse::<f64>() {
                     let secs = secs.ceil() as u64;
@@ -125,5 +131,7 @@ mod tests {
         assert_eq!(r.disallow, vec!["/oai"]);
         let mystic = "Crawl-delay: 10\nUser-agent: *\nDisallow:\n";
         assert_eq!(parse_robots(mystic).crawl_delay, Some(10));
+        let sm = parse_robots("User-agent: *\nDisallow:\nSitemap: https://x.org/sitemap.xml\n");
+        assert_eq!(sm.sitemaps.len(), 1);
     }
 }

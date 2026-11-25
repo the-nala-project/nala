@@ -15,3 +15,8 @@ Scripted Rust CLI: policy-gated (refuses anything not YELLOW_OK/GREEN in data/si
 - `cargo run --manifest-path code/Cargo.toml -- fetch --site https://hinckleybrokerage.com --limit 2` → bronze_local/ (git-ignored)
 - **Bernard's file:** `collector/src/listing.rs` (Listing struct + parser).
 - Next: Blob upload + bronze.source insert (sqlx, needs migration 6 applied), then proposed claims → curator queue; curator console = axum + server-rendered HTML + htmx.
+
+### Sitemap discovery (Nov 25)
+- Order: `--sitemap URL` if given, then `Sitemap:` lines in robots.txt (same host only), then `/sitemap_index.xml`, then `/sitemap.xml`. A clear error lists what was tried.
+- `--filter` picks child sitemaps by **file-name prefix** inside an index (`inventory-sitemap` = 313 for-sale pages on Hinckley; `sold-inventory` = 56 sold), or page URLs in a flat sitemap.
+- cruisingclub.org has no sitemap at all: CCA yacht profiles need a page-crawl mode (not built).
