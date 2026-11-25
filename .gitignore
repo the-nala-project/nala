@@ -14,3 +14,12 @@ target/
 *.dump
 *.sqlite
 media_local/
+# Terraform
+**/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+!*.tfvars.example
+backend.hcl
+crash.log
+.terraform.lock.hcl.bak

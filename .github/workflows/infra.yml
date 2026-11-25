@@ -1,0 +1,77 @@
+# Infrastructure pipeline (≈ OCI Resource Manager "Plan" and "Apply" jobs on a stack).
+# - Pull request touching infra/**  -> fmt + validate + plan (shown in the run log)
+# - Manual "Run workflow" (Actions tab) -> plan + apply
+# Login to Azure uses GitHub OIDC (federated credential): no cloud secrets stored in GitHub.
+name: infra
+
+on:
+  pull_request:
+    paths: ["infra/**", ".github/workflows/infra.yml"]
+  workflow_dispatch:
+    inputs:
+      action:
+        description: "plan or apply"
+        required: true
+        default: "plan"
+        type: choice
+        options: [plan, apply]
+
+permissions:
+  id-token: write   # needed for OIDC login to Azure
+  contents: read
+
+concurrency:
+  group: infra-dev  # never two runs against the same state at once
+  cancel-in-progress: false
+
+env:
+  ARM_USE_OIDC: "true"
+  ARM_CLIENT_ID: ${{ vars.AZURE_CLIENT_ID }}
+  ARM_TENANT_ID: ${{ vars.AZURE_TENANT_ID }}
+  ARM_SUBSCRIPTION_ID: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+  TF_IN_AUTOMATION: "true"
+  TF_VAR_subscription_id: ${{ vars.AZURE_SUBSCRIPTION_ID }}
+  TF_VAR_name_suffix: ${{ vars.NALA_NAME_SUFFIX }}
+  TF_VAR_entra_admin_object_id: ${{ vars.NALA_ENTRA_ADMIN_OBJECT_ID }}
+  TF_VAR_entra_admin_upn: ${{ vars.NALA_ENTRA_ADMIN_UPN }}
+  TF_VAR_admin_ip_addresses: ${{ vars.NALA_ADMIN_IPS }}   # JSON list, e.g. ["203.0.113.10"]
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: infra/envs/dev
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: 1.17.2
+
+      - name: Write backend config
+        run: |
+          cat > backend.hcl <<EOF
+          resource_group_name  = "${{ vars.TFSTATE_RG }}"
+          storage_account_name = "${{ vars.TFSTATE_ACCOUNT }}"
+          container_name       = "tfstate"
+          key                  = "nala-dev.tfstate"
+          use_azuread_auth     = true
+          use_oidc             = true
+          EOF
+
+      - name: Format check
+        run: terraform fmt -check -recursive ../..
+
+      - name: Init
+        run: terraform init -input=false -backend-config=backend.hcl
+
+      - name: Validate
+        run: terraform validate
+
+      - name: Plan
+        run: terraform plan -input=false -out=tfplan
+
+      - name: Apply (manual runs only)
+        if: github.event_name == 'workflow_dispatch' && inputs.action == 'apply'
+        run: terraform apply -input=false tfplan

@@ -1,0 +1,6 @@
+# Copy to backend.hcl after running infra/bootstrap (paste its backend_config output).
+resource_group_name  = "rg-nala-tfstate"
+storage_account_name = "nalatfstateXXXX"
+container_name       = "tfstate"
+key                  = "nala-dev.tfstate"
+use_azuread_auth     = true
