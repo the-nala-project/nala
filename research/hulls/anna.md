@@ -52,7 +52,17 @@ Researched Nov 25, 2026. Every fact carries a source tag; see Sources at the bot
 - **Joinery:** mostly teak and European walnut; the owner's berth is African mahogany; zinc galley counters; newel posts assembled from four CNC-machined sections [WB].
 - **Carbon:** the shrouds are unidirectional carbon fiber in a woven chafe cover [WB]. That is the only carbon any source mentions.
 
-**Checked and removed (Nov 25):** Bernard remembered Kevlar and carbon in the hull lamination, vacuum bagging, and an all-carbon mast. WoodenBoat [WB] and Yachting World [YW] both describe the hull in detail: wood layers with a glass/epoxy sheath, and no Kevlar or carbon. Neither mentions vacuum bagging or says what the mast is made of. Those claims stay out of the record unless a source turns up. The mast material is an open question; the boom is a Southern Spars furler [YW].
+**Hull construction (accepted Nov 25, Bernard's wording): wood cold-molded, aramid-fiber infused.**
+- **Evidence for aramid:**
+  - Lyman-Morse build video, *Part 1: Planking ANNA*, at about **1:17** [LM-VID1]: a freshly laid lamination schedule is being vacuum-bagged.
+  - Bernard identifies the telltale yellow of Kevlar (aramid) fabric under the bagging film.
+  - Source type: primary video, curator-observed.
+- **Text sources:**
+  - The wood planking schedule [WB].
+  - A glass/epoxy sheath [YW].
+  - Neither mentions aramid. Silence, not contradiction: the two can coexist (aramid in the reinforcement or sheathing schedule).
+- **Confidence:** curator-observed (video). Upgrade to confirmed if a written source or Lyman-Morse confirms which layers carry aramid.
+- **Still unconfirmed:** an all-carbon mast. Only the shrouds are documented as carbon [WB]. The boom is a Southern Spars furler [YW].
 
 ## Rig and systems
 - **Rig:** sloop with a large high-aspect mainsail on a Southern Spars roller-furling boom [YW]; non-overlapping jibs by design; carbon shrouds; mainsail depowered with the backstay [WB].
@@ -81,12 +91,14 @@ Researched Nov 25, 2026. Every fact carries a source tag; see Sources at the bot
 
 ## Open questions
 - Mast material (sources only confirm carbon shrouds); check the Langley book PDF or ask Lyman-Morse
+- Which laminate layers carry the aramid (video shows it; no written schedule yet)
 - Ballast, ballast ratio, AVS, keel type, air draft, sail number
 - Which regattas and trophies she won (Opera House Cup, Eggemoggin Reach Regatta, Camden Classics Cup? needs confirming)
 - Current owner and status since 2020; any refits
 
 ## Sources
 - [LM] Lyman-Morse project page: https://www.lymanmorse.com/project/anna/
+- [LM-VID1] Lyman-Morse build video, Part 1: Planking ANNA (on the project page above), ~1:17 shows vacuum-bagging over aramid fabric (Bernard's observation, Nov 25, 2026)
 - [SW] Stephens Waring, ANNA: https://stephenswaring.com/yachts/anna/
 - [YW] Yachting World, "Anna: The modern classic yacht that conceals some serious technology" (Alison Langley), Jan 21, 2020: https://www.yachtingworld.com/extraordinary-boats/anna-modern-classic-yacht-technology-124753
 - [MBZ] Mainebiz, "Lyman-Morse launches new breed of boat", Apr 4, 2018: https://mainebiz.biz/article/lyman-morse-launches-new-breed-of-boat/

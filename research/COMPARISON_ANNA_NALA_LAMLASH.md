@@ -17,7 +17,7 @@ Why these three: Bernard says together they represent the range of boats the pro
 | Beam | 16'10" | 14'7" | 16'2" |
 | Draft | 7'6" fixed | 7'8" fixed | **4'6" / 11'6"** centerboard |
 | Displacement | 57,000 lb | 40,475 lb | 70,500 lb |
-| Hull | Cold-molded wood composite (4 layers, glass/epoxy sheath) | SCRIMP vacuum-infused vinylester FRP, CNC-milled mold | Solid fiberglass |
+| Hull | Wood cold-molded, aramid-fiber infused (vacuum-bagged; aramid seen in build video) | SCRIMP vacuum-infused vinylester FRP, CNC-milled mold | Solid fiberglass |
 | Rig | Sloop; carbon shrouds; furling boom; self-tacking jib | Sloop; carbon triple-spreader mast; rod rigging; in-boom furling | Masthead sloop, **shortened for 75' bridges** |
 | Engine | Steyr 160/164 hp | Yanmar 110/125 hp | Perkins 135 hp |
 | Staterooms | 3 (sleeps 6) + crew | 2 + pilot berths | 3, each with its own head |
