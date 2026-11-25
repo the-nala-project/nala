@@ -81,3 +81,16 @@ Names follow `sqlx migrate`, so the Rust app can apply them with `sqlx migrate r
 - Test `tests/test_0005_yards.sql` (rolled back): Brooklin shows build_wood + restoration_wood + brokerage (design office ended 2000, so it isn't current); jobs list a 2005–07 build, a 2014–15 restoration and storage since 2016.
 - A bug was found and fixed in testing: the jobs view first showed only jobs still running today; it now shows full history.
 - Apply with `db/apply_dev.sh run` on Bernard's go.
+
+### Migration 5 addition — storage and preventive maintenance (Bernard: "storage yard is a big deal")
+- **Storage per hull per winter:** a `stored_at` relationship whose role must be a `ref.storage_type`. Care weights:
+  - climate-controlled 1.00, heated 0.85, unheated indoor 0.65
+  - covered outdoor 0.40, shrink-wrapped 0.30, in water 0.20, uncovered 0.10
+- **PM:** a `maintained_by` relationship (role `pm_program`) with the storage yard.
+- **Yard service attributes:** `storage_type_offered`, `indoor_capacity_boats`, `pm_program`, `certified_techs`, `service_specialty`.
+- **`gold.hull_care`:** last 10 winters → winters documented / indoor / climate-controlled / with PM, latest yard, and a **care score 0–100** (storage quality 70% + PM coverage 30%; undocumented winters count 0).
+- **Test (rolled back):**
+  - A B-40 in a Hinckley climate-controlled barn with PM since 2012 → **care score 100**.
+  - A B-40 shrink-wrapped in a field since 2018 → **19**.
+  - A boat with no records → **0**, with "winters documented = 0", so the UI must say **"no storage history on file"**, not "neglected".
+  - An unknown storage type is refused.
