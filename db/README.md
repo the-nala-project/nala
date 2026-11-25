@@ -1,7 +1,7 @@
 # Database: The Nala Project data model (v1, Nov 25, 2026)
 
 PostgreSQL 16 (Azure Flexible Server, `nala` database). Decision 25 implemented: **append-only, bitemporal write model; ER-style read model**.
-**Status: APPLIED to dev on Nov 25, 2026 (migrations 1-7)** (Bernard's go), with `sqlx migrate run` via `db/apply_dev.sh`. History is in `_sqlx_migrations` (4 rows, all successful).
+**Status: APPLIED to dev on Nov 25, 2026 (migrations 1-8)** (Bernard's go), with `sqlx migrate run` via `db/apply_dev.sh`. History is in `_sqlx_migrations` (4 rows, all successful).
 - **Verified:**
   - Schemas bronze (1 table), core (5 tables), ref (4 tables), gold (8 views).
   - Seed data: 76 attributes, 18 site policies, 5 banned brands, 6 origin regions.
@@ -100,3 +100,6 @@ Adds the ref.site_policy row for https://hinckleybrokerage.com (YELLOW_OK, decis
 
 ## Migration 7 (APPLIED to dev Nov 25, 2026)
 Archives (decision 41): adds verdict `RED_BOT` (bot wall or challenge) and 13 archive site verdicts (Mystic x3, MIT Libraries ArchivesSpace, Mass/SUNY Maritime, Nova Scotia museum + archives = YELLOW_OK; PEM = RED_TOS; MIT Museum, PEM digital, Harvard HOLLIS = RED_BOT; Memorial MHA = REVIEW). Maine Maritime was already YELLOW_OK (migration 3). ref.site_policy now has 32 rows, matching data/site_policy.csv.
+
+## Migration 8 (APPLIED to dev Nov 25, 2026)
+Clubs, races, rating rules, owner associations (decision 42): 17 site verdicts (12 YELLOW_OK confirmed by Bernard; ORC, NYYC, Issuu RED_TOS; 2 REVIEW). ref.site_policy now has 49 rows, matching data/site_policy.csv.
