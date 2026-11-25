@@ -69,3 +69,15 @@ Results, Nov 25:
 - `tests/smoke_test.sql`, `tests/run_smoke.sh`
 
 Names follow `sqlx migrate`, so the Rust app can apply them with `sqlx migrate run` once Bernard approves.
+
+## Migration 5 — yards (written + tested, NOT yet applied)
+**The "three-body problem"** (builders / repair-restoration-refit yards / both, e.g. Brooklin, Hinckley, Lyman-Morse): a yard's role lives on the **relationship to a hull for a period**, not on the yard.
+- New job edges: `hull_completed_by` (Taiwan hull, US finish), `restored_by`, `rebuilt_by`, `repaired_by`, `repowered_by`, `re_rigged_by`, `maintained_by`, `stored_at`, `surveyed_by`.
+- New yard attributes:
+  - `yard_capability` (multi, dated: build_wood, restoration_wood, refit, brokerage, design_office…).
+  - `yard_material`, `max_loa_ft`, `travel_lift_tons`, `covered_sheds`.
+  - `wood_authority` (decision 28; Bernard sets it).
+- New views: `gold.yard_jobs` (full job **history** by hull and period) and `gold.yard` (current capabilities plus counts of builds, restorations, refits).
+- Test `tests/test_0005_yards.sql` (rolled back): Brooklin shows build_wood + restoration_wood + brokerage (design office ended 2000, so it isn't current); jobs list a 2005–07 build, a 2014–15 restoration and storage since 2016.
+- A bug was found and fixed in testing: the jobs view first showed only jobs still running today; it now shows full history.
+- Apply with `db/apply_dev.sh run` on Bernard's go.
