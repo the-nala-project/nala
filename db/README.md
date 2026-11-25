@@ -1,7 +1,13 @@
 # Database: The Nala Project data model (v1, Nov 25, 2026)
 
 PostgreSQL 16 (Azure Flexible Server, `nala` database). Decision 25 implemented: **append-only, bitemporal write model; ER-style read model**.
-**Status:** migrations written and **tested on the dev database inside a rolled-back transaction**. **Not applied** (nothing left in the database). Apply only when Bernard says so.
+**Status: APPLIED to dev on Nov 25, 2026** (Bernard's go), with `sqlx migrate run` via `db/apply_dev.sh`. History is in `_sqlx_migrations` (4 rows, all successful).
+- **Verified:**
+  - Schemas bronze (1 table), core (5 tables), ref (4 tables), gold (8 views).
+  - Seed data: 76 attributes, 18 site policies, 5 banned brands, 6 origin regions.
+  - Live guards refuse DELETE, UPDATE and TRUNCATE on the change log.
+- **Data:** no entities or claims yet; the first data arrives with the first pipeline.
+- **To apply future migrations:** `db/apply_dev.sh info` then `db/apply_dev.sh run` (Entra token sign-in, no stored password; sqlx-cli 0.9.1 is in `~/.cargo/bin`).
 
 ## Vocabulary (is it still an "entity"?)
 | Term | Meaning here | Example |
@@ -28,7 +34,7 @@ PostgreSQL 16 (Azure Flexible Server, `nala` database). Decision 25 implemented:
 1. **Change log is append-only:** no UPDATE, DELETE or TRUNCATE (trigger).
 2. **Claims are immutable:** value, attribute, entity, valid period and source can't change; corrections are new claims. Only decision fields change, and **every decision is logged**.
 3. **Exactly one accepted, currently-believed value per entity + attribute for any moment in valid time:** a GiST exclusion constraint. Multi-valued attributes (aliases, former names, sail numbers) are exempt.
-4. **Typed vocabulary:** 79 attributes in `core.attribute_def`; a claim's attribute must apply to the entity type and match its datatype.
+4. **Typed vocabulary:** 76 attributes in `core.attribute_def`; a claim's attribute must apply to the entity type and match its datatype.
 5. **Accepting a claim retires the overlapping one** (`core.decide_claim`); history is kept (`recorded_to`).
 6. **Time travel:** `core.claims_as_of(recorded_ts, valid_date)` = what we believed at time T about date D.
 7. **Business rules in gold.hull:** origin rank (decision 30 + Tartan override), China/Hong Kong-1997 scope (7, 29), banned brands (23); sailing ratios computed.
