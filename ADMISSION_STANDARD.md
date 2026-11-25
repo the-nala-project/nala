@@ -73,9 +73,24 @@ The tiers and points cover about 80% of boats (series-built and semi-custom hull
 | Wood: carvel / strip / traditional plank | Allowed | Recent survey; refastening/refit history | Bernard |
 | Wood: cold-molded veneer (e.g. ANNA) | Allowed | Builder or designer documentation of the laminate schedule; survey | Bernard |
 | Wood: **cold-molded or sheet plywood one-off** | Allowed **only via outlier review** ("can be exquisite or a backyard basket case") | Designer of record, named builder (pro or amateur), build photos or log, survey with moisture/delamination readings | Bernard |
-| **Aluminum** | Allowed, case by case | Survey with ultrasonic thickness and corrosion/galvanic check; builder documented (e.g. custom racer yards) | **Recommended by Claude; Bernard to confirm** |
-| **Steel** | Allowed, case by case, rare in our region | Survey with ultrasonic thickness readings, especially bilges and under ballast; coating history | **Recommended by Claude; Bernard to confirm** |
+| **Aluminum** | Allowed, case by case | Survey with ultrasonic thickness and corrosion/galvanic check; builder documented (e.g. custom racer yards) | **Bernard: yes** (Nov 25) |
+| **Steel** | Allowed, case by case, rare in our region | Survey with ultrasonic thickness readings, especially bilges and under ballast; coating history | **Bernard: yes** (Nov 25) |
 | **Ferro-cement** | **Banned, never admitted** | n/a | Bernard |
+
+### 7.1a Sub-class: Dutch round-bilge steel and aluminum yachts (Bernard, Nov 25)
+"A whole sub-class of mostly Dutch-built, beautiful round-bilge steel and aluminum boats": classic looks, metal hulls, built by Northern European yards.
+- **Designers to start with:**
+  - **Andre Hoek** (Hoek Design, founded 1986): Classic, *Truly Classic* and Semi Classic ranges. Hoek designs, other yards build.
+  - **Olivier van Meer:** the *Puffin* and *Goodvaer* lines.
+- **Yards to start with (to verify per hull):**
+  - **Claasen Shipyards** (most associated with Truly Classic).
+  - Holland Jachtbouw, Vitters, Royal Huisman, Dutch Built Yachts.
+  - **VMG Yachtbuilders, Enkhuizen** (Puffin; an older Puffin 47 listing names De Gier en Bezaan).
+- Correction to the brief: the Puffins are an Olivier van Meer design, not Hoek. Both are Dutch and both work in steel and aluminum.
+- **Admission:**
+  - Tier 1 or 2 by build type.
+  - Metal-hull survey evidence per §7.1.
+  - In the catalog when the hull is in our launch region (East/Gulf/Caribbean, decision 22) or on a member's watchlist.
 
 ### 7.2 One-off route (Tier 1 "outlier review")
 A one-off is admitted when it passes the hard rules (§2) **and** all four checks:
@@ -98,6 +113,5 @@ Allowed (Bernard). Some of Ted Hood's larger boats are twin-screw and motor like
 - Shown as hull type `motorsailer` with propulsion details (single/twin screw, hp, range), so motorsailer buyers can filter for them and pure-sail buyers can filter them out.
 
 ### 7.4 Still to decide
-- Steel and aluminum: confirm "allowed case by case" (Claude's recommendation).
 - Motorsailer sail check: is SA/D ≥ 12 the right line?
 - Amateur builds: is "documented" (designer of record + build record + survey) enough, or do you want amateur builds limited to famous designers only?
