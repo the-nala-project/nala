@@ -1,0 +1,65 @@
+# Database: The Nala Project data model (v1, Nov 25, 2026)
+
+PostgreSQL 16 (Azure Flexible Server, `nala` database). Decision 25 implemented: **append-only, bitemporal write model; ER-style read model**.
+**Status:** migrations written and **tested on the dev database inside a rolled-back transaction**. **Not applied** (nothing left in the database). Apply only when Bernard says so.
+
+## Vocabulary (is it still an "entity"?)
+| Term | Meaning here | Example |
+|---|---|---|
+| **Entity** | Something with identity that persists while its facts change. `core.entity` is a thin identity anchor | A hull, design, party (person/firm), listing, regatta, archive |
+| **Claim** | One sourced assertion about one attribute of one entity, with **valid time** and **recorded time**; decided by the curator | "ANNA launched 2018-04-02 (Mainebiz, para 1)" |
+| **Relationship** | A sourced, dated, decided edge between two entities | Stephens Waring *designed* ANNA; Taylor *worked_at* Hood 1974–78 |
+| **Event** | Something that happened or was recorded; appended to the change log | `claim_decided`, `entities_merged`, `source_captured` |
+| **Value object** | A value with no identity | 65.6 ft, `daterange '[2018-04-02,)'` |
+| **Aggregate** | An entity plus what must stay consistent with it | ANNA and her claims |
+| **Projection / read model** | Computed ER views for apps | `gold.hull`, `gold.party`, `gold.listing` |
+| **Node / edge** | The same entities and relationships in the AGE graph | `(:Party)-[:DESIGNED]->(:Design)` |
+
+## Schemas
+| Schema | Role | Layer |
+|---|---|---|
+| `bronze` | `bronze.source`: metadata for every raw source (URL, hash, blob path, policy verdict at fetch, rights). Raw bytes live in Azure Blob `bronze` | Bronze |
+| `core` | `entity`, `change_log` (append-only), `attribute_def` (typed vocabulary), `claim` (bitemporal), `relationship` (bitemporal) | Silver / write model |
+| `ref` | Curated rules: `banned_brand`, `origin_region` + `origin_override` (Tartan), `site_policy` (18 confirmed verdicts) | Policy |
+| `gold` | Views: `claim_current`, `relationship_current`, `party`, `design`, `hull` (ratios + business rules), `listing`, `lineage`, `curator_queue` | Gold / read model |
+| `nala` (AGE graph) | Rebuilt from gold by `core.rebuild_graph()` | Graph |
+
+## Guarantees enforced in the database (not just the app)
+1. **Change log is append-only:** no UPDATE, DELETE or TRUNCATE (trigger).
+2. **Claims are immutable:** value, attribute, entity, valid period and source can't change; corrections are new claims. Only decision fields change, and **every decision is logged**.
+3. **Exactly one accepted, currently-believed value per entity + attribute for any moment in valid time:** a GiST exclusion constraint. Multi-valued attributes (aliases, former names, sail numbers) are exempt.
+4. **Typed vocabulary:** 79 attributes in `core.attribute_def`; a claim's attribute must apply to the entity type and match its datatype.
+5. **Accepting a claim retires the overlapping one** (`core.decide_claim`); history is kept (`recorded_to`).
+6. **Time travel:** `core.claims_as_of(recorded_ts, valid_date)` = what we believed at time T about date D.
+7. **Business rules in gold.hull:** origin rank (decision 30 + Tartan override), China/Hong Kong-1997 scope (7, 29), banned brands (23); sailing ratios computed.
+
+## Smoke test (db/tests/run_smoke.sh → BEGIN … ROLLBACK)
+Results, Nov 25:
+- 4 guard checks **PASS**:
+  - Overlapping accepted launch date refused.
+  - Claim value immutable.
+  - Change log append-only.
+  - Datatype checked.
+- **Bitemporal:** LOA "as of t1" = 65.5, "now" = 65.6 after a correction; the old claim was retired, not lost.
+- **gold.hull for ANNA:** launched 2018-04-02 (2017 rejected with reason); designer Stephens Waring (lead); builder Lyman-Morse; "wood cold-molded, aramid-fiber infused" (curator-observed, video t=00:01:17).
+  - Ratios: hull speed 9.27, D/L 233, SA/D 22.0, CSF 1.75, comfort 38.2.
+  - Origin rank 1 (Maine); in scope; not banned.
+- **Two ANNAs** (2007 Brooklin S&S 56 and 2018 Lyman-Morse) stay separate entities (UC-6).
+- **Curator queue** shows OLINA II's four Lloyd's claims (line 37164–37166) waiting for Bernard.
+- **AGE graph:** 9 vertices, 6 edges. A Cypher query returns designer → design → hull for ANNA and OLINA II.
+- **Change log:** 79 events (claims proposed/decided/retired, entities, relationships, sources, graph rebuild).
+- Afterwards: **no schemas left** in the database (rollback confirmed).
+
+## Trade-offs (honest notes)
+- Claims are a typed **entity-attribute-value** design: very flexible and bitemporal, but pivot views cost more than plain columns. Fine at our scale (thousands of hulls). Materialize `gold.hull` later if needed.
+- `attribute_def` is the guardrail: new attributes are added deliberately, by migration.
+- The graph is derived data: rebuilt, never edited.
+
+## Files
+- `migrations/20261125000001_core_entities_changelog.sql`
+- `migrations/20261125000002_core_claims_relationships.sql`
+- `migrations/20261125000003_bronze_ref_seed.sql`
+- `migrations/20261125000004_gold_views_graph.sql`
+- `tests/smoke_test.sql`, `tests/run_smoke.sh`
+
+Names follow `sqlx migrate`, so the Rust app can apply them with `sqlx migrate run` once Bernard approves.
