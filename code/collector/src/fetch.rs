@@ -1,5 +1,6 @@
-//! Polite fetcher: our bot name, one request at a time, a fixed delay between requests,
-//! and robots.txt honored (simple Disallow prefix check for User-agent: *).
+//! Polite fetcher: our bot name, one request at a time, a delay between requests
+//! (2 s, or the site's Crawl-delay if longer), and robots.txt Disallow rules honored
+//! (prefix match with `*` wildcards and `$` end anchors) for User-agent: * or NalaProjectBot.
 use anyhow::Result;
 use sha2::{Digest, Sha256};
 use std::time::Duration;
@@ -18,6 +19,7 @@ pub struct Page {
 pub struct Polite {
     client: reqwest::Client,
     disallow: Vec<String>,
+    delay: Duration,
     first: bool,
 }
 
@@ -25,15 +27,18 @@ impl Polite {
     pub async fn new(site: &Url) -> Result<Self> {
         let client = reqwest::Client::builder().user_agent(USER_AGENT).timeout(Duration::from_secs(30)).build()?;
         let robots = client.get(site.join("/robots.txt")?).send().await?.text().await.unwrap_or_default();
-        Ok(Self { client, disallow: parse_robots(&robots), first: true })
+        let rules = parse_robots(&robots);
+        let delay = rules.crawl_delay.map_or(DELAY, |s| DELAY.max(Duration::from_secs(s)));
+        Ok(Self { client, disallow: rules.disallow, delay, first: true })
     }
 
     pub async fn get(&mut self, url: &Url) -> Result<Page> {
-        if self.disallow.iter().any(|d| !d.is_empty() && url.path().starts_with(d.as_str())) {
+        let target = match url.query() { Some(q) => format!("{}?{q}", url.path()), None => url.path().to_string() };
+        if self.disallow.iter().any(|d| !d.is_empty() && robots_match(d, &target)) {
             anyhow::bail!("robots.txt disallows {url}");
         }
         if !self.first {
-            tokio::time::sleep(DELAY).await;
+            tokio::time::sleep(self.delay).await;
         }
         self.first = false;
         let resp = self.client.get(url.clone()).send().await?;
@@ -44,18 +49,81 @@ impl Polite {
     }
 }
 
-fn parse_robots(txt: &str) -> Vec<String> {
+struct Robots {
+    disallow: Vec<String>,
+    crawl_delay: Option<u64>,
+}
+
+/// Reads the rules for `*` or NalaProjectBot. A Crawl-delay before any User-agent line
+/// (seen on mysticseaport.org) is treated as applying to everyone.
+fn parse_robots(txt: &str) -> Robots {
     let mut ours = false;
-    let mut out = vec![];
+    let mut seen_ua = false;
+    let mut out = Robots { disallow: vec![], crawl_delay: None };
     for line in txt.lines().map(|l| l.split('#').next().unwrap_or("").trim()) {
-        if let Some(ua) = line.strip_prefix("User-agent:").or(line.strip_prefix("user-agent:")) {
-            let ua = ua.trim();
-            ours = ua == "*" || ua.eq_ignore_ascii_case("NalaProjectBot");
-        } else if ours {
-            if let Some(p) = line.strip_prefix("Disallow:").or(line.strip_prefix("disallow:")) {
-                out.push(p.trim().to_string());
+        let Some((key, val)) = line.split_once(':') else { continue };
+        let (key, val) = (key.trim().to_ascii_lowercase(), val.trim());
+        match key.as_str() {
+            "user-agent" => {
+                seen_ua = true;
+                ours = val == "*" || val.eq_ignore_ascii_case("NalaProjectBot");
             }
+            "disallow" if ours => out.disallow.push(val.to_string()),
+            "crawl-delay" if ours || !seen_ua => {
+                if let Ok(secs) = val.parse::<f64>() {
+                    let secs = secs.ceil() as u64;
+                    out.crawl_delay = Some(out.crawl_delay.map_or(secs, |d| d.max(secs)));
+                }
+            }
+            _ => {}
         }
     }
     out
+}
+
+/// robots.txt pattern match: prefix match, `*` = any run of characters, trailing `$` = end of path.
+fn robots_match(pattern: &str, path: &str) -> bool {
+    let (pat, anchored) = match pattern.strip_suffix('$') { Some(p) => (p, true), None => (pattern, false) };
+    let parts: Vec<&str> = pat.split('*').collect();
+    let mut pos = 0;
+    for (i, part) in parts.iter().enumerate() {
+        if i == 0 {
+            if !path.starts_with(part) { return false; }
+            pos = part.len();
+        } else if let Some(found) = path[pos..].find(part) {
+            pos += found + part.len();
+        } else {
+            return false;
+        }
+    }
+    if anchored {
+        // the last literal piece must end exactly at the end of the path
+        parts.last().map_or(true, |last| last.is_empty() || path.ends_with(last)) && (parts.len() > 1 || pos == path.len())
+    } else {
+        true
+    }
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn wildcards_and_anchors() {
+        assert!(robots_match("/repositories/*/tree/", "/repositories/2/tree/root"));
+        assert!(!robots_match("/repositories/*/tree/", "/repositories/2/resources/9"));
+        assert!(robots_match("/health$", "/health"));
+        assert!(!robots_match("/health$", "/healthy"));
+        assert!(robots_match("/wp-admin/", "/wp-admin/x"));
+    }
+
+    #[test]
+    fn crawl_delay_for_us_and_global() {
+        let mit = "User-agent: SiteimproveBot\nCrawl-delay: 120\n\nUser-agent: *\nCrawl-delay: 35\nDisallow: /oai\n";
+        let r = parse_robots(mit);
+        assert_eq!(r.crawl_delay, Some(35));
+        assert_eq!(r.disallow, vec!["/oai"]);
+        let mystic = "Crawl-delay: 10\nUser-agent: *\nDisallow:\n";
+        assert_eq!(parse_robots(mystic).crawl_delay, Some(10));
+    }
 }
