@@ -48,8 +48,11 @@ Nov 25, 2026. For Bernard. Everything in Azure is created, changed and destroyed
 | Step | Command | Who |
 |---|---|---|
 | 2.1 Terraform | Already installed (v1.17.2, via `brew install hashicorp/tap/terraform`) | done |
-| 2.2 Azure CLI | `brew install azure-cli` | Claude or you |
-| 2.3 PostgreSQL client | `brew install libpq && brew link --force libpq` (gives `psql`) | Claude or you |
+| 2.2 Azure CLI | Installed Nov 25 (2.93.0) + Bicep CLI (`az bicep install`) | done |
+| 2.3 PostgreSQL client | Installed Nov 25 (`psql` 19.0 via libpq) | done |
+| 2.3a PowerShell + Az module | Installed Nov 25: PowerShell 7.7.0 (`brew install powershell`; the old cask is gone) + Az 17.0.0 (`Install-Module Az -Scope CurrentUser`) | done |
+| 2.3b Azure Storage Explorer | Installed Nov 25 (`brew install --cask microsoft-azure-storage-explorer`) | done |
+| 2.3c VS Code extensions | Azure Resources, Azure Storage, HashiCorp Terraform, Bicep, PostgreSQL, PowerShell, GitHub Actions (installed Nov 25) | done |
 | 2.4 Sign in | `az login` (a browser opens; pick your Microsoft account) | **(you)** |
 | 2.5 Pick the subscription | `az account set --subscription 19d1777b-c39c-4404-a944-909fe23d33c9` | Claude |
 | 2.6 Register services (once per subscription) | `az provider register -n Microsoft.DBforPostgreSQL` / `Microsoft.KeyVault` / `Microsoft.Storage` / `Microsoft.Network` | Claude |
