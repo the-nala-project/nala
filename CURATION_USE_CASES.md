@@ -57,3 +57,7 @@ Real cases from the research, kept as requirements for the pipeline, the data mo
 ---
 
 Add new cases here as they come up. Each one is a requirement and a demo story.
+
+## UC-6: Same name, different pedigree hulls (ANNA vs ANNA)
+- ANNA (Stephens Waring / Lyman-Morse, 65'6", 2018) vs ANNA (Brooklin Boat Yard S&S 56, 2007, listed $995K).
+- **Requirement:** the matcher never merges on name alone; it requires builder + year + LOA (+ official number / HIN). A curator confirms any name-only candidate match.
