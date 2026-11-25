@@ -2,7 +2,12 @@
 
 Nov 25, 2026. For Bernard. Everything in Azure is created, changed and destroyed by **Terraform**. Nothing is clicked together by hand except the steps marked **(you)**, which need your sign-in.
 
-> **Status:** code written and validated (`terraform validate` passes for bootstrap and dev). **Nothing has been applied yet.** No Azure resources exist from this code.
+> **Status (Nov 25):** code written and validated. **Nothing applied yet.**
+> **Pre-flight review (Nov 25):**
+> - **East US is restricted** for new PostgreSQL servers on this subscription, so the region is now **East US 2** (Virginia). The free B1MS size and PG 15–18 were confirmed available there.
+> - Added extensions for hull-name matching (`fuzzystrmatch`, `unaccent`) and scheduled jobs (`pg_cron`, preloaded, runs in `nala`).
+> - Real `terraform.tfvars` written (git-ignored): suffix `csn8`, your IP 47.198.227.221, your Entra object id and UPN.
+> - Resource providers **Microsoft.DBforPostgreSQL** and **Microsoft.KeyVault** are not registered yet (Storage is). Registering them is step 2.6.
 
 ---
 
@@ -78,7 +83,7 @@ terraform apply tfplan
 ```
 - The PostgreSQL server takes about **5–10 minutes**. The AGE preload setting restarts it once, automatically.
 - If the apply fails on Key Vault or storage with a **403**, it's Azure role propagation (it can take up to 5 minutes). Wait, then run `terraform apply` again.
-- If East US says the B1MS SKU isn't available, set `location = "eastus2"` and plan again.
+- Region is East US 2 (East US is restricted on this subscription).
 
 ## 5. Verify
 1. `terraform output` shows the host, database, Key Vault and storage names.

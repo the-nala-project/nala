@@ -33,4 +33,4 @@ Seen in cost breakdown: `azureora` VM (public IP `azureora-ip`, OS disk), `azure
 | Video transcripts | Azure AI Speech | Free tier |
 | Secrets | Azure Key Vault | Low cost |
 
-Naming convention (proposal): resource group `rg-nala-dev`, region East US, resources prefixed `nala-`.
+Naming: resource group `rg-nala-dev`, region **East US 2** (East US is restricted for new PostgreSQL servers on this subscription, checked Nov 25), suffix `csn8` (e.g. `psql-nala-dev-csn8`). Everything is built by Terraform (infra/).

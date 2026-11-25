@@ -17,7 +17,7 @@ provider "azurerm" {
 variable "subscription_id" { type = string }
 variable "location" {
   type    = string
-  default = "eastus"
+  default = "eastus2"
 }
 variable "state_account_name" {
   type        = string

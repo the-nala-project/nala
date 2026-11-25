@@ -4,7 +4,7 @@ variable "subscription_id" {
 }
 variable "location" {
   type    = string
-  default = "eastus"
+  default = "eastus2"
 }
 variable "env" {
   type    = string

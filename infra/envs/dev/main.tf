@@ -177,14 +177,24 @@ resource "azurerm_postgresql_flexible_server_firewall_rule" "admin" {
 resource "azurerm_postgresql_flexible_server_configuration" "extensions" {
   name      = "azure.extensions"
   server_id = azurerm_postgresql_flexible_server.main.id
-  value     = "VECTOR,AGE,PG_TRGM,CITEXT,BTREE_GIST,PGCRYPTO,UUID-OSSP"
+  # vector: embeddings · age: graph · pg_trgm + fuzzystrmatch + unaccent: hull-name matching across renames,
+  # syndicated listings and foreign spellings (entity resolution, CURATION_USE_CASES UC-2) · pg_cron: scheduled
+  # jobs (collector runs; ageing wood-survey grades to "dated" after 5 years, decision 28)
+  value = "VECTOR,AGE,PG_TRGM,FUZZYSTRMATCH,UNACCENT,CITEXT,BTREE_GIST,PGCRYPTO,UUID-OSSP,PG_CRON"
 }
 
 # Apache AGE must also be preloaded (server restarts on apply).
 resource "azurerm_postgresql_flexible_server_configuration" "preload" {
   name      = "shared_preload_libraries"
   server_id = azurerm_postgresql_flexible_server.main.id
-  value     = "age,pg_stat_statements"
+  value     = "age,pg_cron,pg_stat_statements"
+}
+
+# pg_cron runs its jobs in the nala database.
+resource "azurerm_postgresql_flexible_server_configuration" "cron_db" {
+  name      = "cron.database_name"
+  server_id = azurerm_postgresql_flexible_server.main.id
+  value     = "nala"
 }
 
 resource "azurerm_postgresql_flexible_server_database" "nala" {

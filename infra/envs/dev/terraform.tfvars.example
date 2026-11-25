@@ -1,6 +1,6 @@
 # Copy to terraform.tfvars (git-ignored) and fill in. No secrets go here.
 subscription_id       = "19d1777b-c39c-4404-a944-909fe23d33c9"
-location              = "eastus"
+location              = "eastus2"  # East US is restricted for new PostgreSQL servers on this subscription (checked Nov 25)
 name_suffix           = "k7q2"            # pick 4 random lowercase letters/digits
 admin_ip_addresses    = ["203.0.113.10"]  # your home IP: curl -s ifconfig.me
 entra_admin_object_id = "00000000-0000-0000-0000-000000000000"
