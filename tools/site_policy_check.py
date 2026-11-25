@@ -79,9 +79,11 @@ def check(row):
         if TOS_WORDS.search(re.sub("<[^>]+>", "", text)) or re.search(r"terms|legal", href, re.I):
             tos = urllib.parse.urljoin(site + "/", html.unescape(href))
             break
+    if re.search(r"termly\.io|iubenda|termsfeed|policy-viewer", body, re.I):
+        res["tos_flags"] = "terms likely embedded via third-party policy iframe (e.g. Termly); human/browser read required"
     if not tos:
         res["verdict"] = "REVIEW"
-        res["tos_flags"] = "no terms page found on home page"
+        res["tos_flags"] = res["tos_flags"] or "no terms page found on home page (could be in an iframe or JS; human check)"
         return res
     res["tos_url"] = tos
     tc, tbody, _ = get(tos)

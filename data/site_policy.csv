@@ -1,19 +1,19 @@
-firm,website,checked_on,robots,bot_protection,tos_url,tos_flags,verdict
-Hinckley Yacht Brokerage,https://www.hinckleyyachts.com,2026-11-25,allowed,no,https://www.hinckleyyachts.com/privacy-legal/,,YELLOW_OK
-Sparkman & Stephens brokerage,https://www.sparkmanstephens.com,2026-11-25,disallowed,no,,,RED_ROBOTS
-Concordia Company brokerage,https://www.concordiaboats.com,2026-11-25,allowed,no,,no terms page found on home page,REVIEW
-Brooklin Boat Yard brokerage,https://brokerage.brooklinboatyard.com,2026-11-25,allowed,no,,no terms page found on home page,REVIEW
-Wellington Yacht Partners,https://www.wellingtonyachts.com,2026-11-25,allowed,no,,no terms page found on home page,REVIEW
-Berthon USA (Berthon International),https://www.berthoninternational.com,2026-11-25,allowed,no,,no terms page found on home page,REVIEW
-Stonington Yacht Sales,https://stoningtonyachtsales.com,2026-11-25,none (403),yes,,,RED_MANUAL
-East Coast Yacht Sales,https://ecys.com,2026-11-25,none (200),no,,no terms page found on home page,REVIEW
-Lyman-Morse brokerage,https://www.lymanmorse.com,2026-11-25,none (403),yes,,,RED_MANUAL
-Denison Yacht Sales,https://www.denisonyachtsales.com,2026-11-25,allowed,no,,no terms page found on home page,REVIEW
-Worth Avenue Yachts,https://www.worthavenueyachts.com,2026-11-25,allowed,no,,no terms page found on home page,REVIEW
-United Yacht Sales,https://www.unitedyacht.com,2026-11-25,allowed,no,https://www.unitedyacht.com/terms/,,YELLOW_OK
-Brewer Yacht Sales (now Captain's Market),https://www.captainsmarket.com,2026-11-25,allowed,no,https://www.captainsmarket.com/terms,,YELLOW_OK
-Blue Water Yacht Sales,https://bluewateryachtsales.com,2026-11-25,allowed,no,https://bluewateryachtsales.com/terms-of-use,,YELLOW_OK
-Artisan Boatworks,https://artisanboatworks.com,2026-11-25,allowed,no,https://artisanboatworks.com/terms-conditions/,,YELLOW_OK
-Sandeman Yacht Company,https://sandemanyachtcompany.co.uk,2026-11-25,allowed,no,,no terms page found on home page,REVIEW
-Nest Seekers (Nest Yachts),https://www.nestseekers.com,2026-11-25,allowed,yes,,,RED_MANUAL
-Maine Maritime Academy donations,https://mainemaritime.edu,2026-11-25,allowed,no,https://mainemaritime.edu/privacy-policy-terms-and-conditions/,,YELLOW_OK
+firm,website,checked_on,robots,bot_protection,tos_url,tos_flags,verdict,reviewed_by
+Hinckley Yacht Brokerage,https://www.hinckleyyachts.com,2026-11-25,allowed,no,https://www.hinckleyyachts.com/privacy-legal/,,YELLOW_OK,
+Sparkman & Stephens brokerage,https://www.sparkmanstephens.com,2026-11-25,disallowed,no,,,RED_ROBOTS,
+Concordia Company brokerage,https://www.concordiaboats.com,2026-11-25,allowed,no,,No terms of use on site (Squarespace; footer has contact only). robots allows. Facts only; ask first as a priority partner.,YELLOW_OK,Claude read 2026-11-25; Bernard to confirm
+Brooklin Boat Yard brokerage,https://brokerage.brooklinboatyard.com,2026-11-25,allowed,no,,No terms of use on brokerage site; robots allows. Facts only; ask first as a priority partner.,YELLOW_OK,Claude read 2026-11-25; Bernard to confirm
+Wellington Yacht Partners,https://www.wellingtonyachts.com,2026-11-25,allowed,no,,Only a privacy policy (no anti-automation clause); robots allows our crawler. Facts only; outreach draft pending.,YELLOW_OK,Claude read 2026-11-25; Bernard to confirm
+Berthon USA (Berthon International),https://www.berthoninternational.com,2026-11-25,allowed,no,,"No terms page found (common paths 404, none in footer); robots allows. Facts only.",YELLOW_OK,Claude read 2026-11-25; Bernard to confirm
+Stonington Yacht Sales,https://stoningtonyachtsales.com,2026-11-25,none (403),yes,,,RED_MANUAL,
+East Coast Yacht Sales,https://ecys.com,2026-11-25,none (200),no,,Privacy policy + website security statement only; no anti-automation clause; no robots.txt restrictions. Facts only. Note: plain curl TLS connection failed earlier; use a standard HTTP client.,YELLOW_OK,Claude read 2026-11-25; Bernard to confirm
+Lyman-Morse brokerage,https://www.lymanmorse.com,2026-11-25,none (403),yes,,,RED_MANUAL,
+Denison Yacht Sales,https://www.denisonyachtsales.com,2026-11-25,allowed,no,,"Acceptable Use Policy (Termly iframe): bans systematically retrieving data to compile a database/directory without written permission; bans robots, scrapers, data mining. Partnership only.",RED_TOS,Claude read 2026-11-25; Bernard to confirm
+Worth Avenue Yachts,https://www.worthavenueyachts.com,2026-11-25,allowed,no,,Website Terms of Use (/permissions-and-copyright/): personal non-commercial use only; bans robots/spiders/automatic devices AND manual monitoring/copying without written consent. Partnership only.,RED_TOS,Claude read 2026-11-25; Bernard to confirm
+United Yacht Sales,https://www.unitedyacht.com,2026-11-25,allowed,no,https://www.unitedyacht.com/terms/,,YELLOW_OK,
+Brewer Yacht Sales (now Captain's Market),https://www.captainsmarket.com,2026-11-25,allowed,no,https://www.captainsmarket.com/terms,,YELLOW_OK,
+Blue Water Yacht Sales,https://bluewateryachtsales.com,2026-11-25,allowed,no,https://bluewateryachtsales.com/terms-of-use,,YELLOW_OK,
+Artisan Boatworks,https://artisanboatworks.com,2026-11-25,allowed,no,https://artisanboatworks.com/terms-conditions/,,YELLOW_OK,
+Sandeman Yacht Company,https://sandemanyachtcompany.co.uk,2026-11-25,allowed,no,,No terms links on site (SPA); privacy policy only; robots allows. Outside launch region (watchlist).,YELLOW_OK,Claude read 2026-11-25; Bernard to confirm
+Nest Seekers (Nest Yachts),https://www.nestseekers.com,2026-11-25,allowed,yes,,,RED_MANUAL,
+Maine Maritime Academy donations,https://mainemaritime.edu,2026-11-25,allowed,no,https://mainemaritime.edu/privacy-policy-terms-and-conditions/,,YELLOW_OK,

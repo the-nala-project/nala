@@ -286,7 +286,7 @@ CREATE TABLE site_policy (                       -- may the collector touch this
     bot_protection boolean,
     tos_url     text,
     tos_flags   text,
-    verdict     text NOT NULL CHECK (verdict IN ('YELLOW_OK','REVIEW','RED_ROBOTS','RED_MANUAL','GREEN_LICENSED')),
+    verdict     text NOT NULL CHECK (verdict IN ('YELLOW_OK','REVIEW','RED_ROBOTS','RED_TOS','RED_MANUAL','GREEN_LICENSED')),
     reviewed_by text,                              -- Bernard, after reading the ToS
     notes       text
 );
