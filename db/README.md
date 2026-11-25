@@ -1,7 +1,7 @@
 # Database: The Nala Project data model (v1, Nov 25, 2026)
 
 PostgreSQL 16 (Azure Flexible Server, `nala` database). Decision 25 implemented: **append-only, bitemporal write model; ER-style read model**.
-**Status: APPLIED to dev on Nov 25, 2026** (Bernard's go), with `sqlx migrate run` via `db/apply_dev.sh`. History is in `_sqlx_migrations` (4 rows, all successful).
+**Status: APPLIED to dev on Nov 25, 2026 (migrations 1-6)** (Bernard's go), with `sqlx migrate run` via `db/apply_dev.sh`. History is in `_sqlx_migrations` (4 rows, all successful).
 - **Verified:**
   - Schemas bronze (1 table), core (5 tables), ref (4 tables), gold (8 views).
   - Seed data: 76 attributes, 18 site policies, 5 banned brands, 6 origin regions.
@@ -94,3 +94,6 @@ Names follow `sqlx migrate`, so the Rust app can apply them with `sqlx migrate r
   - A B-40 shrink-wrapped in a field since 2018 → **19**.
   - A boat with no records → **0**, with "winters documented = 0", so the UI must say **"no storage history on file"**, not "neglected".
   - An unknown storage type is refused.
+
+## Migration 6 (APPLIED to dev Nov 25, 2026)
+Adds the ref.site_policy row for https://hinckleybrokerage.com (YELLOW_OK, decision 39). ref.site_policy now has 19 rows.
