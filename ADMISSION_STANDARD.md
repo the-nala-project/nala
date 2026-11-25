@@ -16,6 +16,7 @@ Tiers 1 and 2 are admitted by builder/designer reputation, plus the hard rules i
 2. **$200K or more all-in** (purchase plus estimated restoration; decision 13), **or** on the pedigree exception list (§4).
 3. **Not built in mainland China**, judged per hull by build country (decision 7). Taiwan builds are allowed.
 4. **Not a banned brand.**
+5. **Not ferro-cement** (decision 26). Other materials follow §7.1.
 
 ### Banned brands (never admitted, any model)
 | Brand | Added | By |
@@ -61,3 +62,42 @@ Icons admitted even below the $200K all-in floor, because buyers and owners want
 | Sabre (larger models only) | various | 3 | P4 build quality, P5 resale, P6 owners; score per model | Pending, per model |
 | Tartan, Gozzard, Pacific Seacraft | various | 3 | Score per model | Pending |
 | Any Hunter, Catalina, Beneteau, Jeanneau or Bavaria | | | | **Banned** |
+
+## 7. Outliers: the other 20% (decision 26, Nov 25, 2026)
+The tiers and points cover about 80% of boats (series-built and semi-custom hulls from known yards). The rest need their own route. Outliers are admitted **one hull at a time**, never by model, and always through curator review.
+
+### 7.1 Hull material policy
+| Material | Policy | Extra evidence required | Status |
+|---|---|---|---|
+| Fiberglass (solid, cored, infused) | Allowed | Normal rules | Bernard |
+| Wood: carvel / strip / traditional plank | Allowed | Recent survey; refastening/refit history | Bernard |
+| Wood: cold-molded veneer (e.g. ANNA) | Allowed | Builder or designer documentation of the laminate schedule; survey | Bernard |
+| Wood: **cold-molded or sheet plywood one-off** | Allowed **only via outlier review** ("can be exquisite or a backyard basket case") | Designer of record, named builder (pro or amateur), build photos or log, survey with moisture/delamination readings | Bernard |
+| **Aluminum** | Allowed, case by case | Survey with ultrasonic thickness and corrosion/galvanic check; builder documented (e.g. custom racer yards) | **Recommended by Claude; Bernard to confirm** |
+| **Steel** | Allowed, case by case, rare in our region | Survey with ultrasonic thickness readings, especially bilges and under ballast; coating history | **Recommended by Claude; Bernard to confirm** |
+| **Ferro-cement** | **Banned, never admitted** | n/a | Bernard |
+
+### 7.2 One-off route (Tier 1 "outlier review")
+A one-off is admitted when it passes the hard rules (§2) **and** all four checks:
+1. **Designer of record** is known and documented (drawings, design number or designer's list). A known designer is required; an unknown designer is not admitted.
+2. **Builder identified**: a professional yard (any reputation) **or** a named amateur builder. Defunct or poor-reputation yards are allowed, but the yard's reputation is shown on the hull page.
+3. **Build-quality evidence** from at least one of: a recent survey (≤5 years), a documented refit by a known yard, a builder or designer statement, or press coverage of the build.
+4. **Curator approval** with written reasons (logged as an event, CURATION_USE_CASES UC-5).
+
+Shown to members as a **build-quality flag**, so a buyer always sees the risk:
+- `pro-reputable`
+- `pro-defunct`
+- `pro-poor-reputation`
+- `amateur-documented`
+- `amateur-undocumented` (not admitted)
+
+### 7.3 Motorsailers and big twin-screw sailing yachts
+Allowed (Bernard). Some of Ted Hood's larger boats are twin-screw and motor like cabin cruisers.
+- Must have a **pedigree designer** (P1) and still be a sailing yacht by design.
+- **Sail check (proposed):** sail area/displacement ratio ≥ 12. This keeps out trawlers with a token mast. The curator can override with reasons.
+- Shown as hull type `motorsailer` with propulsion details (single/twin screw, hp, range), so motorsailer buyers can filter for them and pure-sail buyers can filter them out.
+
+### 7.4 Still to decide
+- Steel and aluminum: confirm "allowed case by case" (Claude's recommendation).
+- Motorsailer sail check: is SA/D ≥ 12 the right line?
+- Amateur builds: is "documented" (designer of record + build record + survey) enough, or do you want amateur builds limited to famous designers only?
