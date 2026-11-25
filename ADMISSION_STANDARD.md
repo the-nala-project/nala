@@ -70,7 +70,7 @@ The tiers and points cover about 80% of boats (series-built and semi-custom hull
 | Material | Policy | Extra evidence required | Status |
 |---|---|---|---|
 | Fiberglass (solid, cored, infused) | Allowed | Normal rules | Bernard |
-| Wood: **traditional plank construction** (carvel, plank-on-frame, lapstrake, strip) | **Deferred to a later phase** (§7.5). Tracked, not graded | n/a until a wooden-boat expert curator joins | Bernard |
+| Wood: **traditional plank construction** (carvel, plank-on-frame, lapstrake, strip) | Allowed. **Graded only on expert evidence** (WOODEN_BOATS.md, decision 28); otherwise provenance only | Wood-surveyor report ≤5 yrs or documented restoration by a recognized wood yard | Bernard |
 | Wood: cold-molded veneer (e.g. ANNA) | Allowed | Builder or designer documentation of the laminate schedule; survey | Bernard |
 | Wood: **cold-molded or sheet plywood one-off** | Allowed **only via outlier review** ("can be exquisite or a backyard basket case") | Designer of record, named builder (pro or amateur), build photos or log, survey with moisture/delamination readings | Bernard |
 | **Aluminum** | Allowed, case by case | Survey with ultrasonic thickness and corrosion/galvanic check; builder documented (e.g. custom racer yards) | **Bernard: yes** (Nov 25) |
@@ -114,7 +114,7 @@ Allowed (Bernard). Some of Ted Hood's larger boats are twin-screw and motor like
 ### 7.4 Open questions
 None. All outlier questions decided by Bernard on Nov 25, 2026 (decisions 26 and 27).
 
-### 7.5 Traditional wooden boats: tracked, not graded (Bernard, Nov 25)
+### 7.5 Traditional wooden boats (Bernard, Nov 25; **refined by decision 28: graded only on expert evidence, see WOODEN_BOATS.md**)
 Bernard: *"I do not know classic wooden boats nor traditional wooden boat construction well enough to curate properly."*
 
 **Applies to:**
