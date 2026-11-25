@@ -109,9 +109,8 @@ Shown to members as a **build-quality flag**, so a buyer always sees the risk:
 ### 7.3 Motorsailers and big twin-screw sailing yachts
 Allowed (Bernard). Some of Ted Hood's larger boats are twin-screw and motor like cabin cruisers.
 - Must have a **pedigree designer** (P1) and still be a sailing yacht by design.
-- **Sail check (proposed):** sail area/displacement ratio ≥ 12. This keeps out trawlers with a token mast. The curator can override with reasons.
+- **Sail check (Bernard, Nov 25):** sail area/displacement ratio ≥ 12. This keeps out trawlers with a token mast. The curator can override with reasons.
 - Shown as hull type `motorsailer` with propulsion details (single/twin screw, hp, range), so motorsailer buyers can filter for them and pure-sail buyers can filter them out.
 
 ### 7.4 Still to decide
-- Motorsailer sail check: is SA/D ≥ 12 the right line?
 - Amateur builds: is "documented" (designer of record + build record + survey) enough, or do you want amateur builds limited to famous designers only?
