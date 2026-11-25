@@ -49,7 +49,37 @@ CREATE TABLE design (
     designer_id   bigint REFERENCES party,
     design_no     text,                          -- e.g. S&S design number
     year          int,
-    parent_design_id bigint REFERENCES design    -- LH 59 derived from LH 58/60 (D2)
+    parent_design_id bigint REFERENCES design,   -- LH 59 derived from LH 58/60 (D2)
+    brand         citext                         -- checked against banned_brand
+);
+
+-- ---------- Admission standard (decision 23, ADMISSION_STANDARD.md) ----------
+CREATE TABLE banned_brand (
+    brand      citext PRIMARY KEY,             -- 'Hunter'
+    added_on   date NOT NULL DEFAULT current_date,
+    added_by   text NOT NULL DEFAULT 'Bernard'
+);
+
+CREATE TABLE model_admission (
+    admission_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+    design_id    bigint NOT NULL REFERENCES design,
+    tier         smallint CHECK (tier BETWEEN 1 AND 3),
+    decision     text NOT NULL CHECK (decision IN ('admitted','rejected','pending','banned')),
+    points_met   text[],                       -- {P1,P2,P3,...}
+    pedigree_exception boolean NOT NULL DEFAULT false,  -- admitted below the $200K all-in floor
+    reasons      text,
+    approved_by  text,                         -- 'Bernard'
+    decided_on   date NOT NULL DEFAULT current_date,
+    superseded_by bigint REFERENCES model_admission    -- re-scoring keeps history
+);
+CREATE INDEX ON model_admission (design_id, decided_on DESC);
+
+CREATE TABLE admission_evidence (              -- every point needs a source
+    admission_id bigint REFERENCES model_admission ON DELETE CASCADE,
+    point        text NOT NULL CHECK (point IN ('P1','P2','P3','P4','P5','P6','HARD')),
+    note         text,
+    source_id    bigint REFERENCES source,
+    PRIMARY KEY (admission_id, point, source_id)
 );
 
 -- ---------- Hulls (one row per physical boat) ----------
