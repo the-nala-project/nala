@@ -1,0 +1,69 @@
+# Backlog
+
+Tags: **[D]** demo, **[P]** product, **[B]** both. Status: todo / doing / done / parked.
+
+## Now (next 2 weeks)
+| Status | Tag | Task |
+|---|---|---|
+| done | [B] | Delete old Azure test resources (3 resource groups, Nov 24) |
+| done | [B] | Azure budget monthly-20 with alerts (Nov 24) |
+| done | [B] | Upgrade to pay-as-you-go, Basic support $0 (Bernard, by Nov 25) |
+| todo | [D] | Install Azure CLI (`brew install azure-cli`), `az login` |
+| done | [D] | Install rust-analyzer in VS Code (Nov 24) |
+| todo | [D] | Create GitHub repo (private until D7), clone into code/ |
+| todo | [D] | `cargo new` workspace; `Hull` struct; print Bermuda 40 list (D1) |
+| todo | [B] | Start Bermuda 40 hull roster: sources for hull numbers, years, names (S1) |
+| todo | [B] | Verify Bermuda 40 marks (count, years, hull ranges, changes) + origins story sources |
+| todo | [B] | Draft data dictionary from OUTLINE §5 (S2) |
+| todo | [P] | Refine buyer questionnaire (PROCESS_FLOW §2) through validation conversations |
+| todo | [P] | Write the one-paragraph pitch + 5 questions for buyer/broker conversations |
+| todo | [P] | Check Florida DBPR yacht broker licence rules vs a subscription directory |
+
+## Next
+| Status | Tag | Task |
+|---|---|---|
+| todo | [D] | Enums: BuildCountry, RestorationGrade, RefitType; PRC exclusion + tests (D2) |
+| todo | [D] | `ratios` module + unit tests: hull speed, D/L, SA/D, CSF, comfort ratio, LWL/LOA (SPECS_AND_RATINGS §5) |
+| todo | [B] | Collect Bermuda 40 specs per mark + PHRF (New England, Florida) with sources |
+| todo | [D] | `hin` crate (D3) |
+| todo | [B] | Research 5 Bermuda 40 hulls end to end; note which sources have data |
+| todo | [B] | Source policy: robots.txt, rate limits, attribution, no copied text (S3) |
+| todo | [D] | Azure PostgreSQL Flexible Server (free B1MS) in rg-nala-dev; enable pgvector, azure_ai, AGE; core tables |
+| todo | [P] | Competitor scan: HIN-report services, valuation guides, classic-yacht brokers |
+| todo | [P] | List 10 contacts for validation interviews (brokers, yards, owners' associations) |
+
+## Later
+| Status | Tag | Task |
+|---|---|---|
+| todo | [D] | Buyer profile as JSON + matching CLI (hard filters + scoring) over Bermuda 40 hulls |
+| todo | [D] | Watchlist JSON + digest CLI for watched Bermuda 40 hulls (MEMBER_FLOWS §7) |
+| todo | [P] | Wireframes: register, my boat, maintenance log, watchlist, digest |
+| todo | [B] | Valuation estimate for off-market hulls (needed for $200K floor) |
+| done | [P] | Decide classic exception to the $200K floor (decision 13: all-in floor + pedigree list) |
+| todo | [B] | Restoration cost model v0 for Bermuda 40: job catalog, hours, 3 regional labor rates, 10–20 public observations (RESTORATION_COST_MODEL §6) |
+| todo | [P] | Owner anonymous cost-submission design + privacy policy wording (§3) |
+| todo | [P] | Pitch yard partners: ranges + leads in exchange for data (§1 signal 4) |
+| todo | [P] | Curate the pedigree-class list |
+| todo | [D] | Fetcher with source capture; vector search; axum API; demo video |
+| todo | [P] | Licensed listing feed options (YATCO, IYBA MLS, builder brokerages) |
+| todo | [P] | Pricing tiers and membership model |
+| todo | [P] | Brand name + domain check (don't register until P0 gate passes) |
+| todo | [B] | Designer pages: S&S, Ted Hood, Stephens Waring, Hoek |
+| todo | [B] | Refit yard profiles: Lyman-Morse, Brooklin, Hinckley Service, Rockport, Hodgdon, IYRS |
+| parked | [P] | Brokerage arm (needs licence) |
+
+## Critical gaps to cover inside the frozen scope (no new features)
+| Status | Tag | Task |
+|---|---|---|
+| todo | [P] | Go-to-market: how buyers find us (owners' associations, yacht clubs, classic regattas, boat shows, brokers' referrals) |
+| todo | [P] | Conflict-of-interest policy: referral fees never affect rankings or ratings; disclose paid partners |
+| todo | [P] | Corrections and disputes: owner/yard can challenge a fact; review SLA; takedown process |
+| todo | [B] | "Last verified" date on every fact; staleness rules (re-check listings, condition) |
+| todo | [P] | Physical security: never publish a boat's live location or owner + location together; no AIS tracking in v1 |
+| todo | [P] | Operating cost model: AI/agent API costs, hosting, human review hours vs subscription revenue |
+| todo | [P] | IP ownership: keep project separate from any employer; check IP clauses before signing a new job |
+| todo | [B] | Cold-start data: approach Bermuda 40 owners' association / class registry as first data partner |
+
+## Parked (post-v1)
+| Status | Tag | Task |
+|---|---|---|

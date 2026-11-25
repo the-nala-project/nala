@@ -1,0 +1,36 @@
+# Azure account (NALA / Yacht Provenance cloud platform)
+
+**No passwords, keys or connection strings in this file or anywhere in the repo.** Sign-in is Bernard's (browser / Azure CLI login). App secrets go in Azure Key Vault or a local `.env` that is git-ignored.
+
+Recorded 2026-11-24 from the Azure portal.
+
+| Item | Value |
+|---|---|
+| Sign-in | Bernard's Microsoft account on the bjl_sailor Yahoo address (private, don't share) |
+| Directory (tenant) | Default Directory (bjlsailoryahoo.onmicrosoft.com) |
+| Subscription | Azure subscription 1 |
+| Subscription ID | 19d1777b-c39c-4404-a944-909fe23d33c9 |
+| Plan | Azure Plan (free account) |
+| My role | Owner |
+| Status | Active |
+| Free credit | **$186.57 left, expires 2026-11-27** (30-day $200 credit) |
+| After 11/27 | Upgrade to pay-as-you-go to keep the 12-month free services; set a budget alert first ($10–20) |
+| Budget | **monthly-20**: $20/month, created 2026-11-24; email alerts to blachance99@gmail.com at 80% actual ($16) and 100% forecast ($20). Evaluation starts within a few hours |
+| Upgrade | **Done by Bernard by 2026-11-25** (portal showed "Get started with your upgraded account"); pay-as-you-go, Basic support $0. Subscription Active, Azure Plan. Spend to date $8.73 |
+| Azure CLI | Not installed on the Mac yet (`brew install azure-cli`, then `az login`) |
+
+## Existing resources (from earlier tests, not part of NALA)
+Seen in cost breakdown: `azureora` VM (public IP `azureora-ip`, OS disk), `azuretest777`, 2 virtual networks, 2 network security groups, 5 SSH public keys. About $8.70 spent so far.
+**DONE 2026-11-24:** deleted resource groups azureora_group, azureoratst_group, azuretest777_group (public IP, NIC, NSGs, vnets, SSH key entries) with Bernard's OK. Only NetworkWatcherRG (auto-created, free) remains.
+
+## Planned NALA services (PostgreSQL confirmed 2026-11-24, decision 21)
+| Need | Service | Free-tier note |
+|---|---|---|
+| Database | Azure Database for PostgreSQL Flexible Server (pgvector, DiskANN, azure_ai, Apache AGE) | 12 months: 750 hrs/month B1MS + 32 GB storage + 32 GB backup |
+| Media files | Azure Blob Storage | Free allowance in 12-month offer |
+| LLM / embeddings / agents | Azure OpenAI | Pay per use; small at demo scale |
+| Photo similarity, OCR | Azure AI Vision | Free tier |
+| Video transcripts | Azure AI Speech | Free tier |
+| Secrets | Azure Key Vault | Low cost |
+
+Naming convention (proposal): resource group `rg-nala-dev`, region East US, resources prefixed `nala-`.

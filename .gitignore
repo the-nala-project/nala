@@ -1,0 +1,16 @@
+# Secrets never go in the repo (Key Vault or local .env)
+.env
+.env.*
+*.pem
+*.key
+# Rust
+target/
+**/*.rs.bk
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
+# Local data dumps and media (media lives in Azure Blob Storage)
+*.dump
+*.sqlite
+media_local/
