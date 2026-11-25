@@ -21,8 +21,12 @@ Tiers 1 and 2 are admitted by builder/designer reputation, plus the hard rules i
 | Brand | Added | By |
 |---|---|---|
 | Hunter | Nov 25, 2026 | Bernard |
+| Catalina | Nov 25, 2026 | Bernard |
+| Beneteau | Nov 25, 2026 | Bernard |
+| Jeanneau | Nov 25, 2026 | Bernard |
+| Bavaria | Nov 25, 2026 | Bernard |
 
-Only Bernard adds brands to this list. Undecided, to ask: Catalina, Beneteau, Jeanneau, Bavaria.
+Only Bernard adds brands to this list.
 
 ## 3. Pedigree points (Tier 3 needs 3 of 6)
 | # | Test | What counts |
@@ -56,4 +60,4 @@ Icons admitted even below the $200K all-in floor, because buyers and owners want
 | Cal 39 | to check | | Bernard flagged it as a hull to track; whether the Hall of Fame boat is the Cal 39 or the Cal 40 is to be checked | Pending |
 | Sabre (larger models only) | various | 3 | P4 build quality, P5 resale, P6 owners; score per model | Pending, per model |
 | Tartan, Gozzard, Pacific Seacraft | various | 3 | Score per model | Pending |
-| Any Hunter | | | | **Banned** |
+| Any Hunter, Catalina, Beneteau, Jeanneau or Bavaria | | | | **Banned** |

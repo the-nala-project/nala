@@ -60,6 +60,9 @@ CREATE TABLE banned_brand (
     added_by   text NOT NULL DEFAULT 'Bernard'
 );
 
+INSERT INTO banned_brand (brand) VALUES
+    ('Hunter'), ('Catalina'), ('Beneteau'), ('Jeanneau'), ('Bavaria');
+
 CREATE TABLE model_admission (
     admission_id bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     design_id    bigint NOT NULL REFERENCES design,
