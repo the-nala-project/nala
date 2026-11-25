@@ -10,6 +10,8 @@ Nov 25, 2026. Brokers matter less for their own backgrounds than as the **feed**
 | **Builder- or designer-affiliated brokerages** | **Hinckley Yacht Brokerage** (in-house since 1970; CPO warranty for listed Hinckleys) [HY-BRK]; **Sparkman & Stephens brokerage**, Newport RI [SS], [ITB-SS]; **Concordia Company brokerage**, South Dartmouth MA (Concordias, Hinckley Pilots) [CONC-BRK]; **Brooklin Boat Yard brokerage**, Maine to Mid-Atlantic, "personally vetted" classics [BBY-BRK] | Highest-quality pedigree listings; they know hull histories; natural first partners |
 | **Classic and wooden-boat specialists** | Rockport-area brokers (e.g. Concordia GOLDEN EYE, Alden/Lyle Harrington yawl refastened by Rockport Marine, 2018) [BW-GE], [BW-ALDEN]; **Artisan Boatworks** (Rockport) [BBY/ARTISAN]; **Sandeman Yacht Company** (UK, world-class classic specialist) [BI-SAND] | Wood and restoration expertise (feeds decision 28's authority list) |
 | **Large general brokerages with pedigree inventory** | Denison Yacht Sales, Worth Avenue Yachts, United Yacht Sales, Brewer Yacht Sales (YBAA members), Wellington Yacht Partners, Stonington Yacht Sales, Nest Seekers | Volume; many syndicated duplicates |
+| **Bernard's named brokers (Nov 25)** | **East Coast Yacht Sales**: Bernard calls them "the Chevy dealer", i.e. the high-volume Northeast dealer. Founded Yarmouth ME 1986; offices in Belfast (at Front Street Shipyard), Camden, Portsmouth RI, Mystic CT, Manchester MA, Annapolis and more; dealer for J/Boats, Grand Banks/Eastbay, MJM, Axopar [USH-ECYS], [TOT-ECYS], [AXO-ECYS]. **Berthon USA**: Newport RI arm of Berthon International (Lymington UK, brokerage since 1935); East Coast Newport → Florida/Keys; **the go-to for pre-owned Swans** and Scandinavian yachts [BERTHON-USA]. **Wellington Yacht Partners**: Portsmouth RI (Melville) + Portland ME satellite; ~9 long-tenured brokers; classic inventory, e.g. a **1936 Rhodes 53 Bermuda cutter** ($795K), a 1992 Hinckley Sou'wester 51, LAMLASH (2026), and a W46 *Mustang* (Joel White W-class) [YBR-WELL], [SYI-WELL]. **Stonington Yacht Sales**: 194 Water St, Stonington CT; e.g. a 1999 Hinckley Sou'wester 52 [BSK-STON] | High-value pedigree flow; Wellington and Berthon are strong first partner candidates |
+| **Donated-yacht programs** (non-broker sellers) | **Maine Maritime Academy** sells donated yachts through YATCO brochures on its giving pages (e.g. *Kirawan*, *Triumph*; NALA was an MMA donation) [MMA-KIR] | Often pedigree boats at motivated prices; other academies and sail-training programs to check |
 | **Individual brokers (people)** | Named on each listing | Move between firms like naval architects do; licensed per state (e.g. Florida yacht and ship broker licence) |
 
 ## 2. Entity model (extends `party` and `listing`)
@@ -70,6 +72,14 @@ Nov 25, 2026. Brokers matter less for their own backgrounds than as the **feed**
 5. Add `listing_appearance` and broker licence fields to the schema.
 
 ## Sources
+- [USH-ECYS] US Harbors, East Coast Yacht Sales (Yarmouth): https://www.usharbors.com/business/east-coast-yacht-sales-yarmouth/
+- [TOT-ECYS] Trade Only Today, "East Coast Yacht Sales adds Maine office": https://tradeonlytoday.com/dealers/east-coast-yacht-sales-adds-maine-office/
+- [AXO-ECYS] Axopar dealer page, East Coast Yacht Sales: https://www.axopar.com/dealers/east-coast-yacht-sales
+- [BERTHON-USA] Berthon International, Berthon USA review 2025: https://www.berthoninternational.com/berthon-publications/yacht-market-report/berthon-usa-review-2025/
+- [YBR-WELL] YachtBroker.org, Wellington Yacht Partners: https://www.yachtbroker.org/professional-yacht-brokers/wellington-yacht-partners/portsmouth/wellington-yacht-partners
+- [SYI-WELL] Superyacht Intelligence, Wellington Yacht Partners: https://superyachtintelligence.com/broker/?id=905556
+- [BSK-STON] boatseekr, 1999 Hinckley Sou'wester 52 (Stonington Yacht Sales): https://boatseekr.com/boats/1999-hinckley-sou'wester-52-stonington%2C-ct%2C-us-6a48ae2d7d6e32f44b339964
+- [MMA-KIR] Maine Maritime Academy, Kirawan YATCO brochure: https://mainemaritime.edu/giving/wp-content/uploads/sites/41/2025/01/Kirawan_Yatco_Brochure.pdf
 - [HY-BRK] Hinckley Yacht Brokerage (example listing page): https://www.hinckleyyachts.com/brokerage/allegro-3725583/
 - [SS] Sparkman & Stephens: https://sparkmanstephens.com
 - [ITB-SS] itboat, Sparkman & Stephens broker (Newport RI): https://itboat.com/brokers/2829-sparkman-stephens
