@@ -58,6 +58,28 @@ Nov 25, 2026. Brokers matter less for their own backgrounds than as the **feed**
 
 **Why the legal route is also the better business:** brokers are the **trade customers** in the business plan. A broker who gives us a feed and gets verified-provenance pages and leads is a paying partner, not an adversary. Scraping them would burn the most valuable relationships before the product exists.
 
+## 4a. Site policy check results (Nov 25, 2026; tools/site_policy_check.py → data/site_policy.csv)
+| Verdict | Sites | What it means |
+|---|---|---|
+| **YELLOW_OK** (6) | Hinckley Yacht Brokerage, United Yacht Sales, Captain's Market (ex-Brewer), Blue Water Yacht Sales, Artisan Boatworks, Maine Maritime Academy | robots.txt allows our crawler, no bot wall, no anti-scraping clause found: **polite, fact-only fetch permitted** |
+| **REVIEW** (8) | Concordia Co., Brooklin Boat Yard, Wellington, Berthon, East Coast Yacht Sales, Denison, Worth Avenue, Sandeman | robots allows, but **no terms page found** automatically. Bernard (or Claude, for Bernard to confirm) reads the site's terms before any fetch |
+| **RED_ROBOTS** (1) | Sparkman & Stephens | robots.txt disallows: **never automate**; partnership/feed only |
+| **RED_MANUAL** (3) | Stonington Yacht Sales, Lyman-Morse, Nest Seekers | Bot protection: **manual reading or partner feed only** |
+
+Crawler identity: `NalaProjectBot/0.1`, 2-second delay, robots.txt honored. The checker reads only robots.txt, the home page and the terms page; it collects **no** listing data.
+
+## 4b. YouTube and broker videos
+- **Public on YouTube ≠ public domain.** The broker (or videographer) keeps the copyright.
+- **Allowed:**
+  - Link to the video, or embed it with **YouTube's own player** (the uploader permits embedding unless they disable it), credited to the broker, on the hull page.
+  - Store the video id, title, channel and date as facts.
+  - The **YouTube Data API** (official, free quota) can list a channel's videos and metadata; it needs a Google Cloud API key (Bernard's account, key in Key Vault).
+- **Not allowed:**
+  - Downloading or re-hosting the video.
+  - Ripping frames or audio.
+  - Pulling captions from third-party videos outside the API terms.
+- Each broker's channel goes in `media_channel` (schema) and the roster; each video is a `listing_appearance` (platform 'YouTube') and/or a `media_asset` (link-only, decision 16).
+
 ## 5. Use case: name collision (adds to CURATION_USE_CASES as UC-6)
 - **ANNA (A):** Stephens Waring / **Lyman-Morse**, 65'6", launched **2018**, never listed (Bernard's #1).
 - **ANNA (B):** **Brooklin Boat Yard**-built **S&S 56** sloop, **2007**, listed at **$995,000** (Brooklin brokerage; also on Brewer Yacht Sales) [BBY-BRK], [BREWER-ANNA].

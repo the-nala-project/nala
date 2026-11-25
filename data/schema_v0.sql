@@ -256,6 +256,48 @@ CREATE TABLE listing (
     source_id   bigint REFERENCES source
 );
 
+-- ---------- Brokers, listing syndication, site policy (decision 33, research/BROKERS.md) ----------
+CREATE TABLE broker_licence (
+    party_id   bigint REFERENCES party ON DELETE CASCADE,   -- the broker (person)
+    authority  text NOT NULL,                              -- e.g. 'FL DBPR yacht & ship broker'
+    licence_no text,
+    valid_to   date,
+    source_id  bigint REFERENCES source,
+    PRIMARY KEY (party_id, authority)
+);
+
+CREATE TABLE listing_appearance (                -- one listing contract shows up on many sites
+    listing_id    bigint REFERENCES listing ON DELETE CASCADE,
+    platform      text NOT NULL,                   -- 'broker_site', 'YATCO', 'IYBA MLS', 'YouTube', …
+    platform_id   text,                            -- e.g. YATCO 272424, YouTube video id
+    url           text,
+    first_seen    timestamptz NOT NULL DEFAULT now(),
+    last_seen     timestamptz,
+    ask_price     numeric(12,2),                   -- price as shown on that appearance
+    source_id     bigint REFERENCES source,
+    PRIMARY KEY (listing_id, platform, platform_id)
+);
+
+CREATE TABLE site_policy (                       -- may the collector touch this site? (tools/site_policy_check.py)
+    site        text PRIMARY KEY,                  -- base URL
+    party_id    bigint REFERENCES party,
+    checked_on  date NOT NULL,
+    robots      text,                              -- allowed / disallowed / none / unreachable
+    bot_protection boolean,
+    tos_url     text,
+    tos_flags   text,
+    verdict     text NOT NULL CHECK (verdict IN ('YELLOW_OK','REVIEW','RED_ROBOTS','RED_MANUAL','GREEN_LICENSED')),
+    reviewed_by text,                              -- Bernard, after reading the ToS
+    notes       text
+);
+
+CREATE TABLE media_channel (                     -- e.g. a broker's YouTube channel; link/embed only (decision 16)
+    party_id    bigint REFERENCES party ON DELETE CASCADE,
+    platform    text NOT NULL,                     -- 'YouTube', 'Vimeo', …
+    channel_url text NOT NULL,
+    PRIMARY KEY (party_id, platform)
+);
+
 -- ---------- Events: races, launches, refits, incidents (D13) ----------
 CREATE TABLE event (
     event_id   bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
