@@ -31,11 +31,15 @@ Only Bernard adds brands to this list.
 
 ## 2a. Build-origin preference (decision 30)
 A ranking used in matching, search order and the hull page. It is **not** an admission rule and is separate from the pedigree tiers.
-| Origin rank | Build origin | Status |
+| Origin rank | Build origin | Examples |
 |---|---|---|
-| **1 (preferred)** | **USA-built** | Bernard, Nov 25 |
-| 2 | Europe (e.g. Swan, Abeking & Rasmussen, Dutch yards) | Proposed by Claude, to confirm |
-| **3** | **Hong Kong (pre-1997)** and Taiwan | Hong Kong: Bernard, Nov 25. Taiwan: proposed (Bernard called a Taiwan build LAMLASH's "only knock") |
+| **1** | **Maine, USA** | Hinckley, Lyman-Morse, Brooklin, Morris, Hodgdon |
+| **2** | Rest of USA | Little Harbor (RI), Concordia Co. (MA), Herreshoff (RI) |
+| **3** | Pacific Northwest and Canada | Canadian yards; Pacific Northwest builders |
+| **4** | Europe | Swan, Abeking & Rasmussen, Dutch yards (Claasen, VMG…) |
+| **5** | Hong Kong (pre-1997) and Taiwan | Cheoy Lee, American Marine; Taiwan-built Little Harbors |
+
+Set by Bernard, Nov 25, 2026. Note: the brand's home doesn't count; the hull's build location does. E.g. Concordia yawls built by A&R in Germany rank 4, and Little Harbors with Taiwan-built hulls rank 5.
 
 ## 3. Pedigree points (Tier 3 needs 3 of 6)
 | # | Test | What counts |
