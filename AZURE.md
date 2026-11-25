@@ -34,3 +34,15 @@ Seen in cost breakdown: `azureora` VM (public IP `azureora-ip`, OS disk), `azure
 | Secrets | Azure Key Vault | Low cost |
 
 Naming: resource group `rg-nala-dev`, region **East US 2** (East US is restricted for new PostgreSQL servers on this subscription, checked Nov 25), suffix `csn8` (e.g. `psql-nala-dev-csn8`). Everything is built by Terraform (infra/).
+
+## Built Nov 25, 2026 (Terraform, infra/)
+| Resource | Name | Region |
+|---|---|---|
+| State store | rg-nala-tfstate / nalatfstatecsn8 (container tfstate) | East US 2 |
+| Resource group | rg-nala-dev | East US 2 |
+| Network | vnet-nala-dev (10.40.0.0/16): snet-apps, snet-pe | East US 2 |
+| Key Vault | kv-nala-dev-csn8 (secret pg-admin-password; break-glass login `nalaadmin`) | East US 2 |
+| Storage | stnaladevcsn8 (bronze, exports; Entra-only) | East US 2 |
+| **PostgreSQL** | **psql-nala-dev-csn8-cus.postgres.database.azure.com**, PG 16.15, B1ms, 32 GB, db `nala`, zone 1 | **Central US** (East US / East US 2 refused the free size) |
+
+Firewall: 47.198.227.221 only. Sign-in: your Microsoft account via `az account get-access-token --resource-type oss-rdbms`.

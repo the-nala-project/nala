@@ -36,3 +36,13 @@ variable "db_password_version" {
   default     = 1
   description = "Bump to rotate the generated admin password"
 }
+variable "postgres_location" {
+  type        = string
+  default     = "centralus"
+  description = "Region for PostgreSQL only. East US 2 refused the free B1ms size on Nov 25 (SkuNotAvailable)"
+}
+variable "postgres_zone" {
+  type        = string
+  default     = "1"
+  description = "Availability zone for PostgreSQL; must be one where B1ms is offered (az postgres flexible-server list-skus -l <region>)"
+}

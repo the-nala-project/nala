@@ -2,7 +2,23 @@
 
 Nov 25, 2026. For Bernard. Everything in Azure is created, changed and destroyed by **Terraform**. Nothing is clicked together by hand except the steps marked **(you)**, which need your sign-in.
 
-> **Status (Nov 25):** code written and validated. **Nothing applied yet.**
+> **Status (Nov 25, 2026): BUILT.**
+> - **23 resources live:**
+>   - State: `rg-nala-tfstate` / `nalatfstatecsn8`.
+>   - Dev (`rg-nala-dev`, East US 2): VNet, Key Vault `kv-nala-dev-csn8`, storage `stnaladevcsn8` (bronze, exports).
+>   - **PostgreSQL 16.15 `psql-nala-dev-csn8-cus` in Central US**, zone 1, B1ms free tier, database `nala`.
+> - **Verified:**
+>   - Signed in with an Entra token (no password).
+>   - Extensions created: vector 0.8.7, age 1.6.0, pg_trgm, fuzzystrmatch, unaccent, citext, pg_cron 1.6.
+>   - Preload: age, pg_cron, pg_stat_statements.
+>   - Follow-up `terraform plan` = no changes.
+> - **Lessons from the build:**
+>   1. East US is restricted for new PostgreSQL servers on this subscription.
+>   2. East US 2 lists B1ms but refused it (`SkuNotAvailable`) in zones 1 and 2, so the database alone moved to **Central US** (`postgres_location`, `postgres_zone`).
+>   3. A failed server's name stays reserved in its old region, hence the `-cus` name suffix.
+> - Earlier pre-flight notes follow.
+>
+> **Earlier status:** code written and validated.
 > **Pre-flight review (Nov 25):**
 > - **East US is restricted** for new PostgreSQL servers on this subscription, so the region is now **East US 2** (Virginia). The free B1MS size and PG 15–18 were confirmed available there.
 > - Added extensions for hull-name matching (`fuzzystrmatch`, `unaccent`) and scheduled jobs (`pg_cron`, preloaded, runs in `nala`).
@@ -89,7 +105,7 @@ terraform apply tfplan
 1. `terraform output` shows the host, database, Key Vault and storage names.
 2. Connect as yourself (no password):
    ```bash
-   eval "$(terraform output -raw psql_connect_entra)"
+   eval "$(terraform output -raw psql_connect_entra)"   # host: psql-nala-dev-csn8-cus.postgres.database.azure.com
    ```
 3. In `psql`:
    ```sql

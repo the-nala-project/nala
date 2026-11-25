@@ -125,12 +125,13 @@ resource "azurerm_key_vault_secret" "db_admin" {
 }
 
 resource "azurerm_postgresql_flexible_server" "main" {
-  name                = "psql-${local.base}-${var.name_suffix}"
+  name                = "psql-${local.base}-${var.name_suffix}-cus" # region tag: the eastus2 name stays reserved after a failed create
   resource_group_name = azurerm_resource_group.main.name
-  location            = azurerm_resource_group.main.location
+  location            = var.postgres_location # may differ from the RG region (B1ms capacity, Nov 25)
   version             = var.postgres_version
 
   sku_name     = "B_Standard_B1ms" # free 12 months on the free account (750 hrs/month)
+  zone         = var.postgres_zone # East US 2 offers B1ms only in zones 2, 3, 4 (East US 2 refused B1ms in zones 1 and 2 on Nov 25)
   storage_mb   = 32768             # 32 GB, the free amount
   storage_tier = "P4"
 
