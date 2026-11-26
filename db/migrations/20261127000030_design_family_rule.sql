@@ -16,7 +16,7 @@ CREATE TABLE ref.distinct_designs (
 INSERT INTO ref.distinct_designs (older_design, newer_design, split_year, note, added_on) VALUES
   ('Morris 36', 'Morris M36', 2000, 'BJ: the Morris 36 is a lovely cruising model; the M36 is the S&S "glass slipper" day sailor (from 2004)', '2026-11-27'),
   ('Sabre 36',  'Sabre 363',  1990, 'BJ: the older Sabre 36 and the newer Jim Taylor 363 are different designs', '2026-11-27'),
-  ('Sabre 42',  'Sabre 402',  1995, 'Claude (to confirm): Sabre 42 late 1980s, Sabre 402 late 1990s: different designs', '2026-11-27');
+  ('Sabre 42',  'Sabre 402',  1995, 'BJ: the Sabre 42 is the older model, the Sabre 402 the more recent one', '2026-11-27');
 
 -- R4, run before R1-R3: settle boats with more than one candidate model
 CREATE FUNCTION core.settle_models(p_by text) RETURNS TABLE (step text, n bigint) LANGUAGE plpgsql AS $$
