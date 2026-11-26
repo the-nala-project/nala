@@ -81,6 +81,10 @@ enum UscgCmd {
     Match {
         #[arg(long)] commit: bool,
     },
+    /// Fleet register: every documented boat that fits one of our designs becomes a hull (decision 55)
+    Fleet {
+        #[arg(long)] commit: bool,
+    },
 }
 
 #[tokio::main]
@@ -96,6 +100,7 @@ async fn main() -> Result<()> {
         return match action {
             UscgCmd::Load { file, snapshot, replace, commit } => uscg::load(file, snapshot.clone(), *replace, *commit).await,
             UscgCmd::Match { commit } => uscg::matcher(*commit).await,
+            UscgCmd::Fleet { commit } => uscg::fleet(*commit).await,
         };
     }
     let policies = policy::load(&cli.policy)?;

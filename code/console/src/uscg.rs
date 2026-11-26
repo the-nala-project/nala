@@ -76,6 +76,7 @@ pub async fn page(conn: &mut PgConnection, dry_run: bool, esc: fn(&str) -> Strin
 <li>In Finder, move the zip from Downloads into <code>~/nala-project/{DIR}/</code> and double-click it to unzip.</li>
 <li>Reload this page. The file shows below: press <b>Dry run</b>, then <b>Load</b>.</li>
 <li>Press <b>Match boats</b>: Nala looks for each of our boats by name, year and builder and proposes the official number, HIN, hailing port and owner type.</li>
+<li>Press <b>Update fleet register</b>: every documented boat of our designs (for sale or not) is added as a proposed boat, and every boat's "still documented" status is updated.</li>
 <li>Decide the matches like any other claim (they show under each boat, source <b>USCG-yyyy-mm</b>).</li>
 </ol>
 <p class="hint">Never use a script or download tool on the Coast Guard site: it blocks them, and its policy forbids getting around that. Your browser only.</p>"#);
@@ -111,6 +112,12 @@ pub async fn page(conn: &mut PgConnection, dry_run: bool, esc: fn(&str) -> Strin
             html += r##"<button class="ok" hx-post="/uscg/run/match/-/commit" hx-target="#uscg-out" hx-indicator="#uscg-busy" hx-disabled-elt="this" hx-confirm="Propose the USCG matches for your review?">Match boats</button>"##;
         }
         html += "</p>";
+        // Fleet register (decision 55): every documented boat of our designs, listed or not
+        html += r##"<p><button hx-post="/uscg/run/fleet/-/dry" hx-target="#uscg-out" hx-indicator="#uscg-busy" hx-disabled-elt="this">Update fleet register (dry run)</button> "##;
+        if !dry_run {
+            html += r##"<button class="ok" hx-post="/uscg/run/fleet/-/commit" hx-target="#uscg-out" hx-indicator="#uscg-busy" hx-disabled-elt="this" hx-confirm="Add the documented boats of our designs as proposed hulls?">Update fleet register</button>"##;
+        }
+        html += "</p>";
     }
 
     if snaps.len() > 1 {
@@ -138,6 +145,7 @@ pub async fn run(action: &str, file: &str, commit: bool, dry_run: bool) -> Resul
             args.extend(["load".into(), "--file".into(), format!("{DIR}/{file}"), "--replace".into()]);
         }
         "match" => args.push("match".into()),
+        "fleet" => args.push("fleet".into()),
         _ => bail!("unknown action"),
     }
     if commit {

@@ -43,6 +43,8 @@ pub struct Boat {
     pub flags: Vec<String>,
     /// Shown to the curator, never blocks a bulk accept
     pub advisories: Vec<String>,
+    /// USCG official number, when on file (fleet register boats always have one)
+    pub official_number: Option<String>,
     /// Possible duplicates: (hull id, label) of the other candidate
     pub dups: Vec<(String, String)>,
     /// keel_type says centerboard, or the design/model name does (CB, C/B, centerboard)
@@ -78,6 +80,7 @@ pub async fn check_all(conn: &mut PgConnection) -> Result<Vec<Boat>> {
             flags: vec![],
             advisories: vec![],
             dups: vec![],
+            official_number: None,
             centerboard: false,
         });
     }
@@ -101,6 +104,7 @@ pub async fn check_all(conn: &mut PgConnection) -> Result<Vec<Boat>> {
         }
         match attr.as_str() {
             "year_built" => b.year = value_num,
+            "official_number" => b.official_number = value_text,
             "name" => b.name = value_text.map(|n| n.trim().to_lowercase()),
             "hull_material" => b.material = value_text.map(|m| material_family(&m)),
             "keel_type" => b.centerboard |= value_text.map(|k| k.to_lowercase().contains("centerboard")).unwrap_or(false),
@@ -153,7 +157,8 @@ pub async fn check_all(conn: &mut PgConnection) -> Result<Vec<Boat>> {
     for id in &ids {
         let me = &boats[id];
         let mut flags = Vec::new();
-        if !me.nums.contains_key("loa_ft") {
+        // A registered boat (official number) may have no broker LOA: its size comes from the design (decision 55)
+        if !me.nums.contains_key("loa_ft") && me.official_number.is_none() {
             flags.push("no LOA on file".to_string());
         }
         let mut advisories = Vec::new();
@@ -215,6 +220,12 @@ pub async fn check_all(conn: &mut PgConnection) -> Result<Vec<Boat>> {
         }
         if let Some(y) = me.year {
             for s in &sisters {
+                // Two different official numbers are two different boats
+                if let (Some(a), Some(b)) = (&me.official_number, &s.official_number) {
+                    if a != b {
+                        continue;
+                    }
+                }
                 let same_name = match (&me.name, &s.name) {
                     (Some(a), Some(b)) => a == b,
                     _ => true, // a name is missing: can't tell them apart

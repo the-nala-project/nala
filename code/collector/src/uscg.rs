@@ -391,6 +391,201 @@ fn owner_type(t: &str) -> Option<String> {
     Some(v.to_string())
 }
 
+/// Which designs each USCG vessel fits: same builder (any confirmed spelling), registered length within 1 ft and
+/// beam within 0.6 ft of the design's profile (registered size of boats already matched, else broker LOA/beam).
+/// Skips banned brands and vessels whose official number is already on a Nala hull.
+const FLEET_SQL: &str = "
+WITH snap AS (SELECT $1::text s),
+hull_design AS MATERIALIZED (
+  SELECT h.entity_id hull, r.to_entity design FROM core.entity h
+    JOIN core.relationship r ON r.from_entity = h.entity_id AND r.rel_type = 'instance_of_design' AND r.recorded_to IS NULL AND r.status <> 'rejected'
+   WHERE h.entity_type = 'hull' AND h.merged_into IS NULL),
+num AS MATERIALIZED (SELECT entity_id, attribute, value_num FROM core.claim WHERE recorded_to IS NULL AND status <> 'rejected' AND attribute IN ('loa_ft','beam_ft')),
+matched AS MATERIALIZED (
+  SELECT hd.design, v.length_ft len, v.breadth_ft beam FROM hull_design hd
+    JOIN core.claim c ON c.entity_id = hd.hull AND c.attribute = 'official_number' AND c.recorded_to IS NULL AND c.status <> 'rejected'
+    JOIN bronze.uscg_vessel v ON v.official_number = c.value_text AND v.snapshot = (SELECT s FROM snap)),
+profile AS MATERIALIZED (
+  SELECT d.entity_id design, d.label,
+         coalesce((SELECT percentile_cont(.5) WITHIN GROUP (ORDER BY len)  FROM matched m WHERE m.design = d.entity_id),
+                  (SELECT percentile_cont(.5) WITHIN GROUP (ORDER BY value_num) FROM num JOIN hull_design hd ON hd.hull = num.entity_id
+                    WHERE hd.design = d.entity_id AND attribute = 'loa_ft')) plen,
+         coalesce((SELECT percentile_cont(.5) WITHIN GROUP (ORDER BY beam) FROM matched m WHERE m.design = d.entity_id),
+                  (SELECT percentile_cont(.5) WITHIN GROUP (ORDER BY value_num) FROM num JOIN hull_design hd ON hd.hull = num.entity_id
+                    WHERE hd.design = d.entity_id AND attribute = 'beam_ft')) pbeam,
+         (SELECT array_agg(DISTINCT x) FROM hull_design hd
+            JOIN core.relationship b ON b.from_entity = hd.hull AND b.rel_type = 'hull_built_by' AND b.recorded_to IS NULL AND b.status <> 'rejected'
+            JOIN core.entity p ON p.entity_id = b.to_entity
+            CROSS JOIN LATERAL (SELECT p.label UNION SELECT a.alias FROM ref.name_alias a
+                                 WHERE a.kind = 'builder' AND a.status = 'confirmed' AND p.label = ANY(a.canonical)) z(x)
+           WHERE hd.design = d.entity_id) builders,
+         (SELECT CASE WHEN count(DISTINCT b.to_entity) = 1 THEN min(b.to_entity::text) END FROM hull_design hd
+            JOIN core.relationship b ON b.from_entity = hd.hull AND b.rel_type = 'hull_built_by' AND b.recorded_to IS NULL AND b.status <> 'rejected'
+           WHERE hd.design = d.entity_id) builder_id
+    FROM core.entity d WHERE d.entity_type = 'design' AND d.merged_into IS NULL)
+SELECT v.vessel_id, v.official_number, v.vessel_name, v.build_year, v.hin, v.hull_number, v.call_sign,
+       v.hailing_port, v.hailing_port_state, v.owner_org_type,
+       p.design::text, p.label, p.builder_id
+  FROM bronze.uscg_vessel v, profile p
+ WHERE v.snapshot = (SELECT s FROM snap) AND p.plen IS NOT NULL AND p.builders IS NOT NULL AND v.official_number IS NOT NULL
+   AND abs(v.length_ft - p.plen) <= 1.0
+   AND (p.pbeam IS NULL OR v.breadth_ft IS NULL OR abs(v.breadth_ft - p.pbeam) <= 0.6)
+   AND EXISTS (SELECT 1 FROM unnest(p.builders) b WHERE length(regexp_replace(upper(b), '[^A-Z0-9]', '', 'g')) >= 4
+                AND regexp_replace(upper(coalesce(v.builder,'') || coalesce(v.shipyard,'')), '[^A-Z0-9]', '', 'g')
+                    LIKE '%' || regexp_replace(upper(b), '[^A-Z0-9]', '', 'g') || '%')
+   AND NOT EXISTS (SELECT 1 FROM ref.banned_brand bb
+                    WHERE upper(coalesce(v.builder,'') || ' ' || coalesce(v.shipyard,'')) LIKE '%' || upper(bb.brand::text) || '%')
+   AND v.official_number NOT IN (SELECT c.value_text FROM core.claim c JOIN core.entity e ON e.entity_id = c.entity_id AND e.merged_into IS NULL
+                                  WHERE c.attribute = 'official_number' AND c.status <> 'rejected' AND c.value_text IS NOT NULL)
+ ORDER BY v.vessel_id, p.label";
+
+const FLEET_BY: &str = "extractor:uscg-fleet-v1";
+
+/// Fleet register (decision 55): every documented boat that fits one of our designs becomes a hull (PROPOSED).
+/// One design fits -> linked to it. Several versions of one design fit (B-40 / B-40 MKII) -> the base design, note says
+/// the version is not set. Several different designs fit -> each is proposed; the curator keeps one.
+/// Then every hull with an official number gets uscg_status for this month (documented / not_in_uscg_file).
+pub async fn fleet(commit: bool) -> Result<()> {
+    let mut conn = connect().await?;
+    let mut tx = sqlx::Connection::begin(&mut conn).await?;
+    let Some(snap) = sqlx::query("SELECT snapshot, source_id FROM bronze.uscg_snapshot ORDER BY snapshot DESC LIMIT 1")
+        .fetch_optional(&mut *tx).await?
+    else {
+        bail!("no USCG snapshot loaded yet: run `uscg load` first");
+    };
+    let (snapshot, source_id): (String, i64) = (snap.get(0), snap.get(1));
+    let rows = sqlx::query(FLEET_SQL).bind(&snapshot).fetch_all(&mut *tx).await?;
+
+    // group candidate designs per vessel
+    let mut by_vessel: BTreeMap<String, Vec<sqlx::postgres::PgRow>> = BTreeMap::new();
+    for r in rows {
+        by_vessel.entry(r.get::<String, _>(0)).or_default().push(r);
+    }
+    // New hull ids in one round trip (fresh hulls hold nothing yet, so no "already there" checks are needed)
+    let ids: Vec<String> = sqlx::query_scalar("SELECT gen_random_uuid()::text FROM generate_series(1, $1)")
+        .bind(by_vessel.len() as i32).fetch_all(&mut *tx).await?;
+    let (mut one, mut base, mut choose) = (0u32, 0u32, 0u32);
+    let mut per_design: BTreeMap<String, u32> = BTreeMap::new();
+    let mut ents: Vec<(String, String)> = Vec::new();                                  // (id, label)
+    let mut cls: Vec<(String, &str, Value, String, String, String)> = Vec::new();      // (hull, attr, value, valid, locator, note)
+    let mut rls: Vec<(String, String, &str, String, String)> = Vec::new();             // (from, to, rel, locator, note)
+    let month = format!("[{snapshot}-01,)");
+    for ((vessel_id, cands), hull) in by_vessel.iter().zip(ids) {
+        let v = &cands[0];
+        let on: String = v.get(1);
+        let name: Option<String> = v.get(2);
+        let year: Option<i32> = v.get(3);
+        let labels: Vec<String> = cands.iter().map(|c| c.get::<String, _>(11)).collect();
+        // Which designs to link, and the note to the curator
+        let (picked, note): (Vec<&sqlx::postgres::PgRow>, String) = if cands.len() == 1 {
+            one += 1;
+            (vec![&cands[0]], format!("USCG fleet register: fits {} (builder + size), snapshot {snapshot}", labels[0]))
+        } else if let Some(b) = cands.iter().find(|c| {
+            let l: String = c.get(11);
+            labels.iter().all(|o| o.starts_with(l.as_str()))
+        }) {
+            base += 1;
+            let l: String = b.get(11);
+            (vec![b], format!("USCG fleet register: a {l}; version not set (fits {}), snapshot {snapshot}", labels.join(" / ")))
+        } else {
+            choose += 1;
+            (cands.iter().collect(), format!("USCG fleet register: fits {}: keep ONE design, reject the others", labels.join(" or ")))
+        };
+        for p in &picked {
+            *per_design.entry(p.get::<String, _>(11)).or_default() += 1;
+        }
+        let design_short = if picked.len() == 1 { picked[0].get::<String, _>(11) } else { "design to choose".into() };
+        ents.push((hull.clone(), format!("{} ({} {}) [USCG {on}]",
+            name.clone().unwrap_or_else(|| "(no name)".into()), design_short, year.map(|y| y.to_string()).unwrap_or("?".into()))));
+        let locator = format!("USCG VesselID {vessel_id}");
+        let port = match (v.get::<Option<String>, _>(7), v.get::<Option<String>, _>(8)) {
+            (Some(p), Some(s)) => Some(format!("{p}, {s}")),
+            (p, s) => p.or(s),
+        };
+        let owner = v.get::<Option<String>, _>(9).as_deref().and_then(owner_type);
+        let facts: [(&str, Option<Value>, bool); 8] = [
+            ("official_number", Some(json!(on)), false),
+            ("name", name.map(|n| json!(n)), true),
+            ("year_built", year.map(|y| json!(y)), false),
+            ("hin", v.get::<Option<String>, _>(4).map(|x| json!(x)), false),
+            ("hull_no", v.get::<Option<String>, _>(5).map(|x| json!(x)), false),
+            ("call_sign", v.get::<Option<String>, _>(6).map(|x| json!(x)), false),
+            ("home_port", port.map(|x| json!(x)), true),
+            ("owner_type", owner.map(|x| json!(x)), true),
+        ];
+        for (attr, value, dated) in facts {
+            let Some(val) = value else { continue };
+            cls.push((hull.clone(), attr, val, if dated { month.clone() } else { "(,)".into() }, locator.clone(), note.clone()));
+        }
+        for p in &picked {
+            rls.push((hull.clone(), p.get::<String, _>(10), "instance_of_design", locator.clone(), note.clone()));
+            if picked.len() == 1 {
+                if let Some(b) = p.get::<Option<String>, _>(12) {
+                    rls.push((hull.clone(), b, "hull_built_by", locator.clone(), note.clone()));
+                }
+            }
+        }
+    }
+    for chunk in ents.chunks(500) {
+        let mut q = QueryBuilder::new("INSERT INTO core.entity (entity_id, entity_type, label, created_by) ");
+        q.push_values(chunk, |mut b, (id, label)| {
+            b.push_bind(id).push_unseparated("::uuid").push_bind("hull").push_bind(label).push_bind(FLEET_BY);
+        });
+        q.build().execute(&mut *tx).await?;
+    }
+    for chunk in cls.chunks(500) {
+        let mut q = QueryBuilder::new(
+            "INSERT INTO core.claim (entity_id, attribute, value, valid_period, source_id, locator, evidence_type, basis,
+                                     asserted_by, asserted_kind, confidence, note) ");
+        q.push_values(chunk, |mut b, (hull, attr, val, valid, loc, note)| {
+            b.push_bind(hull).push_unseparated("::uuid").push_bind(*attr).push_bind(val)
+                .push_bind(valid).push_unseparated("::daterange").push_bind(source_id).push_bind(loc)
+                .push_bind("registry").push_bind("registry").push_bind(FLEET_BY).push_bind("agent")
+                .push_bind("single_source").push_bind(note);
+        });
+        q.build().execute(&mut *tx).await?;
+    }
+    for chunk in rls.chunks(500) {
+        let mut q = QueryBuilder::new(
+            "INSERT INTO core.relationship (from_entity, to_entity, rel_type, source_id, locator, asserted_by, asserted_kind, confidence, note) ");
+        q.push_values(chunk, |mut b, (from, to, rel, loc, note)| {
+            b.push_bind(from).push_unseparated("::uuid").push_bind(to).push_unseparated("::uuid").push_bind(*rel)
+                .push_bind(source_id).push_bind(loc).push_bind(FLEET_BY).push_bind("agent").push_bind("single_source").push_bind(note);
+        });
+        q.build().execute(&mut *tx).await?;
+    }
+    let (hulls, mut claims, rels) = (ents.len() as u64, cls.len() as u64, rls.len() as u64);
+
+    // Survival: every hull with an official number is documented this month, or not (one statement, skips repeats)
+    let st = sqlx::query(
+        "WITH h AS (
+           SELECT DISTINCT ON (c.entity_id) c.entity_id,
+                  CASE WHEN EXISTS (SELECT 1 FROM bronze.uscg_vessel v WHERE v.snapshot = $1 AND v.official_number = c.value_text)
+                       THEN 'documented' ELSE 'not_in_uscg_file' END AS st
+             FROM core.claim c JOIN core.entity e ON e.entity_id = c.entity_id AND e.merged_into IS NULL
+            WHERE c.attribute = 'official_number' AND c.status <> 'rejected' AND c.recorded_to IS NULL)
+         INSERT INTO core.claim (entity_id, attribute, value, valid_period, source_id, locator, evidence_type, basis,
+                                 asserted_by, asserted_kind, confidence, note)
+         SELECT h.entity_id, 'uscg_status', to_jsonb(h.st), daterange(($1 || '-01')::date, NULL), $2, 'USCG monthly file',
+                'registry', 'registry', $3, 'agent', 'single_source', 'seen in USCG snapshot ' || $1 || ': ' || h.st
+           FROM h
+          WHERE NOT EXISTS (SELECT 1 FROM core.claim x WHERE x.entity_id = h.entity_id AND x.attribute = 'uscg_status'
+                               AND x.source_id = $2 AND x.recorded_to IS NULL)
+         RETURNING value_text")
+        .bind(&snapshot).bind(source_id).bind(FLEET_BY).fetch_all(&mut *tx).await?;
+    let documented = st.iter().filter(|r| r.get::<String, _>(0) == "documented").count();
+    let gone = st.len() - documented;
+    claims += st.len() as u64;
+
+    for (d, n) in &per_design {
+        println!("{n:>4}  {d}");
+    }
+    println!("snapshot {snapshot}: +{hulls} hulls ({one} one design, {base} base design / version not set, {choose} design to choose), \
+              +{claims} claims, +{rels} links; status: {documented} documented, {gone} no longer in the USCG file");
+    finish(tx, commit).await
+}
+
+
 fn c_blank(s: &str) -> bool {
     s.trim().is_empty()
 }
@@ -399,6 +594,12 @@ fn c_blank(s: &str) -> bool {
 #[allow(clippy::too_many_arguments)]
 async fn propose(tx: &mut PgConnection, entity: &str, attr: &str, value: Value, source_id: i64,
                  as_of: Option<&str>, locator: &str, note: &str) -> Result<u32> {
+    propose_by(tx, BY, entity, attr, value, source_id, as_of, locator, note).await
+}
+
+#[allow(clippy::too_many_arguments)]
+async fn propose_by(tx: &mut PgConnection, by: &str, entity: &str, attr: &str, value: Value, source_id: i64,
+                    as_of: Option<&str>, locator: &str, note: &str) -> Result<u32> {
     let exists = sqlx::query(
         "SELECT 1 FROM core.claim WHERE entity_id = $1::uuid AND attribute = $2 AND value = $3 AND source_id = $4 AND recorded_to IS NULL")
         .bind(entity).bind(attr).bind(&value).bind(source_id).fetch_optional(&mut *tx).await?;
@@ -411,7 +612,7 @@ async fn propose(tx: &mut PgConnection, entity: &str, attr: &str, value: Value, 
          VALUES ($1::uuid, $2, $3,
                  CASE WHEN $4::text IS NULL THEN daterange(NULL, NULL) ELSE daterange(($4 || '-01')::date, NULL) END,
                  $5, $6, 'registry', 'registry', $7, 'agent', 'single_source', $8)")
-        .bind(entity).bind(attr).bind(&value).bind(as_of).bind(source_id).bind(locator).bind(BY).bind(note)
+        .bind(entity).bind(attr).bind(&value).bind(as_of).bind(source_id).bind(locator).bind(by).bind(note)
         .execute(&mut *tx).await.with_context(|| format!("claim {attr} = {value}"))?;
     Ok(1)
 }
