@@ -7,6 +7,8 @@
 //! Run (from ~/nala-project):  db/with_dev_db.sh cargo run -q --manifest-path code/Cargo.toml -p console
 //! Try it without writing:      ... -p console -- --dry-run   (each click is rolled back)
 
+mod checks;
+
 use anyhow::Result;
 use axum::Router;
 use axum::extract::{Path, State};
@@ -50,6 +52,8 @@ async fn main() -> Result<()> {
         .route("/claim/{id}/{decision}", post(decide_claim))
         .route("/rel/{id}/{decision}", post(decide_rel))
         .route("/group/{id}/accept-all", post(accept_all))
+        .route("/check-load", get(check_load))
+        .route("/accept-load/{by}", post(accept_load))
         .with_state(app);
     let listener = tokio::net::TcpListener::bind(&cli.addr).await?;
     println!(
@@ -113,13 +117,14 @@ async fn home(State(app): State<App>) -> Result<Html<String>, AppError> {
         ""
     };
     Ok(Html(format!(
-        r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+        r##"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nala curator</title>
 <script src="https://unpkg.com/htmx.org@1.9.12"></script>
 <style>{CSS}</style></head><body>
-{banner}<header><h1>Nala curator</h1><span>{total} items waiting · <a href="/">refresh</a></span></header>
+{banner}<header><h1>Nala curator</h1><span>{total} items waiting · <a href="/">refresh</a>
+  <button class="ok" hx-get="/check-load" hx-target="#detail">Check &amp; accept clean boats (initial load)</button></span></header>
 <main><nav>{left}</nav><section id="detail"><p class="hint">Pick a boat on the left.</p></section></main>
-</body></html>"#
+</body></html>"##
     )))
 }
 
@@ -238,6 +243,107 @@ async fn accept_all(State(app): State<App>, Path(id): Path<String>) -> Result<Ht
     }
     html += "</table>";
     Ok(Html(html))
+}
+
+/// The initial bulk load: everything the Hinckley extractor proposed (decision 50)
+const LOAD_BY: &str = "extractor:hinckley-v1";
+
+/// Step 1: consistency report. Nothing changes until BJ presses the button.
+async fn check_load(State(app): State<App>) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    let boats = checks::check_all(&mut conn).await?;
+    let (flagged, clean): (Vec<_>, Vec<_>) = boats.iter().partition(|b| !b.flags.is_empty());
+    let mut html = format!(
+        r##"<h2>Consistency check: {} clean, {} flagged</h2>
+        <p>Each boat is compared with its sister ships (same design). <b>Flagged boats are NOT bulk-accepted</b>: decide them by hand.</p>
+        <p><button class="ok" hx-post="/accept-load/{LOAD_BY}" hx-target="#detail"
+            hx-confirm="Accept the {} clean boats from the initial load? Flagged boats and other sources are not touched.">Accept the {} clean boats</button></p>
+        <h3>Flagged ({})</h3><table><tr><th>Boat</th><th>Why</th></tr>"##,
+        clean.len(), flagged.len(), clean.len(), clean.len(), flagged.len());
+    for b in &flagged {
+        html += &format!(
+            r##"<tr><td><a href="#" hx-get="/group/{}" hx-target="#detail">{}</a><small>{}</small></td><td>{}</td></tr>"##,
+            b.hull_id, esc(&b.label), esc(b.design.as_deref().unwrap_or("no design")),
+            b.flags.iter().map(|f| esc(f)).collect::<Vec<_>>().join("<br>"));
+    }
+    html += &format!("</table><h3>Clean ({})</h3><ul>", clean.len());
+    for b in &clean {
+        html += &format!("<li>{} <small>{}</small></li>", esc(&b.label), esc(b.design.as_deref().unwrap_or("")));
+    }
+    html += "</ul>";
+    Ok(Html(html))
+}
+
+/// Step 2: accept every waiting item of the CLEAN boats (hull + its listings), then their designs and people.
+/// Re-runs the checks inside the same transaction, so nothing that became inconsistent slips through.
+async fn accept_load(State(app): State<App>, Path(by): Path<String>) -> Result<Html<String>, AppError> {
+    if by != LOAD_BY {
+        return Err(AppError(anyhow::anyhow!("only the initial load ({LOAD_BY}) can be accepted in bulk")));
+    }
+    let reason = "accepted in bulk: initial load, consistency check passed";
+    let mut tx = app.pool.begin().await?;
+    let boats = checks::check_all(&mut tx).await?;
+    let clean: Vec<String> = boats.iter().filter(|b| b.flags.is_empty()).map(|b| b.hull_id.clone()).collect();
+    let flagged = boats.len() - clean.len();
+
+    // members of clean boats: the hull + every listing that is listing_of it
+    let members: Vec<String> = sqlx::query_scalar(
+        "SELECT h::text FROM unnest($1::text[]::uuid[]) h
+         UNION SELECT r.from_entity::text FROM core.relationship r
+          WHERE r.rel_type = 'listing_of' AND r.recorded_to IS NULL AND r.status <> 'rejected'
+            AND r.to_entity = ANY ($1::text[]::uuid[])")
+        .bind(&clean).fetch_all(&mut *tx).await?;
+    let mut claims = accept_claims(&mut tx, "c.entity_id = ANY ($2::text[]::uuid[])", &by, &members, reason).await?;
+    let mut rels = accept_rels(&mut tx, "r.from_entity = ANY ($2::text[]::uuid[])", &by, &members, reason).await?;
+
+    // designs whose every hull is clean: their claims and their `designed` links
+    let designs: Vec<String> = sqlx::query_scalar(
+        "SELECT d.entity_id::text FROM core.entity d
+          WHERE d.entity_type = 'design' AND d.merged_into IS NULL
+            AND EXISTS (SELECT 1 FROM core.relationship r WHERE r.to_entity = d.entity_id AND r.rel_type = 'instance_of_design'
+                         AND r.recorded_to IS NULL AND r.status <> 'rejected')
+            AND NOT EXISTS (SELECT 1 FROM core.relationship r WHERE r.to_entity = d.entity_id AND r.rel_type = 'instance_of_design'
+                         AND r.recorded_to IS NULL AND r.status <> 'rejected' AND NOT (r.from_entity = ANY ($1::text[]::uuid[])))")
+        .bind(&clean).fetch_all(&mut *tx).await?;
+    claims += accept_claims(&mut tx, "c.entity_id = ANY ($2::text[]::uuid[])", &by, &designs, reason).await?;
+    rels += accept_rels(&mut tx, "r.rel_type = 'designed' AND r.to_entity = ANY ($2::text[]::uuid[])", &by, &designs, reason).await?;
+
+    // people/firms now linked by an accepted relationship: their name and role claims
+    let parties: Vec<String> = sqlx::query_scalar(
+        "SELECT DISTINCT p.entity_id::text FROM core.entity p JOIN core.relationship r
+             ON (r.to_entity = p.entity_id OR r.from_entity = p.entity_id) AND r.status = 'accepted' AND r.recorded_to IS NULL
+          WHERE p.entity_type = 'party'")
+        .fetch_all(&mut *tx).await?;
+    claims += accept_claims(&mut tx, "c.entity_id = ANY ($2::text[]::uuid[])", &by, &parties, reason).await?;
+
+    finish(tx, app.dry_run).await?;
+    Ok(Html(format!(
+        r#"<h2>Accepted {claims} claims and {rels} relationships for {} clean boats{}</h2>
+           <p>{flagged} flagged boats were left for you to decide. <a href="/">Refresh</a> to see the counts.</p>"#,
+        clean.len(),
+        if app.dry_run { " (dry run: rolled back)" } else { "" }
+    )))
+}
+
+/// Accept waiting claims from loader $1 matching `filter` (which uses $2); returns how many
+async fn accept_claims(tx: &mut sqlx::PgConnection, filter: &str, by: &str, ids: &[String], reason: &str) -> Result<u64> {
+    // AssertSqlSafe: `filter` is always one of the constant strings above, never user input
+    let sql = format!("SELECT c.claim_id FROM core.claim c WHERE c.asserted_by = $1 AND c.status IN ('proposed','disputed')
+                        AND c.recorded_to IS NULL AND {filter} ORDER BY c.claim_id");
+    let claim_ids: Vec<i64> = sqlx::query_scalar(sqlx::AssertSqlSafe(sql)).bind(by).bind(ids).fetch_all(&mut *tx).await?;
+    for id in &claim_ids {
+        sqlx::query("SELECT core.decide_claim($1, 'accepted', $2, $3)")
+            .bind(id).bind(CURATOR).bind(reason).execute(&mut *tx).await?;
+    }
+    Ok(claim_ids.len() as u64)
+}
+
+async fn accept_rels(tx: &mut sqlx::PgConnection, filter: &str, by: &str, ids: &[String], reason: &str) -> Result<u64> {
+    let sql = format!("UPDATE core.relationship r SET status = 'accepted', decided_by = $3, decided_at = clock_timestamp(), decision_reason = $4
+                        WHERE r.asserted_by = $1 AND r.status IN ('proposed','disputed') AND r.recorded_to IS NULL AND {filter}");
+    let n = sqlx::query(sqlx::AssertSqlSafe(sql)).bind(by).bind(ids).bind(CURATOR).bind(reason)
+        .execute(&mut *tx).await?.rows_affected();
+    Ok(n)
 }
 
 fn check_decision(d: &str) -> Result<String, AppError> {

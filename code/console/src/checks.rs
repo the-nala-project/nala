@@ -1,0 +1,195 @@
+//! Consistency checks before a bulk accept (decision 50, BJ Nov 26, 2026):
+//! compare each boat with the other boats of the SAME design; a boat with any flag is NOT bulk-accepted
+//! (the curator decides it by hand); a boat with no flags is accepted with its listing.
+//!
+//! Flags:
+//!   - no LOA on file
+//!   - a dimension or weight far from the median of its sister ships (same design)
+//!   - hull material differs from the sisters' (fiberglass = composite = FRP = GRP count as one)
+//!   - builder differs from the sisters'
+//!   - possible duplicate: same design, same year, and the same boat name (or a name missing) as another candidate hull.
+//!     Different names = different boats (renamed boats are found later by HIN / hull number).
+
+use anyhow::Result;
+use sqlx::PgConnection;
+use sqlx::Row;
+use std::collections::{BTreeMap, BTreeSet};
+
+/// How far from the sisters' median a value may be (fraction). Draft and weights vary more (keel options, ballast changes).
+const TOLERANCE: [(&str, f64); 5] = [
+    ("loa_ft", 0.03),
+    ("beam_ft", 0.03),
+    ("draft_max_ft", 0.10),
+    ("ballast_lb", 0.15),
+    ("displacement_lb", 0.15),
+];
+
+pub struct Boat {
+    pub hull_id: String,
+    pub label: String,
+    pub design: Option<String>,
+    pub year: Option<f64>,
+    pub name: Option<String>,
+    pub nums: BTreeMap<String, f64>,
+    pub material: Option<String>,
+    pub builders: BTreeSet<String>,
+    pub flags: Vec<String>,
+}
+
+/// Every candidate hull with its current (proposed or accepted) facts, checked against its sisters
+pub async fn check_all(conn: &mut PgConnection) -> Result<Vec<Boat>> {
+    let rows = sqlx::query(
+        "SELECT h.entity_id::text, h.label, d.label
+           FROM core.entity h
+           LEFT JOIN core.relationship r ON r.from_entity = h.entity_id AND r.rel_type = 'instance_of_design'
+                                        AND r.recorded_to IS NULL AND r.status <> 'rejected'
+           LEFT JOIN core.entity d ON d.entity_id = r.to_entity
+          WHERE h.entity_type = 'hull' AND h.merged_into IS NULL
+          ORDER BY h.label",
+    )
+    .fetch_all(&mut *conn)
+    .await?;
+    let mut boats: BTreeMap<String, Boat> = BTreeMap::new();
+    for r in rows {
+        let id: String = r.get(0);
+        boats.insert(id.clone(), Boat {
+            hull_id: id,
+            label: r.get(1),
+            design: r.get(2),
+            year: None,
+            name: None,
+            nums: BTreeMap::new(),
+            material: None,
+            builders: BTreeSet::new(),
+            flags: vec![],
+        });
+    }
+
+    let facts = sqlx::query(
+        "SELECT c.entity_id::text, c.attribute, c.value_num::float8, c.value_text
+           FROM core.claim c JOIN core.entity e ON e.entity_id = c.entity_id AND e.entity_type = 'hull'
+          WHERE c.recorded_to IS NULL AND c.status IN ('proposed','accepted','disputed')",
+    )
+    .fetch_all(&mut *conn)
+    .await?;
+    for f in facts {
+        let id: String = f.get(0);
+        let attr: String = f.get(1);
+        let value_num: Option<f64> = f.get(2);
+        let value_text: Option<String> = f.get(3);
+        let Some(b) = boats.get_mut(&id) else { continue };
+        match attr.as_str() {
+            "year_built" => b.year = value_num,
+            "name" => b.name = value_text.map(|n| n.trim().to_lowercase()),
+            "hull_material" => b.material = value_text.map(|m| material_family(&m)),
+            a if TOLERANCE.iter().any(|(t, _)| *t == a) => {
+                if let Some(v) = value_num {
+                    b.nums.insert(a.to_string(), v);
+                }
+            }
+            _ => {}
+        }
+    }
+
+    let builders = sqlx::query(
+        "SELECT r.from_entity::text, t.label FROM core.relationship r JOIN core.entity t ON t.entity_id = r.to_entity
+          WHERE r.rel_type = 'hull_built_by' AND r.recorded_to IS NULL AND r.status <> 'rejected'",
+    )
+    .fetch_all(&mut *conn)
+    .await?;
+    for r in builders {
+        let id: String = r.get(0);
+        if let Some(b) = boats.get_mut(&id) {
+            b.builders.insert(r.get(1));
+        }
+    }
+
+    // Sisters: boats of the same design
+    let mut by_design: BTreeMap<String, Vec<String>> = BTreeMap::new();
+    for b in boats.values() {
+        if let Some(d) = &b.design {
+            by_design.entry(d.clone()).or_default().push(b.hull_id.clone());
+        }
+    }
+
+    let ids: Vec<String> = boats.keys().cloned().collect();
+    for id in &ids {
+        let me = &boats[id];
+        let mut flags = Vec::new();
+        if !me.nums.contains_key("loa_ft") {
+            flags.push("no LOA on file".to_string());
+        }
+        let sisters: Vec<&Boat> = me
+            .design
+            .as_ref()
+            .and_then(|d| by_design.get(d))
+            .map(|v| v.iter().filter(|s| *s != id).map(|s| &boats[s]).collect())
+            .unwrap_or_default();
+        for (attr, tol) in TOLERANCE {
+            let Some(v) = me.nums.get(attr) else { continue };
+            let vals: Vec<f64> = sisters.iter().filter_map(|s| s.nums.get(attr).copied()).collect();
+            if let Some(m) = median(vals) {
+                if m > 0.0 && ((v - m).abs() / m) > tol {
+                    flags.push(format!("{attr} {v} vs sisters' {m} (more than {:.0}% apart)", tol * 100.0));
+                }
+            }
+        }
+        if let Some(mat) = &me.material {
+            let others: BTreeSet<&String> = sisters.iter().filter_map(|s| s.material.as_ref()).collect();
+            if !others.is_empty() && !others.contains(mat) {
+                flags.push(format!("hull material '{mat}' differs from sisters' {:?}", others));
+            }
+        }
+        if !me.builders.is_empty() {
+            let others: BTreeSet<&String> = sisters.iter().flat_map(|s| s.builders.iter()).collect();
+            if !others.is_empty() && me.builders.iter().all(|b| !others.contains(b)) {
+                flags.push(format!("builder {:?} differs from sisters' {:?}", me.builders, others));
+            }
+        }
+        if let Some(y) = me.year {
+            for s in &sisters {
+                let same_name = match (&me.name, &s.name) {
+                    (Some(a), Some(b)) => a == b,
+                    _ => true, // a name is missing: can't tell them apart
+                };
+                if s.year == Some(y) && same_name {
+                    flags.push(format!("possible duplicate: same design, year ({y}) and name as {}", s.label));
+                }
+            }
+        }
+        boats.get_mut(id).unwrap().flags = flags;
+    }
+    Ok(boats.into_values().collect())
+}
+
+/// fiberglass, composite, FRP and GRP are one family; anything else stays as written
+fn material_family(m: &str) -> String {
+    let l = m.to_lowercase();
+    if ["fiberglass", "fibreglass", "composite", "frp", "grp", "glass"].iter().any(|k| l.contains(k)) {
+        "fiberglass/composite".to_string()
+    } else {
+        l
+    }
+}
+
+fn median(mut v: Vec<f64>) -> Option<f64> {
+    if v.is_empty() {
+        return None;
+    }
+    v.sort_by(|a, b| a.partial_cmp(b).unwrap());
+    let n = v.len();
+    Some(if n % 2 == 1 { v[n / 2] } else { (v[n / 2 - 1] + v[n / 2]) / 2.0 })
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn median_and_materials() {
+        assert_eq!(median(vec![40.0, 40.75, 40.0]), Some(40.0));
+        assert_eq!(median(vec![]), None);
+        assert_eq!(material_family("Composite"), material_family("Fiberglass"));
+        assert_ne!(material_family("Aluminum"), material_family("Fiberglass"));
+    }
+}
