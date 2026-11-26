@@ -301,7 +301,9 @@ pub async fn fleet(commit: bool) -> Result<()> {
            JOIN ref.builder_mic bm ON bm.mic = v.mic AND bm.status = 'confirmed'
            JOIN profile p ON bm.builder = ANY (p.builders) AND p.plen IS NOT NULL
           WHERE v.registry = $2 AND v.snapshot = $3 AND v.propulsion IN ('AUXILIARY', 'SAIL')
-            AND NOT EXISTS (SELECT 1 FROM ref.power_exclusion pe WHERE upper(coalesce(v.vessel_name, '')) ~* ('\\m' || pe.name::text || '\\M'))
+            AND NOT EXISTS (SELECT 1 FROM ref.power_exclusion pe WHERE upper(coalesce(v.vessel_name, '')) ~* ('\\m' || pe.name::text || '\\M')
+                      AND NOT EXISTS (SELECT 1 FROM unnest(string_to_array(coalesce(pe.except_when, ''), ',')) w
+                                       WHERE trim(w) <> '' AND upper(coalesce(v.vessel_name, '')) LIKE '%' || upper(trim(w)) || '%'))
             AND abs(v.length_ft - p.plen) <= 1.0 AND coalesce(v.build_year, 0) BETWEEN p.ymin AND p.ymax AND (p.pbeam IS NULL OR v.breadth_ft IS NULL OR abs(v.breadth_ft - p.pbeam) <= 0.6)
             AND NOT EXISTS (SELECT 1 FROM core.claim x JOIN core.entity e ON e.entity_id = x.entity_id AND e.merged_into IS NULL
                              WHERE x.status <> 'rejected' AND (

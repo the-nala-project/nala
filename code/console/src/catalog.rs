@@ -132,7 +132,7 @@ pub async fn power_list(conn: &mut PgConnection, esc: fn(&str) -> String) -> Res
     if !have {
         return Ok(String::new());
     }
-    let rows = sqlx::query("SELECT name::text, kind, coalesce(note, ''), to_char(added_on, 'Mon DD, YYYY') FROM ref.power_exclusion ORDER BY kind, name")
+    let rows = sqlx::query("SELECT name::text, kind, coalesce(note, '') || coalesce(' · except when: ' || except_when, ''), to_char(added_on, 'Mon DD, YYYY') FROM ref.power_exclusion ORDER BY kind, name")
         .fetch_all(&mut *conn).await?;
     let mut h = String::from(r#"<div id="power-list"><h2 style="margin-top:32px">Power list: skipped everywhere</h2>
 <p class="hint">Any builder, model or listing matching a name here (whole words) is skipped by every loader: brokers, Coast Guard, Canada and this catalog.</p>

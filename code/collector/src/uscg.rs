@@ -455,7 +455,9 @@ const FLEET_SELECT: &str = "SELECT v.vessel_id, v.official_number, v.vessel_name
    AND NOT EXISTS (SELECT 1 FROM ref.banned_brand bb
                     WHERE upper(coalesce(v.builder,'') || ' ' || coalesce(v.shipyard,'')) LIKE '%' || upper(bb.brand::text) || '%')
    AND NOT EXISTS (SELECT 1 FROM ref.power_exclusion pe
-                    WHERE upper(coalesce(v.builder,'') || ' ' || coalesce(v.shipyard,'')) ~* ('\\m' || pe.name::text || '\\M'))
+                    WHERE upper(coalesce(v.builder,'') || ' ' || coalesce(v.shipyard,'')) ~* ('\\m' || pe.name::text || '\\M')
+                      AND NOT EXISTS (SELECT 1 FROM unnest(string_to_array(coalesce(pe.except_when, ''), ',')) w
+                                       WHERE trim(w) <> '' AND upper(coalesce(v.builder || ' ' || coalesce(v.shipyard, ''), '')) LIKE '%' || upper(trim(w)) || '%'))
    AND v.official_number NOT IN (SELECT c.value_text FROM core.claim c JOIN core.entity e ON e.entity_id = c.entity_id AND e.merged_into IS NULL
                                   WHERE c.attribute = 'official_number' AND c.status <> 'rejected' AND c.value_text IS NOT NULL)
  ORDER BY v.vessel_id, p.label";

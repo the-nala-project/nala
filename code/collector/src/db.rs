@@ -52,8 +52,12 @@ pub async fn load(dir: &str, commit: bool) -> Result<()> {
     let mut st = Stats { by: site.by, publisher: site.publisher, ..Default::default() };
     let broker_id = brokerage(&mut tx, &site, &mut st).await?;
     // BJ's power-boat list (ref.power_exclusion, editable in the console): skipped in all cases
-    let power: Vec<String> = sqlx::query_scalar("SELECT upper(name::text) FROM ref.power_exclusion")
-        .fetch_all(&mut *tx).await.unwrap_or_default();
+    let power: Vec<(String, Vec<String>)> = sqlx::query_as::<_, (String, Option<String>)>(
+            "SELECT upper(name::text), upper(except_when) FROM ref.power_exclusion")
+        .fetch_all(&mut *tx).await.unwrap_or_default()
+        .into_iter()
+        .map(|(n, e)| (n, e.unwrap_or_default().split(',').map(|w| w.trim().to_string()).filter(|w| !w.is_empty()).collect()))
+        .collect();
 
     for s in saved_pages(dir)? {
         let l = &s.listing;
@@ -64,7 +68,10 @@ pub async fn load(dir: &str, commit: bool) -> Result<()> {
         }
         let words = format!("{} {} {} {}", txt(&l.make), txt(&l.model), txt(&l.builder), slug.replace('-', " ")).to_uppercase();
         let padded = format!(" {} ", words.split(|c: char| !c.is_ascii_alphanumeric()).filter(|w| !w.is_empty()).collect::<Vec<_>>().join(" "));
-        if let Some(p) = power.iter().find(|p| padded.contains(&format!(" {p} "))) {
+        // excluded unless an exception word is there (e.g. Nordhavn ... motorsailer)
+        if let Some((p, _)) = power.iter().find(|(p, except)| {
+            padded.contains(&format!(" {p} ")) && !except.iter().any(|w| words.contains(w.as_str()))
+        }) {
             st.skipped.push(format!("{slug}: power boat ({p} is on the power list)"));
             continue;
         }

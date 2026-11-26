@@ -27,3 +27,13 @@ BEGIN
   RETURNING cluster_id INTO new_id;
   RETURN new_id;
 END $$;
+
+-- Power-list exceptions (BJ Nov 26, 2026: "one exception to Nordhavn (there always is): they built a ~50 ft motorsailer").
+-- except_when: comma-separated words; when a listing's make/model/name contains one, the exclusion does NOT apply.
+-- Motorsailers are allowed by ADMISSION_STANDARD §7.3. The USCG file has no model names, so this works on broker
+-- listings; a registered motorsailer is added by hand.
+ALTER TABLE ref.power_exclusion ADD COLUMN except_when text;
+INSERT INTO ref.power_exclusion (name, kind, note, except_when, added_on) VALUES
+  ('Nordhavn', 'brand', 'trawlers (power; many built by Ta Shing). Exception: the Nordhavn motorsailer (~50-56 ft; Claude recalls the 56 MS, BJ to confirm)',
+   'motorsailer,motor sailer,motor-sailer', '2026-11-26')
+ON CONFLICT (name) DO NOTHING;

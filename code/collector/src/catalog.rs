@@ -35,7 +35,9 @@ boats AS MATERIALIZED (
      -- power brands are out (BJ): Hunt, Grand Banks, Fleming, Palm Beach, Talaria …
      AND NOT EXISTS (SELECT 1 FROM ref.power_exclusion pe
                       WHERE upper(coalesce(u.builder, '') || ' ' || coalesce(u.shipyard, '') || ' ' || coalesce(u.vessel_name, ''))
-                            ~* ('\\m' || pe.name::text || '\\M'))),
+                            ~* ('\\m' || pe.name::text || '\\M')
+                      AND NOT EXISTS (SELECT 1 FROM unnest(string_to_array(coalesce(pe.except_when, ''), ',')) w
+                                       WHERE trim(w) <> '' AND upper(coalesce(u.builder || ' ' || coalesce(u.shipyard, '') || ' ' || coalesce(u.vessel_name, ''), '')) LIKE '%' || upper(trim(w)) || '%'))),
 -- each boat falls in the era of its group (groups split by year, migration 25); unsplit groups are era 0
 era AS MATERIALIZED (
   SELECT b.*, round(b.length_ft)::int AS ft,
