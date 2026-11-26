@@ -71,3 +71,4 @@ Tags: **[D]** demo, **[P]** product, **[B]** both. Status: todo / doing / done /
 ## Parked (post-v1)
 | Status | Tag | Task |
 |---|---|---|
+| parked | [P] | **Extend the pedigree paradigm (BJ, Nov 26):** the same model (provenance, designer/builder lineage, sourced bitemporal claims, curator, care history) could cover other pedigreed objects: **classic cars, classic aircraft**, and other fine art objects. Post-v1 only; v1 scope stays sailing yachts. Prove it on boats first. |
