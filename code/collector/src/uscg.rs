@@ -2,7 +2,7 @@
 //!
 //! `uscg load`  reads the monthly "Merchant Vessels of the United States" TAB file that BJ downloaded BY HAND
 //!              (the USCG site blocks scripts; we never fetch it). Keeps sail vessels and boats by builders Nala tracks.
-//!              Keeps vessel particulars, hailing port and ORGANIZATION owners (LLC). Person names and addresses are
+//!              Keeps vessel particulars, hailing port and ORGANIZATION owners (LLC, trust, corporation). Person names and addresses are
 //!              never read into memory past the split, never stored.
 //! `uscg match` finds each Nala hull in the newest snapshot by name + build year (+ builder) and PROPOSES
 //!              official_number / hin / hull_no / call_sign / home_port / owner_type claims. The curator decides.
@@ -198,11 +198,9 @@ pub async fn load(file: &str, snapshot: Option<String>, replace: bool, commit: b
             hailing_port: get("Hailing_Port"),
             hailing_port_state: get("Hailing_Port_State"),
             // Organization owners only. Person name and address columns are never read.
-            // A trust is named after a person ("THE JOHN SMITH REVOCABLE TRUST"): keep the type, never the name
-            owner_org_name: get("Organization Name").filter(|n| {
-                let t = get("Organization Type").unwrap_or_default().to_uppercase();
-                !t.contains("TRUST") && !n.to_uppercase().contains("TRUST")
-            }),
+            // Organization owners are kept, trusts included (BJ Nov 26: a registered owner entity in a public
+            // federal record is a data point). Person name and address columns are never read.
+            owner_org_name: get("Organization Name"),
             owner_org_type: get("Organization Type"),
             endorsements: Some(endorsements.join(", ")).filter(|s| !s.is_empty()),
             propulsion_type: propulsion,
