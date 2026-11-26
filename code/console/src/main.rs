@@ -66,6 +66,7 @@ async fn main() -> Result<()> {
         .route("/check-load", get(check_route))
         .route("/report/{id}", get(report_page))
         .route("/accept-load/{by}", post(accept_load))
+        .route("/auto-review/{mode}", post(auto_review))
         .route("/merge/{dup}/{into}", post(merge))
         .route("/images", get(images_page))
         .route("/img/{id}", get(image_file))
@@ -678,8 +679,16 @@ async fn check_load(State(app): State<App>) -> Result<Html<String>, AppError> {
     let buttons: String = LOADERS.iter().map(|by| format!(
         r##"<button class="ok" hx-post="/accept-load/{by}" hx-target="#detail"
              hx-confirm="Accept the clean boats from {by}? Flagged boats and other sources are not touched.">Accept clean boats from {by}</button> "##)).collect();
+    let auto = r##"<div class="card-box"><h3 style="margin-top:0">Auto-review (initial-load policy v1)</h3>
+        <p class="muted">Accepts facts that meet a clear standard: <b>R1</b> government registry facts, <b>R2</b> a boat's model and builder when
+        there is only one candidate model, <b>R3</b> Coast Guard matches by name + year + builder. Never automatic: two candidate models,
+        "VERIFY" matches, anything that contradicts a value you accepted. Every automatic decision is logged with its rule.</p>
+        <p><button hx-post="/auto-review/preview" hx-target="#auto-out" hx-indicator="#auto-busy" hx-disabled-elt="this">Preview (nothing saved)</button>
+        <button class="ok" hx-post="/auto-review/apply" hx-target="#auto-out" hx-indicator="#auto-busy" hx-disabled-elt="this"
+          hx-confirm="Apply the auto-review rules now? Every decision is logged as rule:initial-load-v1 and can be reversed.">Apply</button>
+        <span id="auto-busy" class="htmx-indicator busy">Working… (about 15 seconds)</span></p><div id="auto-out"></div></div>"##;
     let mut html = format!(
-        r##"<h2>Consistency check: {} clean, {} flagged</h2>
+        r##"{auto}<h2>Consistency check: {} clean, {} flagged</h2>
         <p>Each boat is compared with its sister ships (same design). <b>Flagged boats are NOT bulk-accepted</b>: decide them by hand.</p>
         <p>{buttons}</p>
         <h3>Flagged ({})</h3><table><tr><th>Boat</th><th>Why</th></tr>"##,
@@ -706,6 +715,26 @@ async fn check_load(State(app): State<App>) -> Result<Html<String>, AppError> {
     }
     html += "</ul>";
     Ok(Html(html))
+}
+
+/// Auto-review (migration 29, decision 60): preview = run and roll back; apply = commit (unless the console is a dry run)
+async fn auto_review(State(app): State<App>, Path(mode): Path<String>) -> Result<Html<String>, AppError> {
+    let mut tx = app.pool.begin().await?;
+    let rows = sqlx::query("SELECT rule, accepted FROM core.auto_review('rule:initial-load-v1')").fetch_all(&mut *tx).await?;
+    let left: i64 = sqlx::query_scalar(
+        "SELECT (SELECT count(*) FROM core.claim WHERE status IN ('proposed','disputed') AND recorded_to IS NULL)
+              + (SELECT count(*) FROM core.relationship WHERE status IN ('proposed','disputed') AND recorded_to IS NULL)")
+        .fetch_one(&mut *tx).await?;
+    let saved = mode == "apply" && !app.dry_run;
+    if saved { tx.commit().await? } else { tx.rollback().await? }
+    let mut h = format!(r#"<p class="{}"><b>{}</b></p><table><tr><th>Rule</th><th>Decisions</th></tr>"#,
+        if saved { "ok-msg" } else { "muted" },
+        if saved { "Applied." } else { "Preview only: nothing was saved." });
+    for r in &rows {
+        h += &format!("<tr><td>{}</td><td>{}</td></tr>", esc(&r.get::<String, _>(0)), r.get::<i64, _>(1));
+    }
+    h += &format!("</table><p>Left for you to review: <b>{left}</b> facts and links.</p>");
+    Ok(Html(h))
 }
 
 /// Step 2: accept every waiting item of the CLEAN boats (hull + its listings), then their designs and people.
@@ -997,6 +1026,7 @@ td.act { white-space:nowrap; }
 .muted { color:var(--muted); }
 .dry { background:#b45309; color:#fff; padding:8px 24px; font-weight:600; }
 .hint { color:var(--muted); } .err { color:var(--no); } .ok-msg { color:var(--ok); font-weight:600; }
+.card-box { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin:12px 0; box-shadow:var(--shadow); }
 a.btn { display:inline-block; font-size:14px; padding:7px 14px; border-radius:8px; border:1px solid var(--accent); text-decoration:none; }
 ol.steps li { margin:6px 0; } .htmx-indicator { display:none; } .htmx-request.htmx-indicator { display:block; }
 .busy { font-weight:600; color:var(--accent); }
