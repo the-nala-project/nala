@@ -1,0 +1,428 @@
+//! The Nala Project: curator console (Claude's file). Local only: http://127.0.0.1:3000
+//!
+//! Left: every boat (candidate hull + its listings) and every design/person with items waiting.
+//! Right: that boat's proposed claims and relationships, each with its source, and Accept / Reject buttons.
+//! Accept uses core.decide_claim (which retires any older accepted value); every decision is logged by the database.
+//!
+//! Run (from ~/nala-project):  db/with_dev_db.sh cargo run -q --manifest-path code/Cargo.toml -p console
+//! Try it without writing:      ... -p console -- --dry-run   (each click is rolled back)
+
+use anyhow::Result;
+use axum::Router;
+use axum::extract::{Path, State};
+use axum::http::{HeaderMap, StatusCode};
+use axum::response::{Html, IntoResponse, Response};
+use axum::routing::{get, post};
+use clap::Parser;
+use sqlx::Row;
+use sqlx::postgres::{PgPool, PgPoolOptions};
+
+const CURATOR: &str = "curator:bj";
+
+#[derive(Parser)]
+struct Cli {
+    /// Roll back every decision (look around safely)
+    #[arg(long)]
+    dry_run: bool,
+    #[arg(long, default_value = "127.0.0.1:3000")]
+    addr: String,
+}
+
+#[derive(Clone)]
+struct App {
+    pool: PgPool,
+    dry_run: bool,
+}
+
+#[tokio::main]
+async fn main() -> Result<()> {
+    let cli = Cli::parse();
+    if !cli.addr.starts_with("127.0.0.1:") {
+        anyhow::bail!("the console only listens on 127.0.0.1 (local only)");
+    }
+    let url = std::env::var("DATABASE_URL")
+        .map_err(|_| anyhow::anyhow!("DATABASE_URL not set: run through db/with_dev_db.sh"))?;
+    let pool = PgPoolOptions::new().max_connections(4).connect(&url).await?;
+    let app = App { pool, dry_run: cli.dry_run };
+    let router = Router::new()
+        .route("/", get(home))
+        .route("/group/{id}", get(group))
+        .route("/claim/{id}/{decision}", post(decide_claim))
+        .route("/rel/{id}/{decision}", post(decide_rel))
+        .route("/group/{id}/accept-all", post(accept_all))
+        .with_state(app);
+    let listener = tokio::net::TcpListener::bind(&cli.addr).await?;
+    println!(
+        "Curator console: http://{}{}",
+        cli.addr,
+        if cli.dry_run { "  (DRY RUN: nothing is saved)" } else { "" }
+    );
+    axum::serve(listener, router).await?;
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// Pages
+// ---------------------------------------------------------------------------
+
+async fn home(State(app): State<App>) -> Result<Html<String>, AppError> {
+    // Boats: each candidate hull plus the listings that point at it
+    // AssertSqlSafe: built only from the constant MEMBERS, never from user input
+    let boats = sqlx::query(sqlx::AssertSqlSafe(format!(
+        "{MEMBERS}
+         SELECT h.entity_id::text, h.label,
+                (SELECT count(*) FROM core.claim c JOIN m ON m.member = c.entity_id
+                  WHERE m.grp = h.entity_id AND c.status IN ('proposed','disputed') AND c.recorded_to IS NULL)
+              + (SELECT count(*) FROM core.relationship r JOIN m ON m.member = r.from_entity
+                  WHERE m.grp = h.entity_id AND r.status IN ('proposed','disputed') AND r.recorded_to IS NULL) AS pending
+           FROM core.entity h
+          WHERE h.entity_type = 'hull' AND h.merged_into IS NULL
+          ORDER BY h.label"
+    )))
+    .fetch_all(&app.pool)
+    .await?;
+    // Designs and people with items waiting
+    let others = sqlx::query(
+        "SELECT e.entity_id::text, e.entity_type, e.label,
+                (SELECT count(*) FROM core.claim c WHERE c.entity_id = e.entity_id AND c.status IN ('proposed','disputed') AND c.recorded_to IS NULL)
+              + (SELECT count(*) FROM core.relationship r WHERE r.from_entity = e.entity_id AND r.status IN ('proposed','disputed') AND r.recorded_to IS NULL) AS pending
+           FROM core.entity e
+          WHERE e.entity_type IN ('design','party') AND e.merged_into IS NULL
+          ORDER BY e.entity_type, e.label",
+    )
+    .fetch_all(&app.pool)
+    .await?;
+
+    let mut left = String::from("<h2>Boats</h2><ul>");
+    let mut total = 0i64;
+    for r in &boats {
+        let (id, label, n): (String, String, i64) = (r.get(0), r.get(1), r.get(2));
+        total += n;
+        left += &nav_item(&id, &label, n);
+    }
+    left += "</ul><h2>Designs &amp; people</h2><ul>";
+    for r in &others {
+        let (id, kind, label, n): (String, String, String, i64) = (r.get(0), r.get(1), r.get(2), r.get(3));
+        total += n;
+        left += &nav_item(&id, &format!("{label} ({kind})"), n);
+    }
+    left += "</ul>";
+    let banner = if app.dry_run {
+        r#"<div class="dry">DRY RUN: decisions are rolled back, nothing is saved</div>"#
+    } else {
+        ""
+    };
+    Ok(Html(format!(
+        r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nala curator</title>
+<script src="https://unpkg.com/htmx.org@1.9.12"></script>
+<style>{CSS}</style></head><body>
+{banner}<header><h1>Nala curator</h1><span>{total} items waiting · <a href="/">refresh</a></span></header>
+<main><nav>{left}</nav><section id="detail"><p class="hint">Pick a boat on the left.</p></section></main>
+</body></html>"#
+    )))
+}
+
+fn nav_item(id: &str, label: &str, n: i64) -> String {
+    let cls = if n == 0 { " class=\"done\"" } else { "" };
+    format!(
+        r##"<li{cls}><a href="#" hx-get="/group/{id}" hx-target="#detail">{}</a> <b>{n}</b></li>"##,
+        esc(label)
+    )
+}
+
+const TABLE_HEAD: &str =
+    "<table><tr><th>Entity</th><th>Fact</th><th>Value</th><th>Source</th><th>Status</th><th></th></tr>";
+
+/// One boat (or design/person): every current claim and relationship, waiting ones first
+async fn group(State(app): State<App>, Path(id): Path<String>) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    let title: String = sqlx::query("SELECT label FROM core.entity WHERE entity_id = $1::uuid")
+        .bind(&id)
+        .fetch_one(&mut *conn)
+        .await?
+        .get(0);
+    let rows = items_in(&mut conn, &id).await?;
+    let mut html = format!(
+        r##"<h2>{}</h2><p><button class="ok" hx-post="/group/{id}/accept-all" hx-target="#detail"
+            hx-confirm="Accept every waiting item for this boat?">Accept all waiting</button></p>{TABLE_HEAD}"##,
+        esc(&title)
+    );
+    for r in rows {
+        html += &r.render();
+    }
+    html += "</table>";
+    Ok(Html(html))
+}
+
+// ---------------------------------------------------------------------------
+// Decisions
+// ---------------------------------------------------------------------------
+
+async fn decide_claim(
+    State(app): State<App>,
+    Path((id, decision)): Path<(i64, String)>,
+    headers: HeaderMap,
+) -> Result<Html<String>, AppError> {
+    let decision = check_decision(&decision)?;
+    let reason = reason(&headers, &decision);
+    let mut tx = app.pool.begin().await?;
+    sqlx::query("SELECT core.decide_claim($1, $2, $3, $4)")
+        .bind(id)
+        .bind(&decision)
+        .bind(CURATOR)
+        .bind(reason)
+        .execute(&mut *tx)
+        .await?;
+    let row = one_item(&mut tx, "claim", id).await?;
+    finish(tx, app.dry_run).await?;
+    Ok(Html(row.render()))
+}
+
+async fn decide_rel(
+    State(app): State<App>,
+    Path((id, decision)): Path<(i64, String)>,
+    headers: HeaderMap,
+) -> Result<Html<String>, AppError> {
+    let decision = check_decision(&decision)?;
+    let reason = reason(&headers, &decision);
+    let mut tx = app.pool.begin().await?;
+    sqlx::query(
+        "UPDATE core.relationship SET status = $2, decided_by = $3, decided_at = clock_timestamp(), decision_reason = $4
+          WHERE rel_id = $1 AND recorded_to IS NULL",
+    )
+    .bind(id)
+    .bind(&decision)
+    .bind(CURATOR)
+    .bind(reason)
+    .execute(&mut *tx)
+    .await?;
+    let row = one_item(&mut tx, "relationship", id).await?;
+    finish(tx, app.dry_run).await?;
+    Ok(Html(row.render()))
+}
+
+async fn accept_all(State(app): State<App>, Path(id): Path<String>) -> Result<Html<String>, AppError> {
+    let mut tx = app.pool.begin().await?;
+    let mut n = 0;
+    for it in items_in(&mut tx, &id).await? {
+        if it.status != "proposed" && it.status != "disputed" {
+            continue;
+        }
+        if it.kind == "claim" {
+            sqlx::query("SELECT core.decide_claim($1, 'accepted', $2, 'accepted with the whole boat')")
+                .bind(it.id)
+                .bind(CURATOR)
+                .execute(&mut *tx)
+                .await?;
+        } else {
+            sqlx::query(
+                "UPDATE core.relationship SET status = 'accepted', decided_by = $2, decided_at = clock_timestamp(),
+                        decision_reason = 'accepted with the whole boat' WHERE rel_id = $1 AND recorded_to IS NULL",
+            )
+            .bind(it.id)
+            .bind(CURATOR)
+            .execute(&mut *tx)
+            .await?;
+        }
+        n += 1;
+    }
+    let rows = items_in(&mut tx, &id).await?;
+    finish(tx, app.dry_run).await?;
+    let mut html = format!(
+        "<h2>Accepted {n} items{}</h2>{TABLE_HEAD}",
+        if app.dry_run { " (dry run: rolled back)" } else { "" }
+    );
+    for r in rows {
+        html += &r.render();
+    }
+    html += "</table>";
+    Ok(Html(html))
+}
+
+fn check_decision(d: &str) -> Result<String, AppError> {
+    match d {
+        "accepted" | "rejected" => Ok(d.to_string()),
+        _ => Err(AppError(anyhow::anyhow!("decision must be accepted or rejected"))),
+    }
+}
+
+/// htmx sends what BJ typed in the "why reject?" prompt in the HX-Prompt header
+fn reason(headers: &HeaderMap, decision: &str) -> Option<String> {
+    let typed = headers
+        .get("HX-Prompt")
+        .and_then(|v| v.to_str().ok())
+        .map(str::trim)
+        .filter(|s| !s.is_empty());
+    match (typed, decision) {
+        (Some(t), _) => Some(t.to_string()),
+        (None, "rejected") => Some("rejected in console".to_string()),
+        _ => None,
+    }
+}
+
+async fn finish(tx: sqlx::Transaction<'_, sqlx::Postgres>, dry_run: bool) -> Result<()> {
+    if dry_run {
+        tx.rollback().await?
+    } else {
+        tx.commit().await?
+    }
+    Ok(())
+}
+
+// ---------------------------------------------------------------------------
+// Items (claims + relationships) for a group
+// ---------------------------------------------------------------------------
+
+/// Group members: a hull plus every listing that is `listing_of` it; any other entity is its own group
+const MEMBERS: &str = "WITH m AS (
+    SELECT e.entity_id AS grp, e.entity_id AS member FROM core.entity e
+    UNION
+    SELECT r.to_entity, r.from_entity FROM core.relationship r
+     WHERE r.rel_type = 'listing_of' AND r.recorded_to IS NULL AND r.status <> 'rejected')";
+
+const ITEM_SQL: &str = "
+    SELECT 'claim' AS kind, c.claim_id AS id, e.label, c.attribute AS what, c.value_text AS value, c.status,
+           s.url, to_char(s.fetched_at, 'YYYY-MM-DD') AS fetched, c.basis AS note, e.entity_type
+      FROM core.claim c JOIN core.entity e ON e.entity_id = c.entity_id LEFT JOIN bronze.source s ON s.source_id = c.source_id
+     WHERE c.recorded_to IS NULL AND {CLAIM_FILTER}
+    UNION ALL
+    SELECT 'relationship', r.rel_id, fe.label, r.rel_type, te.label, r.status,
+           s.url, to_char(s.fetched_at, 'YYYY-MM-DD'), r.confidence, fe.entity_type
+      FROM core.relationship r JOIN core.entity fe ON fe.entity_id = r.from_entity
+      JOIN core.entity te ON te.entity_id = r.to_entity LEFT JOIN bronze.source s ON s.source_id = r.source_id
+     WHERE r.recorded_to IS NULL AND {REL_FILTER}";
+
+struct Item {
+    kind: String,
+    id: i64,
+    label: String,
+    what: String,
+    value: String,
+    status: String,
+    url: Option<String>,
+    fetched: Option<String>,
+    note: Option<String>,
+    entity_type: String,
+}
+
+fn to_item(r: &sqlx::postgres::PgRow) -> Item {
+    Item {
+        kind: r.get(0),
+        id: r.get(1),
+        label: r.get(2),
+        what: r.get(3),
+        value: r.get::<Option<String>, _>(4).unwrap_or_default(),
+        status: r.get(5),
+        url: r.get(6),
+        fetched: r.get(7),
+        note: r.get(8),
+        entity_type: r.get(9),
+    }
+}
+
+async fn items_in(conn: &mut sqlx::PgConnection, grp: &str) -> Result<Vec<Item>> {
+    let filter_c = "c.entity_id IN (SELECT member FROM m WHERE grp = $1::uuid)";
+    let filter_r = "r.from_entity IN (SELECT member FROM m WHERE grp = $1::uuid)";
+    let sql = format!(
+        "{MEMBERS} SELECT * FROM ({}) x ORDER BY (status NOT IN ('proposed','disputed')), entity_type, kind, what",
+        ITEM_SQL.replace("{CLAIM_FILTER}", filter_c).replace("{REL_FILTER}", filter_r)
+    );
+    let rows = sqlx::query(sqlx::AssertSqlSafe(sql)).bind(grp).fetch_all(&mut *conn).await?;
+    Ok(rows.iter().map(to_item).collect())
+}
+
+async fn one_item(conn: &mut sqlx::PgConnection, kind: &str, id: i64) -> Result<Item> {
+    let (fc, fr) = if kind == "claim" { ("c.claim_id = $1", "false") } else { ("false", "r.rel_id = $1") };
+    let sql = ITEM_SQL.replace("{CLAIM_FILTER}", fc).replace("{REL_FILTER}", fr);
+    let row = sqlx::query(sqlx::AssertSqlSafe(sql)).bind(id).fetch_one(&mut *conn).await?;
+    Ok(to_item(&row))
+}
+
+impl Item {
+    fn render(&self) -> String {
+        let path = if self.kind == "claim" { "claim" } else { "rel" };
+        let src = match &self.url {
+            Some(u) => format!(
+                r#"<a href="{}" target="_blank" rel="noopener">page</a> {}"#,
+                esc(u),
+                esc(self.fetched.as_deref().unwrap_or(""))
+            ),
+            None => "—".to_string(),
+        };
+        let waiting = self.status == "proposed" || self.status == "disputed";
+        let buttons = if waiting {
+            format!(
+                r#"<button class="ok" hx-post="/{path}/{id}/accepted">Accept</button>
+                   <button class="no" hx-post="/{path}/{id}/rejected" hx-prompt="Why reject? (optional)">Reject</button>"#,
+                id = self.id
+            )
+        } else {
+            String::new()
+        };
+        format!(
+            r#"<tr hx-target="this" hx-swap="outerHTML" class="{status}"><td>{label}<small>{etype}</small></td><td>{what}<small>{note}</small></td>
+               <td>{value}</td><td>{src}</td><td><span class="badge">{status}</span></td><td class="act">{buttons}</td></tr>"#,
+            status = esc(&self.status),
+            label = esc(&self.label),
+            etype = esc(&self.entity_type),
+            what = esc(&self.what),
+            note = esc(self.note.as_deref().unwrap_or("")),
+            value = esc(&self.value)
+        )
+    }
+}
+
+// ---------------------------------------------------------------------------
+// Helpers
+// ---------------------------------------------------------------------------
+
+fn esc(s: &str) -> String {
+    s.replace('&', "&amp;")
+        .replace('<', "&lt;")
+        .replace('>', "&gt;")
+        .replace('"', "&quot;")
+        .replace('\'', "&#39;")
+}
+
+struct AppError(anyhow::Error);
+
+impl<E: Into<anyhow::Error>> From<E> for AppError {
+    fn from(e: E) -> Self {
+        AppError(e.into())
+    }
+}
+
+impl IntoResponse for AppError {
+    fn into_response(self) -> Response {
+        eprintln!("error: {:#}", self.0);
+        let msg = format!("<p class=\"err\">Error: {}</p>", esc(&format!("{:#}", self.0)));
+        (StatusCode::INTERNAL_SERVER_ERROR, Html(msg)).into_response()
+    }
+}
+
+const CSS: &str = r#"
+:root { --bg:#fbfaf7; --fg:#1d2430; --muted:#6b7280; --line:#e5e1d8; --ok:#1f7a4d; --no:#a33a2b; --accent:#1e4f7a; --chip:#eef2f6; }
+@media (prefers-color-scheme: dark) { :root { --bg:#14181f; --fg:#e7e9ee; --muted:#9aa3b2; --line:#2a313c; --ok:#4cbf86; --no:#e07a6b; --accent:#7fb0e0; --chip:#1f2630; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:18px/1.45 -apple-system, "Helvetica Neue", Arial, sans-serif; }
+header { display:flex; justify-content:space-between; align-items:baseline; padding:12px 20px; border-bottom:1px solid var(--line); }
+h1 { font-size:24px; margin:0; } h2 { font-size:20px; margin:16px 0 8px; }
+a { color:var(--accent); }
+main { display:grid; grid-template-columns:340px 1fr; min-height:calc(100vh - 60px); }
+nav { border-right:1px solid var(--line); padding:0 16px 24px; overflow-y:auto; max-height:calc(100vh - 60px); }
+nav ul { list-style:none; padding:0; margin:0; } nav li { padding:4px 0; display:flex; justify-content:space-between; gap:8px; font-size:16px; }
+nav li b { color:var(--muted); font-weight:600; } nav li.done a { color:var(--muted); }
+section { padding:0 20px 24px; overflow-x:auto; }
+table { border-collapse:collapse; width:100%; font-size:16px; }
+th, td { text-align:left; padding:8px; border-bottom:1px solid var(--line); vertical-align:top; }
+td small { display:block; color:var(--muted); font-size:13px; }
+.badge { background:var(--chip); padding:2px 8px; border-radius:10px; font-size:14px; }
+tr.accepted .badge { color:var(--ok); } tr.rejected .badge { color:var(--no); } tr.rejected td { opacity:.6; }
+button { font-size:15px; padding:6px 12px; border-radius:6px; border:1px solid var(--line); background:transparent; color:var(--fg); cursor:pointer; }
+button.ok { border-color:var(--ok); color:var(--ok); } button.no { border-color:var(--no); color:var(--no); }
+td.act { white-space:nowrap; }
+.dry { background:#b45309; color:#fff; padding:8px 20px; font-weight:600; }
+.hint { color:var(--muted); } .err { color:var(--no); }
+@media (max-width: 800px) { main { grid-template-columns:1fr; } nav { max-height:none; border-right:0; border-bottom:1px solid var(--line); } }
+"#;

@@ -20,3 +20,11 @@ Scripted Rust CLI: policy-gated (refuses anything not YELLOW_OK/GREEN in data/si
 - Order: `--sitemap URL` if given, then `Sitemap:` lines in robots.txt (same host only), then `/sitemap_index.xml`, then `/sitemap.xml`. A clear error lists what was tried.
 - `--filter` picks child sitemaps by **file-name prefix** inside an index (`inventory-sitemap` = 313 for-sale pages on Hinckley; `sold-inventory` = 56 sold), or page URLs in a flat sitemap.
 - cruisingclub.org has no sitemap at all: CCA yacht profiles need a page-crawl mode (not built).
+
+## Curator console (`code/console`, Nov 26, 2026)
+Local web page to accept/reject PROPOSED claims and relationships (axum + htmx). Listens on 127.0.0.1 only.
+- Run (from ~/nala-project): `db/with_dev_db.sh cargo run -q --manifest-path code/Cargo.toml -p console` then open http://127.0.0.1:3000
+- Look around safely: add `-- --dry-run` (every click is rolled back; orange banner).
+- Left: boats (candidate hull + its listings) and designs/people with waiting counts. Right: each fact, its value, a link to the source page and fetch date, Accept / Reject (asks why), and "Accept all waiting".
+- Decisions: claims via `core.decide_claim` (retires an older accepted value), relationships via UPDATE of decision fields; decided_by `curator:bj`; the database logs every decision.
+- The Entra token lasts about an hour: if pages start erroring, stop (Ctrl+C) and start the console again.
