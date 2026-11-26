@@ -577,10 +577,12 @@ async fn catalog_bulk(State(app): State<App>, Path(decision): Path<String>, axum
     }
     let mut tx = app.pool.begin().await?;
     let n = catalog::decide_many(&mut tx, &ids, &decision, CURATOR).await?;
+    let held = ids.len() - n;
     let page = catalog::page(&mut tx, esc).await?;
     finish(tx, app.dry_run).await?;
     let word = match decision.as_str() { "sail" => "Sail", "power" => "Power", "skip" => "Skip", _ => "undecided" };
-    Ok(Html(format!(r#"<p class="ok-msg">{n} groups marked {word}{}.</p>{page}"#, if app.dry_run { " (dry run: rolled back)" } else { "" })))
+    let note = if held > 0 { format!(r#"<p class="err">{held} not marked: under 35 ft and not exempt (Morris rule / exception list).</p>"#) } else { String::new() };
+    Ok(Html(format!(r#"<p class="ok-msg">{n} groups marked {word}{}.</p>{note}{page}"#, if app.dry_run { " (dry run: rolled back)" } else { "" })))
 }
 
 /// Multi-select on a boat's facts: Accept / Reject every ticked fact ("claim:12", "rel:7")

@@ -87,6 +87,14 @@ pub async fn build(commit: bool) -> Result<()> {
                  r.get::<Option<i32>, _>("year_from").unwrap_or(0), r.get::<Option<i32>, _>("year_to").unwrap_or(0),
                  r.get::<Option<String>, _>("existing").map(|e| format!("(on file: {e})")).unwrap_or_default());
     }
+    // the 35 ft rule (migration 28): new groups that fail it are skipped automatically
+    let skipped = sqlx::query(
+        "UPDATE ref.design_cluster SET status = 'skip', decided_by = 'rule:size', decided_at = now()
+          WHERE status = 'new' AND NOT ref.size_admitted(builder, model_name, median_len)")
+        .execute(&mut *tx).await?.rows_affected();
+    if skipped > 0 {
+        println!("{skipped} new groups skipped by the 35 ft rule (Morris rule and BJ's exceptions apply)");
+    }
     println!("catalog from USCG {snap}: {} clusters ({new} new, {kept} refreshed; your decisions are kept)", rows.len());
     finish(tx, commit).await
 }

@@ -105,6 +105,14 @@ pub async fn decide(tx: &mut PgConnection, id: i64, decision: &str, name: Option
         }
         "sail" => {
             let Some(name) = name else { bail!("type the model name first (for example 'Sabre 34')") };
+            // the 35 ft rule (Morris rule + BJ's exception list), migration 28
+            let ok: bool = sqlx::query_scalar(
+                "SELECT ref.size_admitted(builder, $2, median_len) FROM ref.design_cluster WHERE cluster_id = $1")
+                .bind(id).bind(&name).fetch_one(&mut *tx).await?;
+            if !ok {
+                bail!("{name} is under 35 ft and its builder is not Morris, Shannon or Hinckley: not admitted. \
+                       To keep it anyway, add it to the exception list (ref.admission_exception).");
+            }
             let builder: String = sqlx::query_scalar("SELECT builder FROM ref.design_cluster WHERE cluster_id = $1").bind(id).fetch_one(&mut *tx).await?;
             let design: String = match sqlx::query_scalar::<_, String>(
                 "SELECT entity_id::text FROM core.entity WHERE entity_type = 'design' AND merged_into IS NULL AND lower(label) = lower($1) LIMIT 1")
@@ -224,6 +232,13 @@ pub async fn decide_many(tx: &mut PgConnection, ids: &[i64], decision: &str, by:
         let name: Option<String> = r.get::<Option<String>, _>("model_name").or_else(|| {
             Some(suggest(&r.get::<String, _>("builder"), r.get::<i32, _>("length_ft"), r.get::<Option<String>, _>("existing_designs").as_deref()))
         });
+        if decision == "sail" {
+            let ok: bool = sqlx::query_scalar("SELECT ref.size_admitted(builder, $2, median_len) FROM ref.design_cluster WHERE cluster_id = $1")
+                .bind(id).bind(&name).fetch_one(&mut *tx).await?;
+            if !ok {
+                continue; // under 35 ft and not exempt: left as it is (the page says how many)
+            }
+        }
         decide(tx, *id, decision, name, by).await?;
         n += 1;
     }
