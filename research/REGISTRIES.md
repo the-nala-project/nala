@@ -83,3 +83,11 @@ ITU's prior written permission. Nala is commercial, so MARS data can't go into i
 (decision 40): BJ's call. No lookups were made. Caribbean flags therefore have no free source today; options: Equasis
 (free with BJ's signup; check its terms too; IMO-numbered ships only), paid data (S&P Global Sea-web, Lloyd's List Intelligence),
 Bermuda PATI requests (outreach), or owner-reported flag (members, later).
+
+## EMSA Central Ship Database (CSD), checked again Nov 27 with BJ's download
+BJ downloaded "CSD Dataset v3.0 public.xlsx" + "CSD Quick Start Guide-version 3.0.pdf" (bronze_local/uscg/).
+- The xlsx is the DATA DICTIONARY (459 data elements + 728 code-list rows), not ship records: no vessels in it.
+- The guide: access "from the EMSA Portal, after log-in" (Member State authorities). Sources: EU LRIT (EU-flagged ships),
+  THETIS port-state inspections, EU Fleet Register (fishing), RFMO fishing lists, S&P Global commercial ships > 100 GT, banned ships.
+- Verdict: no pleasure-yacht data, records behind an authority login: OUT. The field list is a useful reference model only
+  (IMO, MMSI, call sign, flag, port of registry, ex-names, ship type codes).
