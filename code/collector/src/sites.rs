@@ -20,7 +20,7 @@ pub struct Site {
     pub id_prefix: &'static str,
 }
 
-pub const SITES: [Site; 2] = [
+pub const SITES: [Site; 3] = [
     Site {
         host: "hinckleybrokerage.com",
         publisher: "Hinckley Yacht Brokerage",
@@ -39,6 +39,17 @@ pub const SITES: [Site; 2] = [
         tag: "WYP",
         id_prefix: "Wellington",
     },
+    // Curtis Stokes runs on YachtBroker, like Hinckley: same page layout, so BJ's listing.rs parser reads it.
+    // Their sitemap is the shared YachtBroker pool (10,103 listings); the scope rules keep our sail builders only.
+    Site {
+        host: "curtisstokes.net",
+        publisher: "Curtis Stokes & Associates",
+        website: "https://www.curtisstokes.net",
+        short: "Curtis Stokes",
+        by: "extractor:curtisstokes-v1",
+        tag: "CSA",
+        id_prefix: "YachtBroker",
+    },
 ];
 
 pub fn site_for(host: &str) -> Option<&'static Site> {
@@ -49,7 +60,7 @@ pub fn site_for(host: &str) -> Option<&'static Site> {
 /// Pick the parser for the page's site
 pub fn parse(url: &Url, html: &str) -> Result<Option<Listing>> {
     match site_for(url.host_str().unwrap_or("")).map(|s| s.host) {
-        Some("hinckleybrokerage.com") => listing::parse(url, html),
+        Some("hinckleybrokerage.com") | Some("curtisstokes.net") => listing::parse(url, html),
         Some("wellingtonyachts.com") => crate::wellington::parse(url, html),
         _ => Ok(None),
     }
