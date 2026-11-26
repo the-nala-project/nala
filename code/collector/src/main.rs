@@ -11,6 +11,7 @@ mod policy;
 mod scope;
 mod sites;
 mod wellington;
+mod curtisstokes;
 mod sitemap;
 mod uscg;
 mod canada;

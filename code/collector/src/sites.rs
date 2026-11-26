@@ -60,7 +60,8 @@ pub fn site_for(host: &str) -> Option<&'static Site> {
 /// Pick the parser for the page's site
 pub fn parse(url: &Url, html: &str) -> Result<Option<Listing>> {
     match site_for(url.host_str().unwrap_or("")).map(|s| s.host) {
-        Some("hinckleybrokerage.com") | Some("curtisstokes.net") => listing::parse(url, html),
+        Some("hinckleybrokerage.com") => listing::parse(url, html),
+        Some("curtisstokes.net") => crate::curtisstokes::parse(url, html),
         Some("wellingtonyachts.com") => crate::wellington::parse(url, html),
         _ => Ok(None),
     }
