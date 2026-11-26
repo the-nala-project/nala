@@ -7,6 +7,8 @@
 //!   - a dimension whose units are unclear on the page (claim note 'ambiguous units: …')
 //!   - a dimension or weight far from the median of its sister ships (same design); NOT draft (see below)
 //! Advisories (shown, but do NOT block a bulk accept; BJ Nov 26):
+//!   - ballast / displacement unlike every sister's (B-40s: taller-rig years carried more ballast)
+//!   - a unitless decimal on the page (Wellington "15.1"): read as decimal feet, shown rounded as ~15′ 1″
 //!   - draft unlike every sister's draft. One design can come with shoal and deep keels, and a centerboarder's draft
 //!     changes with the board (a Hood 60 is 5 ft board up, 12 ft down). Centerboarders are not compared at all.
 //!   - hull material differs from the sisters' (fiberglass = composite = FRP = GRP count as one)
@@ -151,17 +153,34 @@ pub async fn check_all(conn: &mut PgConnection) -> Result<Vec<Boat>> {
         if !me.nums.contains_key("loa_ft") {
             flags.push("no LOA on file".to_string());
         }
-        flags.extend(me.notes.iter().cloned());
+        let mut advisories = Vec::new();
+        // Unitless decimals: decimal feet, rounded to the inch, marked "~" (BJ Nov 26). Not a block.
+        for n in &me.notes {
+            let attr = n.split(':').next().unwrap_or("");
+            match me.nums.get(attr) {
+                Some(v) => advisories.push(format!("{attr} {} (page gave '{v}' with no unit: read as decimal feet)", ft_in(*v, true))),
+                None => advisories.push(n.clone()),
+            }
+        }
         let sisters: Vec<&Boat> = me
             .design
             .as_ref()
             .and_then(|d| by_design.get(d))
             .map(|v| v.iter().filter(|s| *s != id).map(|s| &boats[s]).collect())
             .unwrap_or_default();
-        let mut advisories = Vec::new();
         for (attr, tol) in TOLERANCE {
             let Some(v) = me.nums.get(attr) else { continue };
             let vals: Vec<f64> = sisters.iter().filter_map(|s| s.nums.get(attr).copied()).collect();
+            if matches!(attr, "ballast_lb" | "displacement_lb") {
+                // Ballast changed by model year / rig height: fine if ANY sister is close; else a note, never a block
+                let near_one = vals.iter().any(|s| *s > 0.0 && ((v - s).abs() / s) <= tol);
+                if !vals.is_empty() && !near_one {
+                    advisories.push(format!(
+                        "{attr} {v} unlike any sister ({}): model-year or rig variant?",
+                        vals.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(", ")));
+                }
+                continue;
+            }
             if attr == "draft_max_ft" {
                 // Keel variants: fine if ANY sister has about the same draft. Centerboarders: not compared.
                 let near_one = vals.iter().any(|s| *s > 0.0 && ((v - s).abs() / s) <= tol);
@@ -208,6 +227,13 @@ pub async fn check_all(conn: &mut PgConnection) -> Result<Vec<Boat>> {
     Ok(boats.into_values().collect())
 }
 
+/// 15.1 -> "15′ 1″"; with `approx` -> "~15′ 1″". Rounded to the nearest inch.
+pub fn ft_in(v: f64, approx: bool) -> String {
+    let total = (v * 12.0).round() as i64;
+    let (ft, inch) = (total / 12, total % 12);
+    format!("{}{ft}′ {inch}″", if approx { "~" } else { "" })
+}
+
 /// "Little Harbor 54 CB", "Keel/Centerboard", "C/B", "KCB" -> centerboarder
 fn is_cb_name(s: &str) -> bool {
     let l = s.to_lowercase();
@@ -245,6 +271,9 @@ mod tests {
         assert_eq!(material_family("Composite"), material_family("Fiberglass"));
         assert_ne!(material_family("Aluminum"), material_family("Fiberglass"));
         assert!(is_cb_name("Little Harbor 54 CB"));
+        assert_eq!(ft_in(15.1, true), "~15′ 1″");
+        assert_eq!(ft_in(5.92, false), "5′ 11″");
+        assert_eq!(ft_in(11.99, false), "12′ 0″");
         assert!(is_cb_name("Hinckley Bermuda 40 keel/centerboard"));
         assert!(!is_cb_name("Morris M36 (Cobalt)"));
     }

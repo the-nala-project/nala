@@ -138,8 +138,18 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
     for (attr, title, unit) in SPECS {
         match f.get(attr) {
             Some(x) => {
-                let warn = x.note.as_ref().map(|n| format!(r#"<br><small class="warn">{}</small>"#, esc(n))).unwrap_or_default();
-                h += &format!("<tr><th>{title}</th><td>{} {unit} {}{}{warn}</td></tr>", esc(&x.text), badge(&x.status), src(x));
+                let approx = x.note.as_deref().map(|n| n.starts_with("ambiguous")).unwrap_or(false);
+                let shown = match (unit, x.num) {
+                    // feet as feet and inches; "~" when the page gave a bare decimal (BJ Nov 26)
+                    ("ft", Some(v)) => crate::checks::ft_in(v, approx),
+                    _ => format!("{} {unit}", esc(&x.text)),
+                };
+                let warn = if approx {
+                    format!(r#"<br><small class="muted">page gave '{}' with no unit: read as decimal feet, rounded to the inch</small>"#, esc(&x.text))
+                } else {
+                    x.note.as_ref().map(|n| format!(r#"<br><small class="warn">{}</small>"#, esc(n))).unwrap_or_default()
+                };
+                h += &format!("<tr><th>{title}</th><td>{shown} {}{}{warn}</td></tr>", badge(&x.status), src(x));
             }
             None => h += &format!(r#"<tr><th>{title}</th><td class="muted">no record on file</td></tr>"#),
         }
@@ -171,7 +181,10 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
                 let sf = facts(conn, sid).await?;
                 let ask = asking(conn, sid).await?;
                 let me = if sid == hull { " class=\"me\"" } else { "" };
-                let g = |a: &str| sf.get(a).map(|x| esc(&x.text)).unwrap_or_else(|| "—".into());
+                let g = |a: &str| sf.get(a).map(|x| match (a.ends_with("_ft"), x.num) {
+                    (true, Some(v)) => crate::checks::ft_in(v, x.note.as_deref().map(|n| n.starts_with("ambiguous")).unwrap_or(false)),
+                    _ => esc(&x.text),
+                }).unwrap_or_else(|| "—".into());
                 h += &format!("<tr{me}><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
                     esc(slabel), g("year_built"), g("loa_ft"), g("draft_max_ft"), g("ballast_lb"), esc(&ask.unwrap_or("—".into())));
             }
