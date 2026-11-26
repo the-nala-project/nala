@@ -16,7 +16,8 @@ const CLUSTERS: &str = "
     CROSS JOIN LATERAL (SELECT p.label UNION SELECT a.alias FROM ref.name_alias a
                          WHERE a.kind = 'builder' AND a.status = 'confirmed' AND p.label = ANY (a.canonical)) z(x)
    WHERE p.entity_type = 'party' AND p.merged_into IS NULL
-     AND EXISTS (SELECT 1 FROM core.relationship r WHERE r.to_entity = p.entity_id AND r.rel_type = 'hull_built_by'
+     -- a builder of one of our boats, or of a model BJ added (e.g. Valiant: built_by on the design)
+     AND EXISTS (SELECT 1 FROM core.relationship r WHERE r.to_entity = p.entity_id AND r.rel_type IN ('hull_built_by', 'built_by')
                     AND r.recorded_to IS NULL AND r.status <> 'rejected')
      AND length(regexp_replace(upper(x), '[^A-Z0-9]', '', 'g')) >= 4),
 boats AS MATERIALIZED (
