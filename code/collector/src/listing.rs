@@ -69,7 +69,20 @@ pub fn parse(url: &url::Url, html: &str) -> anyhow::Result<Option<Listing>> {
         listing.asking_price =
             text_at(&p, &["offers", "price"]).and_then(|s| s.parse::<rust_decimal::Decimal>().ok());
     }
-
+    // 3. Specs grid + overview list: (label, value) pairs
+    for (label, value) in label_pairs(&doc) {
+        match label.as_str() {
+            "length" => listing.loa_ft = number(&value, "ft"),
+            "beam" => listing.beam_ft = number(&value, "ft"),
+            "max draft" => listing.draft_ft = number(&value, "ft"),
+            "material" => listing.hull_material = Some(value),
+            "builder" => listing.builder = Some(value),
+            "designer" => listing.designer = Some(value),
+            "ballast weight" => listing.ballast_lb = number(&value, "lb"),
+            "displacement measure" => listing.displacement_lb = number(&value, "lb"),
+            _ => {}
+        }
+    }
     Ok(Some(listing))
 }
 // Find the JSON-LD item whose @type is "Product"
@@ -99,4 +112,47 @@ fn text_at(v: &Value, path: &[&str]) -> Option<String> {
         cur = cur.get(*key)?;
     }
     cur.as_str().map(|s| s.to_string())
+}
+// Collect (label, value) pairs from the specs grid and the overview lists
+fn label_pairs(doc: &Html) -> Vec<(String, String)> {
+    let mut pairs = Vec::new();
+
+    // specs grid: <div class="specs-item"> label + data </div>
+    let item = Selector::parse(".specs-item").unwrap();
+    let label = Selector::parse(".specs-label").unwrap();
+    let data = Selector::parse(".specs-data").unwrap();
+    for it in doc.select(&item) {
+        let l = it.select(&label).next().map(clean);
+        let d = it.select(&data).next().map(clean);
+        if let (Some(l), Some(d)) = (l, d) {
+            pairs.push((l.to_lowercase(), d));
+        }
+    }
+
+    // overview list: <li>Builder: <span>Morris Yachts</span></li>
+    let li = Selector::parse("ul.overview-list li").unwrap();
+    let span = Selector::parse("span").unwrap();
+    for it in doc.select(&li) {
+        let full = clean(it);
+        let v = it.select(&span).next().map(clean);
+        if let (Some((l, _)), Some(v)) = (full.split_once(':'), v) {
+            pairs.push((l.trim().to_lowercase(), v));
+        }
+    }
+
+    pairs
+}
+// All the text inside an element, with runs of spaces/tabs/newlines squeezed to one space
+fn clean(el: scraper::ElementRef) -> String {
+    el.text()
+        .collect::<String>()
+        .split_whitespace()
+        .collect::<Vec<_>>()
+        .join(" ")
+}
+
+// "3,855.88 lb" -> Some(3855.88) only if the unit matches; anything else -> None
+fn number(s: &str, unit: &str) -> Option<f64> {
+    let n = s.trim().strip_suffix(unit)?.trim().replace(',', "");
+    n.parse().ok()
 }
