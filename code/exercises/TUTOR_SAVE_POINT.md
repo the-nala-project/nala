@@ -1,0 +1,30 @@
+# Rust tutor save point (Nov 26, 2026)
+
+Say "resume tutor from save point" in a new session to pick up here.
+
+## Who and how
+- BJ = Bernard ("Cypher"); tutor = "Agent Smith". Teaching only: no Nala feature work, no edits under code/collector/src, db/ or docs, no commits.
+- Explain in PL/SQL terms. His cheat sheet: code/RUST_FOR_PLSQL.md (append only when he says so).
+- PACE: fast. Answer first, short tables, at most one tiny exercise. He said he "feels like a chimp at the keyboard, bananas not coming fast enough".
+- He LOVED the block diagram with code beside it: nala_map.html in this folder. Use that format again.
+
+## Done
+| Lesson | Key points |
+|---|---|
+| 1. admit.rs review | const fixed array `[&str; 3]`; enum with data `Exempt(String)`; `match` as an expression (CASE expression); `.iter().any(\|e\| ...)` = EXISTS; `eq_ignore_ascii_case` = UPPER()=UPPER(); guard `_ if exempt`; arm order: first match wins (swapping arms makes Morris 26 ft FAIL); tests: `#[cfg(test)]`, `assert_eq!` vs `matches!`; exhaustive match forced the Exempt arm in main.rs |
+| Map | 12-block pipeline: 1-6 collector running, 7-10 SQL written not applied, 11-12 planned |
+
+Results on Nov 26: cargo test 8/8 passed; parse --summary 30 PASS / 6 EXEMPT / 1 FAIL (Island Packet 29).
+
+## Open
+- RESUME HERE (BJ asked, Nov 26): lesson 2 ownership/borrowing was taught (& = IN, &mut = IN OUT NOCOPY, no & = hand over; E0507 when & removed from `match &l.make`; `.to_string()` makes an owned copy). Quick recap, then Option/Result and `?` with listing.rs.
+- Exercise code/exercises/arm_order.rs (type it, swap arms). Optional; he may skip.
+- Bonus question for the dev session: a Morris with NO LOA comes out EXEMPT, not REVIEW. Is that wanted?
+
+## Curriculum (next first)
+1. Rust basics: ownership and borrowing `&` (started Nov 26), Option/Result, `?`, closures, iterators
+2. HTML + CSS selectors + scraper (bronze_local/hinckleybrokerage.com, read-only)
+3. JSON / serde / JSON-LD
+4. async + reqwest + polite fetching (fetch.rs)
+5. sqlx + PostgreSQL (read db/migrations; never apply)
+6. axum + htmx (curator console)

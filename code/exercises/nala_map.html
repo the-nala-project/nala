@@ -1,0 +1,122 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nala pipeline map</title>
+<style>
+:root{--surface-2:#fff;--page:#faf9f5;--border:#e3e1d8;--border-strong:#c9c6ba;--text-primary:#2c2c2a;--text-secondary:#5f5e5a;--text-muted:#888780;--bg-neutral:#f1efe8;--bg-success:#eaf3de;--text-success:#27500a;--bg-warning:#faeeda;--text-warning:#633806;--bg-accent:#eeedfe;--text-accent:#3c3489;--font-mono:ui-monospace,Menlo,monospace}
+@media (prefers-color-scheme:dark){:root{--surface-2:#262624;--page:#1d1d1b;--border:#3a3a37;--border-strong:#55544f;--text-primary:#ecebe6;--text-secondary:#b4b2a9;--text-muted:#888780;--bg-neutral:#30302d;--bg-success:#27500a;--text-success:#c0dd97;--bg-warning:#633806;--text-warning:#fac775;--bg-accent:#3c3489;--text-accent:#cecbf6}}
+body{margin:0;padding:16px;background:var(--page);color:var(--text-primary);font-family:-apple-system,system-ui,sans-serif}
+main{max-width:860px;margin:0 auto}
+h1{font-size:22px;font-weight:500;margin:0 0 8px}
+.row{display:grid;grid-template-columns:230px 1fr;gap:14px;align-items:stretch}
+.blk{border:0.5px solid var(--border-strong);border-radius:12px;padding:10px 12px;background:var(--surface-2)}
+.blk .t1{font-size:15px;font-weight:500}
+.blk .t2{font-size:12px;color:var(--text-secondary);font-family:var(--font-mono)}
+.pill{display:inline-block;font-size:11px;padding:1px 8px;border-radius:9px;margin-top:6px}
+.ok{background:var(--bg-success);color:var(--text-success)}
+.wr{background:var(--bg-warning);color:var(--text-warning)}
+.pl{background:var(--bg-neutral);color:var(--text-secondary)}
+.me{background:var(--bg-accent);color:var(--text-accent)}
+pre{margin:0;font-family:var(--font-mono);font-size:12px;line-height:1.5;background:var(--bg-neutral);border-radius:8px;padding:8px 10px;overflow-x:auto}
+.arrow{width:230px;text-align:center;color:var(--text-muted);line-height:18px}
+.grp{font-size:13px;font-weight:500;color:var(--text-secondary);margin:14px 0 6px;border-bottom:0.5px solid var(--border);padding-bottom:4px}
+.leg{display:flex;gap:10px;flex-wrap:wrap;font-size:12px}
+@media (max-width:560px){.row{grid-template-columns:1fr}.arrow{width:auto}}
+</style>
+</head>
+<body>
+<main>
+<h1>Nala pipeline map (Nov 26, 2026)</h1>
+<div class="leg"><span class="pill ok">Running today</span><span class="pill wr">Applied to dev, empty</span><span class="pill pl">Planned</span><span class="pill me">BJ wrote it</span></div>
+
+<div class="grp">Collector: Rust CLI, runs on the Mac today</div>
+
+<div class="row"><div class="blk"><div class="t1">1. Site policy gate</div><div class="t2">policy.rs</div><span class="pill ok">Running</span></div>
+<pre>match row.verdict.as_str() {
+    "YELLOW_OK" | "GREEN_LICENSED" => Ok(row),
+    v => bail!("{host} verdict is {v}: ..."),
+}</pre></div>
+<div class="arrow">&#8595;</div>
+
+<div class="row"><div class="blk"><div class="t1">2. Sitemap discovery</div><div class="t2">sitemap.rs</div><span class="pill ok">Running</span></div>
+<pre>pub async fn discover(fetch: &amp;mut Polite,
+    candidates: &amp;[Url], filter: &amp;str)
+    -&gt; Result&lt;(Url, Vec&lt;Url&gt;)&gt;</pre></div>
+<div class="arrow">&#8595;</div>
+
+<div class="row"><div class="blk"><div class="t1">3. Sail-only scope</div><div class="t2">scope.rs</div><span class="pill ok">Running</span></div>
+<pre>let ours: Vec&lt;&amp;Rule&gt; = rules.iter()
+    .filter(|r| r.site == host).collect();
+if ours.is_empty() {
+    bail!("no sail scope rules for {host} ...");
+}</pre></div>
+<div class="arrow">&#8595;</div>
+
+<div class="row"><div class="blk"><div class="t1">4. Polite fetch</div><div class="t2">fetch.rs &#8594; bronze_local/ (43 pages)</div><span class="pill ok">Running</span></div>
+<pre>if !self.first {
+    tokio::time::sleep(self.delay).await;
+}
+let resp = self.client.get(url.clone()).send().await?;
+let sha256 = hex::encode(Sha256::digest(&amp;body));</pre></div>
+<div class="arrow">&#8595;</div>
+
+<div class="row"><div class="blk"><div class="t1">5. Parse listing</div><div class="t2">listing.rs</div><span class="pill ok">Running</span> <span class="pill me">BJ</span></div>
+<pre>let parts: Vec&lt;&amp;str&gt; = slug.split('-').collect();
+listing.year = parts.iter().rev().nth(1)
+    .and_then(|p| p.parse::&lt;u16&gt;().ok());</pre></div>
+<div class="arrow">&#8595;</div>
+
+<div class="row"><div class="blk"><div class="t1">6. Admission check</div><div class="t2">admit.rs &#8594; 30 / 6 / 1</div><span class="pill ok">Running</span> <span class="pill me">BJ</span></div>
+<pre>match l.loa_ft {
+    Some(loa) if loa &gt;= MIN_LOA_FT =&gt; Verdict::Pass,
+    _ if exempt =&gt; Verdict::Exempt(...),
+    Some(loa) =&gt; Verdict::Fail(...),
+    None =&gt; Verdict::Review(...),
+}</pre></div>
+<div class="arrow">&#8595;</div>
+
+<div class="grp">Database: PostgreSQL on Azure (migrations 1-11 applied to dev, 12 pending; tables still empty)</div>
+
+<div class="row"><div class="blk"><div class="t1">7. Bronze: raw copies</div><div class="t2">Blob + bronze.source</div><span class="pill wr">Table applied</span> <span class="pill pl">Upload planned</span></div>
+<pre>CREATE TABLE bronze.source ( ... );
+-- next: sqlx insert from the collector</pre></div>
+<div class="arrow">&#8595;</div>
+
+<div class="row"><div class="blk"><div class="t1">8. Silver: claims</div><div class="t2">core.claim</div><span class="pill wr">Applied, empty</span></div>
+<pre>value          jsonb NOT NULL,
+valid_period   daterange NOT NULL,
+recorded_from  timestamptz NOT NULL,
+recorded_to    timestamptz,  -- NULL = still believed
+locator        text,         -- 'line 37164'</pre></div>
+<div class="arrow">&#8595;</div>
+
+<div class="row"><div class="blk"><div class="t1">9. Curator queue</div><div class="t2">gold.curator_queue</div><span class="pill wr">Applied, empty</span></div>
+<pre>SELECT 'claim' AS item, c.claim_id, e.label, ...
+  FROM core.claim c
+ WHERE c.recorded_to IS NULL
+   AND c.status IN ('proposed','disputed')</pre></div>
+<div class="arrow">&#8595;</div>
+
+<div class="row"><div class="blk"><div class="t1">10. Gold: ER views</div><div class="t2">gold.hull, gold.listing ...</div><span class="pill wr">Applied, empty</span></div>
+<pre>CREATE VIEW gold.claim_current AS ...
+CREATE VIEW gold.hull          AS ...
+CREATE VIEW gold.lineage       AS ...</pre></div>
+<div class="arrow">&#8595;</div>
+
+<div class="grp">Apps: Rust on Azure Container Apps</div>
+
+<div class="row"><div class="blk"><div class="t1">11. Curator console + API</div><div class="t2">axum + htmx</div><span class="pill pl">Planned</span></div>
+<pre>// planned shape, not written yet
+Router::new()
+    .route("/queue", get(show_queue))
+    .route("/claim/:id/accept", post(accept));</pre></div>
+<div class="arrow">&#8595;</div>
+
+<div class="row"><div class="blk"><div class="t1">12. Member site, matching, alerts</div><div class="t2">reads gold only</div><span class="pill pl">Planned</span></div>
+<pre>// agents never write to gold;
+// apps are read-only on gold</pre></div>
+</main>
+</body>
+</html>

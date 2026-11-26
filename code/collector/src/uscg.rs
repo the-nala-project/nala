@@ -108,7 +108,7 @@ async fn tracked_builders(conn: &mut PgConnection) -> Result<Vec<String>> {
     Ok(rows.iter().map(|r| norm(&r.get::<String, _>(0))).filter(|a| a.len() >= 4).collect())
 }
 
-pub async fn load(file: &str, snapshot: Option<String>, commit: bool) -> Result<()> {
+pub async fn load(file: &str, snapshot: Option<String>, replace: bool, commit: bool) -> Result<()> {
     let name = std::path::Path::new(file).file_name().and_then(|n| n.to_str()).unwrap_or(file).to_string();
     let Some(snapshot) = snapshot.or_else(|| snapshot_from_name(&name)) else {
         bail!("can't tell the month from '{name}': add --snapshot YYYY-MM");
@@ -122,15 +122,24 @@ pub async fn load(file: &str, snapshot: Option<String>, commit: bool) -> Result<
     let mut conn = connect().await?;
     let mut tx = sqlx::Connection::begin(&mut conn).await?;
     if sqlx::query("SELECT 1 FROM bronze.uscg_snapshot WHERE snapshot = $1").bind(&snapshot).fetch_optional(&mut *tx).await?.is_some() {
-        println!("snapshot {snapshot} is already loaded: nothing to do");
-        return Ok(());
+        if !replace {
+            println!("snapshot {snapshot} is already loaded: nothing to do (use --replace to load it again)");
+            return Ok(());
+        }
+        // Only the staging copy of THIS month is replaced; bronze.source and claims are untouched
+        let gone = sqlx::query("DELETE FROM bronze.uscg_vessel WHERE snapshot = $1").bind(&snapshot).execute(&mut *tx).await?;
+        sqlx::query("DELETE FROM bronze.uscg_snapshot WHERE snapshot = $1").bind(&snapshot).execute(&mut *tx).await?;
+        println!("replacing snapshot {snapshot} ({} old rows removed)", gone.rows_affected());
     }
     let tracked = tracked_builders(&mut tx).await?;
 
+    // The "Tab" file is really comma-separated with quotes (Nov 2026). Use tabs only if the first line has them.
+    let first_line = bytes.split(|b| *b == b'\n').next().unwrap_or(&[]);
+    let delim = if first_line.contains(&b'\t') { b'\t' } else { b',' };
     let mut rdr = csv::ReaderBuilder::new()
-        .delimiter(b'\t')
+        .delimiter(delim)
         .has_headers(false)
-        .quoting(false)
+        .quoting(true)
         .flexible(true)
         .from_reader(bytes.as_slice());
     // Column positions: from the header row when there is one, else the Readme order
@@ -140,7 +149,8 @@ pub async fn load(file: &str, snapshot: Option<String>, commit: bool) -> Result<
     let mut kept: Vec<Vessel> = Vec::new();
     for (n, rec) in rdr.byte_records().enumerate() {
         let rec = rec?;
-        let f: Vec<String> = rec.iter().map(|b| String::from_utf8_lossy(b).trim().to_string()).collect();
+        // Values like "\"COMPROMISE\"" keep inner quotes: strip them
+        let f: Vec<String> = rec.iter().map(|b| String::from_utf8_lossy(b).trim().trim_matches('"').trim().to_string()).collect();
         if n == 0 && f.first().map(|s| key(s) == "vesselid").unwrap_or(false) {
             pos = f.iter().enumerate().map(|(i, h)| (key(h), i)).collect();
             endorse_cols = ENDORSEMENTS
@@ -150,7 +160,8 @@ pub async fn load(file: &str, snapshot: Option<String>, commit: bool) -> Result<
         }
         read += 1;
         let get = |k: &str| -> Option<String> {
-            pos.get(&key(k)).and_then(|i| f.get(*i)).map(|s| s.to_string()).filter(|s| !s.is_empty())
+            pos.get(&key(k)).and_then(|i| f.get(*i)).map(|s| s.to_string())
+                .filter(|s| !s.is_empty() && !["N/A", "UNSPECIFIED", "Privacy"].contains(&s.as_str()))
         };
         let propulsion = get("Propulsion Type");
         let builder = get("Builder");

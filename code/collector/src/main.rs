@@ -73,6 +73,8 @@ enum UscgCmd {
         #[arg(long)] file: String,
         /// YYYY-MM; read from the file name when left out (vesdocNov26Rtab.txt -> 2026-11)
         #[arg(long)] snapshot: Option<String>,
+        /// Load a month again (replaces only that month's staging rows)
+        #[arg(long)] replace: bool,
         #[arg(long)] commit: bool,
     },
     /// Match Nala hulls to the newest snapshot and propose registry claims
@@ -92,7 +94,7 @@ async fn main() -> Result<()> {
     }
     if let Cmd::Uscg { action } = &cli.cmd {
         return match action {
-            UscgCmd::Load { file, snapshot, commit } => uscg::load(file, snapshot.clone(), *commit).await,
+            UscgCmd::Load { file, snapshot, replace, commit } => uscg::load(file, snapshot.clone(), *replace, *commit).await,
             UscgCmd::Match { commit } => uscg::matcher(*commit).await,
         };
     }

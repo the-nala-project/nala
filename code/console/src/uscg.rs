@@ -91,8 +91,9 @@ pub async fn page(conn: &mut PgConnection, dry_run: bool, esc: fn(&str) -> Strin
             let n = esc(name);
             let action = if name.ends_with(".zip") {
                 "double-click it in Finder to unzip".to_string()
-            } else if *done {
-                "loaded".to_string()
+            } else if *done && !dry_run {
+                format!(r##"<button hx-post="/uscg/run/load/{n}/dry" hx-target="#uscg-out">Dry run</button>
+                    <button hx-post="/uscg/run/load/{n}/commit" hx-target="#uscg-out" hx-confirm="Load {n} again? This month's staging rows are replaced.">Reload</button>"##)
             } else if dry_run {
                 format!(r##"<button hx-post="/uscg/run/load/{n}/dry" hx-target="#uscg-out">Dry run</button> (console is in dry-run mode: Load is off)"##)
             } else {
@@ -133,7 +134,8 @@ pub async fn run(action: &str, file: &str, commit: bool, dry_run: bool) -> Resul
             if !ok || !file.ends_with(".txt") || file.contains('/') {
                 bail!("'{file}' is not an unzipped .txt file in {DIR}");
             }
-            args.extend(["load".into(), "--file".into(), format!("{DIR}/{file}")]);
+            // --replace: a month already loaded is loaded again (its staging rows only)
+            args.extend(["load".into(), "--file".into(), format!("{DIR}/{file}"), "--replace".into()]);
         }
         "match" => args.push("match".into()),
         _ => bail!("unknown action"),
