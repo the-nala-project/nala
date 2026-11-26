@@ -3,6 +3,7 @@
 //!   cargo run -p collector --manifest-path code/Cargo.toml -- fetch --site https://hinckleybrokerage.com --limit 2
 //! `fetch` saves raw pages to bronze_local/<host>/<sha256>.html plus a manifest line (JSONL).
 //! Next steps: upload to Blob `bronze`, insert bronze.source, run listing::parse, propose claims.
+mod admit;
 mod fetch;
 mod listing;
 mod policy;
@@ -45,14 +46,16 @@ enum Cmd {
     /// Run listing::parse on pages already saved in bronze_local/<host>/ (no network)
     Parse {
         #[arg(long, default_value = "bronze_local/hinckleybrokerage.com")] dir: String,
+        /// One line per listing with the admission verdict, instead of full JSON
+        #[arg(long)] summary: bool,
     },
 }
 
 #[tokio::main]
 async fn main() -> Result<()> {
     let cli = Cli::parse();
-    if let Cmd::Parse { dir } = &cli.cmd {
-        return parse_saved(dir);
+    if let Cmd::Parse { dir, summary } = &cli.cmd {
+        return parse_saved(dir, *summary);
     }
     let policies = policy::load(&cli.policy)?;
     let scope_rules = scope::load(&cli.scope)?;
@@ -91,7 +94,8 @@ async fn main() -> Result<()> {
 }
 
 /// Reads manifest.jsonl, loads each saved page, runs Bernard's parser, prints the result as JSON.
-fn parse_saved(dir: &str) -> Result<()> {
+fn parse_saved(dir: &str, summary: bool) -> Result<()> {
+    let mut latest: std::collections::BTreeMap<String, listing::Listing> = Default::default();
     let manifest = std::fs::read_to_string(format!("{dir}/manifest.jsonl"))?;
     for line in manifest.lines() {
         let m: serde_json::Value = serde_json::from_str(line)?;
@@ -100,9 +104,22 @@ fn parse_saved(dir: &str) -> Result<()> {
         let html = std::fs::read_to_string(format!("{dir}/{sha}.html"))?;
         let url = Url::parse(url)?;
         match listing::parse(&url, &html)? {
-            Some(l) => println!("{}", serde_json::to_string_pretty(&l)?),
-            None => eprintln!("not a listing: {url}"),
+            Some(l) => latest.insert(url.to_string(), l), // a re-fetched page replaces the older copy
+            None => { eprintln!("not a listing: {url}"); None }
+        };
+    }
+    for l in latest.values() {
+        if !summary {
+            println!("{}", serde_json::to_string_pretty(l)?);
+            continue;
         }
+        let (tag, why) = match admit::loa_check(l) {
+            admit::Verdict::Pass => ("PASS  ", String::new()),
+            admit::Verdict::Fail(r) => ("FAIL  ", r),
+            admit::Verdict::Review(r) => ("REVIEW", r),
+        };
+        let slug = l.source_url.trim_end_matches('/').rsplit('/').next().unwrap_or("");
+        println!("{tag} {:>6} ft  {slug}  {why}", l.loa_ft.map(|x| x.to_string()).unwrap_or("?".into()));
     }
     Ok(())
 }
