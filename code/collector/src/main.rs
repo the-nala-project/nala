@@ -15,6 +15,7 @@ mod sitemap;
 mod uscg;
 mod canada;
 mod catalog;
+mod images;
 
 use anyhow::Result;
 use clap::{Parser, Subcommand};
@@ -59,6 +60,11 @@ enum Cmd {
     Load {
         #[arg(long, default_value = "bronze_local/hinckleybrokerage.com")] dir: String,
         /// Write for real (default: roll back)
+        #[arg(long)] commit: bool,
+    },
+    /// Record freely licensed images (bronze_local/images/manifest.jsonl) in bronze.image. Dry run unless --commit
+    Images {
+        #[arg(long, default_value = "bronze_local/images/manifest.jsonl")] manifest: String,
         #[arg(long)] commit: bool,
     },
     /// Design catalog: size clusters from the registries for BJ to name (decision 57). Dry run unless --commit
@@ -127,6 +133,9 @@ async fn main() -> Result<()> {
     if let Cmd::Load { dir, commit } = &cli.cmd {
         return db::load(dir, *commit).await;
     }
+    if let Cmd::Images { manifest, commit } = &cli.cmd {
+        return images::load(manifest, *commit).await;
+    }
     if let Cmd::Catalog { commit } = &cli.cmd {
         return catalog::build(*commit).await;
     }
@@ -147,7 +156,7 @@ async fn main() -> Result<()> {
     let policies = policy::load(&cli.policy)?;
     let scope_rules = scope::load(&cli.scope)?;
     match cli.cmd {
-        Cmd::Parse { .. } | Cmd::Load { .. } | Cmd::Uscg { .. } | Cmd::Canada { .. } | Cmd::Catalog { .. } => unreachable!(),
+        Cmd::Parse { .. } | Cmd::Load { .. } | Cmd::Uscg { .. } | Cmd::Canada { .. } | Cmd::Catalog { .. } | Cmd::Images { .. } => unreachable!(),
         Cmd::List { site, filter, sitemap } => {
             let p = policy::check(&policies, &site)?;
             eprintln!("policy OK: {} ({}, checked {})", p.firm, p.verdict, p.checked_on);
