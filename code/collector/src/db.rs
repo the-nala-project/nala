@@ -10,15 +10,14 @@
 //! Dry run by default: one transaction, rolled back. `--commit` writes for real.
 
 use crate::admit::{self, Verdict};
-use crate::listing::{self, Listing};
+use crate::listing::Listing;
+use crate::sites::{self, Site};
 use anyhow::{Context, Result};
 use serde_json::{json, Value};
 use sqlx::postgres::{PgConnection, PgPoolOptions};
 use sqlx::Row;
 use std::collections::BTreeMap;
 
-const BY: &str = "extractor:hinckley-v1";
-const PUBLISHER: &str = "Hinckley Yacht Brokerage";
 
 /// One saved page from manifest.jsonl, plus what the parser found in it
 struct Saved {
@@ -28,10 +27,14 @@ struct Saved {
     verdict: String,
     rights: String,
     fetched_epoch: f64,
+    /// dimensions whose units are unclear on the page: (attribute, raw text)
+    ambiguous: Vec<(&'static str, String)>,
 }
 
 #[derive(Default)]
 struct Stats {
+    by: &'static str,
+    publisher: &'static str,
     sources: u32,
     entities: u32,
     claims: u32,
@@ -43,8 +46,11 @@ struct Stats {
 pub async fn load(dir: &str, commit: bool) -> Result<()> {
     let url = std::env::var("DATABASE_URL").context("DATABASE_URL not set: run through db/with_dev_db.sh")?;
     let pool = PgPoolOptions::new().max_connections(1).connect(&url).await?;
+    let host = dir.trim_end_matches('/').rsplit('/').next().unwrap_or("");
+    let site = sites::site_for(host).with_context(|| format!("no site adapter for {host} (see sites.rs)"))?;
     let mut tx = pool.begin().await?;
-    let mut st = Stats::default();
+    let mut st = Stats { by: site.by, publisher: site.publisher, ..Default::default() };
+    let broker_id = brokerage(&mut tx, &site, &mut st).await?;
 
     for s in saved_pages(dir)? {
         let l = &s.listing;
@@ -53,18 +59,18 @@ pub async fn load(dir: &str, commit: bool) -> Result<()> {
             st.skipped.push(format!("{slug}: {why}"));
             continue;
         }
-        let source_id = source(&mut tx, &s, &mut st).await?;
-
-        // 2. listing
-        let Some(yb) = &l.yachtbroker_id else {
-            st.skipped.push(format!("{slug}: no YachtBroker ID"));
+        // 2. listing (key: YachtBroker ID, or the site's own slug)
+        let Some((pid, yb)) = sites::listing_key(&site, l) else {
+            st.skipped.push(format!("{slug}: no listing ID"));
             continue;
         };
-        let pid = format!("YachtBroker:{yb}");
+        let source_id = source(&mut tx, &s, &format!("{}-{yb}", site.tag), &mut st).await?;
+        let short = site.short;
         let listing_id = match find_by_claim(&mut tx, "platform_listing_id", &pid).await? {
             Some(id) => id,
-            None => entity(&mut tx, "listing", &format!("{} {} {} [Hinckley {yb}]", txt(&l.make), txt(&l.model), year(l)), &mut st).await?,
+            None => entity(&mut tx, "listing", &format!("{} {} {} [{short} {yb}]", txt(&l.make), txt(&l.model), year(l)), &mut st).await?,
         };
+        relationship(&mut tx, &listing_id, &broker_id, "listed_by", None, source_id, &mut st).await?;
         claim(&mut tx, &listing_id, "platform_listing_id", json!(pid), source_id, None, &mut st).await?;
         claim(&mut tx, &listing_id, "listing_url", json!(l.source_url), source_id, None, &mut st).await?;
         if let Some(p) = &l.asking_price {
@@ -82,7 +88,7 @@ pub async fn load(dir: &str, commit: bool) -> Result<()> {
         let hull_id = match related(&mut tx, &listing_id, "listing_of").await? {
             Some(id) => id,
             None => {
-                let label = format!("{} ({} {} {}) [Hinckley {yb}]", txt(&l.boat_name), txt(&l.make), txt(&l.model), year(l));
+                let label = format!("{} ({} {} {}) [{short} {yb}]", txt(&l.boat_name), txt(&l.make), txt(&l.model), year(l));
                 let id = entity(&mut tx, "hull", &label, &mut st).await?;
                 relationship(&mut tx, &listing_id, &id, "listing_of", None, source_id, &mut st).await?;
                 id
@@ -100,7 +106,9 @@ pub async fn load(dir: &str, commit: bool) -> Result<()> {
         ];
         for (attr, v) in hull_facts {
             if let Some(v) = v {
-                claim(&mut tx, &hull_id, attr, v, source_id, None, &mut st).await?;
+                let note = s.ambiguous.iter().find(|(a, _)| *a == attr)
+                    .map(|(_, raw)| format!("ambiguous units: page says '{raw}' with no unit (decimal feet, or feet.inches?)"));
+                claim_noted(&mut tx, &hull_id, attr, v, source_id, None, note.as_deref(), &mut st).await?;
             }
         }
 
@@ -164,7 +172,12 @@ fn saved_pages(dir: &str) -> Result<Vec<Saved>> {
             .duration_since(std::time::UNIX_EPOCH)?
             .as_secs_f64();
         let url = url::Url::parse(u)?;
-        if let Some(listing) = listing::parse(&url, &html)? {
+        let ambiguous = if url.host_str().unwrap_or("").ends_with("wellingtonyachts.com") {
+            crate::wellington::ambiguous(&html)
+        } else {
+            vec![]
+        };
+        if let Some(listing) = sites::parse(&url, &html)? {
             latest.insert(u.to_string(), Saved {
                 listing,
                 sha: sha.to_string(),
@@ -172,13 +185,14 @@ fn saved_pages(dir: &str) -> Result<Vec<Saved>> {
                 verdict: m["policy_verdict"].as_str().unwrap_or("").to_string(),
                 rights: m["rights_note"].as_str().unwrap_or("facts only").to_string(),
                 fetched_epoch,
+                ambiguous,
             });
         }
     }
     Ok(latest.into_values().collect())
 }
 
-async fn source(tx: &mut PgConnection, s: &Saved, st: &mut Stats) -> Result<i64> {
+async fn source(tx: &mut PgConnection, s: &Saved, tag: &str, st: &mut Stats) -> Result<i64> {
     let url = &s.listing.source_url;
     if let Some(r) = sqlx::query("SELECT source_id FROM bronze.source WHERE url = $1 AND content_hash = $2")
         .bind(url).bind(&s.sha).fetch_optional(&mut *tx).await?
@@ -187,25 +201,43 @@ async fn source(tx: &mut PgConnection, s: &Saved, st: &mut Stats) -> Result<i64>
     }
     let host = url::Url::parse(url)?.host_str().unwrap_or("").to_string();
     let r = sqlx::query(
-        "INSERT INTO bronze.source (kind, url, title, publisher, fetched_at, content_hash, blob_path, http_status, policy_verdict, rights_note)
-         VALUES ('broker', $1, $2, $3, to_timestamp($4), $5, $6, $7, $8, $9) RETURNING source_id")
+        "INSERT INTO bronze.source (kind, url, title, publisher, fetched_at, content_hash, blob_path, http_status, policy_verdict, rights_note, tag)
+         VALUES ('broker', $1, $2, $3, to_timestamp($4), $5, $6, $7, $8, $9, $10) RETURNING source_id")
         .bind(url)
         .bind(format!("{} {} {}", txt(&s.listing.make), txt(&s.listing.model), year(&s.listing)))
-        .bind(PUBLISHER)
+        .bind(st.publisher)
         .bind(s.fetched_epoch)
         .bind(&s.sha)
         .bind(format!("bronze_local/{host}/{}.html", s.sha))
         .bind(s.status)
         .bind(&s.verdict)
         .bind(&s.rights)
+        .bind(tag)
         .fetch_one(&mut *tx).await?;
     st.sources += 1;
     Ok(r.get(0))
 }
 
+/// The brokerage itself: a party with role 'brokerage' (created once, then reused)
+async fn brokerage(tx: &mut PgConnection, site: &Site, st: &mut Stats) -> Result<String> {
+    if let Some(id) = find_entity(tx, "party", site.publisher).await? {
+        return Ok(id);
+    }
+    let id = entity(tx, "party", site.publisher, st).await?;
+    for (attr, v) in [("party_name", json!(site.publisher)), ("party_kind", json!("firm")),
+                      ("party_role", json!("brokerage")), ("website", json!(site.website))] {
+        let r = sqlx::query(
+            "INSERT INTO core.claim (entity_id, attribute, value, asserted_by, asserted_kind, confidence)
+             VALUES ($1::uuid, $2, $3, $4, 'agent', 'single_source')")
+            .bind(&id).bind(attr).bind(&v).bind(st.by).execute(&mut *tx).await?;
+        st.claims += r.rows_affected() as u32;
+    }
+    Ok(id)
+}
+
 async fn entity(tx: &mut PgConnection, kind: &str, label: &str, st: &mut Stats) -> Result<String> {
     let r = sqlx::query("INSERT INTO core.entity (entity_type, label, created_by) VALUES ($1, $2, $3) RETURNING entity_id::text")
-        .bind(kind).bind(label).bind(BY).fetch_one(&mut *tx).await?;
+        .bind(kind).bind(label).bind(st.by).fetch_one(&mut *tx).await?;
     st.entities += 1;
     Ok(r.get(0))
 }
@@ -236,6 +268,13 @@ async fn related(tx: &mut PgConnection, from: &str, rel: &str) -> Result<Option<
 /// `valid_from` (epoch seconds) starts the valid period on the fetch date (prices, status); None = timeless.
 async fn claim(tx: &mut PgConnection, entity: &str, attr: &str, value: Value, source_id: i64,
                valid_from: Option<f64>, st: &mut Stats) -> Result<()> {
+    claim_noted(tx, entity, attr, value, source_id, valid_from, None, st).await
+}
+
+/// Same as `claim`, with a note for the curator (e.g. unclear units)
+#[allow(clippy::too_many_arguments)]
+async fn claim_noted(tx: &mut PgConnection, entity: &str, attr: &str, value: Value, source_id: i64,
+                     valid_from: Option<f64>, note: Option<&str>, st: &mut Stats) -> Result<()> {
     let exists = sqlx::query(
         "SELECT 1 FROM core.claim WHERE entity_id = $1::uuid AND attribute = $2 AND value = $3 AND source_id = $4 AND recorded_to IS NULL")
         .bind(entity).bind(attr).bind(&value).bind(source_id).fetch_optional(&mut *tx).await?;
@@ -243,11 +282,11 @@ async fn claim(tx: &mut PgConnection, entity: &str, attr: &str, value: Value, so
         return Ok(());
     }
     sqlx::query(
-        "INSERT INTO core.claim (entity_id, attribute, value, valid_period, source_id, basis, asserted_by, asserted_kind, confidence)
+        "INSERT INTO core.claim (entity_id, attribute, value, valid_period, source_id, basis, asserted_by, asserted_kind, confidence, note)
          VALUES ($1::uuid, $2, $3,
                  CASE WHEN $4::float8 IS NULL THEN daterange(NULL, NULL) ELSE daterange(to_timestamp($4)::date, NULL) END,
-                 $5, 'broker_claimed', $6, 'agent', 'broker_claimed')")
-        .bind(entity).bind(attr).bind(&value).bind(valid_from).bind(source_id).bind(BY)
+                 $5, 'broker_claimed', $6, 'agent', 'broker_claimed', $7)")
+        .bind(entity).bind(attr).bind(&value).bind(valid_from).bind(source_id).bind(st.by).bind(note)
         .execute(&mut *tx).await.with_context(|| format!("claim {attr} = {value}"))?;
     st.claims += 1;
     Ok(())
@@ -264,7 +303,7 @@ async fn relationship(tx: &mut PgConnection, from: &str, to: &str, rel: &str, ro
     sqlx::query(
         "INSERT INTO core.relationship (from_entity, to_entity, rel_type, role, source_id, asserted_by, confidence)
          VALUES ($1::uuid, $2::uuid, $3, $4, $5, $6, 'broker_claimed')")
-        .bind(from).bind(to).bind(rel).bind(role).bind(source_id).bind(BY)
+        .bind(from).bind(to).bind(rel).bind(role).bind(source_id).bind(st.by)
         .execute(&mut *tx).await?;
     st.relationships += 1;
     Ok(())

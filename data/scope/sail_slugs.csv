@@ -18,3 +18,25 @@ hinckleybrokerage.com,hinckley-daysailor,exclude,Under 35 ft
 hinckleybrokerage.com,*-express-,exclude,"Any ""express"" model is a power boat (e.g. Lyman-Morse 38 Express, Alden 52 Salon Express)"
 hinckleybrokerage.com,*commuter,exclude,Commuter launch = power
 hinckleybrokerage.com,*-launch-,exclude,Launch = power
+wellingtonyachts.com,alerion-,sail,Alerion 41 / Alerion Express 38 (sail)
+wellingtonyachts.com,oyster-,sail,
+wellingtonyachts.com,hylas-,sail,
+wellingtonyachts.com,taswell-,sail,
+wellingtonyachts.com,passport-,sail,
+wellingtonyachts.com,morris-,sail,
+wellingtonyachts.com,hinckley-souwester,sail,
+wellingtonyachts.com,hinckley-bermuda,sail,
+wellingtonyachts.com,knud-reimers-,sail,Classic Scandinavian sail; small (LOA check)
+wellingtonyachts.com,little-harbor-,motorsailer,Same rule as Hinckley (decision 43)
+wellingtonyachts.com,royal-huisman-,check,Builds sail and power
+wellingtonyachts.com,lyman-morse-,check,Builds sail and power (Fontaine designs)
+wellingtonyachts.com,artisan-boatworks-,check,Builds sail and power
+wellingtonyachts.com,alden-,check,Alden sail designs and power
+wellingtonyachts.com,bristol-,check,
+wellingtonyachts.com,green-marine-,check,Racing sail builder
+wellingtonyachts.com,gunboat-,check,Sailing catamaran: curator decides scope
+wellingtonyachts.com,sabre-,sail,Sabre sail models (402 etc.); power models excluded below
+wellingtonyachts.com,*salon-express,exclude,Power (Sabre/Alden Salon Express)
+wellingtonyachts.com,sabre-42-express,exclude,Power
+wellingtonyachts.com,*fly-bridge,exclude,Power
+wellingtonyachts.com,beneteau-,exclude,Banned brand

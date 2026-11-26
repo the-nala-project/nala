@@ -4,6 +4,7 @@
 //!
 //! Flags:
 //!   - no LOA on file
+//!   - a dimension whose units are unclear on the page (claim note 'ambiguous units: …')
 //!   - a dimension or weight far from the median of its sister ships (same design)
 //!   - hull material differs from the sisters' (fiberglass = composite = FRP = GRP count as one)
 //!   - builder differs from the sisters'
@@ -33,6 +34,7 @@ pub struct Boat {
     pub nums: BTreeMap<String, f64>,
     pub material: Option<String>,
     pub builders: BTreeSet<String>,
+    pub notes: Vec<String>,
     pub flags: Vec<String>,
 }
 
@@ -61,12 +63,13 @@ pub async fn check_all(conn: &mut PgConnection) -> Result<Vec<Boat>> {
             nums: BTreeMap::new(),
             material: None,
             builders: BTreeSet::new(),
+            notes: vec![],
             flags: vec![],
         });
     }
 
     let facts = sqlx::query(
-        "SELECT c.entity_id::text, c.attribute, c.value_num::float8, c.value_text
+        "SELECT c.entity_id::text, c.attribute, c.value_num::float8, c.value_text, c.note
            FROM core.claim c JOIN core.entity e ON e.entity_id = c.entity_id AND e.entity_type = 'hull'
           WHERE c.recorded_to IS NULL AND c.status IN ('proposed','accepted','disputed')",
     )
@@ -78,6 +81,10 @@ pub async fn check_all(conn: &mut PgConnection) -> Result<Vec<Boat>> {
         let value_num: Option<f64> = f.get(2);
         let value_text: Option<String> = f.get(3);
         let Some(b) = boats.get_mut(&id) else { continue };
+        let note: Option<String> = f.get(4);
+        if let Some(n) = note.filter(|n| n.starts_with("ambiguous")) {
+            b.notes.push(format!("{attr}: {n}"));
+        }
         match attr.as_str() {
             "year_built" => b.year = value_num,
             "name" => b.name = value_text.map(|n| n.trim().to_lowercase()),
@@ -119,6 +126,7 @@ pub async fn check_all(conn: &mut PgConnection) -> Result<Vec<Boat>> {
         if !me.nums.contains_key("loa_ft") {
             flags.push("no LOA on file".to_string());
         }
+        flags.extend(me.notes.iter().cloned());
         let sisters: Vec<&Boat> = me
             .design
             .as_ref()

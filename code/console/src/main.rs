@@ -8,6 +8,7 @@
 //! Try it without writing:      ... -p console -- --dry-run   (each click is rolled back)
 
 mod checks;
+mod report;
 
 use anyhow::Result;
 use axum::Router;
@@ -53,6 +54,7 @@ async fn main() -> Result<()> {
         .route("/rel/{id}/{decision}", post(decide_rel))
         .route("/group/{id}/accept-all", post(accept_all))
         .route("/check-load", get(check_load))
+        .route("/report/{id}", get(report_page))
         .route("/accept-load/{by}", post(accept_load))
         .with_state(app);
     let listener = tokio::net::TcpListener::bind(&cli.addr).await?;
@@ -122,7 +124,7 @@ async fn home(State(app): State<App>) -> Result<Html<String>, AppError> {
 <script src="https://unpkg.com/htmx.org@1.9.12"></script>
 <style>{CSS}</style></head><body>
 {banner}<header><h1>Nala curator</h1><span>{total} items waiting · <a href="/">refresh</a>
-  <button class="ok" hx-get="/check-load" hx-target="#detail">Check &amp; accept clean boats (initial load)</button></span></header>
+  <button class="ok" hx-get="/check-load" hx-target="#detail">Check &amp; accept clean boats</button></span></header>
 <main><nav>{left}</nav><section id="detail"><p class="hint">Pick a boat on the left.</p></section></main>
 </body></html>"##
     )))
@@ -147,9 +149,16 @@ async fn group(State(app): State<App>, Path(id): Path<String>) -> Result<Html<St
         .fetch_one(&mut *conn)
         .await?
         .get(0);
+    let is_hull: bool = sqlx::query_scalar("SELECT entity_type = 'hull' FROM core.entity WHERE entity_id = $1::uuid")
+        .bind(&id).fetch_one(&mut *conn).await?;
+    let report_link = if is_hull {
+        format!(r#"<a class="btn" href="/report/{id}" target="_blank">Pedigree report</a> "#)
+    } else {
+        String::new()
+    };
     let rows = items_in(&mut conn, &id).await?;
     let mut html = format!(
-        r##"<h2>{}</h2><p><button class="ok" hx-post="/group/{id}/accept-all" hx-target="#detail"
+        r##"<h2>{}</h2><p>{report_link}<button class="ok" hx-post="/group/{id}/accept-all" hx-target="#detail"
             hx-confirm="Accept every waiting item for this boat?">Accept all waiting</button></p>{TABLE_HEAD}"##,
         esc(&title)
     );
@@ -245,21 +254,34 @@ async fn accept_all(State(app): State<App>, Path(id): Path<String>) -> Result<Ht
     Ok(Html(html))
 }
 
-/// The initial bulk load: everything the Hinckley extractor proposed (decision 50)
-const LOAD_BY: &str = "extractor:hinckley-v1";
+/// Initial bulk loads that may be accepted in bulk after the consistency check (decision 50)
+const LOADERS: [&str; 2] = ["extractor:hinckley-v1", "extractor:wellington-v1"];
+
+/// Pedigree Report: a full page for one boat (decision 44 demo)
+async fn report_page(State(app): State<App>, Path(id): Path<String>) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    let body = report::render(&mut conn, &id).await?;
+    Ok(Html(format!(
+        r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pedigree report</title><style>{CSS}{}</style></head><body><main style="display:block;padding:0 24px 40px">{body}</main></body></html>"#,
+        report::REPORT_CSS
+    )))
+}
 
 /// Step 1: consistency report. Nothing changes until BJ presses the button.
 async fn check_load(State(app): State<App>) -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;
     let boats = checks::check_all(&mut conn).await?;
     let (flagged, clean): (Vec<_>, Vec<_>) = boats.iter().partition(|b| !b.flags.is_empty());
+    let buttons: String = LOADERS.iter().map(|by| format!(
+        r##"<button class="ok" hx-post="/accept-load/{by}" hx-target="#detail"
+             hx-confirm="Accept the clean boats from {by}? Flagged boats and other sources are not touched.">Accept clean boats from {by}</button> "##)).collect();
     let mut html = format!(
         r##"<h2>Consistency check: {} clean, {} flagged</h2>
         <p>Each boat is compared with its sister ships (same design). <b>Flagged boats are NOT bulk-accepted</b>: decide them by hand.</p>
-        <p><button class="ok" hx-post="/accept-load/{LOAD_BY}" hx-target="#detail"
-            hx-confirm="Accept the {} clean boats from the initial load? Flagged boats and other sources are not touched.">Accept the {} clean boats</button></p>
+        <p>{buttons}</p>
         <h3>Flagged ({})</h3><table><tr><th>Boat</th><th>Why</th></tr>"##,
-        clean.len(), flagged.len(), clean.len(), clean.len(), flagged.len());
+        clean.len(), flagged.len(), flagged.len());
     for b in &flagged {
         html += &format!(
             r##"<tr><td><a href="#" hx-get="/group/{}" hx-target="#detail">{}</a><small>{}</small></td><td>{}</td></tr>"##,
@@ -277,8 +299,8 @@ async fn check_load(State(app): State<App>) -> Result<Html<String>, AppError> {
 /// Step 2: accept every waiting item of the CLEAN boats (hull + its listings), then their designs and people.
 /// Re-runs the checks inside the same transaction, so nothing that became inconsistent slips through.
 async fn accept_load(State(app): State<App>, Path(by): Path<String>) -> Result<Html<String>, AppError> {
-    if by != LOAD_BY {
-        return Err(AppError(anyhow::anyhow!("only the initial load ({LOAD_BY}) can be accepted in bulk")));
+    if !LOADERS.contains(&by.as_str()) {
+        return Err(AppError(anyhow::anyhow!("only a known initial load ({}) can be accepted in bulk", LOADERS.join(", "))));
     }
     let reason = "accepted in bulk: initial load, consistency check passed";
     let mut tx = app.pool.begin().await?;
@@ -529,6 +551,6 @@ button { font-size:15px; padding:6px 12px; border-radius:6px; border:1px solid v
 button.ok { border-color:var(--ok); color:var(--ok); } button.no { border-color:var(--no); color:var(--no); }
 td.act { white-space:nowrap; }
 .dry { background:#b45309; color:#fff; padding:8px 20px; font-weight:600; }
-.hint { color:var(--muted); } .err { color:var(--no); }
+.hint { color:var(--muted); } a.btn { display:inline-block; font-size:15px; padding:6px 12px; border-radius:6px; border:1px solid var(--accent); text-decoration:none; } .err { color:var(--no); }
 @media (max-width: 800px) { main { grid-template-columns:1fr; } nav { max-height:none; border-right:0; border-bottom:1px solid var(--line); } }
 "#;

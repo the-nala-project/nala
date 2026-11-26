@@ -128,3 +128,12 @@ Confirms 12 ref.name_alias rows (confirmed_by BJ). The 2 Tripp rows stay `ambigu
 
 ## Migration 14 (APPLIED to dev Nov 26, 2026 at BJ's go)
 Confirms the 7 aliases from migration 13 (confirmed_by BJ). ref.name_alias: 19 confirmed, 2 ambiguous (Tripp).
+
+## Migration 15 (written Nov 26, 2026; NOT applied yet)
+`gold.brokerage`: per brokerage (party with role brokerage, or target of `listed_by`): listings, active, sold, lowest/highest ask, designs carried. Accepted facts only. Test: `db/tests/run_one.sh tests/test_0015_brokerage.sql` (not yet run: dev DB unreachable from the new IP, see below).
+
+## Migration 16 (written Nov 26, 2026; NOT applied yet)
+18 `proposed` builder aliases from Wellington pages (Lyman Morse = Lyman-Morse, Oyster = Oyster Yachts, Alerion = Alerion Yachts, Little Harbor, Hylas, Palmer Johnson, Royal Huisman, Sabre Yachts, Ta Shing, ...). BJ confirms.
+
+## Dev DB firewall (Nov 26, 2026)
+The PostgreSQL firewall allows only the IPs in Terraform `admin_ip_addresses` (was 47.198.227.221). On Nov 26 the Mac's public IP changed to 72.251.221.3, so connections were reset. Fix (BJ's call, it is a security setting): add the new IP to `admin_ip_addresses` in infra/envs/dev and `terraform apply`.

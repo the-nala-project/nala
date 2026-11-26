@@ -4,6 +4,7 @@
 //! no rows is refused.
 //! Rules: `slug_prefix` matches the start of the slug; a pattern starting with `*` matches anywhere
 //! in the slug, and those `*` rules win (so "*-express-" drops a power model of a sail make).
+//! A leading build year in the slug ("2006-morris-36-belle", "1990_windsor-craft") is skipped before matching.
 //! Otherwise the longest matching prefix wins:
 //!   sail        = keep
 //!   motorsailer = keep, tag motorsailer; must pass the sail check SA/D >= 12 (ADMISSION_STANDARD 7.3)
@@ -37,7 +38,7 @@ pub fn filter(rules: &[Rule], site: &Url, urls: Vec<Url>) -> Result<Vec<(Url, St
     Ok(urls
         .into_iter()
         .filter_map(|u| {
-            let slug = u.path_segments()?.filter(|s| !s.is_empty()).next_back()?.to_string();
+            let slug = without_year(u.path_segments()?.filter(|s| !s.is_empty()).next_back()?).to_string();
             let anywhere = ours.iter().find(|r| r.slug_prefix.strip_prefix('*').is_some_and(|p| slug.contains(p)));
             let best = anywhere.or_else(|| {
                 ours.iter()
@@ -49,12 +50,30 @@ pub fn filter(rules: &[Rule], site: &Url, urls: Vec<Url>) -> Result<Vec<(Url, St
         .collect())
 }
 
+/// "2006-morris-36-belle" -> "morris-36-belle" (some brokers put the year first)
+fn without_year(slug: &str) -> &str {
+    let b = slug.as_bytes();
+    if b.len() > 5 && b[..4].iter().all(|c| c.is_ascii_digit()) && (b[4] == b'-' || b[4] == b'_') {
+        &slug[5..]
+    } else {
+        slug
+    }
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
 
     fn rule(p: &str, k: &str) -> Rule {
         Rule { site: "hinckleybrokerage.com".into(), slug_prefix: p.into(), kind: k.into(), notes: String::new() }
+    }
+
+    #[test]
+    fn leading_year_skipped() {
+        assert_eq!(without_year("2006-morris-36-belle"), "morris-36-belle");
+        assert_eq!(without_year("1990_windsor-craft-26"), "windsor-craft-26");
+        assert_eq!(without_year("morris-m36-2005-10378580"), "morris-m36-2005-10378580");
+        assert_eq!(without_year("2027"), "2027");
     }
 
     #[test]

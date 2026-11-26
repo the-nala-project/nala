@@ -9,6 +9,8 @@ mod fetch;
 mod listing;
 mod policy;
 mod scope;
+mod sites;
+mod wellington;
 mod sitemap;
 
 use anyhow::Result;
@@ -113,7 +115,7 @@ fn parse_saved(dir: &str, summary: bool) -> Result<()> {
         if m["status"].as_u64() != Some(200) || url.contains("/sold-inventory/") { continue; }
         let html = std::fs::read_to_string(format!("{dir}/{sha}.html"))?;
         let url = Url::parse(url)?;
-        match listing::parse(&url, &html)? {
+        match sites::parse(&url, &html)? {
             Some(l) => latest.insert(url.to_string(), l), // a re-fetched page replaces the older copy
             None => { eprintln!("not a listing: {url}"); None }
         };
