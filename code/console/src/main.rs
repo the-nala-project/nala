@@ -411,6 +411,7 @@ async fn catalog_page(State(app): State<App>, headers: HeaderMap) -> Result<Html
 #[derive(serde::Deserialize)]
 struct CatalogForm {
     name: Option<String>,
+    year: Option<String>,
 }
 
 async fn catalog_decide(
@@ -419,6 +420,15 @@ async fn catalog_decide(
     axum::Form(form): axum::Form<CatalogForm>,
 ) -> Result<Html<String>, AppError> {
     let mut tx = app.pool.begin().await?;
+    if decision == "split" {
+        let year: i32 = form.year.as_deref().unwrap_or("").trim().parse()
+            .map_err(|_| AppError(anyhow::anyhow!("type a build year to split at, e.g. 1990")))?;
+        catalog::split(&mut tx, id, year, CURATOR).await?;
+        let mut page = catalog::page(&mut tx, esc).await?;
+        finish(tx, app.dry_run).await?;
+        page.insert_str(0, &format!(r#"<p class="ok-msg">Split at {year}. Press <b>Refresh catalog</b> to recount both halves.</p>"#));
+        return Ok(Html(page));
+    }
     let row = catalog::decide(&mut tx, id, &decision, form.name, CURATOR).await?;
     let html = catalog::row_html(&row, esc);
     finish(tx, app.dry_run).await?;

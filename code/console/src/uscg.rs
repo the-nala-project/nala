@@ -179,6 +179,8 @@ pub async fn run(action: &str, file: &str, commit: bool, dry_run: bool) -> Resul
         }
         "match" => args.push("match".into()),
         "fleet" => args.push("fleet".into()),
+        // Design catalog refresh (recount groups, keeps BJ's decisions); always real, it only rewrites the catalog list
+        "catalog" => { args = vec!["catalog".into()]; }
         // Canada: same collector, `canada` commands (the file path is fixed: bronze_local/canada/…xlsx)
         "ca-load" => { args = vec!["canada".into(), "load".into(), "--replace".into()]; }
         "ca-match" => { args = vec!["canada".into(), "match".into()]; }

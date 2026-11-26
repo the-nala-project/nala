@@ -36,19 +36,27 @@ boats AS MATERIALIZED (
      AND NOT EXISTS (SELECT 1 FROM ref.power_exclusion pe
                       WHERE upper(coalesce(u.builder, '') || ' ' || coalesce(u.shipyard, '') || ' ' || coalesce(u.vessel_name, ''))
                             ~* ('\\m' || pe.name::text || '\\M'))),
+-- each boat falls in the era of its group (groups split by year, migration 25); unsplit groups are era 0
+era AS MATERIALIZED (
+  SELECT b.*, round(b.length_ft)::int AS ft,
+         coalesce((SELECT dc.year_min FROM ref.design_cluster dc
+                    WHERE dc.builder = b.builder AND dc.length_ft = round(b.length_ft)::int
+                      AND coalesce(b.build_year, 0) BETWEEN dc.year_min AND dc.year_max
+                    ORDER BY dc.year_min DESC LIMIT 1), 0) AS year_min
+    FROM boats b WHERE b.builder IS NOT NULL),
 clusters AS (
-  SELECT builder, round(length_ft)::int AS length_ft,
+  SELECT builder, ft AS length_ft, year_min,
          percentile_cont(.5) WITHIN GROUP (ORDER BY length_ft) AS median_len,
          percentile_cont(.5) WITHIN GROUP (ORDER BY breadth_ft) AS median_beam,
          min(build_year) AS year_from, max(build_year) AS year_to, count(*) AS boats,
          (array_agg(vessel_name ORDER BY build_year) FILTER (WHERE vessel_name IS NOT NULL))[1:5] AS examples
-    FROM boats WHERE builder IS NOT NULL
-   GROUP BY 1, 2 HAVING count(*) >= 3)
-SELECT c.builder, c.length_ft, round(c.median_len::numeric, 1)::float8 AS median_len, round(c.median_beam::numeric, 1)::float8 AS median_beam,
+    FROM era
+   GROUP BY 1, 2, 3 HAVING count(*) >= 3 OR year_min > 0)
+SELECT c.builder, c.length_ft, c.year_min, round(c.median_len::numeric, 1)::float8 AS median_len, round(c.median_beam::numeric, 1)::float8 AS median_beam,
        c.year_from, c.year_to, c.boats::int, array_to_string(c.examples, ', ') AS examples,
        (SELECT string_agg(DISTINCT p.label, ' / ') FROM profile_h p
          WHERE c.builder = ANY (p.builders) AND p.plen IS NOT NULL AND abs(p.plen - c.median_len) <= 1.0) AS existing
-  FROM clusters c ORDER BY 1, 2";
+  FROM clusters c ORDER BY 1, 2, 3";
 
 pub async fn build(commit: bool) -> Result<()> {
     let mut conn = connect().await?;
@@ -58,9 +66,9 @@ pub async fn build(commit: bool) -> Result<()> {
     let (mut new, mut kept) = (0, 0);
     for r in &rows {
         let inserted: bool = sqlx::query_scalar(
-            "INSERT INTO ref.design_cluster (builder, length_ft, median_len, median_beam, year_from, year_to, boats, examples, existing_designs, source)
-             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10)
-             ON CONFLICT (builder, length_ft) DO UPDATE SET median_len = EXCLUDED.median_len, median_beam = EXCLUDED.median_beam,
+            "INSERT INTO ref.design_cluster (builder, length_ft, median_len, median_beam, year_from, year_to, boats, examples, existing_designs, source, year_min)
+             VALUES ($1, $2, $3, $4, $5, $6, $7, $8, $9, $10, $11)
+             ON CONFLICT (builder, length_ft, year_min) DO UPDATE SET median_len = EXCLUDED.median_len, median_beam = EXCLUDED.median_beam,
                 year_from = EXCLUDED.year_from, year_to = EXCLUDED.year_to, boats = EXCLUDED.boats, examples = EXCLUDED.examples,
                 existing_designs = EXCLUDED.existing_designs, source = EXCLUDED.source
              RETURNING (xmax = 0)")
@@ -68,7 +76,7 @@ pub async fn build(commit: bool) -> Result<()> {
             .bind(r.get::<Option<f64>, _>("median_len")).bind(r.get::<Option<f64>, _>("median_beam"))
             .bind(r.get::<Option<i32>, _>("year_from")).bind(r.get::<Option<i32>, _>("year_to")).bind(r.get::<i32, _>("boats"))
             .bind(r.get::<Option<String>, _>("examples")).bind(r.get::<Option<String>, _>("existing"))
-            .bind(format!("USCG {snap}"))
+            .bind(format!("USCG {snap}")).bind(r.get::<i32, _>("year_min"))
             .fetch_one(&mut *tx).await?;
         if inserted { new += 1 } else { kept += 1 }
         println!("{:>4} boats  {:<16} {:>3} ft  {}–{}  {}",

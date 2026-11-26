@@ -32,30 +32,43 @@ pub fn row_html(r: &sqlx::postgres::PgRow, esc: fn(&str) -> String) -> String {
             r##"<b>{}</b> {} <button hx-post="/catalog/{id}/new" hx-target="closest tr" hx-swap="outerHTML">Undo</button>"##,
             status.to_uppercase(), esc(&r.get::<Option<String>, _>("model_name").unwrap_or_default()))
     };
+    let (ymin, ymax): (i32, i32) = (r.get("year_min"), r.get("year_max"));
+    let era = match (ymin, ymax) {
+        (0, 9999) => String::new(),
+        (0, hi) => format!(", built before {}", hi + 1),
+        (lo, 9999) => format!(", built {lo} on"),
+        (lo, hi) => format!(", built {lo}–{hi}"),
+    };
+    // Split one group into two by build year (e.g. Hinckley 36 ft: sail before 1990, Picnic Boats after)
+    let split = format!(
+        r##"<br><small><input name="year" size="5" placeholder="year"> <button hx-post="/catalog/{id}/split" hx-include="closest td" hx-target="#detail"
+            hx-confirm="Split this group at that year? Each half is named and decided on its own.">Split at year</button></small>"##);
     let cls = if status == "new" { "" } else { r#" class="done""# };
     format!(
-        r#"<tr{cls}><td>{}<small>{ft} ft class</small></td><td>{length}<small>beam {beam}</small></td><td>{years}</td><td>{}</td><td>{examples}{hint}</td><td class="act">{act}</td></tr>"#,
+        r#"<tr{cls}><td>{}<small>{ft} ft class{era}</small></td><td>{length}<small>beam {beam}</small></td><td>{years}</td><td>{}</td><td>{examples}{hint}</td><td class="act">{act}{split}</td></tr>"#,
         esc(&builder), r.get::<i32, _>("boats"))
 }
 
 const ROW_SQL: &str = "SELECT cluster_id, builder, length_ft, median_len::float8 AS len, median_beam::float8 AS beam, year_from, year_to,
-       boats, examples, existing_designs, status, model_name FROM ref.design_cluster";
+       boats, examples, existing_designs, status, model_name, year_min, year_max FROM ref.design_cluster";
 
 pub async fn page(conn: &mut PgConnection, esc: fn(&str) -> String) -> Result<String> {
     let have: bool = sqlx::query_scalar("SELECT to_regclass('ref.design_cluster') IS NOT NULL").fetch_one(&mut *conn).await?;
     if !have {
         return Ok(r#"<h2>Design catalog</h2><p class="err">Migration 24 is not applied yet: run <code>db/apply_dev.sh run</code>.</p>"#.into());
     }
-    let rows = sqlx::query(sqlx::AssertSqlSafe(format!("{ROW_SQL} ORDER BY status <> 'new', builder, length_ft")))
+    let rows = sqlx::query(sqlx::AssertSqlSafe(format!("{ROW_SQL} ORDER BY status <> 'new', builder, length_ft, year_min")))
         .fetch_all(&mut *conn).await?;
     let open = rows.iter().filter(|r| r.get::<String, _>("status") == "new").count();
     let mut html = format!(
-        r#"<h2>Design catalog</h2>
+        r##"<h2>Design catalog</h2>
 <p>Boats of one model cluster at one size. Each row is a group of registered boats by one builder at one length
 (from the Coast Guard file). <b>Name the model</b> and mark it <b>Sail</b>, <b>Power</b> or <b>Skip</b>.
 The same name on two rows makes one design. Sail rows feed the fleet registers (Registries tab → Update fleet register).</p>
 <p class="hint"><b>Power is out</b> (BJ's rule): Picnic Boat, WhisperJet, Salon Express, Talaria, Hunt, Grand Banks, Fleming, Palm Beach. Mark their groups <b>Power</b>.</p>
-<p class="hint">{open} of {} groups to decide. Lengths are registered lengths (close to LOA). "on file" = a design we already have at that size.</p>"#,
+<p><button hx-post="/uscg/run/catalog/-/commit" hx-target="#cat-out" hx-indicator="#cat-busy" hx-disabled-elt="this">Refresh catalog (recount after a split)</button>
+<span id="cat-busy" class="htmx-indicator busy">Working…</span></p><div id="cat-out"></div>
+<p class="hint">{open} of {} groups to decide. Lengths are registered lengths (close to LOA). "on file" = a design we already have at that size.</p>"##,
         rows.len());
     if rows.is_empty() {
         html += r#"<p><b>No groups yet.</b> Run <code>db/with_dev_db.sh code/target/debug/collector catalog --commit</code> (or ask Claude).</p>"#;
@@ -184,4 +197,10 @@ mod tests {
         assert_eq!(suggest("Morris Yachts", 36, Some("Morris 36 / Morris M36")), "Morris 36");
         assert_eq!(suggest("Hinckley", 59, Some("Hinckley Sou'wester 59")), "Hinckley Sou'wester 59");
     }
+}
+
+/// Split a group at a build year (migration 25); the next Refresh catalog recounts both halves
+pub async fn split(tx: &mut PgConnection, id: i64, year: i32, by: &str) -> Result<()> {
+    sqlx::query("SELECT ref.split_design_cluster($1, $2, $3)").bind(id).bind(year).bind(by).execute(&mut *tx).await?;
+    Ok(())
 }

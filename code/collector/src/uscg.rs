@@ -424,7 +424,8 @@ profile_h AS MATERIALIZED (
            WHERE hd.design = d.entity_id) builders,
          (SELECT CASE WHEN count(DISTINCT b.to_entity) = 1 THEN min(b.to_entity::text) END FROM hull_design hd
             JOIN core.relationship b ON b.from_entity = hd.hull AND b.rel_type = 'hull_built_by' AND b.recorded_to IS NULL AND b.status <> 'rejected'
-           WHERE hd.design = d.entity_id) builder_id
+           WHERE hd.design = d.entity_id) builder_id,
+         0 AS ymin, 9999 AS ymax
     FROM core.entity d WHERE d.entity_type = 'design' AND d.merged_into IS NULL),
 -- Designs BJ named in the design catalog (decision 57): the cluster's registered size and its builder
 profile AS MATERIALIZED (
@@ -433,7 +434,8 @@ profile AS MATERIALIZED (
   SELECT dc.design_id, d.label, dc.median_len::float8, dc.median_beam::float8,
          (SELECT array_agg(DISTINCT x) FROM (SELECT dc.builder UNION SELECT a.alias FROM ref.name_alias a
                                               WHERE a.kind = 'builder' AND a.status = 'confirmed' AND dc.builder = ANY(a.canonical)) z(x)),
-         (SELECT min(p.entity_id::text) FROM core.entity p WHERE p.entity_type = 'party' AND p.label = dc.builder AND p.merged_into IS NULL)
+         (SELECT min(p.entity_id::text) FROM core.entity p WHERE p.entity_type = 'party' AND p.label = dc.builder AND p.merged_into IS NULL),
+         dc.year_min, dc.year_max
     FROM ref.design_cluster dc JOIN core.entity d ON d.entity_id = dc.design_id AND d.merged_into IS NULL
    WHERE dc.status = 'sail')
 ";
@@ -445,6 +447,7 @@ const FLEET_SELECT: &str = "SELECT v.vessel_id, v.official_number, v.vessel_name
   FROM bronze.uscg_vessel v, profile p
  WHERE v.snapshot = (SELECT s FROM snap) AND p.plen IS NOT NULL AND p.builders IS NOT NULL AND v.official_number IS NOT NULL
    AND abs(v.length_ft - p.plen) <= 1.0
+   AND coalesce(v.build_year, 0) BETWEEN p.ymin AND p.ymax
    AND (p.pbeam IS NULL OR v.breadth_ft IS NULL OR abs(v.breadth_ft - p.pbeam) <= 0.6)
    AND EXISTS (SELECT 1 FROM unnest(p.builders) b WHERE length(regexp_replace(upper(b), '[^A-Z0-9]', '', 'g')) >= 4
                 AND regexp_replace(upper(coalesce(v.builder,'') || coalesce(v.shipyard,'')), '[^A-Z0-9]', '', 'g')
