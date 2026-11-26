@@ -83,3 +83,26 @@
 | `EXCEPTION WHEN … THEN` | `match result { Ok(v) => …, Err(e) => … }` | |
 | (re-raise to the caller) | `?` after a call | `let page = fetch.get(url).await?;` |
 | `DBMS_OUTPUT.PUT_LINE` | `println!("{x}")` | `eprintln!` for messages to stderr |
+
+## 5. Semicolons and commas
+
+### Semicolons
+| Rule | Example | PL/SQL note |
+|---|---|---|
+| 1. `;` ends a statement | `let x = 5;` | Same as `x := 5;` |
+| 2. **No `;`** after the `}` of `struct`, `fn`, `if`, `for`, `match` | `pub struct Listing { … }` | PL/SQL always wants `END;` |
+| 3. A line that starts with `let` **always** ends with `;`, even after `}` | `let Some(s) = … else { return Ok(None); };` | |
+| 4. The last line of a block **without `;`** is its return value | `Ok(Some(listing))` | Like `RETURN …;`. Adding `;` gives "expected `Result`, found `()`" |
+
+### Commas
+| Rule | Example | PL/SQL note |
+|---|---|---|
+| 5. Commas separate list items: fields, arguments, values, `match` arms | `"sail" => true,` | |
+| 6. A trailing comma is optional and normal (rustfmt adds it) | `pub make: Option<String>,` before `}` | PL/SQL errors on a trailing comma |
+| 7. Exception: `..Default::default()` goes last, with no comma after it | `Listing { source_url: u, ..Default::default() }` | |
+
+### Quick test
+- Starts with `struct`, `fn`, `if`, `for` or `match` and ends with `}`? **No `;`.**
+- Starts with `let`? **End with `;`.**
+- Last line of a function, and it's the value you return? **No `;`.**
+- A list? **Commas; a trailing one is fine.**
