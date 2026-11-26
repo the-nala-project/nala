@@ -113,7 +113,7 @@ fn parse_saved(dir: &str, summary: bool) -> Result<()> {
             println!("{}", serde_json::to_string_pretty(l)?);
             continue;
         }
-        let (tag, why) = match admit::loa_check(l) {
+        let (tag, why) = match admit::admit(l) {
             admit::Verdict::Pass => ("PASS  ", String::new()),
             admit::Verdict::Exempt(r) => ("EXEMPT", r),
             admit::Verdict::Fail(r) => ("FAIL  ", r),
