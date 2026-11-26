@@ -103,3 +103,6 @@ Archives (decision 41): adds verdict `RED_BOT` (bot wall or challenge) and 13 ar
 
 ## Migration 8 (APPLIED to dev Nov 25, 2026)
 Clubs, races, rating rules, owner associations (decision 42): 17 site verdicts (12 YELLOW_OK confirmed by Bernard; ORC, NYYC, Issuu RED_TOS; 2 REVIEW). ref.site_policy now has 49 rows, matching data/site_policy.csv.
+
+## Migration 9 (written Nov 26, 2026; NOT applied yet)
+Adds Island Packet to ref.banned_brand (decision 45). ref.banned_brand will have 6 rows. Apply with `db/apply_dev.sh run` on BJ's go.

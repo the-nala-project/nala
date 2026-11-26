@@ -7,7 +7,7 @@ hinckleybrokerage.com,little-harbor-whisperjet,exclude,WhisperJet is a jet-drive
 hinckleybrokerage.com,van-de-stadt,sail,
 hinckleybrokerage.com,shannon,sail,Shannon 47/52 can be ketch/pilothouse: SA/D check applies if tagged motorsailer
 hinckleybrokerage.com,oyster,sail,"Deck-saloon Oysters are still sailing yachts; SA/D check flags any that are not"
-hinckleybrokerage.com,island-packet,sail,
+hinckleybrokerage.com,island-packet,exclude,banned brand (ADMISSION_STANDARD §2; BJ Nov 26)
 hinckleybrokerage.com,kanter,sail,Kanter steel/aluminum sailboats (steel: case by case per decision 27)
 hinckleybrokerage.com,gozzard,sail,
 hinckleybrokerage.com,alden,check,Alden built sail and power: keep only with a rig and SA/D >= 12

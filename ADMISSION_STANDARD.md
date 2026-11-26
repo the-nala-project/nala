@@ -26,6 +26,7 @@ Tiers 1 and 2 are admitted by builder/designer reputation, plus the hard rules i
 | Beneteau | Nov 25, 2026 | Bernard |
 | Jeanneau | Nov 25, 2026 | Bernard |
 | Bavaria | Nov 25, 2026 | Bernard |
+| Island Packet | Nov 26, 2026 | BJ (mass-produced, heavy and slow; built around big cabins, not sailing pedigree) |
 
 Only Bernard adds brands to this list.
 
