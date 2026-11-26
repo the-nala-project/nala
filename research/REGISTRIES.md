@@ -76,3 +76,10 @@ no outreach (decision 40), person names never stored, owner entities kept (decis
 Probe (Commons, 14 queries): real hits only for famous models: "B40 brochure cover 01/02.jpg" (Hinckley B-40), "Valiant 40 rigging/deck/bow.jpg", several "Tartan 34-2" photos. Sabre, Morris, Shannon, Baba: nothing useful. Interiors: none seen. Commons will cover a handful of famous designs, not the catalog.
 Other legal routes: old US brochures published without a copyright notice can be public domain (1928–1977 without notice; 1978–1989 without notice and unregistered): needs a human check per item. Owner-contributed photos with a licence grant (members) later. Licensed stock for hero images.
 Full title search (Nov 26, contact UA = github.com/the-nala-project, 1 req/s, metadata only): 133 sail models searched, real hits for ONE model: Sabre 28 ("Sabre 28 sailboat Divine Wind", 10 photos). Everything else was noise (F-100 Super Sabre, parks, rivers). Earlier full-text hits: B40 brochure covers (2), Valiant 40 (3), Tartan 34-2 (several): models not all in our catalog. Conclusion: Commons is not a bulk source for this niche.
+
+## ITU MARS (Nov 27, 2026): RED_TOS
+robots.txt allows /mmsapp/, but ITU's terms allow only personal, educational or non-commercial use; commercial use needs
+ITU's prior written permission. Nala is commercial, so MARS data can't go into it without a licence. Asking ITU is outreach
+(decision 40): BJ's call. No lookups were made. Caribbean flags therefore have no free source today; options: Equasis
+(free with BJ's signup; check its terms too; IMO-numbered ships only), paid data (S&P Global Sea-web, Lloyd's List Intelligence),
+Bermuda PATI requests (outreach), or owner-reported flag (members, later).
