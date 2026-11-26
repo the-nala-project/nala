@@ -146,7 +146,8 @@ pub async fn run(action: &str, file: &str, commit: bool, dry_run: bool) -> Resul
     if !std::path::Path::new(COLLECTOR).exists() {
         bail!("the collector isn't built yet: run `cargo build --manifest-path code/Cargo.toml -p collector`");
     }
-    let out = tokio::process::Command::new(COLLECTOR).args(&args).output().await?;
+    // Through db/with_dev_db.sh: a FRESH Entra token for every run (tokens expire after ~1 hour)
+    let out = tokio::process::Command::new("db/with_dev_db.sh").arg(COLLECTOR).args(&args).output().await?;
     let text = format!("{}{}", String::from_utf8_lossy(&out.stdout), String::from_utf8_lossy(&out.stderr));
     Ok(text)
 }
