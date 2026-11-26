@@ -47,7 +47,14 @@ async fn main() -> Result<()> {
     }
     let url = std::env::var("DATABASE_URL")
         .map_err(|_| anyhow::anyhow!("DATABASE_URL not set: run through db/with_dev_db.sh"))?;
-    let pool = PgPoolOptions::new().max_connections(4).connect(&url).await?;
+    // Entra tokens last about an hour: connections are recycled every 40 minutes and the token is renewed every
+    // 45, so the console never needs a restart for "token expired".
+    let pool = PgPoolOptions::new()
+        .max_connections(4)
+        .max_lifetime(std::time::Duration::from_secs(40 * 60))
+        .connect(&url)
+        .await?;
+    tokio::spawn(renew_token(pool.clone(), url));
     let app = App { pool, dry_run: cli.dry_run };
     let router = Router::new()
         .route("/", get(home))
@@ -74,6 +81,37 @@ async fn main() -> Result<()> {
     );
     axum::serve(listener, router).await?;
     Ok(())
+}
+
+/// Every 45 minutes: a fresh Entra token from the Azure CLI (BJ's own sign-in), given to the pool for new connections.
+/// If `az` fails (signed out, offline), the old token stays and the console says so in its terminal.
+async fn renew_token(pool: PgPool, url: String) {
+    use std::str::FromStr;
+    // NALA_TOKEN_RENEW_SECS shortens the interval for testing; normally 45 minutes
+    let secs = std::env::var("NALA_TOKEN_RENEW_SECS").ok().and_then(|v| v.parse().ok()).unwrap_or(45 * 60);
+    let mut every = tokio::time::interval(std::time::Duration::from_secs(secs));
+    every.tick().await; // the first tick fires at once; the startup token is fresh
+    loop {
+        every.tick().await;
+        let out = tokio::process::Command::new("az")
+            .args(["account", "get-access-token", "--resource-type", "oss-rdbms", "--query", "accessToken", "-o", "tsv"])
+            .output()
+            .await;
+        let token = match out {
+            Ok(o) if o.status.success() => String::from_utf8_lossy(&o.stdout).trim().to_string(),
+            _ => {
+                eprintln!("token renewal failed: run `az login`, then restart the console if pages start failing");
+                continue;
+            }
+        };
+        match sqlx::postgres::PgConnectOptions::from_str(&url) {
+            Ok(opts) => {
+                pool.set_connect_options(opts.password(&token));
+                println!("database token renewed");
+            }
+            Err(e) => eprintln!("token renewal: could not read DATABASE_URL: {e}"),
+        }
+    }
 }
 
 // ---------------------------------------------------------------------------
@@ -727,7 +765,7 @@ button.ok { border-color:var(--ok); color:var(--ok); } button.no { border-color:
 td.act { white-space:nowrap; }
 .dry { background:#b45309; color:#fff; padding:8px 20px; font-weight:600; }
 .hint { color:var(--muted); } a.btn { display:inline-block; font-size:15px; padding:6px 12px; border-radius:6px; border:1px solid var(--accent); text-decoration:none; } .err { color:var(--no); }
-ol.steps li { margin:6px 0; } .htmx-indicator { display:none; } .htmx-request.htmx-indicator { display:block; } .busy { font-weight:600; color:var(--accent); } .ok-msg { color:var(--ok); } pre { background:var(--chip); padding:10px; border-radius:6px; white-space:pre-wrap; font-size:14px; }
+ol.steps li { margin:6px 0; } .htmx-indicator { display:none; } .htmx-request.htmx-indicator { display:block; } .busy { font-weight:600; color:var(--accent); } input.suggested { font-style:italic; border:1px dashed var(--muted); } .ok-msg { color:var(--ok); } pre { background:var(--chip); padding:10px; border-radius:6px; white-space:pre-wrap; font-size:14px; }
 @media (max-width: 600px) {
   body { height:auto; display:block; }
   main { display:flex; flex-direction:column; }

@@ -12,9 +12,8 @@ pub fn row_html(r: &sqlx::postgres::PgRow, esc: fn(&str) -> String) -> String {
     let builder: String = r.get("builder");
     let ft: i32 = r.get("length_ft");
     let existing: Option<String> = r.get("existing_designs");
-    let name: String = r.get::<Option<String>, _>("model_name")
-        .or_else(|| existing.as_ref().filter(|e| !e.contains(" / ")).cloned())
-        .unwrap_or_default();
+    let chosen: Option<String> = r.get("model_name");
+    let name: String = chosen.clone().unwrap_or_else(|| suggest(&builder, ft, existing.as_deref()));
     let years = format!("{}–{}", r.get::<Option<i32>, _>("year_from").unwrap_or(0), r.get::<Option<i32>, _>("year_to").unwrap_or(0));
     let beam = r.get::<Option<f64>, _>("beam").map(|b| crate::checks::ft_in(b, false)).unwrap_or_default();
     let length = r.get::<Option<f64>, _>("len").map(|l| crate::checks::ft_in(l, false)).unwrap_or_default();
@@ -22,11 +21,12 @@ pub fn row_html(r: &sqlx::postgres::PgRow, esc: fn(&str) -> String) -> String {
     let examples = r.get::<Option<String>, _>("examples").map(|e| format!("<small>{}</small>", esc(&e))).unwrap_or_default();
     let act = if status == "new" {
         format!(
-            r##"<input name="name" value="{}" placeholder="{} {ft}" size="18">
+            r##"<input name="name" value="{}" placeholder="{} {ft}" size="18"{}>
             <button class="ok" hx-post="/catalog/{id}/sail" hx-include="closest tr" hx-target="closest tr" hx-swap="outerHTML">Sail</button>
             <button hx-post="/catalog/{id}/power" hx-include="closest tr" hx-target="closest tr" hx-swap="outerHTML">Power</button>
             <button hx-post="/catalog/{id}/skip" hx-include="closest tr" hx-target="closest tr" hx-swap="outerHTML">Skip</button>"##,
-            esc(&name), esc(&builder))
+            esc(&name), esc(&builder),
+            if chosen.is_none() { r#" title="suggested: check it, then press Sail or Power" class="suggested""# } else { "" })
     } else {
         format!(
             r##"<b>{}</b> {} <button hx-post="/catalog/{id}/new" hx-target="closest tr" hx-swap="outerHTML">Undo</button>"##,
@@ -155,4 +155,33 @@ pub async fn power_add(tx: &mut PgConnection, name: &str, kind: &str, note: Opti
 pub async fn power_remove(tx: &mut PgConnection, name: &str) -> Result<()> {
     sqlx::query("DELETE FROM ref.power_exclusion WHERE name = $1").bind(name).execute(&mut *tx).await?;
     Ok(())
+}
+
+/// A starting name for BJ: the design already on file at this size (the base one when several versions fit),
+/// else "<builder> <length>" (e.g. "Sabre 34"). BJ checks it and presses Sail or Power.
+pub fn suggest(builder: &str, ft: i32, existing: Option<&str>) -> String {
+    if let Some(e) = existing {
+        let names: Vec<&str> = e.split(" / ").map(str::trim).filter(|n| !n.is_empty()).collect();
+        if let Some(base) = names.iter().find(|b| names.iter().all(|o| o.starts_with(**b))) {
+            return base.to_string();
+        }
+        if let Some(first) = names.first() {
+            return first.to_string();
+        }
+    }
+    let short = builder.trim_end_matches(" Yachts").trim_end_matches(" Yacht");
+    format!("{short} {ft}")
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn suggestions() {
+        assert_eq!(suggest("Sabre Yachts", 34, None), "Sabre 34");
+        assert_eq!(suggest("Hinckley", 41, Some("Hinckley Bermuda 40 / Hinckley Bermuda 40 MKII / Hinckley Bermuda 40 MKIII")), "Hinckley Bermuda 40");
+        assert_eq!(suggest("Morris Yachts", 36, Some("Morris 36 / Morris M36")), "Morris 36");
+        assert_eq!(suggest("Hinckley", 59, Some("Hinckley Sou'wester 59")), "Hinckley Sou'wester 59");
+    }
 }
