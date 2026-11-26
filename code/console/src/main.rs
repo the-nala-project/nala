@@ -68,6 +68,9 @@ async fn main() -> Result<()> {
         .route("/merge/{dup}/{into}", post(merge))
         .route("/catalog", get(catalog_page))
         .route("/catalog/{id}/{decision}", post(catalog_decide))
+        .route("/catalog-bulk/{decision}", post(catalog_bulk))
+        .route("/facts-bulk/{decision}", post(facts_bulk))
+        .route("/power-bulk/remove", post(power_bulk_remove))
         .route("/power/add", post(power_add))
         .route("/power/remove", post(power_remove))
         .route("/uscg", get(uscg_page))
@@ -142,6 +145,36 @@ async fn check_route(State(app): State<App>, headers: HeaderMap) -> Result<Html<
     panel_or_page(&app, &headers, body).await
 }
 
+/// The executive overview: the numbers that matter and what needs a decision
+async fn overview(app: &App) -> Result<String> {
+    let n = |sql: &'static str| async move { sqlx::query_scalar::<_, i64>(sql).fetch_one(&app.pool).await.unwrap_or(0) };
+    let boats = n("SELECT count(*) FROM core.entity WHERE entity_type = 'hull' AND merged_into IS NULL").await;
+    let models = n("SELECT count(*) FROM core.entity WHERE entity_type = 'design' AND merged_into IS NULL").await;
+    let facts = n("SELECT count(*) FROM core.claim WHERE status IN ('proposed','disputed') AND recorded_to IS NULL").await
+        + n("SELECT count(*) FROM core.relationship WHERE status IN ('proposed','disputed') AND recorded_to IS NULL").await;
+    let accepted = n("SELECT count(*) FROM core.claim WHERE status = 'accepted' AND recorded_to IS NULL").await;
+    let to_name = n("SELECT count(*) FROM ref.design_cluster WHERE status = 'new'").await;
+    let documented = n("SELECT count(DISTINCT entity_id) FROM core.claim WHERE attribute = 'uscg_status' AND value_text = 'documented' AND status <> 'rejected'").await;
+    let usm: Option<String> = sqlx::query_scalar("SELECT max(snapshot) FROM bronze.uscg_snapshot").fetch_one(&app.pool).await.unwrap_or(None);
+    let cam: Option<String> = sqlx::query_scalar("SELECT max(snapshot) FROM bronze.registry_snapshot WHERE registry = 'CA-TC'").fetch_one(&app.pool).await.unwrap_or(None);
+    let card = |big: String, label: &str, link: &str| format!(
+        r##"<a class="card" href="{link}" hx-get="{link}" hx-target="#detail" hx-push-url="true"><span class="big">{big}</span><span>{label}</span></a>"##);
+    let mut h = String::from(r#"<h2>Overview</h2><div class="cards">"#);
+    h += &card(boats.to_string(), "boats on file", "/");
+    h += &card(models.to_string(), "models (designs)", "/catalog");
+    h += &card(accepted.to_string(), "facts verified", "/check-load");
+    h += &card(documented.to_string(), "boats still documented (USCG)", "/uscg");
+    h += "</div><h3>Needs your decision</h3><ul class=\"todo\">";
+    let mut todo = 0;
+    if facts > 0 { todo += 1; h += &format!(r##"<li><b>{facts}</b> facts to review: open a boat on the left, or use <a href="/check-load" hx-get="/check-load" hx-target="#detail" hx-push-url="true">Review queue</a> to accept clean boats in bulk.</li>"##); }
+    if to_name > 0 { todo += 1; h += &format!(r##"<li><b>{to_name}</b> catalog groups to name: <a href="/catalog" hx-get="/catalog" hx-target="#detail" hx-push-url="true">Model catalog</a>.</li>"##); }
+    if todo == 0 { h += "<li>Nothing waiting. Well done.</li>"; }
+    h += &format!(r##"</ul><h3>Registries</h3><p class="muted">US Coast Guard: <b>{}</b> · Transport Canada: <b>{}</b> ·
+        <a href="/uscg" hx-get="/uscg" hx-target="#detail" hx-push-url="true">Registries</a></p>"##,
+        usm.unwrap_or("not loaded".into()), cam.unwrap_or("not loaded".into()));
+    Ok(h)
+}
+
 /// The full page; `detail` pre-fills the right side (so a browser refresh of /uscg stays on the USCG page)
 async fn home_page(app: &App, detail: Option<String>) -> Result<Html<String>, AppError> {
     // Boats: each candidate hull plus the listings that point at it
@@ -178,7 +211,7 @@ async fn home_page(app: &App, detail: Option<String>) -> Result<Html<String>, Ap
         total += n;
         left += &nav_item(&id, &label, n);
     }
-    left += "</ul><h2>Designs &amp; people</h2><ul>";
+    left += "</ul><h2>Models &amp; people</h2><ul>";
     for r in &others {
         let (id, kind, label, n): (String, String, String, i64) = (r.get(0), r.get(1), r.get(2), r.get(3));
         total += n;
@@ -190,25 +223,35 @@ async fn home_page(app: &App, detail: Option<String>) -> Result<Html<String>, Ap
     } else {
         ""
     };
-    let detail = detail.unwrap_or_else(|| r#"<p class="hint">Pick a boat on the left.</p>"#.to_string());
+    let detail = match detail {
+        Some(d) => d,
+        None => overview(app).await?,
+    };
     Ok(Html(format!(
         r##"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nala curator</title>
 <script src="https://unpkg.com/htmx.org@1.9.12"></script>
 <script>
+// Multi-select: tick rows (input.pick), the bar sends their ids in one request
+function nalaPicked(scope) {{ return [...document.querySelectorAll(scope + " input.pick:checked")].map(c => c.value).join(","); }}
+function nalaAll(box, scope) {{ document.querySelectorAll(scope + " input.pick").forEach(c => c.checked = box.checked); nalaCount(scope); }}
+function nalaCount(scope) {{ const n = document.querySelectorAll(scope + " input.pick:checked").length;
+  document.querySelectorAll(scope + " .selcount").forEach(e => e.textContent = n); }}
+document.addEventListener("change", e => {{ if (e.target.classList && e.target.classList.contains("pick")) {{
+  const box = e.target.closest("[data-scope]"); if (box) nalaCount("#" + box.id); }} }});
 // Show error messages instead of silently doing nothing (htmx skips 4xx/5xx by default)
 document.addEventListener("htmx:beforeSwap", function (e) {{
   if (e.detail.xhr.status >= 400) {{ e.detail.shouldSwap = true; e.detail.isError = false; }}
 }});
 </script>
 <style>{CSS}</style></head><body>
-{banner}<header><h1><a href="/" class="home">Nala curator</a></h1>
-  <span class="tabs"><a class="tab" data-tab="/" href="/">Boats</a>
-  <a class="tab" data-tab="/check-load" href="/check-load" hx-get="/check-load" hx-target="#detail" hx-push-url="true">Check &amp; accept</a>
-  <a class="tab" data-tab="/catalog" href="/catalog" hx-get="/catalog" hx-target="#detail" hx-push-url="true">Design catalog</a>
+{banner}<header><h1><a href="/" class="home">Nala <span>Pedigree</span></a></h1>
+  <span class="tabs"><a class="tab" data-tab="/" href="/">Overview</a>
+  <a class="tab" data-tab="/check-load" href="/check-load" hx-get="/check-load" hx-target="#detail" hx-push-url="true">Review queue</a>
+  <a class="tab" data-tab="/catalog" href="/catalog" hx-get="/catalog" hx-target="#detail" hx-push-url="true">Model catalog</a>
   <a class="tab" data-tab="/uscg" href="/uscg" hx-get="/uscg" hx-target="#detail" hx-push-url="true">Registries</a></span>
   <span class="muted">{total} waiting · <a href="" onclick="location.reload(); return false;">refresh</a></span></header>
-<main><nav id="nav">{left}</nav><section id="detail">{detail}</section></main>
+<main><nav id="nav"><input class="find" placeholder="Find a boat or model…" oninput="nalaFind(this.value)">{left}</nav><section id="detail">{detail}</section></main>
 <script>
 // Highlight the current tab and boat; keep scroll positions across a refresh (per page address)
 function markActive() {{
@@ -221,6 +264,9 @@ function markActive() {{
   }});
 }}
 function key() {{ return "scroll:" + location.pathname; }}
+// Filter the left list as you type
+function nalaFind(q) {{ q = q.toLowerCase(); document.querySelectorAll("#nav li").forEach(li => {{
+  li.style.display = li.textContent.toLowerCase().includes(q) ? "" : "none"; }}); }}
 window.addEventListener("beforeunload", function () {{
   try {{ sessionStorage.setItem(key(), JSON.stringify({{
     d: document.getElementById("detail").scrollTop, n: document.getElementById("nav").scrollTop, w: window.scrollY }})); }} catch (e) {{}}
@@ -244,6 +290,46 @@ document.addEventListener("htmx:afterSwap", function (e) {{
     )))
 }
 
+/// The action bar for a multi-select list. `scope` is the id of the element holding the rows;
+/// each button is (label, url, css class, confirm text). Extra form values go in `extra` (JSON fields, no braces).
+pub fn bulk_bar(scope: &str, buttons: &[(&str, String, &str, &str)], extra: &str) -> String {
+    let mut h = format!(
+        r##"<div class="bulkbar"><label><input type="checkbox" onclick="nalaAll(this, '#{scope}')"> Select all</label>
+        <span class="muted"><b class="selcount">0</b> selected</span>"##);
+    for (label, url, class, confirm) in buttons {
+        let confirm = if confirm.is_empty() { String::new() } else { format!(r#" hx-confirm="{confirm}""#) };
+        h += &format!(
+            r##" <button class="{class}" hx-post="{url}" hx-target="#detail" hx-vals='js:{{ids: nalaPicked("#{scope}"){extra}}}'{confirm}>{label}</button>"##);
+    }
+    h + "</div>"
+}
+
+/// Fact names as people say them
+pub fn friendly(attr: &str) -> String {
+    let s = match attr {
+        "loa_ft" => "Length overall", "lwl_ft" => "Waterline length", "beam_ft" => "Beam", "draft_max_ft" => "Draft",
+        "draft_min_ft" => "Draft (board up)", "ballast_lb" => "Ballast", "displacement_lb" => "Displacement",
+        "year_built" => "Year built", "name" => "Boat name", "former_name" => "Former name", "hull_material" => "Hull material",
+        "official_number" => "USCG official number", "hin" => "HIN", "hull_no" => "Builder's hull number", "call_sign" => "Radio call sign",
+        "home_port" => "Hailing port", "owner_type" => "Owner type", "uscg_status" => "Coast Guard status",
+        "registration" => "Registration", "flag_state" => "Flag", "ask_price" => "Asking price", "listing_status" => "Listing status",
+        "listing_url" => "Listing page", "location" => "Location", "platform_listing_id" => "Listing ID", "party_name" => "Name",
+        "party_kind" => "Kind", "party_role" => "Role", "website" => "Website",
+        "instance_of_design" => "Model", "hull_built_by" => "Builder", "listed_by" => "Listed by", "listing_of" => "Listing of",
+        "designed" => "Designed", "built_by" => "Built by", "same_as_candidate" => "Possibly the same as",
+        other => return other.replace('_', " "),
+    };
+    s.to_string()
+}
+
+/// Status words for people: proposed -> To review
+pub fn friendly_status(s: &str) -> &'static str {
+    match s {
+        "proposed" => "To review", "accepted" => "Accepted", "rejected" => "Rejected", "disputed" => "Disputed",
+        "superseded" => "Replaced", _ => "Other",
+    }
+}
+
 fn nav_item(id: &str, label: &str, n: i64) -> String {
     let cls = if n == 0 { " class=\"done\"" } else { "" };
     format!(
@@ -253,7 +339,7 @@ fn nav_item(id: &str, label: &str, n: i64) -> String {
 }
 
 const TABLE_HEAD: &str =
-    "<table><tr><th>Entity</th><th>Fact</th><th>Value</th><th>Source</th><th>Status</th><th></th></tr>";
+    "<table><tr><th></th><th>Fact</th><th>Value</th><th>About</th><th>Source</th><th>Status</th><th></th></tr>";
 
 /// One boat (or design/person): every current claim and relationship, waiting ones first
 async fn group(State(app): State<App>, Path(id): Path<String>) -> Result<Html<String>, AppError> {
@@ -271,15 +357,22 @@ async fn group(State(app): State<App>, Path(id): Path<String>) -> Result<Html<St
         String::new()
     };
     let rows = items_in(&mut conn, &id).await?;
+    let waiting = rows.iter().filter(|r| r.status == "proposed" || r.status == "disputed").count();
+    let bar = bulk_bar("facts", &[
+        ("Accept selected", "/facts-bulk/accepted".into(), "ok", ""),
+        ("Reject selected", "/facts-bulk/rejected".into(), "no", "Reject the selected facts?"),
+    ], &format!(r#", group: "{id}""#));
     let mut html = format!(
-        r##"<h2>{}</h2><p>{report_link}<button class="ok" hx-post="/group/{id}/accept-all" hx-target="#detail"
-            hx-confirm="Accept every waiting item for this boat?">Accept all waiting</button></p>{TABLE_HEAD}"##,
-        esc(&title)
+        r##"<h2>{}</h2><p class="muted">{waiting} facts to review · {} on file</p>
+        <p>{report_link}<button class="ok" hx-post="/group/{id}/accept-all" hx-target="#detail"
+            hx-confirm="Accept every waiting fact for this boat?">Accept all waiting</button></p>
+        <div id="facts" data-scope>{bar}{TABLE_HEAD}"##,
+        esc(&title), rows.len()
     );
     for r in rows {
         html += &r.render();
     }
-    html += "</table>";
+    html += "</table></div>";
     Ok(Html(html))
 }
 
@@ -455,6 +548,75 @@ async fn power_remove(State(app): State<App>, axum::Form(f): axum::Form<PowerFor
     let mut tx = app.pool.begin().await?;
     catalog::power_remove(&mut tx, &f.name).await?;
     let html = catalog::power_list(&mut tx, esc).await?;
+    finish(tx, app.dry_run).await?;
+    Ok(Html(html))
+}
+
+#[derive(serde::Deserialize)]
+struct BulkForm {
+    /// comma-separated ids of the ticked rows
+    ids: String,
+    /// the boat whose facts are shown (facts screen only), to redraw it afterwards
+    group: Option<String>,
+}
+
+fn id_list(s: &str) -> Vec<String> {
+    s.split(',').map(|x| x.trim().to_string()).filter(|x| !x.is_empty()).collect()
+}
+
+/// Multi-select on the Model catalog: Sail / Power / Skip / Undo for every ticked group
+async fn catalog_bulk(State(app): State<App>, Path(decision): Path<String>, axum::Form(f): axum::Form<BulkForm>) -> Result<Html<String>, AppError> {
+    let ids: Vec<i64> = id_list(&f.ids).iter().filter_map(|x| x.parse().ok()).collect();
+    if ids.is_empty() {
+        return Err(AppError(anyhow::anyhow!("tick at least one row first")));
+    }
+    let mut tx = app.pool.begin().await?;
+    let n = catalog::decide_many(&mut tx, &ids, &decision, CURATOR).await?;
+    let page = catalog::page(&mut tx, esc).await?;
+    finish(tx, app.dry_run).await?;
+    let word = match decision.as_str() { "sail" => "Sail", "power" => "Power", "skip" => "Skip", _ => "undecided" };
+    Ok(Html(format!(r#"<p class="ok-msg">{n} groups marked {word}{}.</p>{page}"#, if app.dry_run { " (dry run: rolled back)" } else { "" })))
+}
+
+/// Multi-select on a boat's facts: Accept / Reject every ticked fact ("claim:12", "rel:7")
+async fn facts_bulk(State(app): State<App>, Path(decision): Path<String>, axum::Form(f): axum::Form<BulkForm>) -> Result<Html<String>, AppError> {
+    let decision = check_decision(&decision)?;
+    let picks = id_list(&f.ids);
+    if picks.is_empty() {
+        return Err(AppError(anyhow::anyhow!("tick at least one fact first")));
+    }
+    let reason = if decision == "rejected" { "rejected with a multi-select" } else { "accepted with a multi-select" };
+    let mut tx = app.pool.begin().await?;
+    for p in &picks {
+        let Some((kind, id)) = p.split_once(':') else { continue };
+        let Ok(id) = id.parse::<i64>() else { continue };
+        if kind == "claim" {
+            sqlx::query("SELECT core.decide_claim($1, $2, $3, $4)").bind(id).bind(&decision).bind(CURATOR).bind(reason)
+                .execute(&mut *tx).await?;
+        } else {
+            sqlx::query("UPDATE core.relationship SET status = $2, decided_by = $3, decided_at = clock_timestamp(), decision_reason = $4
+                          WHERE rel_id = $1 AND recorded_to IS NULL")
+                .bind(id).bind(&decision).bind(CURATOR).bind(reason).execute(&mut *tx).await?;
+        }
+    }
+    finish(tx, app.dry_run).await?;
+    match f.group {
+        Some(g) => {
+            let body = group(State(app.clone()), Path(g)).await?.0;
+            Ok(Html(format!(r#"<p class="ok-msg">{} facts {}{}.</p>{body}"#, picks.len(), decision,
+                if app.dry_run { " (dry run: rolled back)" } else { "" })))
+        }
+        None => Ok(Html(format!("<p class=\"ok-msg\">{} facts {decision}.</p>", picks.len()))),
+    }
+}
+
+/// Multi-select on the power list: remove every ticked name
+async fn power_bulk_remove(State(app): State<App>, axum::Form(f): axum::Form<BulkForm>) -> Result<Html<String>, AppError> {
+    let mut tx = app.pool.begin().await?;
+    for name in id_list(&f.ids) {
+        catalog::power_remove(&mut tx, &name).await?;
+    }
+    let html = catalog::page(&mut tx, esc).await?;
     finish(tx, app.dry_run).await?;
     Ok(Html(html))
 }
@@ -686,15 +848,22 @@ async fn one_item(conn: &mut sqlx::PgConnection, kind: &str, id: i64) -> Result<
 impl Item {
     fn render(&self) -> String {
         let path = if self.kind == "claim" { "claim" } else { "rel" };
+        let site = self.url.as_deref().and_then(|u| u.split('/').nth(2)).map(|h| h.trim_start_matches("www.").to_string());
         let src = match &self.url {
             Some(u) => format!(
-                r#"<a href="{}" target="_blank" rel="noopener">page</a> {}"#,
+                r#"<a href="{}" target="_blank" rel="noopener">{}</a><small>{}</small>"#,
                 esc(u),
+                esc(site.as_deref().unwrap_or("source")),
                 esc(self.fetched.as_deref().unwrap_or(""))
             ),
             None => "—".to_string(),
         };
         let waiting = self.status == "proposed" || self.status == "disputed";
+        let pick = if waiting {
+            format!(r#"<input type="checkbox" class="pick" value="{}:{}">"#, if self.kind == "claim" { "claim" } else { "rel" }, self.id)
+        } else {
+            String::new()
+        };
         let buttons = if waiting {
             format!(
                 r#"<button class="ok" hx-post="/{path}/{id}/accepted">Accept</button>
@@ -705,13 +874,14 @@ impl Item {
             String::new()
         };
         format!(
-            r#"<tr hx-target="this" hx-swap="outerHTML" class="{status}"><td>{label}<small>{etype}</small></td><td>{what}<small>{note}</small></td>
-               <td>{value}</td><td>{src}</td><td><span class="badge">{status}</span></td><td class="act">{buttons}</td></tr>"#,
+            r#"<tr hx-target="this" hx-swap="outerHTML" class="{status}"><td class="pickcol">{pick}</td><td><b>{what}</b><small>{note}</small></td>
+               <td>{value}</td><td><small>{etype}</small>{label}</td><td>{src}</td><td><span class="badge">{shown}</span></td><td class="act">{buttons}</td></tr>"#,
             status = esc(&self.status),
+            shown = friendly_status(&self.status),
             label = esc(&self.label),
             etype = esc(&self.entity_type),
-            what = esc(&self.what),
-            note = esc(self.note.as_deref().unwrap_or("")),
+            what = esc(&friendly(&self.what)),
+            note = esc(match self.note.as_deref().unwrap_or("") { "broker_claimed" => "from the broker", "registry" => "from a registry", "curator_observed" => "curator", n => n }),
             value = esc(&self.value)
         )
     }
@@ -746,40 +916,63 @@ impl IntoResponse for AppError {
 }
 
 const CSS: &str = r#"
-:root { --bg:#fbfaf7; --fg:#1d2430; --muted:#6b7280; --line:#e5e1d8; --ok:#1f7a4d; --no:#a33a2b; --accent:#1e4f7a; --chip:#eef2f6; }
-@media (prefers-color-scheme: dark) { :root { --bg:#14181f; --fg:#e7e9ee; --muted:#9aa3b2; --line:#2a313c; --ok:#4cbf86; --no:#e07a6b; --accent:#7fb0e0; --chip:#1f2630; } }
+/* Nala executive look: navy + brass, calm type, generous space. Light and dark. */
+:root { --bg:#f6f4ef; --panel:#ffffff; --fg:#14202e; --muted:#667085; --line:#e4dfd4; --navy:#0f2740; --brass:#a8834f;
+        --ok:#1d6b45; --no:#a3392a; --accent:#1f4f7d; --chip:#eef1f5; --shadow:0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08); }
+@media (prefers-color-scheme: dark) { :root { --bg:#0e141b; --panel:#151d26; --fg:#e8ecf1; --muted:#98a2b3; --line:#263241; --navy:#0a1a2b;
+        --brass:#c9a46b; --ok:#4cbf86; --no:#ec8a7a; --accent:#8cb8e6; --chip:#1d2733; --shadow:none; } }
 * { box-sizing:border-box; }
-body { margin:0; background:var(--bg); color:var(--fg); font:18px/1.45 -apple-system, "Helvetica Neue", Arial, sans-serif;
+body { margin:0; background:var(--bg); color:var(--fg); font:17px/1.5 -apple-system, "Helvetica Neue", "Segoe UI", Arial, sans-serif;
        height:100vh; display:flex; flex-direction:column; }
-header { display:flex; flex-wrap:wrap; gap:8px 20px; align-items:center; padding:10px 20px; border-bottom:1px solid var(--line); }
-header .muted { margin-left:auto; color:var(--muted); font-size:15px; }
-a.home { color:var(--fg); text-decoration:none; }
-.tabs { display:flex; gap:4px; }
-a.tab { padding:6px 12px; border-radius:6px; text-decoration:none; font-size:16px; border:1px solid transparent; }
-a.tab.active { background:var(--chip); border-color:var(--line); font-weight:600; color:var(--fg); }
-nav li.current { background:var(--chip); border-radius:4px; } nav li.current a { font-weight:600; }
-h1 { font-size:24px; margin:0; } h2 { font-size:20px; margin:16px 0 8px; }
+header { display:flex; flex-wrap:wrap; gap:10px 24px; align-items:center; padding:12px 24px; background:var(--navy); color:#fff; }
+header .muted { margin-left:auto; color:#c8d1dc; font-size:14px; } header .muted a { color:#fff; }
+h1 { font-size:22px; margin:0; letter-spacing:.2px; } a.home { color:#fff; text-decoration:none; } a.home span { color:var(--brass); font-weight:500; }
+h2 { font-size:22px; margin:20px 0 6px; } h3 { font-size:17px; margin:22px 0 8px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
 a { color:var(--accent); }
-main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(220px, 30%) 1fr; }
-nav { border-right:1px solid var(--line); padding:0 12px 24px; overflow-y:auto; min-height:0; }
-nav ul { list-style:none; padding:0; margin:0; } nav li { padding:4px 0; display:flex; justify-content:space-between; gap:8px; font-size:16px; }
-nav li b { color:var(--muted); font-weight:600; } nav li.done a { color:var(--muted); }
-section { padding:0 20px 24px; overflow:auto; min-height:0; }
-table { border-collapse:collapse; width:100%; font-size:16px; }
-th, td { text-align:left; padding:8px; border-bottom:1px solid var(--line); vertical-align:top; }
-td small { display:block; color:var(--muted); font-size:13px; }
-.badge { background:var(--chip); padding:2px 8px; border-radius:10px; font-size:14px; }
-tr.accepted .badge { color:var(--ok); } tr.rejected .badge { color:var(--no); } tr.rejected td { opacity:.6; }
-button { font-size:15px; padding:6px 12px; border-radius:6px; border:1px solid var(--line); background:transparent; color:var(--fg); cursor:pointer; }
-button.ok { border-color:var(--ok); color:var(--ok); } button.no { border-color:var(--no); color:var(--no); }
+.tabs { display:flex; gap:4px; }
+a.tab { padding:7px 14px; border-radius:8px; text-decoration:none; font-size:15px; color:#dbe3ec; }
+a.tab:hover { background:rgba(255,255,255,.08); } a.tab.active { background:#fff; color:var(--navy); font-weight:600; }
+main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(240px, 28%) 1fr; }
+nav { background:var(--panel); border-right:1px solid var(--line); padding:12px 14px 24px; overflow-y:auto; min-height:0; }
+nav h2 { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:16px 0 6px; }
+nav ul { list-style:none; padding:0; margin:0; } nav li { padding:5px 8px; display:flex; justify-content:space-between; gap:8px; font-size:15px; border-radius:6px; }
+nav li a { text-decoration:none; color:var(--fg); } nav li:hover { background:var(--chip); }
+nav li b { color:var(--muted); font-weight:600; font-size:13px; } nav li.done a { color:var(--muted); }
+nav li.current { background:var(--chip); box-shadow:inset 3px 0 0 var(--brass); } nav li.current a { font-weight:600; }
+input.find { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--fg); font-size:15px; }
+section { padding:4px 28px 32px; overflow:auto; min-height:0; }
+.cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:14px; margin:12px 0 6px; }
+a.card { display:flex; flex-direction:column; gap:2px; padding:16px 18px; background:var(--panel); border:1px solid var(--line); border-radius:12px;
+         box-shadow:var(--shadow); text-decoration:none; color:var(--muted); font-size:14px; }
+a.card:hover { border-color:var(--brass); } a.card .big { font-size:32px; font-weight:650; color:var(--fg); line-height:1.1; }
+ul.todo { padding-left:20px; } ul.todo li { margin:6px 0; }
+table { border-collapse:separate; border-spacing:0; width:100%; font-size:15px; background:var(--panel); border:1px solid var(--line);
+        border-radius:12px; overflow:hidden; box-shadow:var(--shadow); }
+th { text-align:left; font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); background:var(--chip); padding:10px; }
+td { text-align:left; padding:10px; border-top:1px solid var(--line); vertical-align:top; }
+td small { display:block; color:var(--muted); font-size:13px; } td.pickcol, th:first-child { width:28px; }
+.badge { background:var(--chip); padding:2px 10px; border-radius:999px; font-size:13px; white-space:nowrap; }
+tr.accepted .badge { color:var(--ok); } tr.rejected .badge { color:var(--no); } tr.rejected td, tr.done td { opacity:.6; }
+button { font-size:14px; padding:7px 14px; border-radius:8px; border:1px solid var(--line); background:var(--panel); color:var(--fg); cursor:pointer; }
+button:hover { border-color:var(--accent); }
+button.ok { background:var(--ok); border-color:var(--ok); color:#fff; } button.no { border-color:var(--no); color:var(--no); }
+button[disabled] { opacity:.5; cursor:wait; }
 td.act { white-space:nowrap; }
-.dry { background:#b45309; color:#fff; padding:8px 20px; font-weight:600; }
-.hint { color:var(--muted); } a.btn { display:inline-block; font-size:15px; padding:6px 12px; border-radius:6px; border:1px solid var(--accent); text-decoration:none; } .err { color:var(--no); }
-ol.steps li { margin:6px 0; } .htmx-indicator { display:none; } .htmx-request.htmx-indicator { display:block; } .busy { font-weight:600; color:var(--accent); } input.suggested { font-style:italic; border:1px dashed var(--muted); } .ok-msg { color:var(--ok); } pre { background:var(--chip); padding:10px; border-radius:6px; white-space:pre-wrap; font-size:14px; }
+.bulkbar { position:sticky; top:0; z-index:2; display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:10px 12px; margin:10px 0;
+           background:var(--panel); border:1px solid var(--line); border-radius:10px; box-shadow:var(--shadow); }
+.muted { color:var(--muted); }
+.dry { background:#b45309; color:#fff; padding:8px 24px; font-weight:600; }
+.hint { color:var(--muted); } .err { color:var(--no); } .ok-msg { color:var(--ok); font-weight:600; }
+a.btn { display:inline-block; font-size:14px; padding:7px 14px; border-radius:8px; border:1px solid var(--accent); text-decoration:none; }
+ol.steps li { margin:6px 0; } .htmx-indicator { display:none; } .htmx-request.htmx-indicator { display:block; }
+.busy { font-weight:600; color:var(--accent); }
+input.suggested { font-style:italic; border:1px dashed var(--muted); }
+input, select { font:inherit; font-size:14px; padding:5px 8px; border:1px solid var(--line); border-radius:6px; background:var(--panel); color:var(--fg); }
+pre { background:var(--chip); padding:12px; border-radius:8px; white-space:pre-wrap; font-size:13px; }
 @media (max-width: 600px) {
   body { height:auto; display:block; }
   main { display:flex; flex-direction:column; }
-  section { order:-1; overflow:visible; border-bottom:1px solid var(--line); }
+  section { order:-1; overflow:visible; border-bottom:1px solid var(--line); padding:4px 16px 24px; }
   nav { border-right:0; max-height:50vh; }
 }
 "#;

@@ -45,7 +45,7 @@ pub fn row_html(r: &sqlx::postgres::PgRow, esc: fn(&str) -> String) -> String {
             hx-confirm="Split this group at that year? Each half is named and decided on its own.">Split at year</button></small>"##);
     let cls = if status == "new" { "" } else { r#" class="done""# };
     format!(
-        r#"<tr{cls}><td>{}<small>{ft} ft class{era}</small></td><td>{length}<small>beam {beam}</small></td><td>{years}</td><td>{}</td><td>{examples}{hint}</td><td class="act">{act}{split}</td></tr>"#,
+        r#"<tr{cls}><td class="pickcol"><input type="checkbox" class="pick" value="{id}"></td><td><b>{}</b><small>{ft} ft class{era}</small></td><td>{length}<small>beam {beam}</small></td><td>{years}</td><td>{}</td><td>{examples}{hint}</td><td class="act">{act}{split}</td></tr>"#,
         esc(&builder), r.get::<i32, _>("boats"))
 }
 
@@ -55,13 +55,13 @@ const ROW_SQL: &str = "SELECT cluster_id, builder, length_ft, median_len::float8
 pub async fn page(conn: &mut PgConnection, esc: fn(&str) -> String) -> Result<String> {
     let have: bool = sqlx::query_scalar("SELECT to_regclass('ref.design_cluster') IS NOT NULL").fetch_one(&mut *conn).await?;
     if !have {
-        return Ok(r#"<h2>Design catalog</h2><p class="err">Migration 24 is not applied yet: run <code>db/apply_dev.sh run</code>.</p>"#.into());
+        return Ok(r#"<h2>Model catalog</h2><p class="err">Migration 24 is not applied yet: run <code>db/apply_dev.sh run</code>.</p>"#.into());
     }
     let rows = sqlx::query(sqlx::AssertSqlSafe(format!("{ROW_SQL} ORDER BY status <> 'new', builder, length_ft, year_min")))
         .fetch_all(&mut *conn).await?;
     let open = rows.iter().filter(|r| r.get::<String, _>("status") == "new").count();
     let mut html = format!(
-        r##"<h2>Design catalog</h2>
+        r##"<h2>Model catalog</h2>
 <p>Boats of one model cluster at one size. Each row is a group of registered boats by one builder at one length
 (from the Coast Guard file). <b>Name the model</b> and mark it <b>Sail</b>, <b>Power</b> or <b>Skip</b>.
 The same name on two rows makes one design. Sail rows feed the fleet registers (Registries tab → Update fleet register).</p>
@@ -75,11 +75,18 @@ The same name on two rows makes one design. Sail rows feed the fleet registers (
         html += &power_list(conn, esc).await?;
         return Ok(html);
     }
-    html += "<table><tr><th>Builder</th><th>Length</th><th>Years</th><th>Boats</th><th>Examples</th><th>Your call</th></tr>";
+    html += r#"<div id="cat" data-scope>"#;
+    html += &crate::bulk_bar("cat", &[
+        ("Sail", "/catalog-bulk/sail".into(), "ok", "Mark the selected groups Sail (each with its name or suggestion)?"),
+        ("Power", "/catalog-bulk/power".into(), "", ""),
+        ("Skip", "/catalog-bulk/skip".into(), "", ""),
+        ("Undo", "/catalog-bulk/new".into(), "", "Put the selected groups back to undecided?"),
+    ], "");
+    html += "<table><tr><th></th><th>Builder</th><th>Length</th><th>Years</th><th>Boats</th><th>Examples</th><th>Your call</th></tr>";
     for r in &rows {
         html += &row_html(r, esc);
     }
-    html += "</table>";
+    html += "</table></div>";
     html += &power_list(conn, esc).await?;
     Ok(html)
 }
@@ -134,17 +141,19 @@ pub async fn power_list(conn: &mut PgConnection, esc: fn(&str) -> String) -> Res
     }
     let rows = sqlx::query("SELECT name::text, kind, coalesce(note, '') || coalesce(' · except when: ' || except_when, ''), to_char(added_on, 'Mon DD, YYYY') FROM ref.power_exclusion ORDER BY kind, name")
         .fetch_all(&mut *conn).await?;
-    let mut h = String::from(r#"<div id="power-list"><h2 style="margin-top:32px">Power list: skipped everywhere</h2>
+    let mut h = String::from(r#"<div id="power-list" data-scope><h2 style="margin-top:32px">Power list: skipped everywhere</h2>
 <p class="hint">Any builder, model or listing matching a name here (whole words) is skipped by every loader: brokers, Coast Guard, Canada and this catalog.</p>
-<table><tr><th>Name</th><th>Kind</th><th>Note</th><th>Added</th><th></th></tr>"#);
+"#);
+    h += &crate::bulk_bar("power-list", &[("Remove selected", "/power-bulk/remove".into(), "no", "Take the selected names off the power list?")], "");
+    h += r#"<table><tr><th></th><th>Name</th><th>Kind</th><th>Note</th><th>Added</th><th></th></tr>"#;
     for r in &rows {
         let name: String = r.get(0);
         h += &format!(
-            r##"<tr><td><b>{}</b></td><td>{}</td><td>{}</td><td>{}</td><td><button class="no" hx-post="/power/remove" hx-vals='{{"name": "{}"}}' hx-target="#power-list" hx-swap="outerHTML" hx-confirm="Take {} off the power list?">Remove</button></td></tr>"##,
-            esc(&name), esc(&r.get::<String, _>(1)), esc(&r.get::<String, _>(2)), esc(&r.get::<String, _>(3)),
+            r##"<tr><td class="pickcol"><input type="checkbox" class="pick" value="{}"></td><td><b>{}</b></td><td>{}</td><td>{}</td><td>{}</td><td><button class="no" hx-post="/power/remove" hx-vals='{{"name": "{}"}}' hx-target="#power-list" hx-swap="outerHTML" hx-confirm="Take {} off the power list?">Remove</button></td></tr>"##,
+            esc(&name), esc(&name), esc(&r.get::<String, _>(1)), esc(&r.get::<String, _>(2)), esc(&r.get::<String, _>(3)),
             esc(&name).replace('\'', "&#39;"), esc(&name));
     }
-    h += r##"<tr><td><input name="name" placeholder="e.g. Back Cove" size="16"></td>
+    h += r##"<tr><td></td><td><input name="name" placeholder="e.g. Back Cove" size="16"></td>
 <td><select name="kind"><option value="brand">brand</option><option value="model">model</option></select></td>
 <td><input name="note" placeholder="why (optional)" size="24"></td><td></td>
 <td><button class="ok" hx-post="/power/add" hx-include="closest tr" hx-target="#power-list" hx-swap="outerHTML">Add</button></td></tr></table></div>"##;
@@ -203,4 +212,20 @@ mod tests {
 pub async fn split(tx: &mut PgConnection, id: i64, year: i32, by: &str) -> Result<()> {
     sqlx::query("SELECT ref.split_design_cluster($1, $2, $3)").bind(id).bind(year).bind(by).execute(&mut *tx).await?;
     Ok(())
+}
+
+/// Decide many groups at once (multi-select). Sail uses each group's own name, or its suggestion when unnamed.
+pub async fn decide_many(tx: &mut PgConnection, ids: &[i64], decision: &str, by: &str) -> Result<usize> {
+    let mut n = 0;
+    for id in ids {
+        let r = sqlx::query("SELECT builder, length_ft, existing_designs, model_name, status FROM ref.design_cluster WHERE cluster_id = $1")
+            .bind(id).fetch_optional(&mut *tx).await?;
+        let Some(r) = r else { continue };
+        let name: Option<String> = r.get::<Option<String>, _>("model_name").or_else(|| {
+            Some(suggest(&r.get::<String, _>("builder"), r.get::<i32, _>("length_ft"), r.get::<Option<String>, _>("existing_designs").as_deref()))
+        });
+        decide(tx, *id, decision, name, by).await?;
+        n += 1;
+    }
+    Ok(n)
 }
