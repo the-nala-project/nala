@@ -1,7 +1,7 @@
 # Database: The Nala Project data model (v1, Nov 25, 2026)
 
 PostgreSQL 16 (Azure Flexible Server, `nala` database). Decision 25 implemented: **append-only, bitemporal write model; ER-style read model**.
-**Status: APPLIED to dev on Nov 25, 2026 (migrations 1-8)** (Bernard's go), with `sqlx migrate run` via `db/apply_dev.sh`. History is in `_sqlx_migrations` (4 rows, all successful).
+**Status: APPLIED to dev on Nov 25, 2026 (migrations 1-8; 9 on Nov 26)** (Bernard's go), with `sqlx migrate run` via `db/apply_dev.sh`. History is in `_sqlx_migrations` (4 rows, all successful).
 - **Verified:**
   - Schemas bronze (1 table), core (5 tables), ref (4 tables), gold (8 views).
   - Seed data: 76 attributes, 18 site policies, 5 banned brands, 6 origin regions.
@@ -104,5 +104,5 @@ Archives (decision 41): adds verdict `RED_BOT` (bot wall or challenge) and 13 ar
 ## Migration 8 (APPLIED to dev Nov 25, 2026)
 Clubs, races, rating rules, owner associations (decision 42): 17 site verdicts (12 YELLOW_OK confirmed by Bernard; ORC, NYYC, Issuu RED_TOS; 2 REVIEW). ref.site_policy now has 49 rows, matching data/site_policy.csv.
 
-## Migration 9 (written Nov 26, 2026; NOT applied yet)
-Adds Island Packet to ref.banned_brand (decision 45). ref.banned_brand will have 6 rows. Apply with `db/apply_dev.sh run` on BJ's go.
+## Migration 9 (APPLIED to dev Nov 26, 2026 by BJ)
+Adds Island Packet to ref.banned_brand (decision 45). ref.banned_brand now has 6 rows, matching BANNED_BRANDS in code/collector/src/admit.rs.
