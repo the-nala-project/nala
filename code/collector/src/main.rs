@@ -115,6 +115,7 @@ fn parse_saved(dir: &str, summary: bool) -> Result<()> {
         }
         let (tag, why) = match admit::loa_check(l) {
             admit::Verdict::Pass => ("PASS  ", String::new()),
+            admit::Verdict::Exempt(r) => ("EXEMPT", r),
             admit::Verdict::Fail(r) => ("FAIL  ", r),
             admit::Verdict::Review(r) => ("REVIEW", r),
         };
