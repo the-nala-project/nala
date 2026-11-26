@@ -1,4 +1,4 @@
--- Test migration 30 on the real data (rolled back)
+-- Test migration 30 on the real data (rolled back), incl. the SW52 -> SW51 merge
 \i migrations/20261127000030_design_family_rule.sql
 \pset footer off
 SELECT * FROM core.auto_review('rule:test');

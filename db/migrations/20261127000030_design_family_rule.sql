@@ -92,3 +92,15 @@ RETURNS TABLE (rule text, accepted bigint) LANGUAGE sql AS $$
   UNION ALL
   SELECT * FROM core.auto_review_r1_r3(p_by)
 $$;
+
+-- BJ Nov 27: "keep SW51s/52s in the same class: absolutely none are the same boat in one way or another"
+-- (Airborne in England: an SW51 with a carbon rig and 12 ft draft; Courageous in Marblehead: an old-school 51).
+-- Differences live on the boat (rig, draft, refit); the class is one design. Merge the 52 into the 51.
+DO $$ DECLARE a uuid; b uuid; BEGIN
+  SELECT entity_id INTO a FROM core.entity WHERE entity_type = 'design' AND label = 'Hinckley Sou''wester 52' AND merged_into IS NULL;
+  SELECT entity_id INTO b FROM core.entity WHERE entity_type = 'design' AND label = 'Hinckley Sou''wester 51' AND merged_into IS NULL;
+  IF a IS NOT NULL AND b IS NOT NULL THEN
+    PERFORM core.merge_entity(a, b, 'curator:bj', 'BJ: SW51 and SW52 are one class; differences are per boat');
+    UPDATE ref.design_cluster SET design_id = b WHERE design_id = a;
+  END IF;
+END $$;
