@@ -1,0 +1,414 @@
+//! US Coast Guard vessel data (Claude's file; decision 53).
+//!
+//! `uscg load`  reads the monthly "Merchant Vessels of the United States" TAB file that BJ downloaded BY HAND
+//!              (the USCG site blocks scripts; we never fetch it). Keeps sail vessels and boats by builders Nala tracks.
+//!              Keeps vessel particulars, hailing port and ORGANIZATION owners (LLC). Person names and addresses are
+//!              never read into memory past the split, never stored.
+//! `uscg match` finds each Nala hull in the newest snapshot by name + build year (+ builder) and PROPOSES
+//!              official_number / hin / hull_no / call_sign / home_port / owner_type claims. The curator decides.
+//! Both are dry runs (rolled back) unless `--commit`.
+
+use anyhow::{Context, Result, bail};
+use serde_json::{Value, json};
+use sha2::{Digest, Sha256};
+use sqlx::postgres::PgConnection;
+use sqlx::{QueryBuilder, Row};
+use std::collections::BTreeMap;
+
+pub const MVUS_PAGE: &str = "https://www.dco.uscg.mil/Our-Organization/Assistant-Commandant-for-Prevention-Policy-CG-5P/Inspections-Compliance-CG-5PC-/Office-of-Investigations-Casualty-Analysis/Merchant-Vessels-of-the-United-States/";
+const BY: &str = "extractor:uscg-v1";
+
+/// Field order from the USCG Readme (Nov 2026), used when the file has no header row
+const FIELDS: [&str; 75] = [
+    "VesselID", "VesselName", "Call_Sign", "Official_Number", "IMO_Number", "Hull_Number", "HIN", "Service", "Flag",
+    "Self_Propelled_Ind", "Gross_Ton", "Net_Ton", "Length", "Breadth", "Depth", "ITC_Gross_Ton", "ITC_Net_Ton",
+    "ITC_Length", "ITC_Breadth", "ITC_Depth", "Dead_Weight_Ton", "Dead_Weight_Ton_Measure_Unit",
+    "Measuring_Organization_Name", "Hailing_Port", "Hailing_Port_State", "Hailing_Port_Country",
+    "Coastwise Unrestricted", "Limited Coastwise Bowaters Only", "Limited Coastwise Restricted MARAD Waiver",
+    "Limited Coastwise Oil Spill Response Only", "Limited Coastwise Under Charter to Citizen",
+    "Limited Coastwise Trade Fish Products Only", "Fishery", "Limited Fishery Only", "Recreation",
+    "Limited Recreation Great Lakes Use Only", "Registry", "Limited Registry Cross Border Financing",
+    "Limited Registry No Foreign Voyage by Sea", "Limited Registry Trade with Canada Only", "Great Lakes",
+    "Builder", "Shipyard", "Build Year", "Vessel Complete Build City", "Vessel Complete Build State",
+    "Vessel Complete Build Province", "Vessel Complete Build Country", "Vessel Hull Build City",
+    "Vessel Hull Build State", "Vessel Hull Build Province", "Vessel Hull Build Country",
+    "Party ID", "Organization Name", "Organization Type", "Person Name First", "Person Name Middle",
+    "Person Name Last", "Person Name Suffix", "Address Line 1", "Address Line 2", "Address Line 3", "Address Line 4",
+    "City", "State", "Province", "Country", "Postal Code", "Main HP Ahead", "Main HP Astern", "Propulsion Type",
+    "Hull Material", "Hull Configuration", "Hull Shape", "COD Status",
+];
+/// The 15 trade endorsements (an "X" means the vessel holds it)
+const ENDORSEMENTS: std::ops::Range<usize> = 26..41;
+
+/// Fields we keep. Everything else (person names, addresses, party id) is never copied out of the raw line.
+struct Vessel {
+    vessel_id: String,
+    official_number: Option<String>,
+    vessel_name: Option<String>,
+    call_sign: Option<String>,
+    hull_number: Option<String>,
+    hin: Option<String>,
+    service: Option<String>,
+    length: Option<String>,
+    breadth: Option<String>,
+    depth: Option<String>,
+    gross_ton: Option<String>,
+    builder: Option<String>,
+    shipyard: Option<String>,
+    build_year: Option<i32>,
+    build_state: Option<String>,
+    build_country: Option<String>,
+    hailing_port: Option<String>,
+    hailing_port_state: Option<String>,
+    owner_org_name: Option<String>,
+    owner_org_type: Option<String>,
+    endorsements: Option<String>,
+    propulsion_type: Option<String>,
+    hull_material: Option<String>,
+    cod_status: Option<String>,
+}
+
+/// "Hull_Number", "Hull Number", "HULLNUMBER" -> "hullnumber"
+fn key(s: &str) -> String {
+    s.chars().filter(|c| c.is_ascii_alphanumeric()).collect::<String>().to_lowercase()
+}
+
+/// Upper-case letters and digits only: "Deux Belles" and "DEUX-BELLES" are the same name
+pub fn norm(s: &str) -> String {
+    s.chars().filter(|c| c.is_ascii_alphanumeric()).collect::<String>().to_uppercase()
+}
+
+/// "vesdocNov26Rtab.txt" -> "2026-11"
+fn snapshot_from_name(name: &str) -> Option<String> {
+    const MONTHS: [&str; 12] = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
+    for (i, m) in MONTHS.iter().enumerate() {
+        if let Some(pos) = name.find(m) {
+            let yy = name.get(pos + 3..pos + 5)?;
+            if yy.chars().all(|c| c.is_ascii_digit()) {
+                return Some(format!("20{yy}-{:02}", i + 1));
+            }
+        }
+    }
+    None
+}
+
+async fn connect() -> Result<PgConnection> {
+    let url = std::env::var("DATABASE_URL").context("DATABASE_URL not set: run through db/with_dev_db.sh")?;
+    Ok(<PgConnection as sqlx::Connection>::connect(&url).await?)
+}
+
+/// Aliases of builders Nala tracks (confirmed), normalized, at least 4 characters
+async fn tracked_builders(conn: &mut PgConnection) -> Result<Vec<String>> {
+    let rows = sqlx::query(
+        "SELECT alias FROM ref.name_alias WHERE kind = 'builder' AND status = 'confirmed'
+         UNION SELECT unnest(canonical) FROM ref.name_alias WHERE kind = 'builder' AND status = 'confirmed'",
+    )
+    .fetch_all(&mut *conn)
+    .await?;
+    Ok(rows.iter().map(|r| norm(&r.get::<String, _>(0))).filter(|a| a.len() >= 4).collect())
+}
+
+pub async fn load(file: &str, snapshot: Option<String>, commit: bool) -> Result<()> {
+    let name = std::path::Path::new(file).file_name().and_then(|n| n.to_str()).unwrap_or(file).to_string();
+    let Some(snapshot) = snapshot.or_else(|| snapshot_from_name(&name)) else {
+        bail!("can't tell the month from '{name}': add --snapshot YYYY-MM");
+    };
+    if name.ends_with(".zip") {
+        bail!("unzip it first (double-click the .zip in Finder), then point --file at the .txt inside");
+    }
+    let bytes = std::fs::read(file).with_context(|| format!("reading {file}"))?;
+    let sha = hex::encode(Sha256::digest(&bytes));
+
+    let mut conn = connect().await?;
+    let mut tx = sqlx::Connection::begin(&mut conn).await?;
+    if sqlx::query("SELECT 1 FROM bronze.uscg_snapshot WHERE snapshot = $1").bind(&snapshot).fetch_optional(&mut *tx).await?.is_some() {
+        println!("snapshot {snapshot} is already loaded: nothing to do");
+        return Ok(());
+    }
+    let tracked = tracked_builders(&mut tx).await?;
+
+    let mut rdr = csv::ReaderBuilder::new()
+        .delimiter(b'\t')
+        .has_headers(false)
+        .quoting(false)
+        .flexible(true)
+        .from_reader(bytes.as_slice());
+    // Column positions: from the header row when there is one, else the Readme order
+    let mut pos: BTreeMap<String, usize> = FIELDS.iter().enumerate().map(|(i, f)| (key(f), i)).collect();
+    let mut endorse_cols: Vec<(usize, String)> = ENDORSEMENTS.map(|i| (i, FIELDS[i].to_string())).collect();
+    let mut read = 0u32;
+    let mut kept: Vec<Vessel> = Vec::new();
+    for (n, rec) in rdr.byte_records().enumerate() {
+        let rec = rec?;
+        let f: Vec<String> = rec.iter().map(|b| String::from_utf8_lossy(b).trim().to_string()).collect();
+        if n == 0 && f.first().map(|s| key(s) == "vesselid").unwrap_or(false) {
+            pos = f.iter().enumerate().map(|(i, h)| (key(h), i)).collect();
+            endorse_cols = ENDORSEMENTS
+                .filter_map(|i| pos.get(&key(FIELDS[i])).map(|p| (*p, FIELDS[i].to_string())))
+                .collect();
+            continue;
+        }
+        read += 1;
+        let get = |k: &str| -> Option<String> {
+            pos.get(&key(k)).and_then(|i| f.get(*i)).map(|s| s.to_string()).filter(|s| !s.is_empty())
+        };
+        let propulsion = get("Propulsion Type");
+        let builder = get("Builder");
+        let shipyard = get("Shipyard");
+        let is_sail = propulsion.as_deref().map(|p| p.to_uppercase().contains("SAIL")).unwrap_or(false);
+        let who = norm(&format!("{} {}", builder.as_deref().unwrap_or(""), shipyard.as_deref().unwrap_or("")));
+        let is_tracked = !who.is_empty() && tracked.iter().any(|t| who.contains(t.as_str()));
+        if !(is_sail || is_tracked) {
+            continue;
+        }
+        let Some(vessel_id) = get("VesselID") else { continue };
+        let endorsements: Vec<&str> = endorse_cols
+            .iter()
+            .filter(|(i, _)| f.get(*i).map(|v| v.eq_ignore_ascii_case("x")).unwrap_or(false))
+            .map(|(_, name)| name.as_str())
+            .collect();
+        kept.push(Vessel {
+            vessel_id,
+            official_number: get("Official_Number"),
+            vessel_name: get("VesselName"),
+            call_sign: get("Call_Sign"),
+            hull_number: get("Hull_Number"),
+            hin: get("HIN"),
+            service: get("Service"),
+            length: get("Length").filter(|s| s.parse::<f64>().is_ok()),
+            breadth: get("Breadth").filter(|s| s.parse::<f64>().is_ok()),
+            depth: get("Depth").filter(|s| s.parse::<f64>().is_ok()),
+            gross_ton: get("Gross_Ton").filter(|s| s.parse::<f64>().is_ok()),
+            builder,
+            shipyard,
+            build_year: get("Build Year").and_then(|y| y.parse().ok()),
+            build_state: get("Vessel Complete Build State"),
+            build_country: get("Vessel Complete Build Country"),
+            hailing_port: get("Hailing_Port"),
+            hailing_port_state: get("Hailing_Port_State"),
+            // Organization owners only. Person name and address columns are never read.
+            owner_org_name: get("Organization Name"),
+            owner_org_type: get("Organization Type"),
+            endorsements: Some(endorsements.join(", ")).filter(|s| !s.is_empty()),
+            propulsion_type: propulsion,
+            hull_material: get("Hull Material"),
+            cod_status: get("COD Status"),
+        });
+    }
+
+    // bronze.source is append-only: reuse the row if this exact file was recorded before
+    let existing = sqlx::query("SELECT source_id FROM bronze.source WHERE url = $1 AND content_hash = $2")
+        .bind(MVUS_PAGE).bind(&sha).fetch_optional(&mut *tx).await?;
+    let source_id: i64 = match existing {
+        Some(r) => r.get(0),
+        None => sqlx::query(
+            "INSERT INTO bronze.source (kind, url, title, publisher, fetched_at, content_hash, blob_path, policy_verdict, rights_note, tag)
+             VALUES ('registry', $1, $2, 'U.S. Coast Guard', now(), $3, $4, 'RED_MANUAL',
+                     'public information (USCG site policy); downloaded by hand; person names and addresses not stored', $5)
+             RETURNING source_id")
+            .bind(MVUS_PAGE)
+            .bind(format!("Merchant Vessels of the United States {snapshot}"))
+            .bind(&sha)
+            .bind(format!("bronze_local/uscg/{name}"))
+            .bind(format!("USCG-{snapshot}"))
+            .fetch_one(&mut *tx)
+            .await
+            .context("recording the source row")?
+            .get(0),
+    };
+    sqlx::query("INSERT INTO bronze.uscg_snapshot (snapshot, file_name, sha256, rows_read, rows_kept, source_id) VALUES ($1,$2,$3,$4,$5,$6)")
+        .bind(&snapshot).bind(&name).bind(&sha).bind(read as i32).bind(kept.len() as i32).bind(source_id)
+        .execute(&mut *tx).await?;
+
+    for chunk in kept.chunks(500) {
+        let mut q = QueryBuilder::new(
+            "INSERT INTO bronze.uscg_vessel (snapshot, vessel_id, official_number, vessel_name, call_sign, hull_number, hin, service,
+               length_ft, breadth_ft, depth_ft, gross_ton, builder, shipyard, build_year, build_state, build_country,
+               hailing_port, hailing_port_state, owner_org_name, owner_org_type, endorsements, propulsion_type, hull_material, cod_status) ",
+        );
+        q.push_values(chunk, |mut b, v| {
+            b.push_bind(&snapshot).push_bind(&v.vessel_id).push_bind(&v.official_number).push_bind(&v.vessel_name)
+                .push_bind(&v.call_sign).push_bind(&v.hull_number).push_bind(&v.hin).push_bind(&v.service)
+                .push_bind(&v.length).push_unseparated("::numeric")
+                .push_bind(&v.breadth).push_unseparated("::numeric")
+                .push_bind(&v.depth).push_unseparated("::numeric")
+                .push_bind(&v.gross_ton).push_unseparated("::numeric")
+                .push_bind(&v.builder).push_bind(&v.shipyard).push_bind(v.build_year)
+                .push_bind(&v.build_state).push_bind(&v.build_country).push_bind(&v.hailing_port)
+                .push_bind(&v.hailing_port_state).push_bind(&v.owner_org_name).push_bind(&v.owner_org_type)
+                .push_bind(&v.endorsements).push_bind(&v.propulsion_type).push_bind(&v.hull_material).push_bind(&v.cod_status);
+        });
+        q.push(" ON CONFLICT DO NOTHING");
+        q.build().execute(&mut *tx).await?;
+    }
+    let sail = kept.iter().filter(|v| v.propulsion_type.as_deref().map(|p| p.to_uppercase().contains("SAIL")).unwrap_or(false)).count();
+    println!("snapshot {snapshot}: {read} vessels read, {} kept ({sail} sail, {} by tracked builders)", kept.len(), kept.len() - sail);
+    finish(tx, commit).await
+}
+
+/// One Nala hull, as the matcher sees it
+struct Hull {
+    id: String,
+    label: String,
+    name: String,
+    year: i32,
+    builders: Vec<String>,
+}
+
+pub async fn matcher(commit: bool) -> Result<()> {
+    let mut conn = connect().await?;
+    let mut tx = sqlx::Connection::begin(&mut conn).await?;
+    let Some(snap) = sqlx::query("SELECT snapshot, source_id FROM bronze.uscg_snapshot ORDER BY snapshot DESC LIMIT 1")
+        .fetch_optional(&mut *tx).await?
+    else {
+        bail!("no USCG snapshot loaded yet: run `uscg load` first");
+    };
+    let (snapshot, source_id): (String, i64) = (snap.get(0), snap.get(1));
+
+    // Each hull's name and year (proposed or accepted), and its builder with every confirmed alias of that builder
+    let rows = sqlx::query(
+        "SELECT h.entity_id::text, h.label,
+                (SELECT c.value_text FROM core.claim c WHERE c.entity_id = h.entity_id AND c.attribute = 'name'
+                    AND c.status <> 'rejected' AND c.recorded_to IS NULL ORDER BY c.status = 'accepted' DESC LIMIT 1),
+                (SELECT c.value_num::int FROM core.claim c WHERE c.entity_id = h.entity_id AND c.attribute = 'year_built'
+                    AND c.status <> 'rejected' AND c.recorded_to IS NULL ORDER BY c.status = 'accepted' DESC LIMIT 1),
+                ARRAY(SELECT DISTINCT x FROM core.relationship r JOIN core.entity b ON b.entity_id = r.to_entity
+                        CROSS JOIN LATERAL (SELECT b.label UNION SELECT a.alias FROM ref.name_alias a
+                                             WHERE a.kind = 'builder' AND a.status = 'confirmed' AND b.label = ANY(a.canonical)) s(x)
+                       WHERE r.from_entity = h.entity_id AND r.rel_type = 'hull_built_by'
+                         AND r.status <> 'rejected' AND r.recorded_to IS NULL)
+           FROM core.entity h WHERE h.entity_type = 'hull' AND h.merged_into IS NULL ORDER BY h.label",
+    )
+    .fetch_all(&mut *tx)
+    .await?;
+    let hulls: Vec<Hull> = rows
+        .iter()
+        .filter_map(|r| {
+            Some(Hull {
+                id: r.get(0),
+                label: r.get(1),
+                name: r.get::<Option<String>, _>(2)?,
+                year: r.get::<Option<i32>, _>(3)?,
+                builders: r.get::<Vec<String>, _>(4),
+            })
+        })
+        .collect();
+
+    let (mut matched, mut weak, mut claims) = (0, 0, 0);
+    let mut report: Vec<String> = Vec::new();
+    for h in &hulls {
+        let cands = sqlx::query(
+            "SELECT vessel_id, official_number, hin, hull_number, call_sign, hailing_port, hailing_port_state,
+                    owner_org_name, owner_org_type, coalesce(builder,'') || ' ' || coalesce(shipyard,''), endorsements
+               FROM bronze.uscg_vessel
+              WHERE snapshot = $1 AND build_year = $2 AND regexp_replace(upper(vessel_name), '[^A-Z0-9]', '', 'g') = $3",
+        )
+        .bind(&snapshot).bind(h.year).bind(norm(&h.name))
+        .fetch_all(&mut *tx)
+        .await?;
+        if cands.is_empty() {
+            continue;
+        }
+        // Builder check: one of our builder names (or aliases) appears in the USCG builder/shipyard text
+        let agrees = |uscg_builder: &str| {
+            let u = norm(uscg_builder);
+            h.builders.iter().map(|b| norm(b)).any(|b| b.len() >= 4 && u.contains(&b))
+        };
+        let good: Vec<_> = cands.iter().filter(|c| agrees(&c.get::<String, _>(9))).collect();
+        let (pick, how) = if good.len() == 1 {
+            (good[0], "name + year + builder")
+        } else if good.is_empty() && cands.len() == 1 && (h.builders.is_empty() || c_blank(&cands[0].get::<String, _>(9))) {
+            (&cands[0], "name + year only (builder not on file): VERIFY")
+        } else {
+            report.push(format!(
+                "skipped   {} ({} {}): {} USCG vessels share the name and year, {} with the same builder",
+                h.label, h.name, h.year, cands.len(), good.len()));
+            continue;
+        };
+        if how.contains("VERIFY") { weak += 1 } else { matched += 1 }
+        let vessel_id: String = pick.get(0);
+        let note = format!("USCG match ({how}), snapshot {snapshot}");
+        let locator = format!("USCG VesselID {vessel_id}");
+        let port = match (pick.get::<Option<String>, _>(5), pick.get::<Option<String>, _>(6)) {
+            (Some(p), Some(s)) => Some(format!("{p}, {s}")),
+            (p, s) => p.or(s),
+        };
+        let owner_type = pick.get::<Option<String>, _>(7).map(|_| "company".to_string());
+        let facts: [(&str, Option<String>, bool); 6] = [
+            ("official_number", pick.get(1), false),
+            ("hin", pick.get(2), false),
+            ("hull_no", pick.get(3), false),
+            ("call_sign", pick.get(4), false),
+            ("home_port", port, true),
+            ("owner_type", owner_type, true),
+        ];
+        for (attr, value, dated) in facts {
+            let Some(v) = value else { continue };
+            claims += propose(&mut tx, &h.id, attr, json!(v), source_id, dated.then_some(snapshot.as_str()), &locator, &note).await?;
+        }
+        report.push(format!(
+            "matched   {} -> O.N. {} ({how}){}{}",
+            h.label,
+            pick.get::<Option<String>, _>(1).unwrap_or("?".into()),
+            pick.get::<Option<String>, _>(7).map(|o| format!("  owner org: {o}")).unwrap_or_default(),
+            pick.get::<Option<String>, _>(10).map(|e| format!("  [{e}]")).unwrap_or_default()));
+    }
+    for line in &report {
+        println!("{line}");
+    }
+    println!("snapshot {snapshot}: {} hulls checked, {matched} matched, {weak} name+year only (verify), +{claims} proposed claims",
+             hulls.len());
+    finish(tx, commit).await
+}
+
+fn c_blank(s: &str) -> bool {
+    s.trim().is_empty()
+}
+
+/// Propose one registry claim unless the same value from the same source is already there. Returns 1 if added.
+#[allow(clippy::too_many_arguments)]
+async fn propose(tx: &mut PgConnection, entity: &str, attr: &str, value: Value, source_id: i64,
+                 as_of: Option<&str>, locator: &str, note: &str) -> Result<u32> {
+    let exists = sqlx::query(
+        "SELECT 1 FROM core.claim WHERE entity_id = $1::uuid AND attribute = $2 AND value = $3 AND source_id = $4 AND recorded_to IS NULL")
+        .bind(entity).bind(attr).bind(&value).bind(source_id).fetch_optional(&mut *tx).await?;
+    if exists.is_some() {
+        return Ok(0);
+    }
+    sqlx::query(
+        "INSERT INTO core.claim (entity_id, attribute, value, valid_period, source_id, locator, evidence_type, basis,
+                                 asserted_by, asserted_kind, confidence, note)
+         VALUES ($1::uuid, $2, $3,
+                 CASE WHEN $4::text IS NULL THEN daterange(NULL, NULL) ELSE daterange(($4 || '-01')::date, NULL) END,
+                 $5, $6, 'registry', 'registry', $7, 'agent', 'single_source', $8)")
+        .bind(entity).bind(attr).bind(&value).bind(as_of).bind(source_id).bind(locator).bind(BY).bind(note)
+        .execute(&mut *tx).await.with_context(|| format!("claim {attr} = {value}"))?;
+    Ok(1)
+}
+
+async fn finish(tx: sqlx::Transaction<'_, sqlx::Postgres>, commit: bool) -> Result<()> {
+    if commit {
+        tx.commit().await?;
+        println!("COMMITTED");
+    } else {
+        tx.rollback().await?;
+        println!("DRY RUN: rolled back (add --commit to write)");
+    }
+    Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn names_and_months() {
+        assert_eq!(norm("Deux-Belles "), norm("DEUX BELLES"));
+        assert_eq!(snapshot_from_name("vesdocNov26Rtab.txt").as_deref(), Some("2026-11"));
+        assert_eq!(snapshot_from_name("vesdocJan27Rtab.txt").as_deref(), Some("2027-01"));
+        assert_eq!(snapshot_from_name("vessels.txt"), None);
+        assert_eq!(FIELDS[ENDORSEMENTS.start], "Coastwise Unrestricted");
+        assert_eq!(FIELDS[ENDORSEMENTS.end - 1], "Great Lakes");
+        assert_eq!(key("Hull_Number"), key("Hull Number"));
+    }
+}

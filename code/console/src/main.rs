@@ -9,6 +9,7 @@
 
 mod checks;
 mod report;
+mod uscg;
 
 use anyhow::Result;
 use axum::Router;
@@ -56,6 +57,8 @@ async fn main() -> Result<()> {
         .route("/check-load", get(check_load))
         .route("/report/{id}", get(report_page))
         .route("/accept-load/{by}", post(accept_load))
+        .route("/uscg", get(uscg_page))
+        .route("/uscg/run/{action}/{file}/{mode}", post(uscg_run))
         .with_state(app);
     let listener = tokio::net::TcpListener::bind(&cli.addr).await?;
     println!(
@@ -124,7 +127,8 @@ async fn home(State(app): State<App>) -> Result<Html<String>, AppError> {
 <script src="https://unpkg.com/htmx.org@1.9.12"></script>
 <style>{CSS}</style></head><body>
 {banner}<header><h1>Nala curator</h1><span>{total} items waiting · <a href="/">refresh</a>
-  <button class="ok" hx-get="/check-load" hx-target="#detail">Check &amp; accept clean boats</button></span></header>
+  <button class="ok" hx-get="/check-load" hx-target="#detail">Check &amp; accept clean boats</button>
+  <button hx-get="/uscg" hx-target="#detail">USCG data</button></span></header>
 <main><nav>{left}</nav><section id="detail"><p class="hint">Pick a boat on the left.</p></section></main>
 </body></html>"##
     )))
@@ -266,6 +270,17 @@ async fn report_page(State(app): State<App>, Path(id): Path<String>) -> Result<H
 <title>Pedigree report</title><style>{CSS}{}</style></head><body><main style="display:block;padding:0 24px 40px">{body}</main></body></html>"#,
         report::REPORT_CSS
     )))
+}
+
+/// USCG monthly file: steps, status, and buttons that run the collector (decision 53)
+async fn uscg_page(State(app): State<App>) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    Ok(Html(uscg::page(&mut conn, app.dry_run, esc).await?))
+}
+
+async fn uscg_run(State(app): State<App>, Path((action, file, mode)): Path<(String, String, String)>) -> Result<Html<String>, AppError> {
+    let out = uscg::run(&action, &file, mode == "commit", app.dry_run).await?;
+    Ok(Html(format!("<h3>Output</h3><pre>{}</pre>", esc(&out))))
 }
 
 /// Step 1: consistency report. Nothing changes until BJ presses the button.
@@ -552,5 +567,6 @@ button.ok { border-color:var(--ok); color:var(--ok); } button.no { border-color:
 td.act { white-space:nowrap; }
 .dry { background:#b45309; color:#fff; padding:8px 20px; font-weight:600; }
 .hint { color:var(--muted); } a.btn { display:inline-block; font-size:15px; padding:6px 12px; border-radius:6px; border:1px solid var(--accent); text-decoration:none; } .err { color:var(--no); }
+ol.steps li { margin:6px 0; } pre { background:var(--chip); padding:10px; border-radius:6px; white-space:pre-wrap; font-size:14px; }
 @media (max-width: 800px) { main { grid-template-columns:1fr; } nav { max-height:none; border-right:0; border-bottom:1px solid var(--line); } }
 "#;

@@ -12,6 +12,7 @@ mod scope;
 mod sites;
 mod wellington;
 mod sitemap;
+mod uscg;
 
 use anyhow::Result;
 use clap::{Parser, Subcommand};
@@ -58,6 +59,26 @@ enum Cmd {
         /// Write for real (default: roll back)
         #[arg(long)] commit: bool,
     },
+    /// US Coast Guard vessel file (downloaded BY HAND; never fetched). Run via db/with_dev_db.sh
+    Uscg {
+        #[command(subcommand)]
+        action: UscgCmd,
+    },
+}
+
+#[derive(Subcommand)]
+enum UscgCmd {
+    /// Load the monthly TAB file (unzipped .txt) into bronze.uscg_vessel
+    Load {
+        #[arg(long)] file: String,
+        /// YYYY-MM; read from the file name when left out (vesdocNov26Rtab.txt -> 2026-11)
+        #[arg(long)] snapshot: Option<String>,
+        #[arg(long)] commit: bool,
+    },
+    /// Match Nala hulls to the newest snapshot and propose registry claims
+    Match {
+        #[arg(long)] commit: bool,
+    },
 }
 
 #[tokio::main]
@@ -69,10 +90,16 @@ async fn main() -> Result<()> {
     if let Cmd::Load { dir, commit } = &cli.cmd {
         return db::load(dir, *commit).await;
     }
+    if let Cmd::Uscg { action } = &cli.cmd {
+        return match action {
+            UscgCmd::Load { file, snapshot, commit } => uscg::load(file, snapshot.clone(), *commit).await,
+            UscgCmd::Match { commit } => uscg::matcher(*commit).await,
+        };
+    }
     let policies = policy::load(&cli.policy)?;
     let scope_rules = scope::load(&cli.scope)?;
     match cli.cmd {
-        Cmd::Parse { .. } | Cmd::Load { .. } => unreachable!(),
+        Cmd::Parse { .. } | Cmd::Load { .. } | Cmd::Uscg { .. } => unreachable!(),
         Cmd::List { site, filter, sitemap } => {
             let p = policy::check(&policies, &site)?;
             eprintln!("policy OK: {} ({}, checked {})", p.firm, p.verdict, p.checked_on);
