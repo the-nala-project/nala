@@ -198,7 +198,11 @@ pub async fn load(file: &str, snapshot: Option<String>, replace: bool, commit: b
             hailing_port: get("Hailing_Port"),
             hailing_port_state: get("Hailing_Port_State"),
             // Organization owners only. Person name and address columns are never read.
-            owner_org_name: get("Organization Name"),
+            // A trust is named after a person ("THE JOHN SMITH REVOCABLE TRUST"): keep the type, never the name
+            owner_org_name: get("Organization Name").filter(|n| {
+                let t = get("Organization Type").unwrap_or_default().to_uppercase();
+                !t.contains("TRUST") && !n.to_uppercase().contains("TRUST")
+            }),
             owner_org_type: get("Organization Type"),
             endorsements: Some(endorsements.join(", ")).filter(|s| !s.is_empty()),
             propulsion_type: propulsion,
@@ -344,7 +348,7 @@ pub async fn matcher(commit: bool) -> Result<()> {
             (Some(p), Some(s)) => Some(format!("{p}, {s}")),
             (p, s) => p.or(s),
         };
-        let owner_type = pick.get::<Option<String>, _>(7).map(|_| "company".to_string());
+        let owner_type = pick.get::<Option<String>, _>(8).as_deref().and_then(owner_type);
         let facts: [(&str, Option<String>, bool); 6] = [
             ("official_number", pick.get(1), false),
             ("hin", pick.get(2), false),
@@ -370,6 +374,23 @@ pub async fn matcher(commit: bool) -> Result<()> {
     println!("snapshot {snapshot}: {} hulls checked, {matched} matched, {weak} name+year only (verify), +{claims} proposed claims",
              hulls.len());
     finish(tx, commit).await
+}
+
+/// USCG organization type -> Nala owner_type (private | institution | charity | company | syndicate)
+fn owner_type(t: &str) -> Option<String> {
+    let t = t.to_uppercase();
+    let v = if t.contains("TRUST") {
+        "private"
+    } else if t.contains("LIABILITY") || t.contains("CORPORATION") || t.contains("PARTNERSHIP") {
+        "company"
+    } else if t.contains("NON-PROFIT") || t.contains("NONPROFIT") {
+        "charity"
+    } else if t.contains("AGENCY") || t.contains("LABORATORY") {
+        "institution"
+    } else {
+        return None;
+    };
+    Some(v.to_string())
 }
 
 fn c_blank(s: &str) -> bool {
@@ -421,5 +442,9 @@ mod tests {
         assert_eq!(FIELDS[ENDORSEMENTS.start], "Coastwise Unrestricted");
         assert_eq!(FIELDS[ENDORSEMENTS.end - 1], "Great Lakes");
         assert_eq!(key("Hull_Number"), key("Hull Number"));
+        assert_eq!(owner_type("Limited Liability Company").as_deref(), Some("company"));
+        assert_eq!(owner_type("Trust").as_deref(), Some("private"));
+        assert_eq!(owner_type("U.S. State Agency").as_deref(), Some("institution"));
+        assert_eq!(owner_type("Unknown"), None);
     }
 }

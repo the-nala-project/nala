@@ -81,6 +81,7 @@ pub async fn page(conn: &mut PgConnection, dry_run: bool, esc: fn(&str) -> Strin
 <p class="hint">Never use a script or download tool on the Coast Guard site: it blocks them, and its policy forbids getting around that. Your browser only.</p>"#);
 
     // Files
+    html += r#"<p id="uscg-busy" class="htmx-indicator busy">Working… (a load or match takes about 20 seconds)</p><div id="uscg-out"></div>"#;
     html += &format!("<h3>Files in {DIR}</h3>");
     let fs = files(conn, have_tables).await?;
     if fs.is_empty() {
@@ -92,26 +93,25 @@ pub async fn page(conn: &mut PgConnection, dry_run: bool, esc: fn(&str) -> Strin
             let action = if name.ends_with(".zip") {
                 "double-click it in Finder to unzip".to_string()
             } else if *done && !dry_run {
-                format!(r##"<button hx-post="/uscg/run/load/{n}/dry" hx-target="#uscg-out">Dry run</button>
-                    <button hx-post="/uscg/run/load/{n}/commit" hx-target="#uscg-out" hx-confirm="Load {n} again? This month's staging rows are replaced.">Reload</button>"##)
+                format!(r##"<button hx-post="/uscg/run/load/{n}/dry" hx-target="#uscg-out" hx-indicator="#uscg-busy" hx-disabled-elt="this">Dry run</button>
+                    <button hx-post="/uscg/run/load/{n}/commit" hx-target="#uscg-out" hx-indicator="#uscg-busy" hx-disabled-elt="this" hx-confirm="Load {n} again? This month's staging rows are replaced.">Reload</button>"##)
             } else if dry_run {
-                format!(r##"<button hx-post="/uscg/run/load/{n}/dry" hx-target="#uscg-out">Dry run</button> (console is in dry-run mode: Load is off)"##)
+                format!(r##"<button hx-post="/uscg/run/load/{n}/dry" hx-target="#uscg-out" hx-indicator="#uscg-busy" hx-disabled-elt="this">Dry run</button> (console is in dry-run mode: Load is off)"##)
             } else {
-                format!(r##"<button hx-post="/uscg/run/load/{n}/dry" hx-target="#uscg-out">Dry run</button>
-                    <button class="ok" hx-post="/uscg/run/load/{n}/commit" hx-target="#uscg-out" hx-confirm="Load {n} into the database?">Load</button>"##)
+                format!(r##"<button hx-post="/uscg/run/load/{n}/dry" hx-target="#uscg-out" hx-indicator="#uscg-busy" hx-disabled-elt="this">Dry run</button>
+                    <button class="ok" hx-post="/uscg/run/load/{n}/commit" hx-target="#uscg-out" hx-indicator="#uscg-busy" hx-disabled-elt="this" hx-confirm="Load {n} into the database?">Load</button>"##)
             };
             html += &format!("<tr><td><code>{n}</code></td><td>{}</td><td>{action}</td></tr>", if *done { "loaded" } else { "new" });
         }
         html += "</table>";
     }
     if !snaps.is_empty() {
-        html += r##"<p><button hx-post="/uscg/run/match/-/dry" hx-target="#uscg-out">Match boats (dry run)</button> "##;
+        html += r##"<p><button hx-post="/uscg/run/match/-/dry" hx-target="#uscg-out" hx-indicator="#uscg-busy" hx-disabled-elt="this">Match boats (dry run)</button> "##;
         if !dry_run {
-            html += r##"<button class="ok" hx-post="/uscg/run/match/-/commit" hx-target="#uscg-out" hx-confirm="Propose the USCG matches for your review?">Match boats</button>"##;
+            html += r##"<button class="ok" hx-post="/uscg/run/match/-/commit" hx-target="#uscg-out" hx-indicator="#uscg-busy" hx-disabled-elt="this" hx-confirm="Propose the USCG matches for your review?">Match boats</button>"##;
         }
         html += "</p>";
     }
-    html += r#"<div id="uscg-out"></div>"#;
 
     if snaps.len() > 1 {
         html += "<h3>Loaded months</h3><table><tr><th>Month</th><th>File</th><th>Kept</th><th>Loaded</th></tr>";

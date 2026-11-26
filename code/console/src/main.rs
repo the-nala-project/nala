@@ -132,7 +132,7 @@ async fn home_page(app: &App, detail: Option<String>) -> Result<Html<String>, Ap
 <title>Nala curator</title>
 <script src="https://unpkg.com/htmx.org@1.9.12"></script>
 <style>{CSS}</style></head><body>
-{banner}<header><h1>Nala curator</h1><span>{total} items waiting · <a href="/">refresh</a>
+{banner}<header><h1>Nala curator</h1><span>{total} items waiting · <a href="" onclick="location.reload(); return false;">refresh</a>
   <button class="ok" hx-get="/check-load" hx-target="#detail">Check &amp; accept clean boats</button>
   <button hx-get="/uscg" hx-target="#detail" hx-push-url="/uscg">USCG data</button></span></header>
 <main><nav>{left}</nav><section id="detail">{detail}</section></main>
@@ -292,7 +292,9 @@ async fn uscg_page(State(app): State<App>, headers: HeaderMap) -> Result<Html<St
 
 async fn uscg_run(State(app): State<App>, Path((action, file, mode)): Path<(String, String, String)>) -> Result<Html<String>, AppError> {
     let out = uscg::run(&action, &file, mode == "commit", app.dry_run).await?;
-    Ok(Html(format!("<h3>Output</h3><pre>{}</pre>", esc(&out))))
+    Ok(Html(format!(
+        r##"<h3>Result</h3><pre>{}</pre><p><button class="ok" hx-get="/uscg" hx-target="#detail">Refresh this page</button></p>"##,
+        esc(&out))))
 }
 
 /// Step 1: consistency report. Nothing changes until BJ presses the button.
@@ -579,6 +581,6 @@ button.ok { border-color:var(--ok); color:var(--ok); } button.no { border-color:
 td.act { white-space:nowrap; }
 .dry { background:#b45309; color:#fff; padding:8px 20px; font-weight:600; }
 .hint { color:var(--muted); } a.btn { display:inline-block; font-size:15px; padding:6px 12px; border-radius:6px; border:1px solid var(--accent); text-decoration:none; } .err { color:var(--no); }
-ol.steps li { margin:6px 0; } pre { background:var(--chip); padding:10px; border-radius:6px; white-space:pre-wrap; font-size:14px; }
+ol.steps li { margin:6px 0; } .htmx-indicator { display:none; } .htmx-request.htmx-indicator { display:block; } .busy { font-weight:600; color:var(--accent); } pre { background:var(--chip); padding:10px; border-radius:6px; white-space:pre-wrap; font-size:14px; }
 @media (max-width: 800px) { main { grid-template-columns:1fr; } nav { max-height:none; border-right:0; border-bottom:1px solid var(--line); } }
 "#;
