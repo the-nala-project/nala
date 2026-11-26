@@ -43,6 +43,8 @@ pub struct Boat {
     pub flags: Vec<String>,
     /// Shown to the curator, never blocks a bulk accept
     pub advisories: Vec<String>,
+    /// Possible duplicates: (hull id, label) of the other candidate
+    pub dups: Vec<(String, String)>,
     /// keel_type says centerboard, or the design/model name does (CB, C/B, centerboard)
     pub centerboard: bool,
 }
@@ -75,6 +77,7 @@ pub async fn check_all(conn: &mut PgConnection) -> Result<Vec<Boat>> {
             notes: vec![],
             flags: vec![],
             advisories: vec![],
+            dups: vec![],
             centerboard: false,
         });
     }
@@ -154,6 +157,7 @@ pub async fn check_all(conn: &mut PgConnection) -> Result<Vec<Boat>> {
             flags.push("no LOA on file".to_string());
         }
         let mut advisories = Vec::new();
+        let mut dups = Vec::new();
         // Unitless decimals: decimal feet, rounded to the inch, marked "~" (BJ Nov 26). Not a block.
         for n in &me.notes {
             let attr = n.split(':').next().unwrap_or("");
@@ -217,12 +221,14 @@ pub async fn check_all(conn: &mut PgConnection) -> Result<Vec<Boat>> {
                 };
                 if s.year == Some(y) && same_name {
                     flags.push(format!("possible duplicate: same design, year ({y}) and name as {}", s.label));
+                    dups.push((s.hull_id.clone(), s.label.clone()));
                 }
             }
         }
         let b = boats.get_mut(id).unwrap();
         b.flags = flags;
         b.advisories = advisories;
+        b.dups = dups;
     }
     Ok(boats.into_values().collect())
 }

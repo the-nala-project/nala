@@ -57,6 +57,7 @@ async fn main() -> Result<()> {
         .route("/check-load", get(check_load))
         .route("/report/{id}", get(report_page))
         .route("/accept-load/{by}", post(accept_load))
+        .route("/merge/{dup}/{into}", post(merge))
         .route("/uscg", get(uscg_page))
         .route("/uscg/run/{action}/{file}/{mode}", post(uscg_run))
         .with_state(app);
@@ -131,6 +132,12 @@ async fn home_page(app: &App, detail: Option<String>) -> Result<Html<String>, Ap
         r##"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nala curator</title>
 <script src="https://unpkg.com/htmx.org@1.9.12"></script>
+<script>
+// Show error messages instead of silently doing nothing (htmx skips 4xx/5xx by default)
+document.addEventListener("htmx:beforeSwap", function (e) {{
+  if (e.detail.xhr.status >= 400) {{ e.detail.shouldSwap = true; e.detail.isError = false; }}
+}});
+</script>
 <style>{CSS}</style></head><body>
 {banner}<header><h1>Nala curator</h1><span>{total} items waiting · <a href="" onclick="location.reload(); return false;">refresh</a>
   <button class="ok" hx-get="/check-load" hx-target="#detail">Check &amp; accept clean boats</button>
@@ -278,6 +285,24 @@ async fn report_page(State(app): State<App>, Path(id): Path<String>) -> Result<H
     )))
 }
 
+/// Merge a duplicate hull into the one BJ keeps (core.merge_entity, migration 20). Then show the check again.
+async fn merge(State(app): State<App>, Path((dup, into)): Path<(String, String)>) -> Result<Html<String>, AppError> {
+    let mut tx = app.pool.begin().await?;
+    let r: sqlx::types::JsonValue = sqlx::query_scalar(
+        "SELECT core.merge_entity($1::uuid, $2::uuid, $3, 'same boat listed by two brokers (console)')")
+        .bind(&dup).bind(&into).bind(CURATOR)
+        .fetch_one(&mut *tx).await?;
+    finish(tx, app.dry_run).await?;
+    let done = format!(
+        r#"<p class="ok-msg">{}Kept <b>{}</b>; merged <b>{}</b> into it: {} facts and {} links moved, {} already there{}.</p>"#,
+        if app.dry_run { "DRY RUN (rolled back): " } else { "" },
+        esc(r["kept"].as_str().unwrap_or("")), esc(r["merged"].as_str().unwrap_or("")),
+        r["claims_moved"], r["relationships_moved"], r["already_there"],
+        if r["to_review"].as_i64().unwrap_or(0) > 0 { format!(", {} to settle by hand", r["to_review"]) } else { String::new() });
+    let rest = check_load(State(app)).await?;
+    Ok(Html(done + &rest.0))
+}
+
 /// USCG monthly file: steps, status, and buttons that run the collector (decision 53)
 async fn uscg_page(State(app): State<App>, headers: HeaderMap) -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;
@@ -312,8 +337,13 @@ async fn check_load(State(app): State<App>) -> Result<Html<String>, AppError> {
         <h3>Flagged ({})</h3><table><tr><th>Boat</th><th>Why</th></tr>"##,
         clean.len(), flagged.len(), flagged.len());
     for b in &flagged {
+        // Same boat at two brokers: keep THIS one and merge the other into it (decision 54)
+        let merge: String = b.dups.iter().map(|(other, olabel)| format!(
+            r##"<br><button hx-post="/merge/{other}/{}" hx-target="#detail"
+                 hx-confirm="Same boat? Keep {} and merge {} into it. Its listings and facts move here; nothing is deleted.">Keep this one, merge the other into it</button>"##,
+            b.hull_id, esc(&b.label), esc(olabel))).collect();
         html += &format!(
-            r##"<tr><td><a href="#" hx-get="/group/{}" hx-target="#detail">{}</a><small>{}</small></td><td>{}</td></tr>"##,
+            r##"<tr><td><a href="#" hx-get="/group/{}" hx-target="#detail">{}</a><small>{}</small></td><td>{}{merge}</td></tr>"##,
             b.hull_id, esc(&b.label), esc(b.design.as_deref().unwrap_or("no design")),
             b.flags.iter().map(|f| esc(f)).collect::<Vec<_>>().join("<br>"));
     }
@@ -586,6 +616,6 @@ button.ok { border-color:var(--ok); color:var(--ok); } button.no { border-color:
 td.act { white-space:nowrap; }
 .dry { background:#b45309; color:#fff; padding:8px 20px; font-weight:600; }
 .hint { color:var(--muted); } a.btn { display:inline-block; font-size:15px; padding:6px 12px; border-radius:6px; border:1px solid var(--accent); text-decoration:none; } .err { color:var(--no); }
-ol.steps li { margin:6px 0; } .htmx-indicator { display:none; } .htmx-request.htmx-indicator { display:block; } .busy { font-weight:600; color:var(--accent); } pre { background:var(--chip); padding:10px; border-radius:6px; white-space:pre-wrap; font-size:14px; }
+ol.steps li { margin:6px 0; } .htmx-indicator { display:none; } .htmx-request.htmx-indicator { display:block; } .busy { font-weight:600; color:var(--accent); } .ok-msg { color:var(--ok); } pre { background:var(--chip); padding:10px; border-radius:6px; white-space:pre-wrap; font-size:14px; }
 @media (max-width: 800px) { main { grid-template-columns:1fr; } nav { max-height:none; border-right:0; border-bottom:1px solid var(--line); } }
 "#;
