@@ -109,3 +109,6 @@ Adds Island Packet to ref.banned_brand (decision 45). ref.banned_brand now has 6
 
 ## Migration 10 (APPLIED to dev Nov 26, 2026 by BJ)
 `ref.name_alias` (decision 47): page name -> canonical designer/builder (Chuck Paine = C.W. Paine = C. W. Paine; McCurdy & Rhodes = McCurdy and Rhodes; Hinckley Yachts = Hinckley; co-design "Chuck Paine and Tom Morris" -> both). 14 rows, all `proposed` except Tripp (`ambiguous`: Jr. vs III). Only BJ confirms (a CHECK requires confirmed_by). Tested in a rolled-back transaction: `db/tests/run_one.sh tests/test_0010_name_alias.sql`. Apply with `db/apply_dev.sh run`.
+
+## Migration 11 (APPLIED to dev Nov 26, 2026 at BJ's "Confirm all 12")
+Confirms 12 ref.name_alias rows (confirmed_by BJ). The 2 Tripp rows stay `ambiguous`. A built-in check refuses to finish unless exactly 12 rows are confirmed.
