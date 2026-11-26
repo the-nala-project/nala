@@ -110,6 +110,14 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
         esc(&name), esc(&design_label),
         f.get("year_built").map(|y| y.text.clone()).unwrap_or_else(|| "year not on file".into()));
 
+    // 0. images: approved sister-ship images of the model, then the designers' work (migration 26)
+    let design_ids: Vec<String> = designs.iter().map(|d| d.0.clone()).collect();
+    let designer_ids: Vec<String> = designers.iter().map(|d| d.0.clone()).collect();
+    let have_images: bool = sqlx::query_scalar("SELECT to_regclass('bronze.image') IS NOT NULL").fetch_one(&mut *conn).await?;
+    if have_images {
+        h += &crate::images::for_report(conn, &design_ids, &designer_ids, esc).await?;
+    }
+
     // 1. lineage
     h += "<h2>Lineage</h2><table>";
     let people = |v: &Vec<(String, String, String)>| -> String {

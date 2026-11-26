@@ -1,0 +1,102 @@
+//! Images screen (Claude's file; migration 26). Freely licensed images, each a SISTER SHIP of a model (or a designer's
+//! work), never a specific boat unless marked so. BJ approves or rejects them here; approved ones appear on the
+//! Pedigree Report with their credit line. The console serves the files itself from bronze_local/images (local only).
+
+use anyhow::{Result, bail};
+use sqlx::{PgConnection, Row};
+
+const ROOT: &str = "bronze_local/images/";
+
+/// The image file for <img src="/img/{id}">: only files under bronze_local/images
+pub async fn file(conn: &mut PgConnection, id: i64) -> Result<(String, Vec<u8>)> {
+    let r = sqlx::query("SELECT local_path, coalesce(mime, 'image/jpeg') FROM bronze.image WHERE image_id = $1")
+        .bind(id).fetch_one(&mut *conn).await?;
+    let path: String = r.get(0);
+    if !path.starts_with(ROOT) || path.contains("..") {
+        bail!("image path outside {ROOT}");
+    }
+    Ok((r.get(1), std::fs::read(&path)?))
+}
+
+/// One image as a card: picture, what it shows, licence and credit
+pub fn card(r: &sqlx::postgres::PgRow, esc: fn(&str) -> String, pick: bool) -> String {
+    let id: i64 = r.get("image_id");
+    let status: String = r.get("status");
+    let shows = match r.get::<String, _>("depicts").as_str() {
+        "sistership" => "Sister ship",
+        "designer_work" => "Designer's work",
+        _ => "This boat",
+    };
+    let credit = credit_line(r, esc);
+    let check = if pick { format!(r#"<input type="checkbox" class="pick" value="{id}"> "#) } else { String::new() };
+    format!(
+        r#"<figure class="img {status}"><a href="/img/{id}" target="_blank"><img src="/img/{id}" loading="lazy" alt="{subj}"></a>
+        <figcaption>{check}<b>{subj}</b> · {shows} · {kind}<small>{credit}</small><small>{st}</small></figcaption></figure>"#,
+        subj = esc(&r.get::<String, _>("subject")),
+        kind = esc(&r.get::<String, _>("kind").replace('_', " ")),
+        st = crate::friendly_status(&status))
+}
+
+/// "Photo: Jane Doe / CC BY 4.0, via Wikimedia Commons"
+pub fn credit_line(r: &sqlx::postgres::PgRow, esc: fn(&str) -> String) -> String {
+    let author: Option<String> = r.get("author");
+    let lic: String = r.get("license");
+    let src: String = r.get("source");
+    let page: Option<String> = r.get("page_url");
+    let who = author.filter(|a| !a.is_empty()).map(|a| format!("{} / ", esc(&a))).unwrap_or_default();
+    match page {
+        Some(p) => format!(r#"{who}{} · <a href="{}" target="_blank" rel="noopener">via {}</a>"#, esc(&lic), esc(&p), esc(&src)),
+        None => format!("{who}{} · via {}", esc(&lic), esc(&src)),
+    }
+}
+
+const SQL: &str = "SELECT image_id, subject, depicts, kind, license, author, source, page_url, status FROM bronze.image";
+
+pub async fn page(conn: &mut PgConnection, esc: fn(&str) -> String) -> Result<String> {
+    let have: bool = sqlx::query_scalar("SELECT to_regclass('bronze.image') IS NOT NULL").fetch_one(&mut *conn).await?;
+    if !have {
+        return Ok(r#"<h2>Images</h2><p class="err">Migration 26 is not applied yet.</p>"#.into());
+    }
+    let rows = sqlx::query(sqlx::AssertSqlSafe(format!("{SQL} ORDER BY status <> 'proposed', subject, image_id")))
+        .fetch_all(&mut *conn).await?;
+    let waiting = rows.iter().filter(|r| r.get::<String, _>("status") == "proposed").count();
+    let mut h = format!(
+        r#"<h2>Images</h2><p class="muted">{waiting} to review · {} on file. Only public-domain or freely licensed images; each one shows a
+        <b>sister ship</b> of the model (or a designer's work), not a particular boat. Approved images appear on the Pedigree Report with their credit.</p>"#,
+        rows.len());
+    h += r#"<div id="imgs" data-scope>"#;
+    h += &crate::bulk_bar("imgs", &[
+        ("Approve selected", "/images-bulk/accepted".into(), "ok", ""),
+        ("Reject selected", "/images-bulk/rejected".into(), "no", "Reject the selected images?"),
+    ], "");
+    h += r#"<div class="gallery">"#;
+    for r in &rows {
+        h += &card(r, esc, true);
+    }
+    h += "</div></div>";
+    Ok(h)
+}
+
+pub async fn decide(tx: &mut PgConnection, ids: &[i64], status: &str, by: &str) -> Result<u64> {
+    if !matches!(status, "accepted" | "rejected" | "proposed") {
+        bail!("decision must be accepted or rejected");
+    }
+    Ok(sqlx::query("UPDATE bronze.image SET status = $2, decided_by = $3, decided_at = now() WHERE image_id = ANY($1)")
+        .bind(ids).bind(status).bind(by).execute(&mut *tx).await?.rows_affected())
+}
+
+/// Approved images for a Pedigree Report: sister ships of the boat's model, then its designers' work
+pub async fn for_report(conn: &mut PgConnection, design_ids: &[String], designer_ids: &[String], esc: fn(&str) -> String) -> Result<String> {
+    let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
+        "{SQL} WHERE status = 'accepted' AND (design_id::text = ANY($1) OR party_id::text = ANY($2))
+          ORDER BY depicts = 'designer_work', kind <> 'brochure', image_id LIMIT 8")))
+        .bind(design_ids).bind(designer_ids).fetch_all(&mut *conn).await?;
+    if rows.is_empty() {
+        return Ok(String::new());
+    }
+    let mut h = String::from(r#"<h2>Images</h2><p class="muted">Sister ships of this model and the designer's work. Not necessarily this boat.</p><div class="gallery">"#);
+    for r in &rows {
+        h += &card(r, esc, false);
+    }
+    Ok(h + "</div>")
+}

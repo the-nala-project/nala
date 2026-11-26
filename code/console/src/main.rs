@@ -10,6 +10,7 @@
 mod checks;
 mod report;
 mod catalog;
+mod images;
 mod uscg;
 
 use anyhow::Result;
@@ -66,6 +67,9 @@ async fn main() -> Result<()> {
         .route("/report/{id}", get(report_page))
         .route("/accept-load/{by}", post(accept_load))
         .route("/merge/{dup}/{into}", post(merge))
+        .route("/images", get(images_page))
+        .route("/img/{id}", get(image_file))
+        .route("/images-bulk/{decision}", post(images_bulk))
         .route("/catalog", get(catalog_page))
         .route("/catalog/{id}/{decision}", post(catalog_decide))
         .route("/catalog-bulk/{decision}", post(catalog_bulk))
@@ -249,6 +253,7 @@ document.addEventListener("htmx:beforeSwap", function (e) {{
   <span class="tabs"><a class="tab" data-tab="/" href="/">Overview</a>
   <a class="tab" data-tab="/check-load" href="/check-load" hx-get="/check-load" hx-target="#detail" hx-push-url="true">Review queue</a>
   <a class="tab" data-tab="/catalog" href="/catalog" hx-get="/catalog" hx-target="#detail" hx-push-url="true">Model catalog</a>
+  <a class="tab" data-tab="/images" href="/images" hx-get="/images" hx-target="#detail" hx-push-url="true">Images</a>
   <a class="tab" data-tab="/uscg" href="/uscg" hx-get="/uscg" hx-target="#detail" hx-push-url="true">Registries</a></span>
   <span class="muted">{total} waiting · <a href="" onclick="location.reload(); return false;">refresh</a></span></header>
 <main><nav id="nav"><input class="find" placeholder="Find a boat or model…" oninput="nalaFind(this.value)">{left}</nav><section id="detail">{detail}</section></main>
@@ -621,6 +626,33 @@ async fn power_bulk_remove(State(app): State<App>, axum::Form(f): axum::Form<Bul
     Ok(Html(html))
 }
 
+/// Images (migration 26): approve freely licensed sister-ship images
+async fn images_page(State(app): State<App>, headers: HeaderMap) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    let body = images::page(&mut conn, esc).await?;
+    drop(conn);
+    panel_or_page(&app, &headers, body).await
+}
+
+async fn image_file(State(app): State<App>, Path(id): Path<i64>) -> Result<Response, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    let (mime, bytes) = images::file(&mut conn, id).await?;
+    Ok(([(axum::http::header::CONTENT_TYPE, mime)], bytes).into_response())
+}
+
+async fn images_bulk(State(app): State<App>, Path(decision): Path<String>, axum::Form(f): axum::Form<BulkForm>) -> Result<Html<String>, AppError> {
+    let ids: Vec<i64> = id_list(&f.ids).iter().filter_map(|x| x.parse().ok()).collect();
+    if ids.is_empty() {
+        return Err(AppError(anyhow::anyhow!("tick at least one image first")));
+    }
+    let mut tx = app.pool.begin().await?;
+    let n = images::decide(&mut tx, &ids, &decision, CURATOR).await?;
+    let page = images::page(&mut tx, esc).await?;
+    finish(tx, app.dry_run).await?;
+    Ok(Html(format!(r#"<p class="ok-msg">{n} images {}{}.</p>{page}"#, friendly_status(&decision).to_lowercase(),
+        if app.dry_run { " (dry run: rolled back)" } else { "" })))
+}
+
 /// USCG monthly file: steps, status, and buttons that run the collector (decision 53)
 async fn uscg_page(State(app): State<App>, headers: HeaderMap) -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;
@@ -966,6 +998,11 @@ td.act { white-space:nowrap; }
 a.btn { display:inline-block; font-size:14px; padding:7px 14px; border-radius:8px; border:1px solid var(--accent); text-decoration:none; }
 ol.steps li { margin:6px 0; } .htmx-indicator { display:none; } .htmx-request.htmx-indicator { display:block; }
 .busy { font-weight:600; color:var(--accent); }
+.gallery { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:14px; margin:10px 0; }
+figure.img { margin:0; background:var(--panel); border:1px solid var(--line); border-radius:12px; overflow:hidden; box-shadow:var(--shadow); }
+figure.img img { width:100%; height:170px; object-fit:contain; display:block; background:var(--chip); }
+figure.img figcaption { padding:8px 10px; font-size:14px; } figure.img figcaption small { display:block; color:var(--muted); font-size:12px; }
+figure.img.rejected { opacity:.45; } figure.img.accepted { border-color:var(--ok); }
 input.suggested { font-style:italic; border:1px dashed var(--muted); }
 input, select { font:inherit; font-size:14px; padding:5px 8px; border:1px solid var(--line); border-radius:6px; background:var(--panel); color:var(--fg); }
 pre { background:var(--chip); padding:12px; border-radius:8px; white-space:pre-wrap; font-size:13px; }
