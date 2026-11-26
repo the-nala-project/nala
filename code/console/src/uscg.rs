@@ -44,6 +44,7 @@ pub async fn page(conn: &mut PgConnection, dry_run: bool, esc: fn(&str) -> Strin
     let have_tables: bool = sqlx::query("SELECT to_regclass('bronze.uscg_snapshot') IS NOT NULL")
         .fetch_one(&mut *conn).await?.get(0);
     let mut html = String::from(r#"<h2>US Coast Guard vessel data (monthly, by hand)</h2>"#);
+    html += r##"<p class="hint">Jump to: <a href="#canada">Canada</a></p>"##;
     if !have_tables {
         html += r#"<p class="err">Migration 19 is not applied yet: run <code>db/apply_dev.sh run</code>, then reload this page.</p>"#;
     }
@@ -128,6 +129,38 @@ pub async fn page(conn: &mut PgConnection, dry_run: bool, esc: fn(&str) -> Strin
         }
         html += "</table>";
     }
+
+    // Canada (decision 56): open data, so no hand download is needed once the file is saved
+    let have_ca: bool = sqlx::query_scalar("SELECT to_regclass('bronze.registry_snapshot') IS NOT NULL").fetch_one(&mut *conn).await?;
+    html += r#"<h2 id="canada" style="margin-top:32px">Canada: Transport Canada register (open data)</h2>"#;
+    if !have_ca {
+        html += r#"<p class="err">Migrations 22–23 are not applied yet: run <code>db/apply_dev.sh run</code>, then reload this page.</p>"#;
+    } else {
+        let ca = sqlx::query("SELECT snapshot, rows_read, rows_kept FROM bronze.registry_snapshot WHERE registry = 'CA-TC' ORDER BY snapshot DESC LIMIT 1")
+            .fetch_optional(&mut *conn).await?;
+        let codes: i64 = sqlx::query_scalar("SELECT count(*) FROM ref.builder_mic WHERE status = 'confirmed'").fetch_one(&mut *conn).await?;
+        html += &match ca {
+            Some(r) => format!("<p><b>Newest loaded: {}</b> ({} pleasure craft kept of {} vessels). {codes} builder codes confirmed.</p>",
+                               esc(&r.get::<String, _>(0)), r.get::<i32, _>(2), r.get::<i32, _>(1)),
+            None => format!("<p><b>No Canadian file loaded yet.</b> {codes} builder codes confirmed.</p>"),
+        };
+        html += r#"<p class="hint">The file has no builder column: our boats are found by the HIN's first 3 letters (builder code) and their size. Boats built before 1972 have no HIN and are found only by name and year.</p>"#;
+        let b = |label: &str, action: &str, mode: &str, ok: bool, confirm: &str| format!(
+            r##"<button{} hx-post="/uscg/run/{action}/-/{mode}" hx-target="#ca-out" hx-indicator="#ca-busy" hx-disabled-elt="this"{}>{label}</button> "##,
+            if ok { r#" class="ok""# } else { "" },
+            if confirm.is_empty() { String::new() } else { format!(r#" hx-confirm="{confirm}""#) });
+        html += "<p>";
+        for (label, action, confirm) in [("Load", "ca-load", "Load the Canadian file into the database?"),
+                                         ("Match boats", "ca-match", "Propose the Canadian matches for your review?"),
+                                         ("Update fleet register", "ca-fleet", "Add Canadian sailboats of our designs as proposed boats?")] {
+            html += &b(&format!("{label} (dry run)"), action, "dry", false, "");
+            if !dry_run {
+                html += &b(label, action, "commit", true, confirm);
+            }
+            html += "<br>";
+        }
+        html += r#"</p><p id="ca-busy" class="htmx-indicator busy">Working…</p><div id="ca-out"></div>"#;
+    }
     Ok(html)
 }
 
@@ -146,6 +179,10 @@ pub async fn run(action: &str, file: &str, commit: bool, dry_run: bool) -> Resul
         }
         "match" => args.push("match".into()),
         "fleet" => args.push("fleet".into()),
+        // Canada: same collector, `canada` commands (the file path is fixed: bronze_local/canada/…xlsx)
+        "ca-load" => { args = vec!["canada".into(), "load".into(), "--replace".into()]; }
+        "ca-match" => { args = vec!["canada".into(), "match".into()]; }
+        "ca-fleet" => { args = vec!["canada".into(), "fleet".into()]; }
         _ => bail!("unknown action"),
     }
     if commit {

@@ -162,7 +162,7 @@ document.addEventListener("htmx:beforeSwap", function (e) {{
 {banner}<header><h1><a href="/" class="home">Nala curator</a></h1>
   <span class="tabs"><a class="tab" data-tab="/" href="/">Boats</a>
   <a class="tab" data-tab="/check-load" href="/check-load" hx-get="/check-load" hx-target="#detail" hx-push-url="true">Check &amp; accept</a>
-  <a class="tab" data-tab="/uscg" href="/uscg" hx-get="/uscg" hx-target="#detail" hx-push-url="true">USCG data</a></span>
+  <a class="tab" data-tab="/uscg" href="/uscg" hx-get="/uscg" hx-target="#detail" hx-push-url="true">Registries</a></span>
   <span class="muted">{total} waiting · <a href="" onclick="location.reload(); return false;">refresh</a></span></header>
 <main><nav id="nav">{left}</nav><section id="detail">{detail}</section></main>
 <script>

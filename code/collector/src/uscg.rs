@@ -92,7 +92,7 @@ fn snapshot_from_name(name: &str) -> Option<String> {
     None
 }
 
-async fn connect() -> Result<PgConnection> {
+pub(crate) async fn connect() -> Result<PgConnection> {
     let url = std::env::var("DATABASE_URL").context("DATABASE_URL not set: run through db/with_dev_db.sh")?;
     Ok(<PgConnection as sqlx::Connection>::connect(&url).await?)
 }
@@ -375,7 +375,7 @@ pub async fn matcher(commit: bool) -> Result<()> {
 }
 
 /// USCG organization type -> Nala owner_type (private | institution | charity | company | syndicate)
-fn owner_type(t: &str) -> Option<String> {
+pub(crate) fn owner_type(t: &str) -> Option<String> {
     let t = t.to_uppercase();
     let v = if t.contains("TRUST") {
         "private"
@@ -394,7 +394,8 @@ fn owner_type(t: &str) -> Option<String> {
 /// Which designs each USCG vessel fits: same builder (any confirmed spelling), registered length within 1 ft and
 /// beam within 0.6 ft of the design's profile (registered size of boats already matched, else broker LOA/beam).
 /// Skips banned brands and vessels whose official number is already on a Nala hull.
-const FLEET_SQL: &str = "
+/// Each design's size profile and builders (shared with other registries, e.g. Canada). Needs $1 = USCG snapshot.
+pub(crate) const PROFILE_CTE: &str = "
 WITH snap AS (SELECT $1::text s),
 hull_design AS MATERIALIZED (
   SELECT h.entity_id hull, r.to_entity design FROM core.entity h
@@ -425,7 +426,9 @@ profile AS MATERIALIZED (
             JOIN core.relationship b ON b.from_entity = hd.hull AND b.rel_type = 'hull_built_by' AND b.recorded_to IS NULL AND b.status <> 'rejected'
            WHERE hd.design = d.entity_id) builder_id
     FROM core.entity d WHERE d.entity_type = 'design' AND d.merged_into IS NULL)
-SELECT v.vessel_id, v.official_number, v.vessel_name, v.build_year, v.hin, v.hull_number, v.call_sign,
+";
+
+const FLEET_SELECT: &str = "SELECT v.vessel_id, v.official_number, v.vessel_name, v.build_year, v.hin, v.hull_number, v.call_sign,
        v.hailing_port, v.hailing_port_state, v.owner_org_type,
        p.design::text, p.label, p.builder_id,
        (abs(v.length_ft - p.plen) + coalesce(abs(v.breadth_ft - p.pbeam), 0))::float8 AS dist
@@ -457,7 +460,7 @@ pub async fn fleet(commit: bool) -> Result<()> {
         bail!("no USCG snapshot loaded yet: run `uscg load` first");
     };
     let (snapshot, source_id): (String, i64) = (snap.get(0), snap.get(1));
-    let rows = sqlx::query(FLEET_SQL).bind(&snapshot).fetch_all(&mut *tx).await?;
+    let rows = sqlx::query(sqlx::AssertSqlSafe(format!("{PROFILE_CTE}{FLEET_SELECT}"))).bind(&snapshot).fetch_all(&mut *tx).await?;
 
     // group candidate designs per vessel
     let mut by_vessel: BTreeMap<String, Vec<sqlx::postgres::PgRow>> = BTreeMap::new();
@@ -634,7 +637,7 @@ async fn propose_by(tx: &mut PgConnection, by: &str, entity: &str, attr: &str, v
     Ok(1)
 }
 
-async fn finish(tx: sqlx::Transaction<'_, sqlx::Postgres>, commit: bool) -> Result<()> {
+pub(crate) async fn finish(tx: sqlx::Transaction<'_, sqlx::Postgres>, commit: bool) -> Result<()> {
     if commit {
         tx.commit().await?;
         println!("COMMITTED");

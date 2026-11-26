@@ -21,6 +21,11 @@ Results on Nov 26: cargo test 8/8 passed; parse --summary 30 PASS / 6 EXEMPT / 1
 - Exercise code/exercises/arm_order.rs (type it, swap arms). Optional; he may skip.
 - Bonus question for the dev session: a Morris with NO LOA comes out EXEMPT, not REVIEW. Is that wanted?
 
+## Reminders
+- iPhone app idea is sidelined (Nov 26): remind BJ once the main Nala work (API / report page) is further along. See memory iphone-app-sidelined.
+- Progress Nov 26: lessons 3 (Option/Result/?), 4 (selectors/scraper) and 5 (JSON-LD/serde) done. text_at narration drill is open. Next: async + reqwest (fetch.rs).
+- BJ goal: Mercor gig, narrating real dev tasks; add a narration drill to each lesson.
+
 ## Curriculum (next first)
 1. Rust basics: ownership and borrowing `&` (started Nov 26), Option/Result, `?`, closures, iterators
 2. HTML + CSS selectors + scraper (bronze_local/hinckleybrokerage.com, read-only)

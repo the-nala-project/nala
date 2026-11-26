@@ -13,6 +13,7 @@ mod sites;
 mod wellington;
 mod sitemap;
 mod uscg;
+mod canada;
 
 use anyhow::Result;
 use clap::{Parser, Subcommand};
@@ -59,10 +60,35 @@ enum Cmd {
         /// Write for real (default: roll back)
         #[arg(long)] commit: bool,
     },
+    /// Transport Canada vessel register (open data, decision 56). Run via db/with_dev_db.sh
+    Canada {
+        #[command(subcommand)]
+        action: CanadaCmd,
+    },
     /// US Coast Guard vessel file (downloaded BY HAND; never fetched). Run via db/with_dev_db.sh
     Uscg {
         #[command(subcommand)]
         action: UscgCmd,
+    },
+}
+
+#[derive(Subcommand)]
+enum CanadaCmd {
+    /// Load the Transport Canada Large Vessels xlsx into bronze.registry_vessel
+    Load {
+        #[arg(long, default_value = "bronze_local/canada/large-vessel-registry_dataset_en.xlsx")] file: String,
+        /// YYYY-MM; defaults to the file's date
+        #[arg(long)] snapshot: Option<String>,
+        #[arg(long)] replace: bool,
+        #[arg(long)] commit: bool,
+    },
+    /// Find Nala hulls in the Canadian register (same HIN, or name + year)
+    Match {
+        #[arg(long)] commit: bool,
+    },
+    /// Canadian sailboats of our builders whose size fits one of their designs become proposed hulls
+    Fleet {
+        #[arg(long)] commit: bool,
     },
 }
 
@@ -96,6 +122,13 @@ async fn main() -> Result<()> {
     if let Cmd::Load { dir, commit } = &cli.cmd {
         return db::load(dir, *commit).await;
     }
+    if let Cmd::Canada { action } = &cli.cmd {
+        return match action {
+            CanadaCmd::Load { file, snapshot, replace, commit } => canada::load(file, snapshot.clone(), *replace, *commit).await,
+            CanadaCmd::Match { commit } => canada::matcher(*commit).await,
+            CanadaCmd::Fleet { commit } => canada::fleet(*commit).await,
+        };
+    }
     if let Cmd::Uscg { action } = &cli.cmd {
         return match action {
             UscgCmd::Load { file, snapshot, replace, commit } => uscg::load(file, snapshot.clone(), *replace, *commit).await,
@@ -106,7 +139,7 @@ async fn main() -> Result<()> {
     let policies = policy::load(&cli.policy)?;
     let scope_rules = scope::load(&cli.scope)?;
     match cli.cmd {
-        Cmd::Parse { .. } | Cmd::Load { .. } | Cmd::Uscg { .. } => unreachable!(),
+        Cmd::Parse { .. } | Cmd::Load { .. } | Cmd::Uscg { .. } | Cmd::Canada { .. } => unreachable!(),
         Cmd::List { site, filter, sitemap } => {
             let p = policy::check(&policies, &site)?;
             eprintln!("policy OK: {} ({}, checked {})", p.firm, p.verdict, p.checked_on);
