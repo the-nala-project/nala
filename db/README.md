@@ -120,8 +120,11 @@ Confirms 12 ref.name_alias rows (confirmed_by BJ). The 2 Tripp rows stay `ambigu
 - **Guards:** no card-like digit runs in free text; payment_ref only accepts Stripe ID shapes (cs_/pi_/in_/re_); customer PII never in gold views.
 - Tested in a rolled-back transaction: `db/tests/run_one.sh tests/test_0012_lookups_members.sql` (Chuck Paine shows his 3 aliases; Hinckley appears as builder AND marina; "pirate" role refused; "4242 4242 4242 4242" refused).
 
-## Migration 13 (written Nov 26, 2026; NOT applied yet)
+## Migration 13 (APPLIED to dev Nov 26, 2026)
 7 more `proposed` ref.name_alias rows for names the first load could not link: designers Ted Gozzard, Van de Stadt, Hank Hinckley; builders Gozzard Yachts, Kanter Yachts, Shannon (-> Shannon Yachts), Ocean Cruising Yachts. BJ confirms.
 
 ## Loading listings (collector `load`, Nov 26, 2026)
 `db/with_dev_db.sh cargo run -q --manifest-path code/Cargo.toml -- load` = dry run (one transaction, rolled back); add `--commit` to write. Writes bronze.source + listing/hull/design/party entities + PROPOSED claims and relationships (asserted_by `extractor:hinckley-v1`, basis/confidence `broker_claimed`). Links designers/builders only through CONFIRMED ref.name_alias rows. Re-running adds nothing twice (checked: second pass +0). Dry run on Nov 26: sources +36, entities +104, claims +520, relationships +112; Island Packet skipped (banned).
+
+## Migration 14 (APPLIED to dev Nov 26, 2026 at BJ's go)
+Confirms the 7 aliases from migration 13 (confirmed_by BJ). ref.name_alias: 19 confirmed, 2 ambiguous (Tripp).
