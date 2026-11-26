@@ -12,7 +12,7 @@ Decision 23 (Nov 25, 2026). Bernard's rule: **careful admission standards**. Let
 Tiers 1 and 2 are admitted by builder/designer reputation, plus the hard rules in §2. Tier 3 must also pass the points test in §3.
 
 ## 2. Hard rules (all tiers, all required)
-1. **35 ft LOA or more.**
+1. **35 ft LOA or more.** **Exception, the "Morris rule" (decision 46):** boats by **Morris, Shannon and Hinckley** are exempt from the LOA rule at any length (e.g. Morris Frances 26, Linda 28, Leigh 30). The exemption covers LOA only; every other hard rule still applies. Only BJ adds builders to this exemption.
 2. **$200K or more all-in** (purchase plus estimated restoration; decision 13), **or** on the pedigree exception list (§4).
 3. **Not built in mainland China**, judged per hull by build country (decision 7). Taiwan builds are allowed. **Exception (decision 29): Hong Kong builds completed before the July 1, 1997 handover are allowed.** Hong Kong builds from the handover on count as China. Hulls built during 1997 go to curator review with the build or launch date.
 4. **Not a banned brand.**
