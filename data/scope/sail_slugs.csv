@@ -40,3 +40,46 @@ wellingtonyachts.com,*salon-express,exclude,Power (Sabre/Alden Salon Express)
 wellingtonyachts.com,sabre-42-express,exclude,Power
 wellingtonyachts.com,*fly-bridge,exclude,Power
 wellingtonyachts.com,beneteau-,exclude,Banned brand
+curtisstokes.net,hinckley-bermuda,sail,Bermuda 40
+curtisstokes.net,hinckley-souwester,sail,
+curtisstokes.net,hinckley-,check,"Hinckley built sail and power (Picnic Boat, Talaria): rig + SA/D check"
+curtisstokes.net,morris,sail,
+curtisstokes.net,little-harbor-,motorsailer,Ted Hood designs (7.3)
+curtisstokes.net,shannon,sail,
+curtisstokes.net,oyster,sail,
+curtisstokes.net,kanter,sail,
+curtisstokes.net,gozzard,sail,
+curtisstokes.net,van-de-stadt,sail,
+curtisstokes.net,hylas,sail,
+curtisstokes.net,passport,sail,
+curtisstokes.net,alerion,sail,
+curtisstokes.net,sabre-,check,Sabre built sail and power (Salon Express): rig + SA/D check
+curtisstokes.net,valiant,sail,Perry Valiants
+curtisstokes.net,baba,sail,Ta Shing / Perry
+curtisstokes.net,tashiba,sail,Ta Shing / Perry
+curtisstokes.net,taswell,sail,Ta Shing
+curtisstokes.net,panda,sail,Ta Shing
+curtisstokes.net,nautor-swan,sail,BJ: Swans 35 ft+ are golden
+curtisstokes.net,swan-,sail,BJ: Swans 35 ft+ are golden
+curtisstokes.net,alden,check,
+curtisstokes.net,lyman-morse,check,
+curtisstokes.net,palmer-johnson,check,
+curtisstokes.net,brooklin-boat-yard,check,
+curtisstokes.net,island-packet,exclude,banned brand
+curtisstokes.net,hunter,exclude,banned brand
+curtisstokes.net,catalina,exclude,banned brand
+curtisstokes.net,beneteau,exclude,banned brand
+curtisstokes.net,jeanneau,exclude,banned brand
+curtisstokes.net,bavaria,exclude,banned brand
+curtisstokes.net,*-express,exclude,Express = power
+curtisstokes.net,*salon,exclude,Salon Express = power
+curtisstokes.net,*flybridge,exclude,power
+curtisstokes.net,*fly-bridge,exclude,power
+curtisstokes.net,*hardtop,exclude,power
+curtisstokes.net,*picnic,exclude,Picnic Boat = power
+curtisstokes.net,*whisperjet,exclude,power
+curtisstokes.net,*commuter,exclude,power
+curtisstokes.net,*-launch,exclude,power
+curtisstokes.net,*-sedan,exclude,power
+curtisstokes.net,*talaria,exclude,power
+curtisstokes.net,*nordhavn,exclude,power (BJ's list; motorsailer exception handled at load)
