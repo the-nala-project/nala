@@ -5,7 +5,10 @@
 //! Flags:
 //!   - no LOA on file
 //!   - a dimension whose units are unclear on the page (claim note 'ambiguous units: …')
-//!   - a dimension or weight far from the median of its sister ships (same design)
+//!   - a dimension or weight far from the median of its sister ships (same design); NOT draft (see below)
+//! Advisories (shown, but do NOT block a bulk accept; BJ Nov 26):
+//!   - draft unlike every sister's draft. One design can come with shoal and deep keels, and a centerboarder's draft
+//!     changes with the board (a Hood 60 is 5 ft board up, 12 ft down). Centerboarders are not compared at all.
 //!   - hull material differs from the sisters' (fiberglass = composite = FRP = GRP count as one)
 //!   - builder differs from the sisters'
 //!   - possible duplicate: same design, same year, and the same boat name (or a name missing) as another candidate hull.
@@ -36,6 +39,10 @@ pub struct Boat {
     pub builders: BTreeSet<String>,
     pub notes: Vec<String>,
     pub flags: Vec<String>,
+    /// Shown to the curator, never blocks a bulk accept
+    pub advisories: Vec<String>,
+    /// keel_type says centerboard, or the design/model name does (CB, C/B, centerboard)
+    pub centerboard: bool,
 }
 
 /// Every candidate hull with its current (proposed or accepted) facts, checked against its sisters
@@ -65,6 +72,8 @@ pub async fn check_all(conn: &mut PgConnection) -> Result<Vec<Boat>> {
             builders: BTreeSet::new(),
             notes: vec![],
             flags: vec![],
+            advisories: vec![],
+            centerboard: false,
         });
     }
 
@@ -89,6 +98,7 @@ pub async fn check_all(conn: &mut PgConnection) -> Result<Vec<Boat>> {
             "year_built" => b.year = value_num,
             "name" => b.name = value_text.map(|n| n.trim().to_lowercase()),
             "hull_material" => b.material = value_text.map(|m| material_family(&m)),
+            "keel_type" => b.centerboard |= value_text.map(|k| k.to_lowercase().contains("centerboard")).unwrap_or(false),
             a if TOLERANCE.iter().any(|(t, _)| *t == a) => {
                 if let Some(v) = value_num {
                     b.nums.insert(a.to_string(), v);
@@ -108,6 +118,21 @@ pub async fn check_all(conn: &mut PgConnection) -> Result<Vec<Boat>> {
         let id: String = r.get(0);
         if let Some(b) = boats.get_mut(&id) {
             b.builders.insert(r.get(1));
+        }
+    }
+
+    // Centerboarders: a keel_type claim on the design, or "CB" / "centerboard" in the design or boat label
+    let design_cb = sqlx::query(
+        "SELECT d.label FROM core.claim c JOIN core.entity d ON d.entity_id = c.entity_id AND d.entity_type = 'design'
+          WHERE c.attribute = 'keel_type' AND c.value_text ILIKE '%centerboard%' AND c.status <> 'rejected' AND c.recorded_to IS NULL",
+    )
+    .fetch_all(&mut *conn)
+    .await?;
+    let cb_designs: BTreeSet<String> = design_cb.iter().map(|r| r.get(0)).collect();
+    for b in boats.values_mut() {
+        let names = format!("{} {}", b.label, b.design.as_deref().unwrap_or("")).to_lowercase();
+        if b.design.as_ref().map(|d| cb_designs.contains(d)).unwrap_or(false) || is_cb_name(&names) {
+            b.centerboard = true;
         }
     }
 
@@ -133,9 +158,20 @@ pub async fn check_all(conn: &mut PgConnection) -> Result<Vec<Boat>> {
             .and_then(|d| by_design.get(d))
             .map(|v| v.iter().filter(|s| *s != id).map(|s| &boats[s]).collect())
             .unwrap_or_default();
+        let mut advisories = Vec::new();
         for (attr, tol) in TOLERANCE {
             let Some(v) = me.nums.get(attr) else { continue };
             let vals: Vec<f64> = sisters.iter().filter_map(|s| s.nums.get(attr).copied()).collect();
+            if attr == "draft_max_ft" {
+                // Keel variants: fine if ANY sister has about the same draft. Centerboarders: not compared.
+                let near_one = vals.iter().any(|s| *s > 0.0 && ((v - s).abs() / s) <= tol);
+                if !me.centerboard && !vals.is_empty() && !near_one {
+                    advisories.push(format!(
+                        "draft {v} ft unlike any sister ({}): shoal/deep keel or centerboard variant?",
+                        vals.iter().map(|x| x.to_string()).collect::<Vec<_>>().join(", ")));
+                }
+                continue;
+            }
             if let Some(m) = median(vals) {
                 if m > 0.0 && ((v - m).abs() / m) > tol {
                     flags.push(format!("{attr} {v} vs sisters' {m} (more than {:.0}% apart)", tol * 100.0));
@@ -165,9 +201,18 @@ pub async fn check_all(conn: &mut PgConnection) -> Result<Vec<Boat>> {
                 }
             }
         }
-        boats.get_mut(id).unwrap().flags = flags;
+        let b = boats.get_mut(id).unwrap();
+        b.flags = flags;
+        b.advisories = advisories;
     }
     Ok(boats.into_values().collect())
+}
+
+/// "Little Harbor 54 CB", "Keel/Centerboard", "C/B", "KCB" -> centerboarder
+fn is_cb_name(s: &str) -> bool {
+    let l = s.to_lowercase();
+    l.contains("centerboard") || l.contains("centreboard") || l.contains("c/b")
+        || l.split(|c: char| !c.is_ascii_alphanumeric()).any(|w| w == "cb" || w == "kcb")
 }
 
 /// fiberglass, composite, FRP and GRP are one family; anything else stays as written
@@ -199,5 +244,8 @@ mod tests {
         assert_eq!(median(vec![]), None);
         assert_eq!(material_family("Composite"), material_family("Fiberglass"));
         assert_ne!(material_family("Aluminum"), material_family("Fiberglass"));
+        assert!(is_cb_name("Little Harbor 54 CB"));
+        assert!(is_cb_name("Hinckley Bermuda 40 keel/centerboard"));
+        assert!(!is_cb_name("Morris M36 (Cobalt)"));
     }
 }

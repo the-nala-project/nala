@@ -319,7 +319,12 @@ async fn check_load(State(app): State<App>) -> Result<Html<String>, AppError> {
     }
     html += &format!("</table><h3>Clean ({})</h3><ul>", clean.len());
     for b in &clean {
-        html += &format!("<li>{} <small>{}</small></li>", esc(&b.label), esc(b.design.as_deref().unwrap_or("")));
+        let adv = if b.advisories.is_empty() {
+            String::new()
+        } else {
+            format!(r#"<br><span class="hint">note (does not block): {}</span>"#, b.advisories.iter().map(|a| esc(a)).collect::<Vec<_>>().join("; "))
+        };
+        html += &format!("<li>{} <small>{}</small>{adv}</li>", esc(&b.label), esc(b.design.as_deref().unwrap_or("")));
     }
     html += "</ul>";
     Ok(Html(html))
