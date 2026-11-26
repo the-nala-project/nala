@@ -113,7 +113,7 @@ Adds Island Packet to ref.banned_brand (decision 45). ref.banned_brand now has 6
 ## Migration 11 (APPLIED to dev Nov 26, 2026 at BJ's "Confirm all 12")
 Confirms 12 ref.name_alias rows (confirmed_by BJ). The 2 Tripp rows stay `ambiguous`. A built-in check refuses to finish unless exactly 12 rows are confirmed.
 
-## Migration 12 (written Nov 26, 2026; NOT applied yet)
+## Migration 12 (APPLIED to dev Nov 26, 2026 by BJ)
 "Lookup tables" (decision 48):
 - **Boat world (views over claims):** `ref.party_role` (13 roles; trigger refuses unknown `party_role` claims), new attributes `slips`, `moorings`, helper `gold.has_role()`, views `gold.naval_architect` (with aliases from ref.name_alias, designs count), `gold.builder` (aliases, hulls built), `gold.yacht_club`, `gold.marina`. `gold.yard` is from migration 5.
 - **Business (schema `member`, plain tables):** `customer` (email only for guests), `purchase` (Pedigree Search, numeric money), `subscription` (Tracking), `watch` (what a subscriber follows), `payment_ref` (Stripe IDs only).
