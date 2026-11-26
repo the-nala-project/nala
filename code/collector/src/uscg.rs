@@ -406,7 +406,7 @@ matched AS MATERIALIZED (
   SELECT hd.design, v.length_ft len, v.breadth_ft beam FROM hull_design hd
     JOIN core.claim c ON c.entity_id = hd.hull AND c.attribute = 'official_number' AND c.recorded_to IS NULL AND c.status <> 'rejected'
     JOIN bronze.uscg_vessel v ON v.official_number = c.value_text AND v.snapshot = (SELECT s FROM snap)),
-profile AS MATERIALIZED (
+profile_h AS MATERIALIZED (
   SELECT d.entity_id design, d.label,
          coalesce((SELECT percentile_cont(.5) WITHIN GROUP (ORDER BY len)  FROM matched m WHERE m.design = d.entity_id
                     HAVING count(*) >= 2),
@@ -425,7 +425,17 @@ profile AS MATERIALIZED (
          (SELECT CASE WHEN count(DISTINCT b.to_entity) = 1 THEN min(b.to_entity::text) END FROM hull_design hd
             JOIN core.relationship b ON b.from_entity = hd.hull AND b.rel_type = 'hull_built_by' AND b.recorded_to IS NULL AND b.status <> 'rejected'
            WHERE hd.design = d.entity_id) builder_id
-    FROM core.entity d WHERE d.entity_type = 'design' AND d.merged_into IS NULL)
+    FROM core.entity d WHERE d.entity_type = 'design' AND d.merged_into IS NULL),
+-- Designs BJ named in the design catalog (decision 57): the cluster's registered size and its builder
+profile AS MATERIALIZED (
+  SELECT * FROM profile_h
+  UNION ALL
+  SELECT dc.design_id, d.label, dc.median_len::float8, dc.median_beam::float8,
+         (SELECT array_agg(DISTINCT x) FROM (SELECT dc.builder UNION SELECT a.alias FROM ref.name_alias a
+                                              WHERE a.kind = 'builder' AND a.status = 'confirmed' AND dc.builder = ANY(a.canonical)) z(x)),
+         (SELECT min(p.entity_id::text) FROM core.entity p WHERE p.entity_type = 'party' AND p.label = dc.builder AND p.merged_into IS NULL)
+    FROM ref.design_cluster dc JOIN core.entity d ON d.entity_id = dc.design_id AND d.merged_into IS NULL
+   WHERE dc.status = 'sail')
 ";
 
 const FLEET_SELECT: &str = "SELECT v.vessel_id, v.official_number, v.vessel_name, v.build_year, v.hin, v.hull_number, v.call_sign,
@@ -441,6 +451,8 @@ const FLEET_SELECT: &str = "SELECT v.vessel_id, v.official_number, v.vessel_name
                     LIKE '%' || regexp_replace(upper(b), '[^A-Z0-9]', '', 'g') || '%')
    AND NOT EXISTS (SELECT 1 FROM ref.banned_brand bb
                     WHERE upper(coalesce(v.builder,'') || ' ' || coalesce(v.shipyard,'')) LIKE '%' || upper(bb.brand::text) || '%')
+   AND NOT EXISTS (SELECT 1 FROM ref.power_exclusion pe
+                    WHERE upper(coalesce(v.builder,'') || ' ' || coalesce(v.shipyard,'')) ~* ('\\m' || pe.name::text || '\\M'))
    AND v.official_number NOT IN (SELECT c.value_text FROM core.claim c JOIN core.entity e ON e.entity_id = c.entity_id AND e.merged_into IS NULL
                                   WHERE c.attribute = 'official_number' AND c.status <> 'rejected' AND c.value_text IS NOT NULL)
  ORDER BY v.vessel_id, p.label";

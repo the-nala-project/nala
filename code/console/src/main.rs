@@ -9,6 +9,7 @@
 
 mod checks;
 mod report;
+mod catalog;
 mod uscg;
 
 use anyhow::Result;
@@ -58,6 +59,10 @@ async fn main() -> Result<()> {
         .route("/report/{id}", get(report_page))
         .route("/accept-load/{by}", post(accept_load))
         .route("/merge/{dup}/{into}", post(merge))
+        .route("/catalog", get(catalog_page))
+        .route("/catalog/{id}/{decision}", post(catalog_decide))
+        .route("/power/add", post(power_add))
+        .route("/power/remove", post(power_remove))
         .route("/uscg", get(uscg_page))
         .route("/uscg/run/{action}/{file}/{mode}", post(uscg_run))
         .with_state(app);
@@ -162,6 +167,7 @@ document.addEventListener("htmx:beforeSwap", function (e) {{
 {banner}<header><h1><a href="/" class="home">Nala curator</a></h1>
   <span class="tabs"><a class="tab" data-tab="/" href="/">Boats</a>
   <a class="tab" data-tab="/check-load" href="/check-load" hx-get="/check-load" hx-target="#detail" hx-push-url="true">Check &amp; accept</a>
+  <a class="tab" data-tab="/catalog" href="/catalog" hx-get="/catalog" hx-target="#detail" hx-push-url="true">Design catalog</a>
   <a class="tab" data-tab="/uscg" href="/uscg" hx-get="/uscg" hx-target="#detail" hx-push-url="true">Registries</a></span>
   <span class="muted">{total} waiting · <a href="" onclick="location.reload(); return false;">refresh</a></span></header>
 <main><nav id="nav">{left}</nav><section id="detail">{detail}</section></main>
@@ -354,6 +360,55 @@ async fn merge(State(app): State<App>, Path((dup, into)): Path<(String, String)>
         if r["to_review"].as_i64().unwrap_or(0) > 0 { format!(", {} to settle by hand", r["to_review"]) } else { String::new() });
     let rest = check_load(State(app)).await?;
     Ok(Html(done + &rest.0))
+}
+
+/// Design catalog (decision 57): name each registry size group and mark it sail / power / skip
+async fn catalog_page(State(app): State<App>, headers: HeaderMap) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    let body = catalog::page(&mut conn, esc).await?;
+    drop(conn);
+    panel_or_page(&app, &headers, body).await
+}
+
+#[derive(serde::Deserialize)]
+struct CatalogForm {
+    name: Option<String>,
+}
+
+async fn catalog_decide(
+    State(app): State<App>,
+    Path((id, decision)): Path<(i64, String)>,
+    axum::Form(form): axum::Form<CatalogForm>,
+) -> Result<Html<String>, AppError> {
+    let mut tx = app.pool.begin().await?;
+    let row = catalog::decide(&mut tx, id, &decision, form.name, CURATOR).await?;
+    let html = catalog::row_html(&row, esc);
+    finish(tx, app.dry_run).await?;
+    Ok(Html(html))
+}
+
+#[derive(serde::Deserialize)]
+struct PowerForm {
+    name: String,
+    kind: Option<String>,
+    note: Option<String>,
+}
+
+/// BJ edits the power list (skipped everywhere); answers with the refreshed list
+async fn power_add(State(app): State<App>, axum::Form(f): axum::Form<PowerForm>) -> Result<Html<String>, AppError> {
+    let mut tx = app.pool.begin().await?;
+    catalog::power_add(&mut tx, &f.name, f.kind.as_deref().unwrap_or("brand"), f.note).await?;
+    let html = catalog::power_list(&mut tx, esc).await?;
+    finish(tx, app.dry_run).await?;
+    Ok(Html(html))
+}
+
+async fn power_remove(State(app): State<App>, axum::Form(f): axum::Form<PowerForm>) -> Result<Html<String>, AppError> {
+    let mut tx = app.pool.begin().await?;
+    catalog::power_remove(&mut tx, &f.name).await?;
+    let html = catalog::power_list(&mut tx, esc).await?;
+    finish(tx, app.dry_run).await?;
+    Ok(Html(html))
 }
 
 /// USCG monthly file: steps, status, and buttons that run the collector (decision 53)

@@ -152,3 +152,6 @@ Bernard: *"I do not know classic wooden boats nor traditional wooden boat constr
 
 **Personal connection:** Bernard visited Bud McIntosh's schooner builds at his shed in Eliot, Maine; his father was friends with McIntosh. Worth a story, and possibly a contact path into the wooden-boat community when this phase opens.
 
+
+## Power boats (decision 58, BJ Nov 26, 2026)
+High-end power boats are out of scope in all cases, however fine. The list lives in ref.power_exclusion and BJ edits it in the console (Design catalog tab). Seed: Hunt, Grand Banks, Fleming, Palm Beach, Talaria; Hinckley Picnic Boat, Little Harbor WhisperJet, Sabre Salon Express.

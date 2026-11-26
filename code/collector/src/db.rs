@@ -51,12 +51,21 @@ pub async fn load(dir: &str, commit: bool) -> Result<()> {
     let mut tx = pool.begin().await?;
     let mut st = Stats { by: site.by, publisher: site.publisher, ..Default::default() };
     let broker_id = brokerage(&mut tx, &site, &mut st).await?;
+    // BJ's power-boat list (ref.power_exclusion, editable in the console): skipped in all cases
+    let power: Vec<String> = sqlx::query_scalar("SELECT upper(name::text) FROM ref.power_exclusion")
+        .fetch_all(&mut *tx).await.unwrap_or_default();
 
     for s in saved_pages(dir)? {
         let l = &s.listing;
         let slug = l.source_url.trim_end_matches('/').rsplit('/').next().unwrap_or("").to_string();
         if let Verdict::Fail(why) = admit::admit(l) {
             st.skipped.push(format!("{slug}: {why}"));
+            continue;
+        }
+        let words = format!("{} {} {} {}", txt(&l.make), txt(&l.model), txt(&l.builder), slug.replace('-', " ")).to_uppercase();
+        let padded = format!(" {} ", words.split(|c: char| !c.is_ascii_alphanumeric()).filter(|w| !w.is_empty()).collect::<Vec<_>>().join(" "));
+        if let Some(p) = power.iter().find(|p| padded.contains(&format!(" {p} "))) {
+            st.skipped.push(format!("{slug}: power boat ({p} is on the power list)"));
             continue;
         }
         // 2. listing (key: YachtBroker ID, or the site's own slug)

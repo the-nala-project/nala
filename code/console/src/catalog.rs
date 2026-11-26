@@ -1,0 +1,158 @@
+//! "Design catalog" page (Claude's file; decision 57). Each row is a size cluster from the registries
+//! (builder + registered length). BJ types the model name and marks it Sail, Power or Skip.
+//! Sail: the name becomes a design (or joins the design of that name) built by that builder; the fleet registers
+//! then use the cluster's size. Every decision is logged by the database (entity/relationship triggers).
+
+use anyhow::{Result, bail};
+use sqlx::{PgConnection, Row};
+
+pub fn row_html(r: &sqlx::postgres::PgRow, esc: fn(&str) -> String) -> String {
+    let id: i64 = r.get("cluster_id");
+    let status: String = r.get("status");
+    let builder: String = r.get("builder");
+    let ft: i32 = r.get("length_ft");
+    let existing: Option<String> = r.get("existing_designs");
+    let name: String = r.get::<Option<String>, _>("model_name")
+        .or_else(|| existing.as_ref().filter(|e| !e.contains(" / ")).cloned())
+        .unwrap_or_default();
+    let years = format!("{}–{}", r.get::<Option<i32>, _>("year_from").unwrap_or(0), r.get::<Option<i32>, _>("year_to").unwrap_or(0));
+    let beam = r.get::<Option<f64>, _>("beam").map(|b| crate::checks::ft_in(b, false)).unwrap_or_default();
+    let length = r.get::<Option<f64>, _>("len").map(|l| crate::checks::ft_in(l, false)).unwrap_or_default();
+    let hint = existing.map(|e| format!(r#"<small>on file: {}</small>"#, esc(&e))).unwrap_or_default();
+    let examples = r.get::<Option<String>, _>("examples").map(|e| format!("<small>{}</small>", esc(&e))).unwrap_or_default();
+    let act = if status == "new" {
+        format!(
+            r##"<input name="name" value="{}" placeholder="{} {ft}" size="18">
+            <button class="ok" hx-post="/catalog/{id}/sail" hx-include="closest tr" hx-target="closest tr" hx-swap="outerHTML">Sail</button>
+            <button hx-post="/catalog/{id}/power" hx-include="closest tr" hx-target="closest tr" hx-swap="outerHTML">Power</button>
+            <button hx-post="/catalog/{id}/skip" hx-include="closest tr" hx-target="closest tr" hx-swap="outerHTML">Skip</button>"##,
+            esc(&name), esc(&builder))
+    } else {
+        format!(
+            r##"<b>{}</b> {} <button hx-post="/catalog/{id}/new" hx-target="closest tr" hx-swap="outerHTML">Undo</button>"##,
+            status.to_uppercase(), esc(&r.get::<Option<String>, _>("model_name").unwrap_or_default()))
+    };
+    let cls = if status == "new" { "" } else { r#" class="done""# };
+    format!(
+        r#"<tr{cls}><td>{}<small>{ft} ft class</small></td><td>{length}<small>beam {beam}</small></td><td>{years}</td><td>{}</td><td>{examples}{hint}</td><td class="act">{act}</td></tr>"#,
+        esc(&builder), r.get::<i32, _>("boats"))
+}
+
+const ROW_SQL: &str = "SELECT cluster_id, builder, length_ft, median_len::float8 AS len, median_beam::float8 AS beam, year_from, year_to,
+       boats, examples, existing_designs, status, model_name FROM ref.design_cluster";
+
+pub async fn page(conn: &mut PgConnection, esc: fn(&str) -> String) -> Result<String> {
+    let have: bool = sqlx::query_scalar("SELECT to_regclass('ref.design_cluster') IS NOT NULL").fetch_one(&mut *conn).await?;
+    if !have {
+        return Ok(r#"<h2>Design catalog</h2><p class="err">Migration 24 is not applied yet: run <code>db/apply_dev.sh run</code>.</p>"#.into());
+    }
+    let rows = sqlx::query(sqlx::AssertSqlSafe(format!("{ROW_SQL} ORDER BY status <> 'new', builder, length_ft")))
+        .fetch_all(&mut *conn).await?;
+    let open = rows.iter().filter(|r| r.get::<String, _>("status") == "new").count();
+    let mut html = format!(
+        r#"<h2>Design catalog</h2>
+<p>Boats of one model cluster at one size. Each row is a group of registered boats by one builder at one length
+(from the Coast Guard file). <b>Name the model</b> and mark it <b>Sail</b>, <b>Power</b> or <b>Skip</b>.
+The same name on two rows makes one design. Sail rows feed the fleet registers (Registries tab → Update fleet register).</p>
+<p class="hint"><b>Power is out</b> (BJ's rule): Picnic Boat, WhisperJet, Salon Express, Talaria, Hunt, Grand Banks, Fleming, Palm Beach. Mark their groups <b>Power</b>.</p>
+<p class="hint">{open} of {} groups to decide. Lengths are registered lengths (close to LOA). "on file" = a design we already have at that size.</p>"#,
+        rows.len());
+    if rows.is_empty() {
+        html += r#"<p><b>No groups yet.</b> Run <code>db/with_dev_db.sh code/target/debug/collector catalog --commit</code> (or ask Claude).</p>"#;
+        html += &power_list(conn, esc).await?;
+        return Ok(html);
+    }
+    html += "<table><tr><th>Builder</th><th>Length</th><th>Years</th><th>Boats</th><th>Examples</th><th>Your call</th></tr>";
+    for r in &rows {
+        html += &row_html(r, esc);
+    }
+    html += "</table>";
+    html += &power_list(conn, esc).await?;
+    Ok(html)
+}
+
+/// Record BJ's decision on one group. Sail: find or create the design and link its builder.
+pub async fn decide(tx: &mut PgConnection, id: i64, decision: &str, name: Option<String>, by: &str) -> Result<sqlx::postgres::PgRow> {
+    let name = name.map(|n| n.trim().to_string()).filter(|n| !n.is_empty());
+    match decision {
+        "new" => {
+            sqlx::query("UPDATE ref.design_cluster SET status = 'new', decided_by = NULL, decided_at = NULL WHERE cluster_id = $1")
+                .bind(id).execute(&mut *tx).await?;
+        }
+        "power" | "skip" => {
+            sqlx::query("UPDATE ref.design_cluster SET status = $2, model_name = coalesce($3, model_name), decided_by = $4, decided_at = now() WHERE cluster_id = $1")
+                .bind(id).bind(decision).bind(&name).bind(by).execute(&mut *tx).await?;
+        }
+        "sail" => {
+            let Some(name) = name else { bail!("type the model name first (for example 'Sabre 34')") };
+            let builder: String = sqlx::query_scalar("SELECT builder FROM ref.design_cluster WHERE cluster_id = $1").bind(id).fetch_one(&mut *tx).await?;
+            let design: String = match sqlx::query_scalar::<_, String>(
+                "SELECT entity_id::text FROM core.entity WHERE entity_type = 'design' AND merged_into IS NULL AND lower(label) = lower($1) LIMIT 1")
+                .bind(&name).fetch_optional(&mut *tx).await?
+            {
+                Some(d) => d,
+                None => sqlx::query_scalar("INSERT INTO core.entity (entity_type, label, created_by) VALUES ('design', $1, $2) RETURNING entity_id::text")
+                    .bind(&name).bind(by).fetch_one(&mut *tx).await?,
+            };
+            // the design is built by the group's builder (curator's decision, accepted)
+            sqlx::query(
+                "INSERT INTO core.relationship (from_entity, to_entity, rel_type, asserted_by, asserted_kind, confidence, status, decided_by, decided_at, note)
+                 SELECT $1::uuid, p.entity_id, 'built_by', $2, 'curator', 'curator_observed', 'accepted', $2, now(),
+                        'design catalog (decision 57): named from registry size group'
+                   FROM core.entity p
+                  WHERE p.entity_type = 'party' AND p.label = $3 AND p.merged_into IS NULL
+                    AND NOT EXISTS (SELECT 1 FROM core.relationship r WHERE r.from_entity = $1::uuid AND r.to_entity = p.entity_id
+                                       AND r.rel_type = 'built_by' AND r.recorded_to IS NULL AND r.status <> 'rejected')
+                  LIMIT 1")
+                .bind(&design).bind(by).bind(&builder).execute(&mut *tx).await?;
+            sqlx::query("UPDATE ref.design_cluster SET status = 'sail', model_name = $2, design_id = $3::uuid, decided_by = $4, decided_at = now() WHERE cluster_id = $1")
+                .bind(id).bind(&name).bind(&design).bind(by).execute(&mut *tx).await?;
+        }
+        _ => bail!("decision must be sail, power, skip or new"),
+    }
+    Ok(sqlx::query(sqlx::AssertSqlSafe(format!("{ROW_SQL} WHERE cluster_id = $1"))).bind(id).fetch_one(&mut *tx).await?)
+}
+
+/// BJ's power-boat list (ref.power_exclusion): skipped in all cases. Editable here.
+pub async fn power_list(conn: &mut PgConnection, esc: fn(&str) -> String) -> Result<String> {
+    let have: bool = sqlx::query_scalar("SELECT to_regclass('ref.power_exclusion') IS NOT NULL").fetch_one(&mut *conn).await?;
+    if !have {
+        return Ok(String::new());
+    }
+    let rows = sqlx::query("SELECT name::text, kind, coalesce(note, ''), to_char(added_on, 'Mon DD, YYYY') FROM ref.power_exclusion ORDER BY kind, name")
+        .fetch_all(&mut *conn).await?;
+    let mut h = String::from(r#"<div id="power-list"><h2 style="margin-top:32px">Power list: skipped everywhere</h2>
+<p class="hint">Any builder, model or listing matching a name here (whole words) is skipped by every loader: brokers, Coast Guard, Canada and this catalog.</p>
+<table><tr><th>Name</th><th>Kind</th><th>Note</th><th>Added</th><th></th></tr>"#);
+    for r in &rows {
+        let name: String = r.get(0);
+        h += &format!(
+            r##"<tr><td><b>{}</b></td><td>{}</td><td>{}</td><td>{}</td><td><button class="no" hx-post="/power/remove" hx-vals='{{"name": "{}"}}' hx-target="#power-list" hx-swap="outerHTML" hx-confirm="Take {} off the power list?">Remove</button></td></tr>"##,
+            esc(&name), esc(&r.get::<String, _>(1)), esc(&r.get::<String, _>(2)), esc(&r.get::<String, _>(3)),
+            esc(&name).replace('\'', "&#39;"), esc(&name));
+    }
+    h += r##"<tr><td><input name="name" placeholder="e.g. Back Cove" size="16"></td>
+<td><select name="kind"><option value="brand">brand</option><option value="model">model</option></select></td>
+<td><input name="note" placeholder="why (optional)" size="24"></td><td></td>
+<td><button class="ok" hx-post="/power/add" hx-include="closest tr" hx-target="#power-list" hx-swap="outerHTML">Add</button></td></tr></table></div>"##;
+    Ok(h)
+}
+
+pub async fn power_add(tx: &mut PgConnection, name: &str, kind: &str, note: Option<String>) -> Result<()> {
+    let name = name.trim();
+    if name.len() < 3 {
+        bail!("type a name of at least 3 letters");
+    }
+    if !matches!(kind, "brand" | "model") {
+        bail!("kind must be brand or model");
+    }
+    sqlx::query("INSERT INTO ref.power_exclusion (name, kind, note) VALUES ($1, $2, $3)
+                 ON CONFLICT (name) DO UPDATE SET kind = EXCLUDED.kind, note = coalesce(EXCLUDED.note, ref.power_exclusion.note)")
+        .bind(name).bind(kind).bind(note.filter(|n| !n.trim().is_empty())).execute(&mut *tx).await?;
+    Ok(())
+}
+
+pub async fn power_remove(tx: &mut PgConnection, name: &str) -> Result<()> {
+    sqlx::query("DELETE FROM ref.power_exclusion WHERE name = $1").bind(name).execute(&mut *tx).await?;
+    Ok(())
+}

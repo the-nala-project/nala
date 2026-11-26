@@ -14,6 +14,7 @@ mod wellington;
 mod sitemap;
 mod uscg;
 mod canada;
+mod catalog;
 
 use anyhow::Result;
 use clap::{Parser, Subcommand};
@@ -58,6 +59,10 @@ enum Cmd {
     Load {
         #[arg(long, default_value = "bronze_local/hinckleybrokerage.com")] dir: String,
         /// Write for real (default: roll back)
+        #[arg(long)] commit: bool,
+    },
+    /// Design catalog: size clusters from the registries for BJ to name (decision 57). Dry run unless --commit
+    Catalog {
         #[arg(long)] commit: bool,
     },
     /// Transport Canada vessel register (open data, decision 56). Run via db/with_dev_db.sh
@@ -122,6 +127,9 @@ async fn main() -> Result<()> {
     if let Cmd::Load { dir, commit } = &cli.cmd {
         return db::load(dir, *commit).await;
     }
+    if let Cmd::Catalog { commit } = &cli.cmd {
+        return catalog::build(*commit).await;
+    }
     if let Cmd::Canada { action } = &cli.cmd {
         return match action {
             CanadaCmd::Load { file, snapshot, replace, commit } => canada::load(file, snapshot.clone(), *replace, *commit).await,
@@ -139,7 +147,7 @@ async fn main() -> Result<()> {
     let policies = policy::load(&cli.policy)?;
     let scope_rules = scope::load(&cli.scope)?;
     match cli.cmd {
-        Cmd::Parse { .. } | Cmd::Load { .. } | Cmd::Uscg { .. } | Cmd::Canada { .. } => unreachable!(),
+        Cmd::Parse { .. } | Cmd::Load { .. } | Cmd::Uscg { .. } | Cmd::Canada { .. } | Cmd::Catalog { .. } => unreachable!(),
         Cmd::List { site, filter, sitemap } => {
             let p = policy::check(&policies, &site)?;
             eprintln!("policy OK: {} ({}, checked {})", p.firm, p.verdict, p.checked_on);
