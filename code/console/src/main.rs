@@ -239,11 +239,20 @@ async fn home_page(app: &App, detail: Option<String>) -> Result<Html<String>, Ap
 <script>
 // Multi-select: tick rows (input.pick), the bar sends their ids in one request
 function nalaPicked(scope) {{ return [...document.querySelectorAll(scope + " input.pick:checked")].map(c => c.value).join(","); }}
-function nalaAll(box, scope) {{ document.querySelectorAll(scope + " input.pick").forEach(c => c.checked = box.checked); nalaCount(scope); }}
+function nalaAll(box, scope) {{ document.querySelectorAll(scope + " input.pick").forEach(c => {{
+  const seen = c.offsetParent !== null; c.checked = box.checked && seen; }}); nalaCount(scope); }}
 function nalaCount(scope) {{ const n = document.querySelectorAll(scope + " input.pick:checked").length;
   document.querySelectorAll(scope + " .selcount").forEach(e => e.textContent = n); }}
 document.addEventListener("change", e => {{ if (e.target.classList && e.target.classList.contains("pick")) {{
   const box = e.target.closest("[data-scope]"); if (box) nalaCount("#" + box.id); }} }});
+// Bulk actions: always confirm, with the number of ticked rows (a wrong "Select all" can't slip through)
+document.addEventListener("htmx:confirm", function (e) {{
+  const b = e.detail.elt; if (!b || !b.dataset || !b.dataset.bulk) return;
+  e.preventDefault();
+  const n = document.querySelectorAll(b.dataset.bulk + " input.pick:checked").length;
+  if (n === 0) {{ alert("Tick at least one row first."); return; }}
+  if (confirm(b.textContent.trim() + ": " + n + " row" + (n === 1 ? "" : "s") + ". Go ahead?")) e.detail.issueRequest(true);
+}});
 // Show error messages instead of silently doing nothing (htmx skips 4xx/5xx by default)
 document.addEventListener("htmx:beforeSwap", function (e) {{
   if (e.detail.xhr.status >= 400) {{ e.detail.shouldSwap = true; e.detail.isError = false; }}
@@ -302,10 +311,11 @@ pub fn bulk_bar(scope: &str, buttons: &[(&str, String, &str, &str)], extra: &str
     let mut h = format!(
         r##"<div class="bulkbar"><label><input type="checkbox" onclick="nalaAll(this, '#{scope}')"> Select all</label>
         <span class="muted"><b class="selcount">0</b> selected</span>"##);
-    for (label, url, class, confirm) in buttons {
-        let confirm = if confirm.is_empty() { String::new() } else { format!(r#" hx-confirm="{confirm}""#) };
+    for (label, url, class, _confirm) in buttons {
+        // data-bulk: the page script asks "<label>: N rows. Go ahead?" before anything is sent
         h += &format!(
-            r##" <button class="{class}" hx-post="{url}" hx-target="#detail" hx-vals='js:{{ids: nalaPicked("#{scope}"){extra}}}'{confirm}>{label}</button>"##);
+            r##" <button class="{class}" hx-post="{url}" hx-target="#detail" hx-vals='js:{{ids: nalaPicked("#{scope}"){extra}}}'
+                 hx-confirm="bulk" data-bulk="#{scope}">{label}</button>"##);
     }
     h + "</div>"
 }
