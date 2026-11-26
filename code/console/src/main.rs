@@ -75,6 +75,11 @@ async fn main() -> Result<()> {
 // ---------------------------------------------------------------------------
 
 async fn home(State(app): State<App>) -> Result<Html<String>, AppError> {
+    home_page(&app, None).await
+}
+
+/// The full page; `detail` pre-fills the right side (so a browser refresh of /uscg stays on the USCG page)
+async fn home_page(app: &App, detail: Option<String>) -> Result<Html<String>, AppError> {
     // Boats: each candidate hull plus the listings that point at it
     // AssertSqlSafe: built only from the constant MEMBERS, never from user input
     let boats = sqlx::query(sqlx::AssertSqlSafe(format!(
@@ -121,6 +126,7 @@ async fn home(State(app): State<App>) -> Result<Html<String>, AppError> {
     } else {
         ""
     };
+    let detail = detail.unwrap_or_else(|| r#"<p class="hint">Pick a boat on the left.</p>"#.to_string());
     Ok(Html(format!(
         r##"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nala curator</title>
@@ -128,8 +134,8 @@ async fn home(State(app): State<App>) -> Result<Html<String>, AppError> {
 <style>{CSS}</style></head><body>
 {banner}<header><h1>Nala curator</h1><span>{total} items waiting · <a href="/">refresh</a>
   <button class="ok" hx-get="/check-load" hx-target="#detail">Check &amp; accept clean boats</button>
-  <button hx-get="/uscg" hx-target="#detail">USCG data</button></span></header>
-<main><nav>{left}</nav><section id="detail"><p class="hint">Pick a boat on the left.</p></section></main>
+  <button hx-get="/uscg" hx-target="#detail" hx-push-url="/uscg">USCG data</button></span></header>
+<main><nav>{left}</nav><section id="detail">{detail}</section></main>
 </body></html>"##
     )))
 }
@@ -137,7 +143,7 @@ async fn home(State(app): State<App>) -> Result<Html<String>, AppError> {
 fn nav_item(id: &str, label: &str, n: i64) -> String {
     let cls = if n == 0 { " class=\"done\"" } else { "" };
     format!(
-        r##"<li{cls}><a href="#" hx-get="/group/{id}" hx-target="#detail">{}</a> <b>{n}</b></li>"##,
+        r##"<li{cls}><a href="#" hx-get="/group/{id}" hx-target="#detail" hx-push-url="/">{}</a> <b>{n}</b></li>"##,
         esc(label)
     )
 }
@@ -273,9 +279,15 @@ async fn report_page(State(app): State<App>, Path(id): Path<String>) -> Result<H
 }
 
 /// USCG monthly file: steps, status, and buttons that run the collector (decision 53)
-async fn uscg_page(State(app): State<App>) -> Result<Html<String>, AppError> {
+async fn uscg_page(State(app): State<App>, headers: HeaderMap) -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;
-    Ok(Html(uscg::page(&mut conn, app.dry_run, esc).await?))
+    let body = uscg::page(&mut conn, app.dry_run, esc).await?;
+    drop(conn);
+    if headers.contains_key("HX-Request") {
+        Ok(Html(body)) // clicked inside the console: just the panel
+    } else {
+        home_page(&app, Some(body)).await // browser refresh or typed URL: whole page, USCG panel open
+    }
 }
 
 async fn uscg_run(State(app): State<App>, Path((action, file, mode)): Path<(String, String, String)>) -> Result<Html<String>, AppError> {
