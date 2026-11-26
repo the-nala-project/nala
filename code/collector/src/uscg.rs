@@ -407,10 +407,12 @@ matched AS MATERIALIZED (
     JOIN bronze.uscg_vessel v ON v.official_number = c.value_text AND v.snapshot = (SELECT s FROM snap)),
 profile AS MATERIALIZED (
   SELECT d.entity_id design, d.label,
-         coalesce((SELECT percentile_cont(.5) WITHIN GROUP (ORDER BY len)  FROM matched m WHERE m.design = d.entity_id),
+         coalesce((SELECT percentile_cont(.5) WITHIN GROUP (ORDER BY len)  FROM matched m WHERE m.design = d.entity_id
+                    HAVING count(*) >= 2),
                   (SELECT percentile_cont(.5) WITHIN GROUP (ORDER BY value_num) FROM num JOIN hull_design hd ON hd.hull = num.entity_id
                     WHERE hd.design = d.entity_id AND attribute = 'loa_ft')) plen,
-         coalesce((SELECT percentile_cont(.5) WITHIN GROUP (ORDER BY beam) FROM matched m WHERE m.design = d.entity_id),
+         coalesce((SELECT percentile_cont(.5) WITHIN GROUP (ORDER BY beam) FROM matched m WHERE m.design = d.entity_id
+                    HAVING count(*) >= 2),
                   (SELECT percentile_cont(.5) WITHIN GROUP (ORDER BY value_num) FROM num JOIN hull_design hd ON hd.hull = num.entity_id
                     WHERE hd.design = d.entity_id AND attribute = 'beam_ft')) pbeam,
          (SELECT array_agg(DISTINCT x) FROM hull_design hd
@@ -425,7 +427,8 @@ profile AS MATERIALIZED (
     FROM core.entity d WHERE d.entity_type = 'design' AND d.merged_into IS NULL)
 SELECT v.vessel_id, v.official_number, v.vessel_name, v.build_year, v.hin, v.hull_number, v.call_sign,
        v.hailing_port, v.hailing_port_state, v.owner_org_type,
-       p.design::text, p.label, p.builder_id
+       p.design::text, p.label, p.builder_id,
+       (abs(v.length_ft - p.plen) + coalesce(abs(v.breadth_ft - p.pbeam), 0))::float8 AS dist
   FROM bronze.uscg_vessel v, profile p
  WHERE v.snapshot = (SELECT s FROM snap) AND p.plen IS NOT NULL AND p.builders IS NOT NULL AND v.official_number IS NOT NULL
    AND abs(v.length_ft - p.plen) <= 1.0
@@ -480,6 +483,10 @@ pub async fn fleet(commit: bool) -> Result<()> {
         let (picked, note): (Vec<&sqlx::postgres::PgRow>, String) = if cands.len() == 1 {
             one += 1;
             (vec![&cands[0]], format!("USCG fleet register: fits {} (builder + size), snapshot {snapshot}", labels[0]))
+        } else if let Some(b) = nearest(cands) {
+            one += 1;
+            let l: String = b.get(11);
+            (vec![b], format!("USCG fleet register: {l} (nearest in size of {}), snapshot {snapshot}", labels.join(" / ")))
         } else if let Some(b) = cands.iter().find(|c| {
             let l: String = c.get(11);
             labels.iter().all(|o| o.starts_with(l.as_str()))
@@ -585,6 +592,16 @@ pub async fn fleet(commit: bool) -> Result<()> {
     finish(tx, commit).await
 }
 
+
+/// The design clearly closest in size (length + beam distance at least 0.4 ft better than the next), if any
+fn nearest(cands: &[sqlx::postgres::PgRow]) -> Option<&sqlx::postgres::PgRow> {
+    let mut by: Vec<(f64, &sqlx::postgres::PgRow)> = cands.iter().map(|c| (c.get::<f64, _>(13), c)).collect();
+    by.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal));
+    match by.as_slice() {
+        [(d0, best), (d1, _), ..] if d1 - d0 >= 0.4 => Some(*best),
+        _ => None,
+    }
+}
 
 fn c_blank(s: &str) -> bool {
     s.trim().is_empty()
