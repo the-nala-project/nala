@@ -50,11 +50,11 @@ async fn main() -> Result<()> {
     let app = App { pool, dry_run: cli.dry_run };
     let router = Router::new()
         .route("/", get(home))
-        .route("/group/{id}", get(group))
+        .route("/group/{id}", get(group_route))
         .route("/claim/{id}/{decision}", post(decide_claim))
         .route("/rel/{id}/{decision}", post(decide_rel))
         .route("/group/{id}/accept-all", post(accept_all))
-        .route("/check-load", get(check_load))
+        .route("/check-load", get(check_route))
         .route("/report/{id}", get(report_page))
         .route("/accept-load/{by}", post(accept_load))
         .route("/merge/{dup}/{into}", post(merge))
@@ -77,6 +77,26 @@ async fn main() -> Result<()> {
 
 async fn home(State(app): State<App>) -> Result<Html<String>, AppError> {
     home_page(&app, None).await
+}
+
+/// A view clicked inside the console (htmx) gets just the panel; a browser refresh or typed URL gets the
+/// whole page with that panel open. So every view survives a refresh (BJ Nov 26).
+async fn panel_or_page(app: &App, headers: &HeaderMap, body: String) -> Result<Html<String>, AppError> {
+    if headers.contains_key("HX-Request") {
+        Ok(Html(body))
+    } else {
+        home_page(app, Some(body)).await
+    }
+}
+
+async fn group_route(State(app): State<App>, Path(id): Path<String>, headers: HeaderMap) -> Result<Html<String>, AppError> {
+    let body = group(State(app.clone()), Path(id)).await?.0;
+    panel_or_page(&app, &headers, body).await
+}
+
+async fn check_route(State(app): State<App>, headers: HeaderMap) -> Result<Html<String>, AppError> {
+    let body = check_load(State(app.clone())).await?.0;
+    panel_or_page(&app, &headers, body).await
 }
 
 /// The full page; `detail` pre-fills the right side (so a browser refresh of /uscg stays on the USCG page)
@@ -139,10 +159,43 @@ document.addEventListener("htmx:beforeSwap", function (e) {{
 }});
 </script>
 <style>{CSS}</style></head><body>
-{banner}<header><h1>Nala curator</h1><span>{total} items waiting · <a href="" onclick="location.reload(); return false;">refresh</a>
-  <button class="ok" hx-get="/check-load" hx-target="#detail">Check &amp; accept clean boats</button>
-  <button hx-get="/uscg" hx-target="#detail" hx-push-url="/uscg">USCG data</button></span></header>
-<main><nav>{left}</nav><section id="detail">{detail}</section></main>
+{banner}<header><h1><a href="/" class="home">Nala curator</a></h1>
+  <span class="tabs"><a class="tab" data-tab="/" href="/">Boats</a>
+  <a class="tab" data-tab="/check-load" href="/check-load" hx-get="/check-load" hx-target="#detail" hx-push-url="true">Check &amp; accept</a>
+  <a class="tab" data-tab="/uscg" href="/uscg" hx-get="/uscg" hx-target="#detail" hx-push-url="true">USCG data</a></span>
+  <span class="muted">{total} waiting · <a href="" onclick="location.reload(); return false;">refresh</a></span></header>
+<main><nav id="nav">{left}</nav><section id="detail">{detail}</section></main>
+<script>
+// Highlight the current tab and boat; keep scroll positions across a refresh (per page address)
+function markActive() {{
+  var p = location.pathname;
+  document.querySelectorAll(".tab").forEach(function (t) {{
+    var k = t.dataset.tab; t.classList.toggle("active", k === "/" ? (p === "/" || p.indexOf("/group/") === 0) : p === k);
+  }});
+  document.querySelectorAll("#nav li").forEach(function (li) {{
+    var a = li.querySelector("a"); li.classList.toggle("current", !!a && a.getAttribute("hx-get") === p);
+  }});
+}}
+function key() {{ return "scroll:" + location.pathname; }}
+window.addEventListener("beforeunload", function () {{
+  try {{ sessionStorage.setItem(key(), JSON.stringify({{
+    d: document.getElementById("detail").scrollTop, n: document.getElementById("nav").scrollTop, w: window.scrollY }})); }} catch (e) {{}}
+}});
+document.addEventListener("DOMContentLoaded", function () {{
+  markActive();
+  try {{
+    var s = JSON.parse(sessionStorage.getItem(key()) || "null");
+    if (s) {{ document.getElementById("detail").scrollTop = s.d; document.getElementById("nav").scrollTop = s.n; window.scrollTo(0, s.w); }}
+  }} catch (e) {{}}
+}});
+document.addEventListener("htmx:afterSettle", markActive);
+document.addEventListener("htmx:pushedIntoHistory", markActive);
+document.addEventListener("htmx:historyRestore", markActive);
+// A new view in the panel starts at its top (results of buttons inside a view do not move you)
+document.addEventListener("htmx:afterSwap", function (e) {{
+  if (e.detail.target.id === "detail") {{ e.detail.target.scrollTop = 0; if (window.innerWidth < 700) window.scrollTo(0, 0); }}
+}});
+</script>
 </body></html>"##
     )))
 }
@@ -150,7 +203,7 @@ document.addEventListener("htmx:beforeSwap", function (e) {{
 fn nav_item(id: &str, label: &str, n: i64) -> String {
     let cls = if n == 0 { " class=\"done\"" } else { "" };
     format!(
-        r##"<li{cls}><a href="#" hx-get="/group/{id}" hx-target="#detail" hx-push-url="/">{}</a> <b>{n}</b></li>"##,
+        r##"<li{cls}><a href="#" hx-get="/group/{id}" hx-target="#detail" hx-push-url="true">{}</a> <b>{n}</b></li>"##,
         esc(label)
     )
 }
@@ -308,11 +361,7 @@ async fn uscg_page(State(app): State<App>, headers: HeaderMap) -> Result<Html<St
     let mut conn = app.pool.acquire().await?;
     let body = uscg::page(&mut conn, app.dry_run, esc).await?;
     drop(conn);
-    if headers.contains_key("HX-Request") {
-        Ok(Html(body)) // clicked inside the console: just the panel
-    } else {
-        home_page(&app, Some(body)).await // browser refresh or typed URL: whole page, USCG panel open
-    }
+    panel_or_page(&app, &headers, body).await
 }
 
 async fn uscg_run(State(app): State<App>, Path((action, file, mode)): Path<(String, String, String)>) -> Result<Html<String>, AppError> {
@@ -343,7 +392,7 @@ async fn check_load(State(app): State<App>) -> Result<Html<String>, AppError> {
                  hx-confirm="Same boat? Keep {} and merge {} into it. Its listings and facts move here; nothing is deleted.">Keep this one, merge the other into it</button>"##,
             b.hull_id, esc(&b.label), esc(olabel))).collect();
         html += &format!(
-            r##"<tr><td><a href="#" hx-get="/group/{}" hx-target="#detail">{}</a><small>{}</small></td><td>{}{merge}</td></tr>"##,
+            r##"<tr><td><a href="#" hx-get="/group/{}" hx-target="#detail" hx-push-url="true">{}</a><small>{}</small></td><td>{}{merge}</td></tr>"##,
             b.hull_id, esc(&b.label), esc(b.design.as_deref().unwrap_or("no design")),
             b.flags.iter().map(|f| esc(f)).collect::<Vec<_>>().join("<br>"));
     }
@@ -597,15 +646,22 @@ const CSS: &str = r#"
 :root { --bg:#fbfaf7; --fg:#1d2430; --muted:#6b7280; --line:#e5e1d8; --ok:#1f7a4d; --no:#a33a2b; --accent:#1e4f7a; --chip:#eef2f6; }
 @media (prefers-color-scheme: dark) { :root { --bg:#14181f; --fg:#e7e9ee; --muted:#9aa3b2; --line:#2a313c; --ok:#4cbf86; --no:#e07a6b; --accent:#7fb0e0; --chip:#1f2630; } }
 * { box-sizing:border-box; }
-body { margin:0; background:var(--bg); color:var(--fg); font:18px/1.45 -apple-system, "Helvetica Neue", Arial, sans-serif; }
-header { display:flex; justify-content:space-between; align-items:baseline; padding:12px 20px; border-bottom:1px solid var(--line); }
+body { margin:0; background:var(--bg); color:var(--fg); font:18px/1.45 -apple-system, "Helvetica Neue", Arial, sans-serif;
+       height:100vh; display:flex; flex-direction:column; }
+header { display:flex; flex-wrap:wrap; gap:8px 20px; align-items:center; padding:10px 20px; border-bottom:1px solid var(--line); }
+header .muted { margin-left:auto; color:var(--muted); font-size:15px; }
+a.home { color:var(--fg); text-decoration:none; }
+.tabs { display:flex; gap:4px; }
+a.tab { padding:6px 12px; border-radius:6px; text-decoration:none; font-size:16px; border:1px solid transparent; }
+a.tab.active { background:var(--chip); border-color:var(--line); font-weight:600; color:var(--fg); }
+nav li.current { background:var(--chip); border-radius:4px; } nav li.current a { font-weight:600; }
 h1 { font-size:24px; margin:0; } h2 { font-size:20px; margin:16px 0 8px; }
 a { color:var(--accent); }
-main { display:grid; grid-template-columns:340px 1fr; min-height:calc(100vh - 60px); }
-nav { border-right:1px solid var(--line); padding:0 16px 24px; overflow-y:auto; max-height:calc(100vh - 60px); }
+main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(220px, 30%) 1fr; }
+nav { border-right:1px solid var(--line); padding:0 12px 24px; overflow-y:auto; min-height:0; }
 nav ul { list-style:none; padding:0; margin:0; } nav li { padding:4px 0; display:flex; justify-content:space-between; gap:8px; font-size:16px; }
 nav li b { color:var(--muted); font-weight:600; } nav li.done a { color:var(--muted); }
-section { padding:0 20px 24px; overflow-x:auto; }
+section { padding:0 20px 24px; overflow:auto; min-height:0; }
 table { border-collapse:collapse; width:100%; font-size:16px; }
 th, td { text-align:left; padding:8px; border-bottom:1px solid var(--line); vertical-align:top; }
 td small { display:block; color:var(--muted); font-size:13px; }
@@ -617,5 +673,10 @@ td.act { white-space:nowrap; }
 .dry { background:#b45309; color:#fff; padding:8px 20px; font-weight:600; }
 .hint { color:var(--muted); } a.btn { display:inline-block; font-size:15px; padding:6px 12px; border-radius:6px; border:1px solid var(--accent); text-decoration:none; } .err { color:var(--no); }
 ol.steps li { margin:6px 0; } .htmx-indicator { display:none; } .htmx-request.htmx-indicator { display:block; } .busy { font-weight:600; color:var(--accent); } .ok-msg { color:var(--ok); } pre { background:var(--chip); padding:10px; border-radius:6px; white-space:pre-wrap; font-size:14px; }
-@media (max-width: 800px) { main { grid-template-columns:1fr; } nav { max-height:none; border-right:0; border-bottom:1px solid var(--line); } }
+@media (max-width: 600px) {
+  body { height:auto; display:block; }
+  main { display:flex; flex-direction:column; }
+  section { order:-1; overflow:visible; border-bottom:1px solid var(--line); }
+  nav { border-right:0; max-height:50vh; }
+}
 "#;
