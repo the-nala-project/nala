@@ -106,3 +106,6 @@ Clubs, races, rating rules, owner associations (decision 42): 17 site verdicts (
 
 ## Migration 9 (APPLIED to dev Nov 26, 2026 by BJ)
 Adds Island Packet to ref.banned_brand (decision 45). ref.banned_brand now has 6 rows, matching BANNED_BRANDS in code/collector/src/admit.rs.
+
+## Migration 10 (written Nov 26, 2026; NOT applied yet)
+`ref.name_alias` (decision 47): page name -> canonical designer/builder (Chuck Paine = C.W. Paine = C. W. Paine; McCurdy & Rhodes = McCurdy and Rhodes; Hinckley Yachts = Hinckley; co-design "Chuck Paine and Tom Morris" -> both). 14 rows, all `proposed` except Tripp (`ambiguous`: Jr. vs III). Only BJ confirms (a CHECK requires confirmed_by). Tested in a rolled-back transaction: `db/tests/run_one.sh tests/test_0010_name_alias.sql`. Apply with `db/apply_dev.sh run`.
