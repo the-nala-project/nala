@@ -4,6 +4,7 @@
 //! `fetch` saves raw pages to bronze_local/<host>/<sha256>.html plus a manifest line (JSONL).
 //! Next steps: upload to Blob `bronze`, insert bronze.source, run listing::parse, propose claims.
 mod admit;
+mod db;
 mod fetch;
 mod listing;
 mod policy;
@@ -49,6 +50,12 @@ enum Cmd {
         /// One line per listing with the admission verdict, instead of full JSON
         #[arg(long)] summary: bool,
     },
+    /// Load saved pages into the database as PROPOSED claims (dry run unless --commit). Run via db/with_dev_db.sh
+    Load {
+        #[arg(long, default_value = "bronze_local/hinckleybrokerage.com")] dir: String,
+        /// Write for real (default: roll back)
+        #[arg(long)] commit: bool,
+    },
 }
 
 #[tokio::main]
@@ -57,10 +64,13 @@ async fn main() -> Result<()> {
     if let Cmd::Parse { dir, summary } = &cli.cmd {
         return parse_saved(dir, *summary);
     }
+    if let Cmd::Load { dir, commit } = &cli.cmd {
+        return db::load(dir, *commit).await;
+    }
     let policies = policy::load(&cli.policy)?;
     let scope_rules = scope::load(&cli.scope)?;
     match cli.cmd {
-        Cmd::Parse { .. } => unreachable!(),
+        Cmd::Parse { .. } | Cmd::Load { .. } => unreachable!(),
         Cmd::List { site, filter, sitemap } => {
             let p = policy::check(&policies, &site)?;
             eprintln!("policy OK: {} ({}, checked {})", p.firm, p.verdict, p.checked_on);
