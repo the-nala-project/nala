@@ -467,7 +467,7 @@ async fn accept_all(State(app): State<App>, Path(id): Path<String>) -> Result<Ht
 }
 
 /// Initial bulk loads that may be accepted in bulk after the consistency check (decision 50)
-const LOADERS: [&str; 3] = ["extractor:hinckley-v1", "extractor:wellington-v1", "extractor:uscg-fleet-v1"];
+const LOADERS: [&str; 4] = ["extractor:hinckley-v1", "extractor:wellington-v1", "extractor:uscg-fleet-v1", "extractor:canada-v1"];
 
 /// Pedigree Report: a full page for one boat (decision 44 demo)
 async fn report_page(State(app): State<App>, Path(id): Path<String>) -> Result<Html<String>, AppError> {

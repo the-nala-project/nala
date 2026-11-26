@@ -45,6 +45,8 @@ pub struct Boat {
     pub advisories: Vec<String>,
     /// USCG official number, when on file (fleet register boats always have one)
     pub official_number: Option<String>,
+    /// number of models (designs) proposed or accepted for this boat; more than one = BJ must pick
+    pub designs: usize,
     /// Possible duplicates: (hull id, label) of the other candidate
     pub dups: Vec<(String, String)>,
     /// keel_type says centerboard, or the design/model name does (CB, C/B, centerboard)
@@ -67,6 +69,14 @@ pub async fn check_all(conn: &mut PgConnection) -> Result<Vec<Boat>> {
     let mut boats: BTreeMap<String, Boat> = BTreeMap::new();
     for r in rows {
         let id: String = r.get(0);
+        let has_design = r.get::<Option<String>, _>(2).is_some();
+        if let Some(b) = boats.get_mut(&id) {
+            // a second model for the same boat (fleet "design to choose")
+            if has_design {
+                b.designs += 1;
+            }
+            continue;
+        }
         boats.insert(id.clone(), Boat {
             hull_id: id,
             label: r.get(1),
@@ -81,6 +91,7 @@ pub async fn check_all(conn: &mut PgConnection) -> Result<Vec<Boat>> {
             advisories: vec![],
             dups: vec![],
             official_number: None,
+            designs: if has_design { 1 } else { 0 },
             centerboard: false,
         });
     }
@@ -105,6 +116,12 @@ pub async fn check_all(conn: &mut PgConnection) -> Result<Vec<Boat>> {
         match attr.as_str() {
             "year_built" => b.year = value_num,
             "official_number" => b.official_number = value_text,
+            // a Canadian (or other) registration counts as a registered boat too
+            "registration" => {
+                if b.official_number.is_none() {
+                    b.official_number = Some(format!("reg:{}", f.get::<Option<String>, _>(3).unwrap_or_default()));
+                }
+            }
             "name" => b.name = value_text.map(|n| n.trim().to_lowercase()),
             "hull_material" => b.material = value_text.map(|m| material_family(&m)),
             "keel_type" => b.centerboard |= value_text.map(|k| k.to_lowercase().contains("centerboard")).unwrap_or(false),
@@ -157,6 +174,9 @@ pub async fn check_all(conn: &mut PgConnection) -> Result<Vec<Boat>> {
     for id in &ids {
         let me = &boats[id];
         let mut flags = Vec::new();
+        if me.designs > 1 {
+            flags.push(format!("{} possible models: pick one (keep ONE design, reject the others)", me.designs));
+        }
         // A registered boat (official number) may have no broker LOA: its size comes from the design (decision 55)
         if !me.nums.contains_key("loa_ft") && me.official_number.is_none() {
             flags.push("no LOA on file".to_string());
