@@ -65,3 +65,13 @@ no outreach (decision 40), person names never stored, owner entities kept (decis
 - DIMAR (Colombia): https://www.dimar.mil.co/registro-de-activos-de-la-informacion
 - ITU MARS: https://www.itu.int/en/ITU-R/terrestrial/mars
 - ITU MARS FAQ: https://www.itu.int/ITU-R/terrestrial/mars/help/faq.html
+
+## Images (BJ Nov 26, 2026: sail plan, line drawing, sailing shot, interior per design; public + properly licensed only)
+| Source | Policy | Verdict |
+|---|---|---|
+| Wikimedia Commons API | Bots welcome via api.php with a descriptive User-Agent **with contact info**, serial requests (API:Etiquette, User-Agent policy). robots.txt blocks /w/ for crawlers | **OK once BJ gives a contact** (project email/site); probe got blocked without one |
+| Openverse | robots.txt blocks anthropic-ai by name | out |
+| Flickr | robots.txt blocks all; API needs an account + key | human step (BJ signs up) if wanted |
+| Library of Congress | allowed except /search; Crawl-delay 5 | possible for historic (public-domain) photos |
+Probe (Commons, 14 queries): real hits only for famous models: "B40 brochure cover 01/02.jpg" (Hinckley B-40), "Valiant 40 rigging/deck/bow.jpg", several "Tartan 34-2" photos. Sabre, Morris, Shannon, Baba: nothing useful. Interiors: none seen. Commons will cover a handful of famous designs, not the catalog.
+Other legal routes: old US brochures published without a copyright notice can be public domain (1928–1977 without notice; 1978–1989 without notice and unregistered): needs a human check per item. Owner-contributed photos with a licence grant (members) later. Licensed stock for hero images.
