@@ -15,10 +15,44 @@
 pub struct Listing {
     pub source_url: String,
     pub yachtbroker_id: Option<String>,
-    // TODO(Bernard): add the fields above with the types you choose (Option<f64> for numbers, etc.)
+    pub year: Option<u16>,
+    // from JSON-LD
+    pub make: Option<String>,
+    pub model: Option<String>,
+    pub boat_name: Option<String>,
+    pub asking_price: Option<rust_decimal::Decimal>,
+    pub price_currency: Option<String>,
+    pub availability: Option<String>,
+    // from the specs grid
+    pub loa_ft: Option<f64>,
+    pub beam_ft: Option<f64>,
+    pub draft_ft: Option<f64>,
+    pub hull_material: Option<String>,
+    // from the overview list
+    pub builder: Option<String>,
+    pub designer: Option<String>,
+    pub location: Option<String>,
+    pub ballast_lb: Option<f64>,
+    pub displacement_lb: Option<f64>
+}
+};
+// PARSER
+pub fn parse(url: &url::Url, _html: &str) -> anyhow::Result<Option<Listing>> {
+    // 1. the last non-empty part of the path is the slug: "morris-m36-2005-10378580"
+    let Some(slug) = url.path_segments().and_then(|s| s.filter(|p| !p.is_empty()).last()) else {
+        return Ok(None);
+    }
+
+    let parts: Vec<&str> = slug.split('-').collect();
+
+    let mut listing = Listing { source_url: url.to_string(), ..Default::default() };
+
+    listing.yachtbroker_id = parts.last()
+        .filter(|p| p.chars().all(|c| c.is_ascii_digit()))
+        .map(|p| p.to_string());
+
+    listing.year = parts.iter().rev().nth(1).and_then(|p| p.parse::<u16>().ok());
+
+    Ok(Some(listing))
 }
 
-/// TODO(Bernard): parse one page. Return Ok(None) if it is not a listing page.
-pub fn parse(_url: &url::Url, _html: &str) -> anyhow::Result<Option<Listing>> {
-    todo!("Bernard writes the parser")
-}
