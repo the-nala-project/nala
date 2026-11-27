@@ -25,7 +25,8 @@ crash.log
 .terraform.lock.hcl.bak
 
 # Collector raw pages (local bronze before Blob upload)
-bronze_local/
+bronze_local/*
+!bronze_local/images/
 
 # Terraform plan files can contain IPs, tenant and user names: never commit them
 tfplan
