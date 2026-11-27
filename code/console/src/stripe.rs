@@ -47,8 +47,8 @@ pub async fn checkout(conn: &mut PgConnection, product: &str, email: &str, hull:
         "INSERT INTO member.customer (email) VALUES ($1) ON CONFLICT (email) DO UPDATE SET email = EXCLUDED.email RETURNING customer_id::text")
         .bind(email).fetch_one(&mut *conn).await.context("email not accepted")?;
     let purchase: Option<i64> = if kind == "one_time" {
-        Some(sqlx::query_scalar("INSERT INTO member.purchase (customer_id, product, amount) VALUES ($1::uuid, $2, 0) RETURNING purchase_id")
-            .bind(&customer).bind(product).fetch_one(&mut *conn).await?)
+        Some(sqlx::query_scalar("INSERT INTO member.purchase (customer_id, product, amount, hull_id) VALUES ($1::uuid, $2, 0, $3::uuid) RETURNING purchase_id")
+            .bind(&customer).bind(product).bind(hull).fetch_one(&mut *conn).await?)
     } else { None };
 
     let (key, price) = match (key()?, price) {
@@ -70,8 +70,15 @@ pub async fn checkout(conn: &mut PgConnection, product: &str, email: &str, hull:
         ("customer_email".into(), email.into()),
         ("client_reference_id".into(), customer.clone()),
         ("metadata[product]".into(), product.into()),
-        ("success_url".into(), format!("{}/members?paid={{CHECKOUT_SESSION_ID}}", public_url())),
-        ("cancel_url".into(), format!("{}/members?cancelled=1", public_url())),
+        // a buyer who picked a boat comes back to that boat's dossier, with the checkout id as the proof of payment
+        ("success_url".into(), match hull {
+            Some(h) => format!("{}/dossier/{h}?cs={{CHECKOUT_SESSION_ID}}", public_url()),
+            None => format!("{}/thanks?cs={{CHECKOUT_SESSION_ID}}", public_url()),
+        }),
+        ("cancel_url".into(), match hull {
+            Some(h) => format!("{}/dossier/{h}", public_url()),
+            None => format!("{}/", public_url()),
+        }),
     ];
     if let Some(n) = purchase { form.push(("metadata[purchase_id]".into(), n.to_string())); }
     let resp: Value = reqwest::Client::new().post("https://api.stripe.com/v1/checkout/sessions")
@@ -85,6 +92,15 @@ pub async fn checkout(conn: &mut PgConnection, product: &str, email: &str, hull:
 }
 
 /// What the buyer sees when a dossier is too sparse: nothing charged, credit kept
+/// Has this checkout been paid for this boat? (the return link's proof of payment, until member sign-in exists)
+pub async fn paid_for(conn: &mut PgConnection, hull: &str, checkout: &str) -> Result<Option<bool>> {
+    let row: Option<(String, Option<String>)> = sqlx::query_as(
+        "SELECT r.status, p.status FROM member.payment_ref r JOIN member.purchase p ON p.purchase_id = r.purchase_id
+          WHERE r.provider_ref = $1 AND p.hull_id = $2::uuid")
+        .bind(checkout).bind(hull).fetch_optional(&mut *conn).await?;
+    Ok(row.map(|(r, p)| r == "complete" && p.as_deref() == Some("paid")))
+}
+
 pub fn sparse_message(pct: i32, min: f64) -> String {
     format!(r#"<h2>Not enough on file yet</h2><p>This boat's dossier is only <b>{pct}% complete</b> (a full dossier needs at least {min:.0}%).
         <b>You have not been charged and no credit was used.</b> You can use it on another hull, or track this boat and we will tell you when more is on file.</p>"#)
@@ -144,6 +160,9 @@ pub async fn webhook(conn: &mut PgConnection, sig_header: &str, body: &[u8]) -> 
         sqlx::query("INSERT INTO member.entitlement (customer_id, kind, credits, purchase_id)
                      SELECT $1::uuid, 'dossier_credit', dossier_credits, $2 FROM member.product WHERE product = $3 AND dossier_credits > 0")
             .bind(customer).bind(purchase).bind(product).execute(&mut *conn).await?;
+        // bought for a particular boat: spend the credit on it straight away (the sparse guard ran before checkout)
+        sqlx::query("SELECT member.unlock_dossier($1::uuid, hull_id) FROM member.purchase WHERE purchase_id = $2 AND hull_id IS NOT NULL")
+            .bind(customer).bind(purchase).execute(&mut *conn).await?;
     }
     if let Some(sub) = o["subscription"].as_str() {
         sqlx::query("INSERT INTO member.subscription (customer_id, plan, stripe_subscription_id) VALUES ($1::uuid, $2, $3) ON CONFLICT DO NOTHING")

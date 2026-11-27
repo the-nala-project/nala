@@ -1,0 +1,97 @@
+//! Public web mode (Nala 1.0, `--public` / NALA_PUBLIC=1): what the internet sees at yachtpedigree.com.
+//!
+//! Only read-only pages and the payment hand-off. No curator screens, nothing that changes boat data:
+//!   /                 landing page: the preamble (business/SITE_PREAMBLE.md, our words) + the classes on file
+//!   /class/<id>       Class Profile (free)
+//!   /dossier/<id>     Hull Dossier: a preview, and the full dossier once paid (the Stripe return link proves payment)
+//!   /report/<id>      same as /dossier (Class Profiles link here)
+//!   /buy/<product>    hand-off to Stripe Checkout (sparse-dossier guard first)
+//!   /stripe/webhook   Stripe's signed "payment completed" notice
+//!   /img/<id>, /stock/<file>   approved images and credited artwork
+//!   /thanks, /healthz
+//! Member sign-in comes later; until then the paid link (with Stripe's checkout id) is the key to a bought dossier.
+
+use anyhow::Result;
+use sqlx::{PgConnection, Row};
+
+use crate::esc;
+
+/// A full public page: the same mahogany look, a slim public header, no curator tabs
+pub fn page(title: &str, body: &str) -> String {
+    format!(r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{} · Nala Pedigree</title><style>{}{}
+header.pub {{ display:flex; align-items:center; gap:24px; padding:14px 28px; }} header.pub nav {{ background:none; border:0; padding:0; display:flex; gap:18px; }}
+header.pub nav a {{ color:#e9dcc6; text-decoration:none; }} .lede {{ font-family:var(--serif); font-size:21px; line-height:1.5; max-width:760px; }}
+.classes {{ display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:12px; margin:14px 0; }}
+.classes a {{ display:block; padding:12px 14px; background:var(--panel); border:1px solid var(--line); border-top:3px solid var(--brass); border-radius:4px; text-decoration:none; color:var(--fg); }}
+.classes a small {{ display:block; color:var(--muted); }} .buy {{ background:var(--panel); border:1px solid var(--brass); border-radius:6px; padding:16px 18px; margin:18px 0; }}
+.buy input {{ min-width:240px; }} .locked {{ color:var(--muted); }}
+</style></head><body style="height:auto;display:block">
+<header class="pub"><h1><a href="/" class="home">Nala <span>Pedigree</span></a></h1><nav><a href="/#classes">Classes</a></nav></header>
+<main style="display:block;padding:0 24px 40px">{}</main></body></html>"#,
+        esc(title), crate::CSS, crate::report::REPORT_CSS, body)
+}
+
+/// Landing page: the preamble and every class with hulls on file
+pub async fn landing(conn: &mut PgConnection) -> Result<String> {
+    let mut h = String::from(r#"<article class="report"><p class="kicker">Nala Pedigree</p><h1>What's left of a great tradition</h1>"#);
+    h += &crate::stock::banner("landing", "banner", esc);
+    h += r#"<p class="lede">For half a century after the Second World War, American yards built the best yachts in the world. Then, in 1990,
+Congress passed a 10% luxury tax on new boats over $100,000. It took effect on New Year's Day 1991, just as a recession began, and the
+buyers it aimed at simply stopped buying. Builders who had always built many boats to a price had nothing to fall back on; many were
+sold, went bankrupt or closed before the tax on boats was repealed in 1993.</p>
+<p class="lede">The yards that came through were the ones that had never built to a price. Hinckley, in Southwest Harbor, Maine, built
+to a standard rather than a number, and its Bermuda 40, drawn by Bill Tripp Jr. and launched around 1959, put a varnished mahogany
+yacht inside a fibreglass hull and stayed in production for three decades.</p>
+<p class="lede">Those boats are still out there, with the Swans, the Morrises, the Spirits and the other heirloom classes. Nala keeps their
+pedigree: every surviving hull we can find, its designer and builder, where it has sailed and what it is worth, each fact with its source.
+These yachts are what is left of that tradition. Each one has a story.</p>
+<p><a href="https://www.youtube.com/watch?v=MjC5QiTGRYo" target="_blank" rel="noopener">Watch: How Hinckley Outlived 90 Years of American Boatbuilding Disasters</a> <small class="muted">(Telltale Boats, YouTube)</small></p>"#;
+    h += r#"<h2 id="classes">The classes</h2><p class="muted">Free Class Profiles. Each lists the hulls on file; a full Hull Dossier on any boat is available to buy.</p><div class="classes">"#;
+    for r in sqlx::query("SELECT design_id::text, design, hulls_on_file, first_year, last_year FROM gold.design_production
+                           WHERE hulls_on_file > 0 ORDER BY hulls_on_file DESC, design LIMIT 200").fetch_all(&mut *conn).await? {
+        let (id, name, n, a, b): (String, String, i64, Option<i32>, Option<i32>) = (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4));
+        let years = match (a, b) { (Some(a), Some(b)) if a != b => format!("{a}–{b}"), (Some(a), _) => a.to_string(), _ => String::new() };
+        h += &format!(r#"<a href="/class/{id}"><b>{}</b><small>{n} hull{} on file{}</small></a>"#, esc(&name), if n == 1 { "" } else { "s" },
+            if years.is_empty() { String::new() } else { format!(" · {years}") });
+    }
+    h += "</div>";
+    h += r#"<p class="foot">Nala Pedigree. Facts are cited to their sources; broker-claimed facts are marked until verified. Owner names are never published.</p></article>"#;
+    Ok(h)
+}
+
+/// Hull Dossier: full when this checkout paid for this boat; otherwise a preview with the purchase box
+pub async fn dossier(conn: &mut PgConnection, hull: &str, checkout: Option<&str>) -> Result<String> {
+    if let Some(cs) = checkout {
+        match crate::stripe::paid_for(conn, hull, cs).await? {
+            Some(true) => return crate::report::render(conn, hull).await,
+            Some(false) => return Ok(format!(r#"<article class="report"><h1>Payment received</h1><p>Stripe is confirming your payment. This page
+                will show the full dossier in a moment: <a href="/dossier/{hull}?cs={}">refresh</a>.</p></article>"#, esc(cs))),
+            None => {} // not a checkout for this boat: fall through to the preview
+        }
+    }
+    let full = crate::report::render(conn, hull).await?;
+    // the preview is everything above the first section: name, class, completeness, headline figures, the class picture
+    let cut = full.find("<h2>").unwrap_or(full.len());
+    let (pct, min): (i32, f64) = sqlx::query_as(
+        "SELECT gold.dossier_completeness($1::uuid), (SELECT value::float8 FROM member.setting WHERE name = 'min_dossier_pct')")
+        .bind(hull).fetch_one(&mut *conn).await?;
+    let sections: Vec<String> = sqlx::query_scalar("SELECT section FROM gold.dossier_sections($1::uuid) WHERE filled")
+        .bind(hull).fetch_all(&mut *conn).await?;
+    let mut h = full[..cut].to_string();
+    h += &format!(r#"<h2>The full Hull Dossier</h2><p class="locked">Includes: {}. Every fact with its source.</p>"#, esc(&sections.join(" · ")));
+    if (pct as f64) < min {
+        h += &crate::stripe::sparse_message(pct, min);
+    } else {
+        h += &format!(r#"<div class="buy"><form action="/buy/dossier_1" method="get"><input type="hidden" name="hull" value="{hull}">
+            <p><b>Buy this Hull Dossier</b> · one boat, yours to keep. Payment is handled by Stripe; Nala never sees your card.</p>
+            <input name="email" type="email" placeholder="your email, for the receipt" required> <button class="ok">Continue to payment</button></form></div>"#);
+    }
+    Ok(h + "</article>")
+}
+
+/// After a purchase that was not for one boat (a 3-pack, a membership)
+pub fn thanks() -> String {
+    r#"<article class="report"><h1>Thank you</h1><p>Your payment went through. Stripe emails your receipt. Member sign-in, where your
+dossier credits live, is coming next; until then, reply to the receipt email and we will set you up.</p><p><a href="/">Back to the classes</a></p></article>"#.into()
+}

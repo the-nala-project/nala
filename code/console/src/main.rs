@@ -12,6 +12,7 @@ mod report;
 mod class;
 mod stock;
 mod stripe;
+mod public;
 mod catalog;
 mod images;
 mod uscg;
@@ -35,22 +36,42 @@ struct Cli {
     dry_run: bool,
     #[arg(long, default_value = "127.0.0.1:3000")]
     addr: String,
+    /// Public web mode (Nala 1.0): read-only public pages + payments, listens on 0.0.0.0:$PORT. Also NALA_PUBLIC=1
+    #[arg(long)]
+    public: bool,
 }
 
 #[derive(Clone)]
 struct App {
     pool: PgPool,
     dry_run: bool,
+    /// public web mode: pages are wrapped in the public frame, never the curator console
+    public: bool,
 }
 
 #[tokio::main]
 async fn main() -> Result<()> {
-    let cli = Cli::parse();
-    if !cli.addr.starts_with("127.0.0.1:") {
-        anyhow::bail!("the console only listens on 127.0.0.1 (local only)");
+    let mut cli = Cli::parse();
+    cli.public |= std::env::var("NALA_PUBLIC").as_deref() == Ok("1");
+    if cli.public {
+        // the public site: every address, the port the host gives us; curator screens are never mounted
+        cli.addr = format!("0.0.0.0:{}", std::env::var("PORT").unwrap_or_else(|_| "8080".into()));
+        cli.dry_run = false;
+    } else if !cli.addr.starts_with("127.0.0.1:") {
+        anyhow::bail!("the curator console only listens on 127.0.0.1 (local only); use --public for the public site");
     }
-    let url = std::env::var("DATABASE_URL")
-        .map_err(|_| anyhow::anyhow!("DATABASE_URL not set: run through db/with_dev_db.sh"))?;
+    // DATABASE_URL (dev scripts), or in production PGHOST / PGDATABASE / PGUSER with a managed-identity token as the password
+    let url = match std::env::var("DATABASE_URL") {
+        Ok(u) => u,
+        Err(_) => {
+            let host = std::env::var("PGHOST").map_err(|_| anyhow::anyhow!("set DATABASE_URL, or PGHOST/PGDATABASE/PGUSER"))?;
+            let db = std::env::var("PGDATABASE").unwrap_or_else(|_| "nala".into());
+            let user = std::env::var("PGUSER")?;
+            let token = db_token().await?;
+            let enc = |v: &str| v.bytes().map(|b| if b.is_ascii_alphanumeric() || b"-._~".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") }).collect::<String>();
+            format!("postgres://{}:{}@{host}:5432/{db}?sslmode=require", enc(&user), enc(&token))
+        }
+    };
     // Entra tokens last about an hour: connections are recycled every 40 minutes and the token is renewed every
     // 45, so the console never needs a restart for "token expired".
     let pool = PgPoolOptions::new()
@@ -59,7 +80,25 @@ async fn main() -> Result<()> {
         .connect(&url)
         .await?;
     tokio::spawn(renew_token(pool.clone(), url));
-    let app = App { pool, dry_run: cli.dry_run };
+    let app = App { pool, dry_run: cli.dry_run, public: cli.public };
+    if cli.public {
+        let router = Router::new()
+            .route("/", get(public_landing))
+            .route("/healthz", get(|| async { "ok" }))
+            .route("/class/{id}", get(public_class))
+            .route("/dossier/{id}", get(public_dossier))
+            .route("/report/{id}", get(public_dossier))
+            .route("/thanks", get(|| async { Html(public::page("Thank you", &public::thanks())) }))
+            .route("/img/{id}", get(image_file))
+            .route("/stock/{name}", get(stock_file))
+            .route("/buy/{product}", get(buy))
+            .route("/stripe/webhook", axum::routing::post(stripe_webhook))
+            .with_state(app);
+        let listener = tokio::net::TcpListener::bind(&cli.addr).await?;
+        println!("Nala public site on {} (public mode: read-only pages + payments)", cli.addr);
+        axum::serve(listener, router).await?;
+        return Ok(());
+    }
     let router = Router::new()
         .route("/", get(home))
         .route("/group/{id}", get(group_route))
@@ -99,6 +138,41 @@ async fn main() -> Result<()> {
     Ok(())
 }
 
+/// A database token: Azure's managed identity when running in Azure (IDENTITY_ENDPOINT is set there), else BJ's az CLI sign-in
+async fn db_token() -> Result<String> {
+    if let (Ok(ep), Ok(secret)) = (std::env::var("IDENTITY_ENDPOINT"), std::env::var("IDENTITY_HEADER")) {
+        let mut q = vec![("resource", "https://ossrdbms-aad.database.windows.net".to_string()), ("api-version", "2019-08-01".into())];
+        if let Ok(id) = std::env::var("AZURE_CLIENT_ID") { q.push(("client_id", id)); }
+        let v: serde_json::Value = reqwest::Client::new().get(ep).query(&q).header("X-IDENTITY-HEADER", secret)
+            .send().await?.error_for_status()?.json().await?;
+        return v["access_token"].as_str().map(str::to_string).ok_or_else(|| anyhow::anyhow!("managed identity gave no token"));
+    }
+    let o = tokio::process::Command::new("az")
+        .args(["account", "get-access-token", "--resource-type", "oss-rdbms", "--query", "accessToken", "-o", "tsv"]).output().await?;
+    anyhow::ensure!(o.status.success(), "no database token: run `az login`");
+    Ok(String::from_utf8_lossy(&o.stdout).trim().to_string())
+}
+
+/// Public landing page
+async fn public_landing(State(app): State<App>) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    Ok(Html(public::page("Heirloom sailing yachts", &public::landing(&mut conn).await?)))
+}
+
+async fn public_class(State(app): State<App>, Path(id): Path<String>) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    Ok(Html(public::page("Class Profile", &class::render(&mut conn, &id).await?)))
+}
+
+#[derive(serde::Deserialize)]
+struct PaidLink { cs: Option<String> }
+
+async fn public_dossier(State(app): State<App>, Path(id): Path<String>, axum::extract::Query(q): axum::extract::Query<PaidLink>)
+    -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    Ok(Html(public::page("Hull Dossier", &public::dossier(&mut conn, &id, q.cs.as_deref()).await?)))
+}
+
 /// Every 45 minutes: a fresh Entra token from the Azure CLI (BJ's own sign-in), given to the pool for new connections.
 /// If `az` fails (signed out, offline), the old token stays and the console says so in its terminal.
 async fn renew_token(pool: PgPool, url: String) {
@@ -109,14 +183,10 @@ async fn renew_token(pool: PgPool, url: String) {
     every.tick().await; // the first tick fires at once; the startup token is fresh
     loop {
         every.tick().await;
-        let out = tokio::process::Command::new("az")
-            .args(["account", "get-access-token", "--resource-type", "oss-rdbms", "--query", "accessToken", "-o", "tsv"])
-            .output()
-            .await;
-        let token = match out {
-            Ok(o) if o.status.success() => String::from_utf8_lossy(&o.stdout).trim().to_string(),
-            _ => {
-                eprintln!("token renewal failed: run `az login`, then restart the console if pages start failing");
+        let token = match db_token().await {
+            Ok(t) => t,
+            Err(e) => {
+                eprintln!("token renewal failed ({e}); restart if pages start failing");
                 continue;
             }
         };
@@ -687,6 +757,7 @@ async fn buy(State(app): State<App>, Path(product): Path<String>, axum::extract:
     finish(tx, app.dry_run).await?;
     match out {
         stripe::Outcome::Redirect(url) => Ok(axum::response::Redirect::to(&url).into_response()),
+        stripe::Outcome::Stub(html) if app.public => Ok(Html(public::page("Checkout", &format!(r#"<article class="report">{html}</article>"#))).into_response()),
         stripe::Outcome::Stub(html) => Ok(panel_or_page(&app, &headers, html).await?.into_response()),
     }
 }
@@ -1047,7 +1118,7 @@ impl IntoResponse for AppError {
     }
 }
 
-const CSS: &str = r#"
+pub(crate) const CSS: &str = r#"
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap');
 /* Nala boardroom look (BJ Nov 27): mahogany, brass and ivory; serif for titles, clean sans + tabular figures for data. Light and dark. */
 :root { --bg:#f4eee3; --panel:#fbf8f2; --fg:#2a1d16; --muted:#7a6858; --line:#e2d6c3; --navy:#3a1c12; --navy2:#55291a; --brass:#b08d57;
