@@ -1,0 +1,63 @@
+variable "subscription_id" { type = string }
+variable "location" {
+  type    = string
+  default = "centralus" # everything in one region (BJ); dev's PostgreSQL already runs here
+}
+variable "name_suffix" {
+  type        = string
+  description = "Short lowercase suffix for globally unique names (dev uses csn8)"
+}
+variable "domain" {
+  type    = string
+  default = "yachtpedigree.com"
+}
+variable "admin_ip_addresses" {
+  type        = list(string)
+  description = "BJ's home IPv4 address(es): SSH to the jump host and Key Vault from the Mac"
+}
+variable "entra_admin_object_id" { type = string }
+variable "entra_admin_upn" { type = string }
+
+variable "web_image" {
+  type        = string
+  default     = "mcr.microsoft.com/k8se/quickstart:latest" # placeholder page until a public Nala image exists
+  description = "Container image for the web app, e.g. <registry>.azurecr.io/nala-web:<tag>"
+}
+variable "web_port" {
+  type    = number
+  default = 80
+}
+
+variable "custom_domains_enabled" {
+  type        = bool
+  default     = false
+  description = "Step 2: set true AFTER the DNS records (output dns_records) exist at Cloudflare"
+}
+
+variable "jumpbox_enabled" {
+  type    = bool
+  default = false
+}
+variable "jumpbox_ssh_public_key_file" {
+  type        = string
+  default     = "~/.ssh/nala_prod_jump.pub"
+  description = "Path to BJ's SSH PUBLIC key (never the private key)"
+}
+variable "jumpbox_size" {
+  type    = string
+  default = "Standard_B2ats_v2" # smallest size Central US offers this subscription (B1ls is not listed)
+}
+
+variable "budget_amount" {
+  type    = number
+  default = 40
+}
+variable "budget_alert_emails" {
+  type    = list(string)
+  default = []
+}
+variable "locks_enabled" {
+  type        = bool
+  default     = false
+  description = "CanNotDelete locks on the database and Key Vault. Turn on once prod is verified"
+}

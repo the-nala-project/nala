@@ -1,0 +1,6 @@
+# Copy to backend.hcl (git-ignored). Same state account as dev, separate blob.
+resource_group_name  = "rg-nala-tfstate"
+storage_account_name = "nalatfstateXXXX"
+container_name       = "tfstate"
+key                  = "nala-prod.tfstate"
+use_azuread_auth     = true

@@ -1,0 +1,9 @@
+# Copy to terraform.tfvars (git-ignored). No secrets go here.
+subscription_id       = "00000000-0000-0000-0000-000000000000"
+name_suffix           = "k7q2"
+admin_ip_addresses    = ["203.0.113.10"] # curl -s ifconfig.me
+entra_admin_object_id = "00000000-0000-0000-0000-000000000000"
+entra_admin_upn       = "you_example.com#EXT#@yourtenant.onmicrosoft.com"
+jumpbox_enabled       = false
+budget_amount         = 40
+budget_alert_emails   = ["you@example.com"]
