@@ -37,6 +37,7 @@ Tags: **[D]** demo, **[P]** product, **[B]** both. Status: todo / doing / done /
 | todo | [P] | List 10 contacts for validation interviews (brokers, yards, owners' associations) |
 
 ## Later
+| todo | [P] | **Nala 2.0: classic power** (decision 76): picnic boats (Hinckley Picnic Boat etc.), Downeast express cruisers, classic/wooden motor yachts. BJ curates Downeasters. Needs: power admission rules, a power scope in the loaders, lifting ref.power_exclusion per class, power-specific specs (engines, hours, cruise speed) |
 | Status | Tag | Task |
 |---|---|---|
 | todo | [D] | Buyer profile as JSON + matching CLI (hard filters + scoring) over Bermuda 40 hulls |

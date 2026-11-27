@@ -26,5 +26,6 @@ provider "azurerm" {
     "Microsoft.Compute",
     "Microsoft.DevTestLab",
     "Microsoft.Consumption",
+    "Microsoft.Insights", # diagnostic settings (logs)
   ]
 }
