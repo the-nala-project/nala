@@ -43,6 +43,10 @@ resource "azurerm_role_assignment" "web_acr" {
   principal_id         = azurerm_user_assigned_identity.web.principal_id
 }
 
+locals {
+  stripe_secrets = { STRIPE_SECRET_KEY = "stripe-secret-key", STRIPE_WEBHOOK_SECRET = "stripe-webhook-secret" }
+}
+
 # ---------- Web tier: Container Apps environment in snet-apps, public HTTPS ingress, scales to zero ----------
 resource "azurerm_container_app_environment" "main" {
   name                               = "cae-${local.base}"
@@ -101,6 +105,36 @@ resource "azurerm_container_app" "web" {
         name  = "PGDATABASE"
         value = "nala"
       }
+      env {
+        name  = "PGUSER" # the app's PostgreSQL role = its identity's name (created with pgaadauth_create_principal)
+        value = azurerm_user_assigned_identity.web.name
+      }
+      env {
+        name  = "PORT" # the app listens on 0.0.0.0:$PORT
+        value = tostring(var.web_port)
+      }
+      env {
+        name  = "NALA_PUBLIC" # public read-only mode: curator routes off
+        value = "1"
+      }
+      dynamic "env" {
+        for_each = var.stripe_secrets_enabled ? local.stripe_secrets : {}
+        content {
+          name        = env.key
+          secret_name = env.value
+        }
+      }
+    }
+  }
+
+  # Stripe keys: read by the platform from Key Vault with the app's identity. The values are put in Key Vault by BJ
+  # (az keyvault secret set ... from his IP), never in Terraform or the repo. Off until those secrets exist.
+  dynamic "secret" {
+    for_each = var.stripe_secrets_enabled ? local.stripe_secrets : {}
+    content {
+      name                = secret.value
+      key_vault_secret_id = "${azurerm_key_vault.main.vault_uri}secrets/${secret.value}"
+      identity            = azurerm_user_assigned_identity.web.id
     }
   }
 
@@ -113,7 +147,7 @@ resource "azurerm_container_app" "web" {
       percentage      = 100
     }
   }
-  depends_on = [azurerm_role_assignment.web_acr]
+  depends_on = [azurerm_role_assignment.web_acr, azurerm_role_assignment.web_kv]
   tags       = local.tags
 }
 

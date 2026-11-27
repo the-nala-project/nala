@@ -66,3 +66,8 @@ variable "storage_admin_ip_access" {
   default     = true
   description = "Let BJ's home IP reach blob storage (uploading bronze_local). False = private endpoint only"
 }
+variable "stripe_secrets_enabled" {
+  type        = bool
+  default     = false
+  description = "Hand STRIPE_SECRET_KEY / STRIPE_WEBHOOK_SECRET from Key Vault to the app. Only after BJ has stored them"
+}

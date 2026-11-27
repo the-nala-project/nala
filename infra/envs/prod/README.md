@@ -50,8 +50,19 @@ terraform apply tfplan          # only with BJ's OK
 3. **Step 2:** set `custom_domains_enabled = true` in terraform.tfvars, then plan and apply. Check https://yachtpedigree.com.
 4. **Migrations (BJ's OK):** `infra/envs/prod/with_prod_db.sh sqlx migrate run --source db/migrations` from ~/nala-project. Always the live `db/migrations` folder, never a copy.
 5. **Bronze upload (BJ's OK):** `az storage blob upload-batch --auth-mode login --account-name stnalaprodcsn8 -d bronze -s bronze_local`
-6. **Loads (BJ's OK):** each collector load through `infra/envs/prod/with_prod_db.sh cargo run ... -p collector -- <load> --commit`, in the order dev's load runbook gives.
-7. **The real app:** once a public-safe image exists, `az acr build` pushes it (the one step Terraform can't do), then set `web_image` and `web_port` and apply.
+6. **Loads (BJ's OK):** the 12 steps in `db/REBUILD.md`, each one run through `infra/envs/prod/with_prod_db.sh` (in place of `db/with_dev_db.sh`). Compare the counts with dev after each step. Two parts aren't built yet: the curation replay, and migrations 30-32 and 36-37 being re-run once data is loaded.
+7. **The real app:** once the dev session ships the public-safe web mode, `az acr build` pushes its image (the one step Terraform can't do). Then set `web_image` and `web_port` and apply. The app's PostgreSQL role is created once, through the tunnel, with `pgaadauth_create_principal('id-web-nala-prod', false, false)` plus read-only grants (BJ's OK).
+7a. **Stripe:** BJ stores the keys with `az keyvault secret set --vault-name kv-nala-prod-csn8 -n stripe-secret-key` (and `-n stripe-webhook-secret`). Then set `stripe_secrets_enabled = true` and apply.
+
+## What the web app is given (env vars)
+| Variable | Value | Why |
+|---|---|---|
+| PORT | `web_port` | Listen on 0.0.0.0:$PORT |
+| NALA_PUBLIC | 1 | Public read-only mode, with the curator pages off |
+| NALA_PUBLIC_URL | https://yachtpedigree.com | Stripe return links |
+| AZURE_CLIENT_ID | the app identity's client id | Which identity to take a database token for (in place of the `az` CLI) |
+| PGHOST / PGDATABASE / PGUSER | private server name / nala / id-web-nala-prod | Database sign-in with that token |
+| STRIPE_SECRET_KEY, STRIPE_WEBHOOK_SECRET | from Key Vault (when `stripe_secrets_enabled`) | Never in the repo or Terraform state |
 8. After everything is verified: `locks_enabled = true`, and `storage_admin_ip_access = false` if no more uploads come from the Mac.
 
 The jump host's SSH key is `~/.ssh/nala_prod_jump` on BJ's Mac (no passphrase; add one with `ssh-keygen -p -f ~/.ssh/nala_prod_jump`).
