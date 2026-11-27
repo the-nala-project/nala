@@ -22,10 +22,20 @@ ssh -i "$KEY" -o ExitOnForwardFailure=yes -o StrictHostKeyChecking=accept-new -o
 trap 'ssh -S "/tmp/nala-prod-tunnel.$$" -O exit "nala@$JUMP" 2>/dev/null || true' EXIT
 
 USER_UPN=$(az ad signed-in-user show --query userPrincipalName -o tsv)
-TOKEN=$(az account get-access-token --resource-type oss-rdbms --query accessToken -o tsv)
 enc() { python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1],safe=""))' "$1"; }
+# Entra tokens last about an hour and cannot be made longer. The token is not in DATABASE_URL: it sits in a private
+# pgpass file that a background loop refreshes every 20 minutes. psql and sqlx read that file each time a process
+# connects, so jobs longer than an hour keep working. The file is deleted on exit.
+export PGPASSFILE=$(mktemp -t nala-prod-pgpass)
+chmod 600 "$PGPASSFILE"
+put_token() { local t; t=$(az account get-access-token --resource-type oss-rdbms --query accessToken -o tsv) &&
+  printf 'localhost:%s:nala:*:%s\n' "$PORT" "$t" > "$PGPASSFILE.new" && chmod 600 "$PGPASSFILE.new" && mv "$PGPASSFILE.new" "$PGPASSFILE"; }
+put_token
+( while sleep 1200; do put_token || true; done ) &
+REFRESH=$!; disown $REFRESH
+trap 'kill $REFRESH 2>/dev/null; rm -f "$PGPASSFILE" "$PGPASSFILE.new"; ssh -S "/tmp/nala-prod-tunnel.$$" -O exit "nala@$JUMP" 2>/dev/null || true' EXIT
 # sslmode=require: traffic is still encrypted end to end (the tunnel only carries it).
-export DATABASE_URL="postgres://$(enc "$USER_UPN"):$(enc "$TOKEN")@localhost:${PORT}/nala?sslmode=require"
+export DATABASE_URL="postgres://$(enc "$USER_UPN")@localhost:${PORT}/nala?sslmode=require"
 echo "PRODUCTION database (via jump host $JUMP)" >&2
 cd "$ROOT"
 "$@"
