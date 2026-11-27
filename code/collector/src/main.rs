@@ -17,6 +17,7 @@ mod uscg;
 mod canada;
 mod catalog;
 mod images;
+mod gear;
 
 use anyhow::Result;
 use clap::{Parser, Subcommand};
@@ -66,6 +67,12 @@ enum Cmd {
     /// Record freely licensed images (bronze_local/images/manifest.jsonl) in bronze.image. Dry run unless --commit
     Images {
         #[arg(long, default_value = "bronze_local/images/manifest.jsonl")] manifest: String,
+        #[arg(long)] commit: bool,
+    },
+    /// Equipment reader (N8): makers named on saved listing pages become PROPOSED `gear` facts. Dry run unless --commit
+    Gear {
+        /// Saved-page folders to read (one or more)
+        #[arg(long, num_args = 1.., default_value = "bronze_local/hinckleybrokerage.com")] dir: Vec<String>,
         #[arg(long)] commit: bool,
     },
     /// Design catalog: size clusters from the registries for BJ to name (decision 57). Dry run unless --commit
@@ -137,6 +144,9 @@ async fn main() -> Result<()> {
     if let Cmd::Images { manifest, commit } = &cli.cmd {
         return images::load(manifest, *commit).await;
     }
+    if let Cmd::Gear { dir, commit } = &cli.cmd {
+        return gear::run(dir, *commit).await;
+    }
     if let Cmd::Catalog { commit } = &cli.cmd {
         return catalog::build(*commit).await;
     }
@@ -157,7 +167,7 @@ async fn main() -> Result<()> {
     let policies = policy::load(&cli.policy)?;
     let scope_rules = scope::load(&cli.scope)?;
     match cli.cmd {
-        Cmd::Parse { .. } | Cmd::Load { .. } | Cmd::Uscg { .. } | Cmd::Canada { .. } | Cmd::Catalog { .. } | Cmd::Images { .. } => unreachable!(),
+        Cmd::Parse { .. } | Cmd::Load { .. } | Cmd::Uscg { .. } | Cmd::Canada { .. } | Cmd::Catalog { .. } | Cmd::Images { .. } | Cmd::Gear { .. } => unreachable!(),
         Cmd::List { site, filter, sitemap } => {
             let p = policy::check(&policies, &site)?;
             eprintln!("policy OK: {} ({}, checked {})", p.firm, p.verdict, p.checked_on);
