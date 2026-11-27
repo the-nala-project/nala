@@ -51,6 +51,10 @@ pub async fn run(dirs: &[String], commit: bool) -> Result<()> {
         })
         .collect();
 
+    // fitted features (migration 39), matched by the database's own regex engine; skipped if the table isn't there yet
+    let has_features: bool = sqlx::query_scalar("SELECT to_regclass('ref.equipment_feature') IS NOT NULL").fetch_one(&mut *tx).await?;
+    let mut feature_facts = 0;
+    let mut per_feature: BTreeMap<String, u32> = BTreeMap::new();
     let (mut pages, mut claims, mut not_loaded, mut no_hull) = (0, 0, 0, 0);
     let mut per_maker: BTreeMap<String, u32> = BTreeMap::new();
     for dir in dirs {
@@ -79,6 +83,29 @@ pub async fn run(dirs: &[String], commit: bool) -> Result<()> {
             let Some(hull) = hull else { no_hull += 1; continue };
             pages += 1;
             let text = visible_text(&html);
+            if has_features {
+                let found = sqlx::query(
+                    "SELECT feature, label, regexp_instr($1, pattern, 1, 1, 0, 'i') FROM ref.equipment_feature WHERE $1 ~* pattern ORDER BY sort")
+                    .bind(&text).fetch_all(&mut *tx).await?;
+                for f in found {
+                    let (feature, label, pos): (String, String, i32) = (f.get(0), f.get(1), f.get(2));
+                    // character position from the database -> byte offset here, then ~80 characters around it
+                    let at = text.char_indices().nth((pos.max(1) - 1) as usize).map(|(b, _)| b).unwrap_or(0);
+                    let mention = format!("…{}…", text[floor(&text, at.saturating_sub(40))..ceil(&text, (at + 50).min(text.len()))].trim());
+                    let value = json!({"feature": feature, "label": label, "mention": mention});
+                    let exists = sqlx::query("SELECT 1 FROM core.claim WHERE entity_id = $1::uuid AND attribute = 'feature' AND value->>'feature' = $2
+                                                AND source_id = $3 AND recorded_to IS NULL")
+                        .bind(&hull).bind(&feature).bind(source_id).fetch_optional(&mut *tx).await?;
+                    if exists.is_some() { continue; }
+                    sqlx::query(
+                        "INSERT INTO core.claim (entity_id, attribute, value, valid_period, source_id, basis, asserted_by, asserted_kind, confidence, note)
+                         VALUES ($1::uuid, 'feature', $2, daterange($3::date, NULL), $4, 'broker_claimed', 'collector:gear', 'agent', 'broker_claimed',
+                                 'feature named on the listing page')")
+                        .bind(&hull).bind(&value).bind(&fetched).bind(source_id).execute(&mut *tx).await?;
+                    feature_facts += 1;
+                    *per_feature.entry(label).or_default() += 1;
+                }
+            }
             for mk in &makers {
                 let Some(mention) = find(&text, mk) else { continue };
                 let value = json!({"maker": mk.maker, "category": mk.category, "mention": mention});
@@ -100,6 +127,10 @@ pub async fn run(dirs: &[String], commit: bool) -> Result<()> {
     }
     println!("pages read: {pages}   gear facts proposed: {claims}   not loaded yet: {not_loaded}   no hull linked: {no_hull}");
     for (m, n) in &per_maker { println!("  {n:>4}  {m}"); }
+    if has_features {
+        println!("feature facts proposed: {feature_facts}");
+        for (f, n) in &per_feature { println!("  {n:>4}  {f}"); }
+    }
     finish(tx, commit).await
 }
 

@@ -133,6 +133,37 @@ pub async fn render(conn: &mut PgConnection, design: &str) -> Result<String> {
         h += "</table>";
     }
 
+    // What owners have fitted (migration 39): features named in the listings of this class's hulls, as "x of N listed hulls"
+    let has_features: bool = sqlx::query_scalar("SELECT to_regclass('ref.equipment_feature') IS NOT NULL").fetch_one(&mut *conn).await?;
+    if has_features {
+        let listed: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+            "SELECT count(DISTINCT r.to_entity) FROM core.relationship r WHERE r.rel_type = 'listing_of' AND r.recorded_to IS NULL
+               AND r.status <> 'rejected' AND r.to_entity IN ({HULLS})")))
+            .bind(design).fetch_one(&mut *conn).await?;
+        let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT f.grp, f.label, count(DISTINCT c.entity_id), min(c.value->>'mention')
+               FROM ref.equipment_feature f JOIN core.claim c ON c.attribute = 'feature' AND c.value->>'feature' = f.feature
+                AND c.recorded_to IS NULL AND c.status <> 'rejected' AND c.entity_id IN ({HULLS})
+              GROUP BY f.grp, f.label, f.sort ORDER BY f.grp, count(DISTINCT c.entity_id) DESC, f.sort")))
+            .bind(design).fetch_all(&mut *conn).await?;
+        filled.push(("What owners have fitted", !rows.is_empty()));
+        h += "<h2>What owners have fitted</h2>";
+        if rows.is_empty() || listed == 0 {
+            h += r#"<p class="muted">No listings of this class have been read for fitted equipment yet.</p>"#;
+        } else {
+            h += &format!(r#"<p class="muted">From the {listed} hull{} of this class with a listing on file: what the listings say has been fitted.
+                Broker-claimed; each figure is a share of listed hulls, not of the whole fleet.</p><table><tr><th>Feature</th><th>Hulls</th><th>Share</th><th>For example</th></tr>"#,
+                if listed == 1 { "" } else { "s" });
+            for r in &rows {
+                let (_grp, label, n, eg): (String, String, i64, Option<String>) = (r.get(0), r.get(1), r.get(2), r.get(3));
+                let pct = (100 * n) / listed.max(1);
+                h += &format!(r#"<tr><td><b>{}</b></td><td>{n} of {listed}</td><td><div class="share"><span style="width:{pct}%"></span></div> {pct}%</td><td><small class="muted">{}</small></td></tr>"#,
+                    esc(&label), esc(&eg.unwrap_or_default()));
+            }
+            h += "</table>";
+        }
+    }
+
     // the hulls, each linking to its dossier
     let hulls = sqlx::query(sqlx::AssertSqlSafe(format!("SELECT e.entity_id::text, coalesce((SELECT c.value_text FROM core.claim c WHERE c.entity_id = e.entity_id AND c.attribute = 'name'
                   AND c.recorded_to IS NULL AND c.status <> 'rejected' ORDER BY c.status = 'accepted' DESC LIMIT 1), '(name not on file)'),
