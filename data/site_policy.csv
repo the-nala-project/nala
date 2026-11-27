@@ -72,3 +72,4 @@ Bluenose Yacht Sales,https://www.bluenoseyachtsales.com,2026-11-27,see note,see 
 Lippincott Marine,https://www.lippincottmarine.com,2026-11-27,see note,see note,,no answer (recheck),RED_MANUAL,Claude check 2026-11-27 (BJ to confirm)
 Nautor Swan USA East,https://www.nautorswanusaeast.com,2026-11-27,see note,see note,,no answer (recheck),RED_MANUAL,Claude check 2026-11-27 (BJ to confirm)
 Regent Point Marina,https://www.regentpointmarina.com,2026-11-27,see note,see note,,bot protection on home page,RED_MANUAL,Claude check 2026-11-27 (BJ to confirm)
+US Bureau of Labor Statistics (CPI-U API),https://api.bls.gov,2026-11-27,website robots 403 to bots; public API is the sanctioned route,no,https://www.bls.gov/bls/linksite.htm,US government work (public domain),GREEN_LICENSED,Claude 2026-11-27: official public API v1 (no key) for series CUUR0000SA0
