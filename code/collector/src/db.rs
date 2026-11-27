@@ -63,8 +63,15 @@ pub async fn load(dir: &str, commit: bool) -> Result<()> {
         let l = &s.listing;
         let slug = l.source_url.trim_end_matches('/').rsplit('/').next().unwrap_or("").to_string();
         if let Verdict::Fail(why) = admit::admit(l) {
-            st.skipped.push(format!("{slug}: {why}"));
-            continue;
+            // BJ's exception list (ref.admission_exception, e.g. Sabre 34) overrides the 35 ft rule; admit.rs stays as BJ wrote it
+            let model = format!("{} {}", txt(&l.make), txt(&l.model)).trim().to_string();
+            let excepted = why.contains("under") && sqlx::query_scalar::<_, bool>(
+                "SELECT EXISTS (SELECT 1 FROM ref.admission_exception e WHERE lower($1) LIKE '%' || lower(e.model::text) || '%')")
+                .bind(&model).fetch_one(&mut *tx).await.unwrap_or(false);
+            if !excepted {
+                st.skipped.push(format!("{slug}: {why}"));
+                continue;
+            }
         }
         let words = format!("{} {} {} {}", txt(&l.make), txt(&l.model), txt(&l.builder), slug.replace('-', " ")).to_uppercase();
         let padded = format!(" {} ", words.split(|c: char| !c.is_ascii_alphanumeric()).filter(|w| !w.is_empty()).collect::<Vec<_>>().join(" "));
