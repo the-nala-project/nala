@@ -11,6 +11,7 @@ mod checks;
 mod report;
 mod class;
 mod stock;
+mod stripe;
 mod catalog;
 mod images;
 mod uscg;
@@ -74,6 +75,9 @@ async fn main() -> Result<()> {
         .route("/images", get(images_page))
         .route("/img/{id}", get(image_file))
         .route("/stock/{name}", get(stock_file))
+        .route("/members", get(members_page))
+        .route("/buy/{product}", get(buy))
+        .route("/stripe/webhook", axum::routing::post(stripe_webhook))
         .route("/images-bulk/{decision}", post(images_bulk))
         .route("/catalog", get(catalog_page))
         .route("/catalog/{id}/{decision}", post(catalog_decide))
@@ -269,7 +273,8 @@ document.addEventListener("htmx:beforeSwap", function (e) {{
   <a class="tab" data-tab="/check-load" href="/check-load" hx-get="/check-load" hx-target="#detail" hx-push-url="true">Review queue</a>
   <a class="tab" data-tab="/catalog" href="/catalog" hx-get="/catalog" hx-target="#detail" hx-push-url="true">Model catalog</a>
   <a class="tab" data-tab="/images" href="/images" hx-get="/images" hx-target="#detail" hx-push-url="true">Images</a>
-  <a class="tab" data-tab="/uscg" href="/uscg" hx-get="/uscg" hx-target="#detail" hx-push-url="true">Registries</a></span>
+  <a class="tab" data-tab="/uscg" href="/uscg" hx-get="/uscg" hx-target="#detail" hx-push-url="true">Registries</a>
+  <a class="tab" data-tab="/members" href="/members" hx-get="/members" hx-target="#detail" hx-push-url="true">Members</a></span>
   <span class="muted">{total} waiting · <a href="" onclick="location.reload(); return false;">refresh</a></span></header>
 <main><nav id="nav"><input class="find" placeholder="Find a boat or model…" oninput="nalaFind(this.value)">{left}</nav><section id="detail">{detail}</section></main>
 <script>
@@ -663,6 +668,38 @@ async fn images_page(State(app): State<App>, headers: HeaderMap) -> Result<Html<
     panel_or_page(&app, &headers, body).await
 }
 
+/// Members tab (migration 34): products, Stripe connection, sales
+async fn members_page(State(app): State<App>, headers: HeaderMap) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    let body = stock::strip("skipper-crew-foredeck.jpg", esc) + &stripe::page(&mut conn).await?;
+    drop(conn);
+    panel_or_page(&app, &headers, body).await
+}
+
+#[derive(serde::Deserialize)]
+struct BuyForm { email: String }
+
+/// Hand a buyer to Stripe Checkout (or show the stub while Stripe is not connected)
+async fn buy(State(app): State<App>, Path(product): Path<String>, axum::extract::Query(f): axum::extract::Query<BuyForm>, headers: HeaderMap)
+    -> Result<Response, AppError> {
+    let mut tx = app.pool.begin().await?;
+    let out = stripe::checkout(&mut tx, &product, f.email.trim()).await?;
+    finish(tx, app.dry_run).await?;
+    match out {
+        stripe::Outcome::Redirect(url) => Ok(axum::response::Redirect::to(&url).into_response()),
+        stripe::Outcome::Stub(html) => Ok(panel_or_page(&app, &headers, html).await?.into_response()),
+    }
+}
+
+/// Stripe's signed notice that a payment completed
+async fn stripe_webhook(State(app): State<App>, headers: HeaderMap, body: axum::body::Bytes) -> Result<String, AppError> {
+    let sig = headers.get("stripe-signature").and_then(|v| v.to_str().ok()).unwrap_or("");
+    let mut tx = app.pool.begin().await?;
+    let msg = stripe::webhook(&mut tx, sig, &body).await?;
+    finish(tx, app.dry_run).await?;
+    Ok(msg)
+}
+
 /// Background artwork from the credit list (decision 72)
 async fn stock_file(Path(name): Path<String>) -> Result<Response, AppError> {
     let bytes = stock::file(&name)?;
@@ -986,7 +1023,7 @@ impl Item {
 // Helpers
 // ---------------------------------------------------------------------------
 
-fn esc(s: &str) -> String {
+pub(crate) fn esc(s: &str) -> String {
     s.replace('&', "&amp;")
         .replace('<', "&lt;")
         .replace('>', "&gt;")
