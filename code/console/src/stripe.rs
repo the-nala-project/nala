@@ -30,7 +30,15 @@ pub fn key() -> Result<Option<(String, &'static str)>> {
 fn public_url() -> String { std::env::var("NALA_PUBLIC_URL").unwrap_or_else(|_| "http://localhost:3001".into()) }
 
 /// Step 1: record the buyer and the pending purchase, then hand over to Stripe Checkout (or explain the stub)
-pub async fn checkout(conn: &mut PgConnection, product: &str, email: &str) -> Result<Outcome> {
+pub async fn checkout(conn: &mut PgConnection, product: &str, email: &str, hull: Option<&str>) -> Result<Outcome> {
+    // Sparse-dossier guard (BJ): a buyer who picked a boat is never sent to pay for one with too little on file
+    if let Some(h) = hull {
+        let (pct, min): (i32, f64) = sqlx::query_as("SELECT gold.dossier_completeness($1::uuid), (SELECT value::float8 FROM member.setting WHERE name = 'min_dossier_pct')")
+            .bind(h).fetch_one(&mut *conn).await?;
+        if (pct as f64) < min {
+            return Ok(Outcome::Stub(sparse_message(pct, min)));
+        }
+    }
     let p = sqlx::query("SELECT title, kind, stripe_price_id FROM member.product WHERE product = $1 AND active")
         .bind(product).fetch_optional(&mut *conn).await?.with_context(|| format!("no such product: {product}"))?;
     let (title, kind, price): (String, String, Option<String>) = (p.get(0), p.get(1), p.get(2));
@@ -74,6 +82,23 @@ pub async fn checkout(conn: &mut PgConnection, product: &str, email: &str) -> Re
     sqlx::query("INSERT INTO member.payment_ref (customer_id, purchase_id, kind, provider_ref, status) VALUES ($1::uuid, $2, 'checkout_session', $3, 'open')")
         .bind(&customer).bind(purchase).bind(id).execute(&mut *conn).await?;
     Ok(Outcome::Redirect(url.to_string()))
+}
+
+/// What the buyer sees when a dossier is too sparse: nothing charged, credit kept
+pub fn sparse_message(pct: i32, min: f64) -> String {
+    format!(r#"<h2>Not enough on file yet</h2><p>This boat's dossier is only <b>{pct}% complete</b> (a full dossier needs at least {min:.0}%).
+        <b>You have not been charged and no credit was used.</b> You can use it on another hull, or track this boat and we will tell you when more is on file.</p>"#)
+}
+
+/// What a member sees after trying to open a dossier with a credit
+pub fn unlock_message(code: &str) -> &'static str {
+    match code {
+        "unlocked" => "Dossier unlocked: it is yours to keep. One credit used.",
+        "already_unlocked" => "You already own this dossier. No credit used.",
+        "too_sparse" => "Not enough on file for a full dossier on this boat yet. Your credit has not been used: you can use it for another hull.",
+        "no_credit" => "No dossier credits left. Buy a 1-boat or 3-boat pack to open this dossier.",
+        _ => "Something went wrong. No credit used.",
+    }
 }
 
 /// Check Stripe's signature header ("t=<time>,v1=<hmac>") against the webhook secret; reject anything older than 5 minutes

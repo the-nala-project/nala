@@ -5,6 +5,13 @@ INSERT INTO member.customer (customer_id, email, has_account, email_verified) VA
 INSERT INTO member.purchase (customer_id, product, amount, status) VALUES ('00000000-0000-0000-0000-0000000000a1', 'dossier_3', 0, 'paid');
 INSERT INTO member.entitlement (customer_id, kind, credits, purchase_id)
   SELECT '00000000-0000-0000-0000-0000000000a1', 'dossier_credit', 3, purchase_id FROM member.purchase ORDER BY purchase_id DESC LIMIT 1;
+SELECT gold.dossier_completeness('418e436f-5747-47d5-88d6-a085763ff58a') AS scooch_pct,
+       gold.dossier_completeness((SELECT h.entity_id FROM core.entity h WHERE h.entity_type = 'hull' AND h.merged_into IS NULL
+         ORDER BY gold.dossier_completeness(h.entity_id) LIMIT 1)) AS sparsest_pct;
+SELECT member.unlock_dossier('00000000-0000-0000-0000-0000000000a1',
+         (SELECT h.entity_id FROM core.entity h WHERE h.entity_type = 'hull' AND h.merged_into IS NULL
+          ORDER BY gold.dossier_completeness(h.entity_id) LIMIT 1)) AS sparse_boat,
+       (SELECT credits FROM member.entitlement WHERE kind = 'dossier_credit') AS credits_still;
 SELECT member.unlock_dossier('00000000-0000-0000-0000-0000000000a1', '418e436f-5747-47d5-88d6-a085763ff58a') AS unlock_scooch,
        member.unlock_dossier('00000000-0000-0000-0000-0000000000a1', '418e436f-5747-47d5-88d6-a085763ff58a') AS again_free,
        member.unlock_dossier('00000000-0000-0000-0000-0000000000a1', '51bbe820-6e43-4f14-8c06-fda2ecb9756d') AS unlock_second;

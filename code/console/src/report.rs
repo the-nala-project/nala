@@ -306,8 +306,15 @@ async fn meter(conn: &mut PgConnection, hull: &str, filled: &[(&str, bool)]) -> 
             AND (c.entity_id = $1::uuid OR c.entity_id IN (SELECT r.from_entity FROM core.relationship r
                   WHERE r.to_entity = $1::uuid AND r.rel_type = 'listing_of' AND r.recorded_to IS NULL AND r.status <> 'rejected'))")
         .bind(hull).fetch_one(&mut *conn).await?;
-    let done = filled.iter().filter(|(_, ok)| *ok).count();
-    let pct = (100 * done).checked_div(filled.len()).unwrap_or(0);
+    // the database's own count (migration 34) is what buying is checked against, so the meter shows the same number
+    let has_fn: bool = sqlx::query_scalar("SELECT to_regprocedure('gold.dossier_sections(uuid)') IS NOT NULL").fetch_one(&mut *conn).await?;
+    let (done, total) = if has_fn {
+        let (d, t): (i64, i64) = sqlx::query_as("SELECT count(*) FILTER (WHERE filled), count(*) FROM gold.dossier_sections($1::uuid)")
+            .bind(hull).fetch_one(&mut *conn).await?;
+        (d as usize, t as usize)
+    } else { (filled.iter().filter(|(_, ok)| *ok).count(), filled.len()) };
+    let pct = (100 * done).checked_div(total).unwrap_or(0);
+    let filled = vec![(); total];
     Ok(format!(r#"<div class="meter"><div class="bar"><span style="width:{pct}%"></span></div>
         <p><b>{pct}% complete</b> · {done} of {} sections · {sources} source{}</p></div>"#,
         filled.len(), if sources == 1 { "" } else { "s" }))

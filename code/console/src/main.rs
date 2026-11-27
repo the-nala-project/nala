@@ -677,13 +677,13 @@ async fn members_page(State(app): State<App>, headers: HeaderMap) -> Result<Html
 }
 
 #[derive(serde::Deserialize)]
-struct BuyForm { email: String }
+struct BuyForm { email: String, hull: Option<String> }
 
 /// Hand a buyer to Stripe Checkout (or show the stub while Stripe is not connected)
 async fn buy(State(app): State<App>, Path(product): Path<String>, axum::extract::Query(f): axum::extract::Query<BuyForm>, headers: HeaderMap)
     -> Result<Response, AppError> {
     let mut tx = app.pool.begin().await?;
-    let out = stripe::checkout(&mut tx, &product, f.email.trim()).await?;
+    let out = stripe::checkout(&mut tx, &product, f.email.trim(), f.hull.as_deref().filter(|h| !h.is_empty())).await?;
     finish(tx, app.dry_run).await?;
     match out {
         stripe::Outcome::Redirect(url) => Ok(axum::response::Redirect::to(&url).into_response()),

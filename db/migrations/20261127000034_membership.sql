@@ -53,21 +53,63 @@ CREATE TABLE member.entitlement (
 );
 CREATE UNIQUE INDEX entitlement_one_unlock ON member.entitlement (customer_id, hull_id) WHERE kind = 'dossier_unlocked';
 
--- Spend one credit on a boat (or do nothing if it is already unlocked). Returns false when no credit is left.
-CREATE FUNCTION member.unlock_dossier(p_customer uuid, p_hull uuid) RETURNS boolean LANGUAGE plpgsql AS $$
+-- Sparse-dossier guard (BJ Nov 27): never charge for a dossier with too little on file.
+-- The dossier's sections, filled or not, computed from the database (the dossier page's meter uses the same function).
+CREATE FUNCTION gold.dossier_sections(p_hull uuid) RETURNS TABLE (section text, filled boolean) LANGUAGE sql STABLE AS $$
+  WITH c AS (SELECT attribute FROM core.claim WHERE entity_id = p_hull AND recorded_to IS NULL AND status IN ('accepted','proposed','disputed')),
+       d AS (SELECT to_entity AS id FROM core.relationship WHERE from_entity = p_hull AND rel_type = 'instance_of_design'
+               AND recorded_to IS NULL AND status <> 'rejected'),
+       who AS (SELECT r.from_entity AS id FROM core.relationship r JOIN d ON r.to_entity = d.id
+               WHERE r.rel_type = 'designed' AND r.recorded_to IS NULL AND r.status <> 'rejected')
+  SELECT * FROM (VALUES
+    ('Images', EXISTS (SELECT 1 FROM bronze.image i WHERE i.status = 'accepted'
+                        AND (i.design_id IN (SELECT id FROM d) OR i.party_id IN (SELECT id FROM who)))),
+    ('Lineage', EXISTS (SELECT 1 FROM who) OR EXISTS (SELECT 1 FROM core.relationship WHERE from_entity = p_hull
+                        AND rel_type = 'hull_built_by' AND recorded_to IS NULL AND status <> 'rejected')),
+    ('Specifications', (SELECT count(DISTINCT attribute) FROM c WHERE attribute IN ('year_built','loa_ft','lwl_ft','beam_ft',
+                        'draft_max_ft','displacement_lb','ballast_lb','sail_area_sqft','hull_material')) >= 5),
+    ('Survival status', coalesce((SELECT survival <> 'Unknown' FROM gold.hull_survival WHERE hull_id = p_hull), false)),
+    ('Registry record', EXISTS (SELECT 1 FROM c WHERE attribute IN ('uscg_status','registration','hailing_port'))),
+    ('Sister ships', (SELECT count(*) FROM core.relationship r JOIN d ON r.to_entity = d.id WHERE r.rel_type = 'instance_of_design'
+                        AND r.recorded_to IS NULL AND r.status <> 'rejected') > 1),
+    ('Price history', EXISTS (SELECT 1 FROM gold.price_point WHERE hull_id = p_hull)),
+    ('Equipment', EXISTS (SELECT 1 FROM c WHERE attribute = 'gear')),
+    ('Hull number / HIN', EXISTS (SELECT 1 FROM c WHERE attribute IN ('hull_no','hin'))),
+    ('Races and regattas', false),
+    ('Ownership turnover', false),
+    ('Refit and yard history', false)
+  ) AS t(section, filled)
+$$;
+
+CREATE FUNCTION gold.dossier_completeness(p_hull uuid) RETURNS int LANGUAGE sql STABLE AS $$
+  SELECT (100 * count(*) FILTER (WHERE filled) / count(*))::int FROM gold.dossier_sections(p_hull)
+$$;
+
+-- The minimum a dossier must reach before anyone pays for it (editable by BJ)
+CREATE TABLE member.setting (name text PRIMARY KEY, value numeric NOT NULL, note text NOT NULL);
+INSERT INTO member.setting VALUES ('min_dossier_pct', 40, 'a dossier below this % complete cannot be bought or take a credit');
+
+-- Spend one credit on a boat. Returns what happened:
+--   'unlocked' | 'already_unlocked' | 'too_sparse' (no credit used) | 'no_credit'
+CREATE FUNCTION member.unlock_dossier(p_customer uuid, p_hull uuid) RETURNS text LANGUAGE plpgsql AS $$
 DECLARE c bigint;
 BEGIN
   IF EXISTS (SELECT 1 FROM member.entitlement WHERE customer_id = p_customer AND hull_id = p_hull AND kind = 'dossier_unlocked') THEN
-    RETURN true;
+    RETURN 'already_unlocked';
+  END IF;
+  IF gold.dossier_completeness(p_hull) < (SELECT value FROM member.setting WHERE name = 'min_dossier_pct') THEN
+    INSERT INTO member.access_log (customer_id, action, hull_id) VALUES (p_customer, 'unlock', p_hull);
+    RETURN 'too_sparse';
   END IF;
   SELECT entitlement_id INTO c FROM member.entitlement
    WHERE customer_id = p_customer AND kind = 'dossier_credit' AND credits > 0 AND (valid_until IS NULL OR valid_until > now())
    ORDER BY granted_at LIMIT 1 FOR UPDATE;
-  IF c IS NULL THEN RETURN false; END IF;
+  IF c IS NULL THEN RETURN 'no_credit'; END IF;
   UPDATE member.entitlement SET credits = credits - 1 WHERE entitlement_id = c;
-  INSERT INTO member.entitlement (customer_id, kind, hull_id, purchase_id)
-  SELECT p_customer, 'dossier_unlocked', p_hull, purchase_id FROM member.entitlement WHERE entitlement_id = c;
-  RETURN true;
+  INSERT INTO member.entitlement (customer_id, kind, hull_id, purchase_id, source)
+  SELECT p_customer, 'dossier_unlocked', p_hull, purchase_id, source FROM member.entitlement WHERE entitlement_id = c;
+  INSERT INTO member.access_log (customer_id, action, hull_id) VALUES (p_customer, 'unlock', p_hull);
+  RETURN 'unlocked';
 END $$;
 
 -- 4. Owners and their boats (owner identity never shown on a boat's pages unless the owner chooses; MEMBER_FLOWS §6)
