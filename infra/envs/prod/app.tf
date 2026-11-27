@@ -10,18 +10,21 @@ resource "azurerm_log_analytics_workspace" "main" {
 }
 
 resource "azurerm_monitor_diagnostic_setting" "kv" {
+  depends_on                 = [azurerm_resource_provider_registration.insights]
   name                       = "to-log"
   target_resource_id         = azurerm_key_vault.main.id
   log_analytics_workspace_id = azurerm_log_analytics_workspace.main.id
   enabled_log { category_group = "audit" } # who read or changed which secret
 }
 resource "azurerm_monitor_diagnostic_setting" "pg" {
+  depends_on                 = [azurerm_resource_provider_registration.insights]
   name                       = "to-log"
   target_resource_id         = azurerm_postgresql_flexible_server.main.id
   log_analytics_workspace_id = azurerm_log_analytics_workspace.main.id
   enabled_log { category = "PostgreSQLLogs" }
 }
 resource "azurerm_monitor_diagnostic_setting" "blob" {
+  depends_on                 = [azurerm_resource_provider_registration.insights]
   name                       = "to-log"
   target_resource_id         = "${azurerm_storage_account.data.id}/blobServices/default"
   log_analytics_workspace_id = azurerm_log_analytics_workspace.main.id
@@ -217,4 +220,9 @@ resource "azurerm_consumption_budget_resource_group" "prod" {
     contact_emails = var.budget_alert_emails
   }
   lifecycle { ignore_changes = [time_period] }
+}
+
+# Diagnostic settings need Microsoft.Insights registered on the subscription (the provider list above didn't do it).
+resource "azurerm_resource_provider_registration" "insights" {
+  name = "Microsoft.Insights"
 }

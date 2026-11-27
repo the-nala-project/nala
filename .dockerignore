@@ -1,0 +1,10 @@
+# Container builds (infra/docker/*.Dockerfile) get only what they need: never secrets, data dumps or bronze pages.
+*
+!code/Cargo.toml
+!code/Cargo.lock
+!code/collector/
+!code/console/
+!bronze_local/images/
+code/target/
+**/target/
+**/.env*
