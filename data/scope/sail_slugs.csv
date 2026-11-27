@@ -130,3 +130,136 @@ curtisstokes.net,sabre-34,exclude,BJ Nov 27: disregard all Sabre 34s for now
 hinckleybrokerage.com,sabre-34,exclude,BJ Nov 27: disregard all Sabre 34s for now
 knot10.com,sabre-34,exclude,BJ Nov 27: disregard all Sabre 34s for now
 wellingtonyachts.com,sabre-34,exclude,BJ Nov 27: disregard all Sabre 34s for now
+northpointyachtsales.com,hinckley-bermuda,sail,Bermuda 40
+northpointyachtsales.com,hinckley-souwester,sail,
+northpointyachtsales.com,hinckley-,check,"Hinckley built sail and power (Picnic Boat, Talaria): rig + SA/D check"
+northpointyachtsales.com,morris,sail,
+northpointyachtsales.com,little-harbor-,motorsailer,Ted Hood designs (7.3)
+northpointyachtsales.com,shannon,sail,
+northpointyachtsales.com,oyster,sail,
+northpointyachtsales.com,kanter,sail,
+northpointyachtsales.com,gozzard,sail,
+northpointyachtsales.com,van-de-stadt,sail,
+northpointyachtsales.com,hylas,sail,
+northpointyachtsales.com,passport,sail,
+northpointyachtsales.com,alerion,sail,
+northpointyachtsales.com,sabre-,check,Sabre built sail and power (Salon Express): rig + SA/D check
+northpointyachtsales.com,valiant,sail,Perry Valiants
+northpointyachtsales.com,baba,sail,Ta Shing / Perry
+northpointyachtsales.com,tashiba,sail,Ta Shing / Perry
+northpointyachtsales.com,taswell,sail,Ta Shing
+northpointyachtsales.com,panda,sail,Ta Shing
+northpointyachtsales.com,nautor-swan,sail,BJ: Swans 35 ft+ are golden
+northpointyachtsales.com,swan-,sail,BJ: Swans 35 ft+ are golden
+northpointyachtsales.com,alden,check,
+northpointyachtsales.com,lyman-morse,check,
+northpointyachtsales.com,palmer-johnson,check,
+northpointyachtsales.com,brooklin-boat-yard,check,
+northpointyachtsales.com,island-packet,exclude,banned brand
+northpointyachtsales.com,hunter,exclude,banned brand
+northpointyachtsales.com,catalina,exclude,banned brand
+northpointyachtsales.com,beneteau,exclude,banned brand
+northpointyachtsales.com,jeanneau,exclude,banned brand
+northpointyachtsales.com,bavaria,exclude,banned brand
+northpointyachtsales.com,*-express,exclude,Express = power
+northpointyachtsales.com,*salon,exclude,Salon Express = power
+northpointyachtsales.com,*flybridge,exclude,power
+northpointyachtsales.com,*fly-bridge,exclude,power
+northpointyachtsales.com,*hardtop,exclude,power
+northpointyachtsales.com,*picnic,exclude,Picnic Boat = power
+northpointyachtsales.com,*whisperjet,exclude,power
+northpointyachtsales.com,*commuter,exclude,power
+northpointyachtsales.com,*-launch,exclude,power
+northpointyachtsales.com,*-sedan,exclude,power
+northpointyachtsales.com,*talaria,exclude,power
+northpointyachtsales.com,*nordhavn,exclude,power (BJ's list; motorsailer exception handled at load)
+northpointyachtsales.com,sabre-34,exclude,BJ Nov 27: disregard all Sabre 34s for now
+crusaderyachts.com,hinckley-bermuda,sail,Bermuda 40
+crusaderyachts.com,hinckley-souwester,sail,
+crusaderyachts.com,hinckley-,check,"Hinckley built sail and power (Picnic Boat, Talaria): rig + SA/D check"
+crusaderyachts.com,morris,sail,
+crusaderyachts.com,little-harbor-,motorsailer,Ted Hood designs (7.3)
+crusaderyachts.com,shannon,sail,
+crusaderyachts.com,oyster,sail,
+crusaderyachts.com,kanter,sail,
+crusaderyachts.com,gozzard,sail,
+crusaderyachts.com,van-de-stadt,sail,
+crusaderyachts.com,hylas,sail,
+crusaderyachts.com,passport,sail,
+crusaderyachts.com,alerion,sail,
+crusaderyachts.com,sabre-,check,Sabre built sail and power (Salon Express): rig + SA/D check
+crusaderyachts.com,valiant,sail,Perry Valiants
+crusaderyachts.com,baba,sail,Ta Shing / Perry
+crusaderyachts.com,tashiba,sail,Ta Shing / Perry
+crusaderyachts.com,taswell,sail,Ta Shing
+crusaderyachts.com,panda,sail,Ta Shing
+crusaderyachts.com,nautor-swan,sail,BJ: Swans 35 ft+ are golden
+crusaderyachts.com,swan-,sail,BJ: Swans 35 ft+ are golden
+crusaderyachts.com,alden,check,
+crusaderyachts.com,lyman-morse,check,
+crusaderyachts.com,palmer-johnson,check,
+crusaderyachts.com,brooklin-boat-yard,check,
+crusaderyachts.com,island-packet,exclude,banned brand
+crusaderyachts.com,hunter,exclude,banned brand
+crusaderyachts.com,catalina,exclude,banned brand
+crusaderyachts.com,beneteau,exclude,banned brand
+crusaderyachts.com,jeanneau,exclude,banned brand
+crusaderyachts.com,bavaria,exclude,banned brand
+crusaderyachts.com,*-express,exclude,Express = power
+crusaderyachts.com,*salon,exclude,Salon Express = power
+crusaderyachts.com,*flybridge,exclude,power
+crusaderyachts.com,*fly-bridge,exclude,power
+crusaderyachts.com,*hardtop,exclude,power
+crusaderyachts.com,*picnic,exclude,Picnic Boat = power
+crusaderyachts.com,*whisperjet,exclude,power
+crusaderyachts.com,*commuter,exclude,power
+crusaderyachts.com,*-launch,exclude,power
+crusaderyachts.com,*-sedan,exclude,power
+crusaderyachts.com,*talaria,exclude,power
+crusaderyachts.com,*nordhavn,exclude,power (BJ's list; motorsailer exception handled at load)
+crusaderyachts.com,sabre-34,exclude,BJ Nov 27: disregard all Sabre 34s for now
+nortonyachts.com,hinckley-bermuda,sail,Bermuda 40
+nortonyachts.com,hinckley-souwester,sail,
+nortonyachts.com,hinckley-,check,"Hinckley built sail and power (Picnic Boat, Talaria): rig + SA/D check"
+nortonyachts.com,morris,sail,
+nortonyachts.com,little-harbor-,motorsailer,Ted Hood designs (7.3)
+nortonyachts.com,shannon,sail,
+nortonyachts.com,oyster,sail,
+nortonyachts.com,kanter,sail,
+nortonyachts.com,gozzard,sail,
+nortonyachts.com,van-de-stadt,sail,
+nortonyachts.com,hylas,sail,
+nortonyachts.com,passport,sail,
+nortonyachts.com,alerion,sail,
+nortonyachts.com,sabre-,check,Sabre built sail and power (Salon Express): rig + SA/D check
+nortonyachts.com,valiant,sail,Perry Valiants
+nortonyachts.com,baba,sail,Ta Shing / Perry
+nortonyachts.com,tashiba,sail,Ta Shing / Perry
+nortonyachts.com,taswell,sail,Ta Shing
+nortonyachts.com,panda,sail,Ta Shing
+nortonyachts.com,nautor-swan,sail,BJ: Swans 35 ft+ are golden
+nortonyachts.com,swan-,sail,BJ: Swans 35 ft+ are golden
+nortonyachts.com,alden,check,
+nortonyachts.com,lyman-morse,check,
+nortonyachts.com,palmer-johnson,check,
+nortonyachts.com,brooklin-boat-yard,check,
+nortonyachts.com,island-packet,exclude,banned brand
+nortonyachts.com,hunter,exclude,banned brand
+nortonyachts.com,catalina,exclude,banned brand
+nortonyachts.com,beneteau,exclude,banned brand
+nortonyachts.com,jeanneau,exclude,banned brand
+nortonyachts.com,bavaria,exclude,banned brand
+nortonyachts.com,*-express,exclude,Express = power
+nortonyachts.com,*salon,exclude,Salon Express = power
+nortonyachts.com,*flybridge,exclude,power
+nortonyachts.com,*fly-bridge,exclude,power
+nortonyachts.com,*hardtop,exclude,power
+nortonyachts.com,*picnic,exclude,Picnic Boat = power
+nortonyachts.com,*whisperjet,exclude,power
+nortonyachts.com,*commuter,exclude,power
+nortonyachts.com,*-launch,exclude,power
+nortonyachts.com,*-sedan,exclude,power
+nortonyachts.com,*talaria,exclude,power
+nortonyachts.com,*nordhavn,exclude,power (BJ's list; motorsailer exception handled at load)
+nortonyachts.com,sabre-34,exclude,BJ Nov 27: disregard all Sabre 34s for now
+crusaderyachts.com,2,check,"listing addresses are bare YachtBroker ids: fetch all, the reader filters by make/type"

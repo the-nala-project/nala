@@ -65,8 +65,20 @@ pub async fn load(dir: &str, commit: bool) -> Result<()> {
         .map(|(n, e)| (n, e.unwrap_or_default().split(',').map(|w| w.trim().to_string()).filter(|w| !w.is_empty()).collect()))
         .collect();
 
+    // Our builders only: the listing's make + model must pass the site's sail scope rules (the same rules used on page
+    // addresses). Needed for sites whose addresses carry no make (Crusader: bare YachtBroker ids).
+    let scope_rules = crate::scope::load("data/scope/sail_slugs.csv")?;
     for s in saved_pages(dir)? {
         let l = &s.listing;
+        let pseudo: String = format!("{} {}", txt(&l.make), txt(&l.model)).to_lowercase().replace(['\'', '’'], "")
+            .split(|c: char| !c.is_ascii_alphanumeric()).filter(|w| !w.is_empty()).collect::<Vec<_>>().join("-");
+        let probe = url::Url::parse(&format!("https://{}/x/{pseudo}", site.host))?;
+        let ours = crate::scope::filter(&scope_rules, &probe, vec![probe.clone()]).map(|v| !v.is_empty()).unwrap_or(true);
+        if !ours {
+            let slug = l.source_url.trim_end_matches('/').rsplit('/').next().unwrap_or("").to_string();
+            st.skipped.push(format!("{slug}: not one of our builders ({} {})", txt(&l.make), txt(&l.model)));
+            continue;
+        }
         st.seen += 1;
         st.got_loa += l.loa_ft.is_some() as u32;
         st.got_make += l.make.is_some() as u32;
@@ -284,8 +296,15 @@ async fn entity(tx: &mut PgConnection, kind: &str, label: &str, st: &mut Stats) 
     Ok(r.get(0))
 }
 
+/// Find an entity by name. A merged one (e.g. the Sou'wester 52, merged into the 51 as one class) leads to the entity it
+/// was merged into, so a re-load never re-creates a model the curator merged away.
 async fn find_entity(tx: &mut PgConnection, kind: &str, label: &str) -> Result<Option<String>> {
-    let r = sqlx::query("SELECT entity_id::text FROM core.entity WHERE entity_type = $1 AND label = $2 AND merged_into IS NULL LIMIT 1")
+    let r = sqlx::query(
+        "WITH RECURSIVE m AS (
+           SELECT entity_id, merged_into, 0 AS hop FROM core.entity WHERE entity_type = $1 AND label = $2
+           UNION ALL
+           SELECT e.entity_id, e.merged_into, m.hop + 1 FROM core.entity e JOIN m ON e.entity_id = m.merged_into WHERE m.hop < 5)
+         SELECT entity_id::text FROM m WHERE merged_into IS NULL ORDER BY hop LIMIT 1")
         .bind(kind).bind(label).fetch_optional(&mut *tx).await?;
     Ok(r.map(|r| r.get(0)))
 }

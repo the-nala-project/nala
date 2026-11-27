@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nala dossier blocks</title>
+<style>
+:root{--surface-2:#fff;--page:#faf9f5;--border:#e3e1d8;--border-strong:#c9c6ba;--text-primary:#2c2c2a;--text-secondary:#5f5e5a;--text-muted:#888780;--bg-accent:#eeedfe;--text-accent:#3c3489;--border-accent:#7f77dd;--bg-warning:#faeeda;--text-warning:#633806;--border-warning:#ba7517;--bg-success:#eaf3de;--text-success:#27500a;--border-success:#639922}
+@media (prefers-color-scheme:dark){:root{--surface-2:#262624;--page:#1d1d1b;--border:#3a3a37;--border-strong:#55544f;--text-primary:#ecebe6;--text-secondary:#b4b2a9;--bg-accent:#3c3489;--text-accent:#cecbf6;--border-accent:#afa9ec;--bg-warning:#633806;--text-warning:#fac775;--border-warning:#ef9f27;--bg-success:#27500a;--text-success:#c0dd97;--border-success:#97c459}}
+body{margin:0;padding:16px;background:var(--page);color:var(--text-primary);font-family:-apple-system,system-ui,sans-serif}
+main{max-width:900px;margin:0 auto}h1{font-size:22px;font-weight:500;margin:0 0 8px}
+.lane{border:0.5px solid var(--border-strong);border-radius:12px;padding:10px 12px;margin-top:10px}
+.lh{font-size:14px;font-weight:500;margin-bottom:6px}
+.g{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:8px}
+.b{border:0.5px solid var(--border);border-radius:8px;padding:6px 8px;background:var(--surface-2)}
+.b b{font-size:13px;font-weight:500;display:block}.b span{font-size:12px;color:var(--text-secondary)}
+.new{border-color:var(--border-accent);background:var(--bg-accent)}.new b,.new span{color:var(--text-accent)}
+.must{border-color:var(--border-warning);background:var(--bg-warning)}.must b,.must span{color:var(--text-warning)}
+.ar{text-align:center;color:var(--text-muted);line-height:20px}
+.prod{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:4px}
+.pc{border:0.5px solid var(--border-success);background:var(--bg-success);border-radius:12px;padding:8px 10px}
+.pc b{font-size:14px;font-weight:500;color:var(--text-success);display:block}.pc span{font-size:12px;color:var(--text-success)}
+@media (max-width:560px){.prod{grid-template-columns:1fr}}
+</style></head><body><main>
+<h1>Nala dossier: new functional blocks (Nov 27, 2026)</h1>
+<div style="font-size:12px;color:var(--text-secondary)">White = built. Purple = new. Amber = must-have. Green = product. Spec: DOSSIER_SPEC.md in the session notes folder.</div>
+<div class="lane"><div class="lh">Sources: public and anonymous only, each site checked against its policy first</div><div class="g">
+<div class="b"><b>Broker listings</b><span>specs, prices, gear</span></div>
+<div class="b"><b>Lloyd's + registries</b><span>renames, ports, years</span></div>
+<div class="b new"><b>Race results</b><span>sail no., place; no names</span></div>
+<div class="b new"><b>Maker stories + press</b><span>gear, incidents, notables</span></div>
+<div class="b new"><b>Owner uploads</b><span>invoices, surveys, anonymised</span></div>
+<div class="b"><b>Builder + class rosters</b><span>hull lists, designers</span></div></div></div>
+<div class="ar">&#8595;</div>
+<div class="lane"><div class="lh">Pipeline (built): collector &#8594; bronze &#8594; silver claims &#8594; curator (BJ) &#8594; gold</div><div class="g">
+<div class="b"><b>Collector + parser</b><span>Rust, polite, policy-gated</span></div>
+<div class="b"><b>core.claim</b><span>cited, bitemporal</span></div>
+<div class="b"><b>Curator queue</b><span>accept / reject</span></div>
+<div class="b"><b>gold views</b><span>hull, design, lineage</span></div></div></div>
+<div class="ar">&#8595;</div>
+<div class="lane"><div class="lh">New functional blocks</div><div class="g">
+<div class="b new"><b>N1 Production</b><span>built, by year</span></div>
+<div class="b new"><b>N2 Survival</b><span>active, dormant, stored, lost, unknown</span></div>
+<div class="b new"><b>N3 Distribution</b><span>by region</span></div>
+<div class="b new"><b>N4 Ownership turnover</b><span>count, years; no names</span></div>
+<div class="b must"><b>N5 Price trend</b><span>every hull, by decade, today's $</span></div>
+<div class="b new"><b>N6 Races + regattas</b><span>matched by sail no.</span></div>
+<div class="b new"><b>N7 Incidents + notables</b><span>public figures only</span></div>
+<div class="b new"><b>N8 Equipment makers</b><span>well-found signal</span></div>
+<div class="b new"><b>N9 Architect profiles</b><span>career, design briefs</span></div>
+<div class="b new"><b>N10 Maintenance</b><span>owner-supplied</span></div>
+<div class="b new"><b>N11 Completeness</b><span>% filled, source count</span></div></div></div>
+<div class="ar">&#8595;</div>
+<div class="prod">
+<div class="pc"><b>Hull Dossier</b><span>Sold to a buyer. N2-N8, N10, N11 for one yacht</span></div>
+<div class="pc"><b>Class Profile</b><span>Given away. N1-N5 for one model, e.g. B-40, Swan 51</span></div>
+<div class="pc"><b>Architect Profile</b><span>Linked from both. N9</span></div></div>
+</main></body></html>

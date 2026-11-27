@@ -19,8 +19,8 @@ use url::Url;
 enum Field { Loa, Beam, Draft, Year, Make, Model, Designer, Hull, Displacement, Ballast, Kind, Location, Price, Name }
 
 /// The label dictionary: lower-case label text -> field
-const LABELS: [(&str, Field); 45] = [
-    ("length", Field::Loa), ("loa", Field::Loa), ("length overall", Field::Loa), ("length (loa)", Field::Loa), ("l.o.a.", Field::Loa),
+const LABELS: [(&str, Field); 47] = [
+    ("length", Field::Loa), ("loa", Field::Loa), ("boat length", Field::Loa), ("length overall (loa)", Field::Loa), ("length overall", Field::Loa), ("length (loa)", Field::Loa), ("l.o.a.", Field::Loa),
     ("beam", Field::Beam), ("max beam", Field::Beam), ("width", Field::Beam),
     ("draft", Field::Draft), ("max draft", Field::Draft), ("draft (max)", Field::Draft), ("draft - max", Field::Draft), ("draught", Field::Draft),
     ("year", Field::Year), ("year built", Field::Year), ("model year", Field::Year), ("built", Field::Year),
@@ -192,6 +192,17 @@ fn pairs(body: &str) -> Vec<(String, String)> {
         if let Some((a, b)) = line.split_once(':') {
             if a.len() <= 24 && !b.trim().is_empty() { out.push((a.to_string(), b.trim().to_string())); continue; }
         }
+        // "LOA 43'" on one short line: a known label followed by its value
+        if line.len() <= 40 {
+            let low = line.to_lowercase();
+            if let Some((l, _)) = LABELS.iter().filter(|(l, _)| low.starts_with(&format!("{l} "))).max_by_key(|(l, _)| l.len()) {
+                let value = line[l.len()..].trim();
+                if !value.is_empty() && value.chars().next().map(|c| c.is_ascii_digit() || c == '$').unwrap_or(false) {
+                    out.push((line[..l.len()].to_string(), value.to_string()));
+                    continue;
+                }
+            }
+        }
         let key = line.trim().trim_end_matches(':').trim().to_lowercase();
         if LABELS.iter().any(|(l, _)| *l == key) {
             if let Some(next) = lines.get(k + 1) {
@@ -244,9 +255,32 @@ fn text(s: &str) -> String {
     lines(s).join(" ")
 }
 
+/// HTML entities: the named ones we meet, plus ANY numbered one (&#039; &#8217; &#x27; ...)
 fn decode(s: &str) -> String {
-    s.replace("&#x27;", "'").replace("&#39;", "'").replace("&quot;", "\"").replace("&#8217;", "'").replace("&#8242;", "'")
-        .replace("&#8243;", "\"").replace("&amp;", "&").replace("&nbsp;", " ").replace("&#x2F;", "/")
+    let named = s.replace("&quot;", "\"").replace("&amp;", "&").replace("&nbsp;", " ").replace("&apos;", "'");
+    let mut out = String::with_capacity(named.len());
+    let mut rest = named.as_str();
+    while let Some(i) = rest.find("&#") {
+        out.push_str(&rest[..i]);
+        let tail = &rest[i + 2..];
+        match tail.find(';').filter(|j| *j <= 8) {
+            Some(j) => {
+                let code = &tail[..j];
+                let n = if let Some(h) = code.strip_prefix(['x', 'X']) { u32::from_str_radix(h, 16).ok() } else { code.parse().ok() };
+                match n.and_then(char::from_u32) {
+                    // curly quotes and primes become plain foot/inch marks
+                    Some('\u{2018}' | '\u{2019}' | '\u{2032}') => out.push('\''),
+                    Some('\u{201C}' | '\u{201D}' | '\u{2033}') => out.push('"'),
+                    Some(c) => out.push(c),
+                    None => out.push_str(&rest[i..i + 2 + j + 1]),
+                }
+                rest = &tail[j + 1..];
+            }
+            None => { out.push_str("&#"); rest = tail; }
+        }
+    }
+    out.push_str(rest);
+    out
 }
 
 /// "40'", "40' 2\"", "40 ft", "12.19 m", "40.17" -> feet
@@ -290,7 +324,10 @@ pub fn from_slug(slug: &str) -> (Option<u16>, Option<String>, Option<String>, Op
     let mut parts: Vec<&str> = slug.split(['-', '_']).filter(|p| !p.is_empty()).collect();
     let year = parts.first().filter(|p| p.len() == 4).and_then(|p| p.parse::<u16>().ok()).filter(|y| (1850..=2100).contains(y));
     if year.is_some() { parts.remove(0); }
-    let id = parts.last().filter(|p| p.len() >= 5 && p.chars().all(|c| c.is_ascii_digit())).map(|p| p.to_string());
+    // a listing id: all digits ("2765775") or a long letters-and-digits code ("286a5137d681c7adb1730f2da7")
+    let id = parts.last().filter(|p| (p.len() >= 5 && p.chars().all(|c| c.is_ascii_digit()))
+        || (p.len() >= 16 && p.chars().all(|c| c.is_ascii_alphanumeric()) && p.chars().any(|c| c.is_ascii_digit())))
+        .map(|p| p.to_string());
     if id.is_some() { parts.pop(); }
     if parts.len() > 2 && parts.last().map(|p| p.chars().all(|c| c.is_ascii_digit() || c == '.')).unwrap_or(false) { parts.pop(); }
     let joined = parts.join("-");
@@ -327,10 +364,15 @@ mod tests {
         assert_eq!(money("Call for price"), None);
         assert_eq!(from_slug("1988-sabre-34-2830039").2.as_deref(), Some("34"));
         assert_eq!(from_slug("1985-tartan-40").1.as_deref(), Some("Tartan"));
+        let np = from_slug("1995-alerion-express-286ac57416367fe4488f09e8f9");
+        assert_eq!((np.1.as_deref(), np.2.as_deref()), (Some("Alerion"), Some("Express")));
         let page = "<dl><dt>Length</dt><dd>40'</dd><dt>Type</dt><dd>Sail</dd></dl><p>Draft: 5' 6\"</p><div>Beam</div><div>11' 9\"</div>";
         let u = Url::parse("https://example.com/boat/1985-tartan-40/").unwrap();
         let l = parse(&u, page, "/boat/", "").unwrap().unwrap();
         assert_eq!((l.loa_ft, l.draft_ft, l.beam_ft, l.year), (Some(40.0), Some(5.5), Some(11.75), Some(1985)));
+        let one_line = parse(&u, "<div>LOA 43'</div><div>Beam 12' 6\"</div>", "/boat/", "").unwrap().unwrap();
+        assert_eq!((one_line.loa_ft, one_line.beam_ft), (Some(43.0), Some(12.5)));
+        assert_eq!(decode("43&#039; 6&#8243;"), "43' 6\"");
         let power = "<dl><dt>Type</dt><dd>Power</dd></dl>";
         assert!(parse(&u, power, "/boat/", "").unwrap().is_none());
     }
