@@ -10,7 +10,8 @@ UPDATE ref.builder_mic SET status = 'confirmed', confirmed_by = 'BJ', confirmed_
    AND mic IN ('HRH','THC','TMY','LHB','MJE','NHN','SBC','HWS','PAI','TSQ','PAJ','PAS','XYG','ZKR');
 
 DO $$ BEGIN
-  IF (SELECT count(*) FROM ref.builder_mic WHERE status = 'confirmed') <> 14 THEN
+  -- codes are learned from the USCG load; on an empty database (production rebuild) the replay brings them instead
+  IF EXISTS (SELECT 1 FROM ref.builder_mic) AND (SELECT count(*) FROM ref.builder_mic WHERE status = 'confirmed') <> 14 THEN
     RAISE EXCEPTION 'expected 14 confirmed builder codes';
   END IF;
 END $$;

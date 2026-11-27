@@ -24,7 +24,9 @@ DO $$ BEGIN
   IF EXISTS (SELECT 1 FROM bronze.source WHERE tag IS NULL AND url LIKE 'https://hinckleybrokerage.com/yachts-for-sale/%') THEN
     RAISE EXCEPTION 'some Hinckley sources still have no tag';
   END IF;
-  IF (SELECT count(*) FROM core.change_log WHERE event_type = 'source_tag_backfilled') <> 36 THEN
+  -- the 36 is dev's Hinckley load; on an empty database (a production rebuild, decision 71) there is nothing to backfill
+  IF EXISTS (SELECT 1 FROM bronze.source WHERE url LIKE 'https://hinckleybrokerage.com/yachts-for-sale/%')
+     AND (SELECT count(*) FROM core.change_log WHERE event_type = 'source_tag_backfilled') <> 36 THEN
     RAISE EXCEPTION 'expected 36 tags backfilled';
   END IF;
 END $$;

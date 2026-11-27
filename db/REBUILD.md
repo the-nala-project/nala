@@ -6,7 +6,8 @@ C = `cargo run -q --release --manifest-path code/Cargo.toml -p collector --`
 
 | # | Step | Command | Dev result to compare |
 |---|---|---|---|
-| 1 | Schema + reference seeds | `sqlx migrate run --source db/migrations` | 38 migrations |
+| 1 | Schema + reference seeds | `sqlx migrate run --source db/migrations` | 40 migrations; rehearsed on an empty database Nov 27 (18 and 23 skip their dev-data checks when empty) |
+| 1b | Rules first (names, builder codes, power list) | `db/curation/replay.sh import`: the loaders need these. Facts/links/catalog report 'missing' at this point, which is expected | rule_tables: mirrored |
 | 2 | Broker pages (6 sites) | `C load --dir bronze_local/hinckleybrokerage.com --commit`, then the same for `www.wellingtonyachts.com`, `www.curtisstokes.net`, `knot10.com`, `www.northpointyachtsales.com`, `www.crusaderyachts.com` | see Overview counts |
 | 3 | US Coast Guard | `C uscg load --file "bronze_local/uscg/vesdocNov26Rtab.txt" --commit`; `C uscg match --commit`; `C uscg fleet --commit` | +1,989 fleet boats |
 | 4 | Transport Canada | `C canada load --commit` (default file `bronze_local/canada/large-vessel-registry_dataset_en.xlsx`); `C canada match --commit`; `C canada fleet --commit` | +32 |
