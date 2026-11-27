@@ -11,7 +11,7 @@
 | 1 | **Bottom-up estimate**: labor hours × regional yard rate + materials | Published shop labor rates (many yards post them; regional rate surveys); hours per job type from trade literature (WoodenBoat, Professional BoatBuilder, IYRS course material), surveyor rules of thumb; materials from public price lists (paint per gallon × hull area, engine list prices, rigging/sail quotes) | Always available; explainable | `model` |
 | 2 | **Broker / listing claims**: "$180K refit 2019 at Lyman-Morse" | Listing text, brochures, sale announcements (agents extract) | Common for high-end boats; inflated sometimes | `broker-claimed` |
 | 3 | **Market differential**: price of restored vs project hulls of the same class/era | Our own listing and sold-price history (hedonic regression) | Shows value added, not cost; ideal companion number | `market` |
-| 4 | **Yard ranges, not invoices**: "a Bermuda 40 Awlgrip job typically runs $X–$Y" | Yard partnerships. Yards get lead referrals and a featured profile in return. | Strong once partners join | `yard-range` |
+| 4 | **Yard ranges, not invoices**: "a Bermuda 40 Awlgrip job typically runs $X–$Y" | Yards (no partnering, decision 40). Yards may register on their own for a profile and a public reply. | Strong once yards take part | `yard-range` |
 | 5 | **Anonymous owner submissions** | Owners enter what they spent, by job type and year | Best data; needs trust (see §3) | `owner-reported` / `owner-verified` |
 | 6 | **Surveyor estimates**: repair estimates in condition surveys | Owner-uploaded surveys; surveyor partnerships | Good for repair/structural items | `surveyor` |
 | 7 | **Public records**: maritime liens filed by yards for unpaid work (on the USCG abstract of title), yard lien auctions, court/bankruptcy filings | USCG NVDC abstracts, court records | Rare but hard numbers | `public-record` |
@@ -47,7 +47,7 @@ For any hull (especially restoration candidates):
    - Confidence level.
    - Suggested yards that have done this class.
    - Expected restored value, and the all-in figure used by the $200K floor.
-4. "Request yard quotes": a lead for partner yards, and revenue later.
+4. "Request yard quotes": a lead for yards that registered on their own, and revenue later.
 
 ## 5. PostgreSQL pieces (demo showcase)
 - Tables: `cost_observation`, `job_type`, `labor_rate` (yard/region/year/source), `job_hours` (job_type, size band, low/typ/high), `inflation_index`.
@@ -64,5 +64,5 @@ For any hull (especially restoration candidates):
 ## 7. Risks
 - Early ranges are wide: show confidence honestly; never present a number as a quote.
 - Listing claims may be inflated: lower weight, labelled.
-- Yards may dislike public ranges: frame it as lead generation, with ranges not prices, and let partner yards review the methodology.
+- Yards may dislike public ranges: frame it as lead generation, with ranges not prices, and publish the methodology so any yard can read it.
 - Privacy breach would kill owner trust: aggregate-only views, minimal retention, no document storage by default.
