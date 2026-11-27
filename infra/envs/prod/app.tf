@@ -207,3 +207,14 @@ resource "azurerm_consumption_budget_resource_group" "prod" {
 resource "azurerm_resource_provider_registration" "insights" {
   name = "Microsoft.Insights"
 }
+
+# Attach each managed certificate to its hostname (SNI). The azurerm provider creates the hostname and the
+# certificate but has no "bind" step, so Terraform runs Azure's own bind command once per certificate.
+resource "terraform_data" "bind_cert" {
+  for_each         = local.hostnames
+  triggers_replace = [azurerm_container_app_environment_managed_certificate.web[each.key].id]
+  provisioner "local-exec" {
+    command = "az containerapp hostname bind -g ${azurerm_resource_group.main.name} -n ${azurerm_container_app.web.name} --hostname ${each.value.name} --environment ${azurerm_container_app_environment.main.name} --certificate ${azurerm_container_app_environment_managed_certificate.web[each.key].id} -o none"
+  }
+  depends_on = [azurerm_container_app_custom_domain.web]
+}

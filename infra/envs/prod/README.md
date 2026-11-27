@@ -1,6 +1,6 @@
 # Nala production (infra/envs/prod)
 
-Status 2026-11-27: **applied** (BJ's OK), except the jump host (VM quota). Backups, maintenance and cost trims are **planned, not applied** yet.
+Status 2026-11-27: **live**. https://yachtpedigree.com and www serve the placeholder page over HTTPS (free managed certificates, valid to May 2027). Database: all 40 migrations applied, no data yet. Backups, maintenance window and cost trims applied.
 Region Central US, resource group `rg-nala-prod`. Everything here is Terraform; state is in the same state
 account as dev, blob `nala-prod.tfstate`. `terraform.tfvars`, `backend.hcl` and `tfplan` are git-ignored.
 
@@ -49,7 +49,7 @@ terraform apply tfplan          # only with BJ's OK
 
 1. **Step 1 (apply):** builds everything, with a placeholder web page. `terraform output dns_records` prints 4 records.
 2. **DNS (BJ, at Cloudflare):** add those records, **DNS only (grey cloud)**, not proxied.
-3. **Step 2:** set `custom_domains_enabled = true` in terraform.tfvars, then plan and apply. Check https://yachtpedigree.com.
+3. **Step 2:** set `custom_domains_enabled = true` in terraform.tfvars, then plan and apply. Terraform adds both hostnames, Azure issues the certificates (~5 min), and `terraform_data.bind_cert` attaches them (if one bind fails because both ran at once, apply again).
 4. **Migrations (BJ's OK):** `infra/envs/prod/with_prod_db.sh sqlx migrate run --source db/migrations` from ~/nala-project. Always the live `db/migrations` folder, never a copy.
 4a. **Jump host:** `infra/envs/prod/jump.sh up` before database work, `jump.sh down` after.
 5. **Bronze upload (BJ's OK):** `az storage blob upload-batch --auth-mode login --account-name stnalaprodcsn8 -d bronze -s bronze_local`
