@@ -61,3 +61,8 @@ variable "locks_enabled" {
   default     = false
   description = "CanNotDelete locks on the database and Key Vault. Turn on once prod is verified"
 }
+variable "storage_admin_ip_access" {
+  type        = bool
+  default     = true
+  description = "Let BJ's home IP reach blob storage (uploading bronze_local). False = private endpoint only"
+}

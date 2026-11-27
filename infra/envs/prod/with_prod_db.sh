@@ -1,0 +1,29 @@
+#!/bin/bash
+# Run any command against the PRODUCTION database, through the jump host (the database has no public address).
+# Opens an SSH tunnel localhost:6543 -> jump host -> PostgreSQL:5432, signs in with BJ's Entra token
+# (nothing stored), runs the command, then closes the tunnel.
+# Usage (from ~/nala-project):
+#   infra/envs/prod/with_prod_db.sh sqlx migrate info --source db/migrations
+#   infra/envs/prod/with_prod_db.sh sqlx migrate run  --source db/migrations
+#   infra/envs/prod/with_prod_db.sh cargo run -q --manifest-path code/Cargo.toml -p collector -- <load> --commit
+set -euo pipefail
+export PATH="$HOME/.cargo/bin:$PATH"
+ROOT="$(cd "$(dirname "$0")/../../.." && pwd)"
+TF="$ROOT/infra/envs/prod"
+HOST=$(cd "$TF" && terraform output -raw postgres_host)
+JUMP=$(cd "$TF" && terraform output -raw jump_public_ip)
+KEY="$HOME/.ssh/nala_prod_jump"
+PORT=6543 # not 5432, so it never collides with a local PostgreSQL
+
+ssh -i "$KEY" -o ExitOnForwardFailure=yes -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 \
+    -f -N -M -S "/tmp/nala-prod-tunnel.$$" -L "$PORT:$HOST:5432" "nala@$JUMP"
+trap 'ssh -S "/tmp/nala-prod-tunnel.$$" -O exit "nala@$JUMP" 2>/dev/null || true' EXIT
+
+USER_UPN=$(az ad signed-in-user show --query userPrincipalName -o tsv)
+TOKEN=$(az account get-access-token --resource-type oss-rdbms --query accessToken -o tsv)
+enc() { python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1],safe=""))' "$1"; }
+# sslmode=require: traffic is still encrypted end to end (the tunnel only carries it).
+export DATABASE_URL="postgres://$(enc "$USER_UPN"):$(enc "$TOKEN")@localhost:${PORT}/nala?sslmode=require"
+echo "PRODUCTION database (via jump host $JUMP)" >&2
+cd "$ROOT"
+"$@"

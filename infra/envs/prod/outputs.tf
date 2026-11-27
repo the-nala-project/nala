@@ -26,3 +26,7 @@ output "jump_ssh_tunnel" {
   description = "Opens localhost:5432 on the Mac to the private database"
   value       = var.jumpbox_enabled ? "ssh -N -L 5432:${azurerm_postgresql_flexible_server.main.fqdn}:5432 nala@${azurerm_public_ip.jump[0].ip_address}" : "jump host is off (jumpbox_enabled = false)"
 }
+
+output "jump_public_ip" {
+  value = var.jumpbox_enabled ? azurerm_public_ip.jump[0].ip_address : ""
+}

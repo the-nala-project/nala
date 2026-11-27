@@ -37,7 +37,7 @@ resource "azurerm_role_assignment" "web_kv" {
   principal_id         = azurerm_user_assigned_identity.web.principal_id
 }
 
-# ---------- Blob storage: no public network access at all; reached through a private endpoint ----------
+# ---------- Blob storage: private endpoint for Azure; firewall refuses everyone else but BJ's IP ----------
 resource "azurerm_storage_account" "data" {
   name                            = "stnalaprod${var.name_suffix}"
   resource_group_name             = azurerm_resource_group.main.name
@@ -47,7 +47,14 @@ resource "azurerm_storage_account" "data" {
   min_tls_version                 = "TLS1_2"
   shared_access_key_enabled       = false # Entra sign-in only
   allow_nested_items_to_be_public = false
-  public_network_access           = "Disabled"
+  # The web tier and jump host use the private endpoint. The internet is refused, except BJ's home IP so the
+  # Mac can upload bronze_local (az storage blob upload-batch --auth-mode login). Set Disabled to close that.
+  public_network_access = var.storage_admin_ip_access ? "Enabled" : "Disabled"
+  network_rules {
+    default_action = "Deny"
+    bypass         = ["AzureServices"]
+    ip_rules       = var.storage_admin_ip_access ? var.admin_ip_addresses : []
+  }
   blob_properties {
     versioning_enabled = true
     delete_retention_policy { days = 30 }

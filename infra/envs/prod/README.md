@@ -1,0 +1,57 @@
+# Nala production (infra/envs/prod)
+
+Status 2026-11-27: **written and planned (48 resources), not applied.** Applied only on BJ's explicit OK.
+Region Central US, resource group `rg-nala-prod`. Everything here is Terraform; state is in the same state
+account as dev, blob `nala-prod.tfstate`. `terraform.tfvars`, `backend.hcl` and `tfplan` are git-ignored.
+
+## The picture
+
+```
+Internet ──HTTPS──▶ yachtpedigree.com ─▶ Web app (Container Apps, snet-apps) ──5432──▶ PostgreSQL (snet-db, no public address)
+                                                     │                                        ▲
+                                                     └──443──▶ Blob storage (private endpoint) │
+BJ's Mac ──SSH, BJ's IP only──▶ Jump host (snet-admin) ──5432───────────────────────────────────┘
+BJ's Mac ──HTTPS, BJ's IP only──▶ Blob storage (to upload bronze_local) and Key Vault
+```
+
+## Each part, in plain English
+
+| Part | Name | What it is and why | ~$/month |
+|---|---|---|---|
+| Resource group | rg-nala-prod | A folder for everything prod, so prod and dev never mix | 0 |
+| Virtual network | vnet-nala-prod 10.50.0.0/16 | Prod's own private network in Azure. Four rooms (subnets): apps, db, pe (private connections), admin | 0 |
+| Firewall rules (NSGs) | nsg-* | Door rules per room. Apps: only web traffic (80/443) from the internet. DB: only port 5432 from the apps and admin rooms. Admin: SSH only from BJ's home IP | 0 |
+| Private DNS | *.private.postgres..., privatelink.blob... | Inside the network, the database and storage names point to private 10.50.x addresses, so traffic never leaves Azure's private network | ~1 |
+| PostgreSQL 16 | psql-nala-prod-csn8 | The prod database, smallest size (B1ms, 32 GB, 7-day backups). It lives in the db room and **has no public address**. Sign-in is Microsoft accounts only; there are no database passwords. It starts empty (decision 71) | ~16 |
+| Blob storage | stnalaprodcsn8 (bronze, exports) | Files: the raw sources (bronze) and exports. Account keys are off (Microsoft sign-in only). Azure reaches it privately; from the internet, only BJ's IP gets through (for the upload). Bronze files move to the cheaper "cool" tier after 30 days | ~8 + data |
+| Key Vault | kv-nala-prod-csn8 | The safe for secrets (Stripe keys later). Only the web app and BJ's IP can reach it. Deleted secrets can be recovered for 90 days. Secret values are never in the repo or in Terraform state | pennies |
+| App identity | id-web-nala-prod | A Microsoft "account" for the web app itself: it pulls the app image, reads Key Vault, reads/writes blob and (later) signs in to PostgreSQL. No passwords anywhere | 0 |
+| Image registry | crnalaprodcsn8 | Stores the app's container image (the packaged program) | ~5 |
+| Container Apps environment + app | cae-nala-prod / ca-web-nala-prod | Runs the web program. Public HTTPS only (HTTP redirects). Scales to zero: nothing runs, and nothing is billed, while nobody visits; the first visit after a quiet spell waits a few seconds | ~0 at low traffic |
+| Custom domain + certificates | yachtpedigree.com, www | Free certificates that Azure manages and renews. Step 2 (below) | 0 |
+| Logs | log-nala-prod | Database, Key Vault and storage logs, capped at 0.1 GB a day | 0 (free allowance) |
+| Jump host | vm-jump-nala-prod | A tiny Linux machine in the admin room: BJ's way in to the private database (SSH tunnel). Key only, BJ's IP only, switches off at 7 pm Eastern | ~5-11 |
+| Budget | budget-nala-prod | Emails at 80% actual / 100% forecast of $40 | 0 |
+| Locks | (off until verified) | `locks_enabled = true` stops the database and Key Vault being deleted by mistake | 0 |
+
+**Total: about $35-40/month** with the jump host. Dev's free database hours are already used, so prod's database is billed.
+
+## How to run it
+
+```bash
+cd ~/nala-project/infra/envs/prod
+terraform init -backend-config=backend.hcl
+terraform plan -out=tfplan      # review
+terraform apply tfplan          # only with BJ's OK
+```
+
+1. **Step 1 (apply):** builds everything, with a placeholder web page. `terraform output dns_records` prints 4 records.
+2. **DNS (BJ, at Cloudflare):** add those records, **DNS only (grey cloud)**, not proxied.
+3. **Step 2:** set `custom_domains_enabled = true` in terraform.tfvars, then plan and apply. Check https://yachtpedigree.com.
+4. **Migrations (BJ's OK):** `infra/envs/prod/with_prod_db.sh sqlx migrate run --source db/migrations` from ~/nala-project. Always the live `db/migrations` folder, never a copy.
+5. **Bronze upload (BJ's OK):** `az storage blob upload-batch --auth-mode login --account-name stnalaprodcsn8 -d bronze -s bronze_local`
+6. **Loads (BJ's OK):** each collector load through `infra/envs/prod/with_prod_db.sh cargo run ... -p collector -- <load> --commit`, in the order dev's load runbook gives.
+7. **The real app:** once a public-safe image exists, `az acr build` pushes it (the one step Terraform can't do), then set `web_image` and `web_port` and apply.
+8. After everything is verified: `locks_enabled = true`, and `storage_admin_ip_access = false` if no more uploads come from the Mac.
+
+The jump host's SSH key is `~/.ssh/nala_prod_jump` on BJ's Mac (no passphrase; add one with `ssh-keygen -p -f ~/.ssh/nala_prod_jump`).
