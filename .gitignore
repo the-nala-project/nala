@@ -26,3 +26,7 @@ crash.log
 
 # Collector raw pages (local bronze before Blob upload)
 bronze_local/
+
+# Terraform plan files can contain IPs, tenant and user names: never commit them
+tfplan
+*.tfplan
