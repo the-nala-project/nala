@@ -30,6 +30,9 @@ Results on Nov 26: cargo test 8/8 passed; parse --summary 30 PASS / 6 EXEMPT / 1
 
 - Nov 27 design work (BJ-driven, system design): DOSSIER_SPEC.md v0.2 in the side-session notes folder (Hull Dossier sold, Class Profile free for registered users, N1-N12 incl. give-to-get yard reports + 13-group job catalog); diagram dossier_blocks.html here. Handed to the dev session. Tutorial resumes at lesson 7: sqlx + PostgreSQL (lesson 6 async/fetch.rs done; its &mut self drill is open).
 
+- Late Nov 27: owner job report mockup v3 (owner_job_report.html here: header, 13-group job checklist, boat bucks, optional 100-char story per job) + N13 insurance/finance idea; all sent to the dev session. Spec: DOSSIER_SPEC.md (v0.2 + additions) in the side-session notes folder. tfplan cleanup request sent to the dev session.
+- NEXT when BJ returns: lesson 7 sqlx + PostgreSQL (or more design if he steers).
+
 ## Curriculum (next first)
 1. Rust basics: ownership and borrowing `&` (started Nov 26), Option/Result, `?`, closures, iterators
 2. HTML + CSS selectors + scraper (bronze_local/hinckleybrokerage.com, read-only)
