@@ -83,3 +83,50 @@ curtisstokes.net,*-launch,exclude,power
 curtisstokes.net,*-sedan,exclude,power
 curtisstokes.net,*talaria,exclude,power
 curtisstokes.net,*nordhavn,exclude,power (BJ's list; motorsailer exception handled at load)
+knot10.com,hinckley-bermuda,sail,Bermuda 40
+knot10.com,hinckley-souwester,sail,
+knot10.com,hinckley-,check,"Hinckley built sail and power (Picnic Boat, Talaria): rig + SA/D check"
+knot10.com,morris,sail,
+knot10.com,little-harbor-,motorsailer,Ted Hood designs (7.3)
+knot10.com,shannon,sail,
+knot10.com,oyster,sail,
+knot10.com,kanter,sail,
+knot10.com,gozzard,sail,
+knot10.com,van-de-stadt,sail,
+knot10.com,hylas,sail,
+knot10.com,passport,sail,
+knot10.com,alerion,sail,
+knot10.com,sabre-,check,Sabre built sail and power (Salon Express): rig + SA/D check
+knot10.com,valiant,sail,Perry Valiants
+knot10.com,baba,sail,Ta Shing / Perry
+knot10.com,tashiba,sail,Ta Shing / Perry
+knot10.com,taswell,sail,Ta Shing
+knot10.com,panda,sail,Ta Shing
+knot10.com,nautor-swan,sail,BJ: Swans 35 ft+ are golden
+knot10.com,swan-,sail,BJ: Swans 35 ft+ are golden
+knot10.com,alden,check,
+knot10.com,lyman-morse,check,
+knot10.com,palmer-johnson,check,
+knot10.com,brooklin-boat-yard,check,
+knot10.com,island-packet,exclude,banned brand
+knot10.com,hunter,exclude,banned brand
+knot10.com,catalina,exclude,banned brand
+knot10.com,beneteau,exclude,banned brand
+knot10.com,jeanneau,exclude,banned brand
+knot10.com,bavaria,exclude,banned brand
+knot10.com,*-express,exclude,Express = power
+knot10.com,*salon,exclude,Salon Express = power
+knot10.com,*flybridge,exclude,power
+knot10.com,*fly-bridge,exclude,power
+knot10.com,*hardtop,exclude,power
+knot10.com,*picnic,exclude,Picnic Boat = power
+knot10.com,*whisperjet,exclude,power
+knot10.com,*commuter,exclude,power
+knot10.com,*-launch,exclude,power
+knot10.com,*-sedan,exclude,power
+knot10.com,*talaria,exclude,power
+knot10.com,*nordhavn,exclude,power (BJ's list; motorsailer exception handled at load)
+curtisstokes.net,sabre-34,exclude,BJ Nov 27: disregard all Sabre 34s for now
+hinckleybrokerage.com,sabre-34,exclude,BJ Nov 27: disregard all Sabre 34s for now
+knot10.com,sabre-34,exclude,BJ Nov 27: disregard all Sabre 34s for now
+wellingtonyachts.com,sabre-34,exclude,BJ Nov 27: disregard all Sabre 34s for now

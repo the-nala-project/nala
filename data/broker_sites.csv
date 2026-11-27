@@ -1,0 +1,3 @@
+host,publisher,website,short,tag,by,id_prefix,listing_path,stop,notes
+curtisstokes.net,Curtis Stokes & Associates,https://www.curtisstokes.net,Curtis Stokes,CSA,extractor:curtisstokes-v1,YachtBroker,/listings/,<dt>Lying</dt>,YachtBroker pool; similar-boats strip starts at the first Lying
+knot10.com,Knot 10 Yacht Sales,https://knot10.com,Knot 10,K10,extractor:knot10-v1,Knot10,/boat/,,WordPress

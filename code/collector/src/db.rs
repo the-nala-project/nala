@@ -40,6 +40,12 @@ struct Stats {
     claims: u32,
     relationships: u32,
     skipped: Vec<String>,
+    /// health check: listings read, and how many gave LOA / make / year / price
+    seen: u32,
+    got_loa: u32,
+    got_make: u32,
+    got_year: u32,
+    got_price: u32,
     unlinked: BTreeMap<String, u32>,
 }
 
@@ -61,6 +67,11 @@ pub async fn load(dir: &str, commit: bool) -> Result<()> {
 
     for s in saved_pages(dir)? {
         let l = &s.listing;
+        st.seen += 1;
+        st.got_loa += l.loa_ft.is_some() as u32;
+        st.got_make += l.make.is_some() as u32;
+        st.got_year += l.year.is_some() as u32;
+        st.got_price += l.asking_price.is_some() as u32;
         let slug = l.source_url.trim_end_matches('/').rsplit('/').next().unwrap_or("").to_string();
         if let Verdict::Fail(why) = admit::admit(l) {
             // BJ's exception list (ref.admission_exception, e.g. Sabre 34) overrides the 35 ft rule; admit.rs stays as BJ wrote it
@@ -162,6 +173,14 @@ pub async fn load(dir: &str, commit: bool) -> Result<()> {
     }
 
     println!("sources +{}  entities +{}  claims +{}  relationships +{}", st.sources, st.entities, st.claims, st.relationships);
+    // Health check: a site redesign shows up as fields suddenly missing; say so instead of quietly loading thin data
+    if st.seen > 0 {
+        let pct = |n: u32| 100 * n / st.seen;
+        println!("health  {} pages read: LOA {}%  make {}%  year {}%  price {}%", st.seen, pct(st.got_loa), pct(st.got_make), pct(st.got_year), pct(st.got_price));
+        if pct(st.got_loa) < 70 || pct(st.got_make) < 70 {
+            println!("WARNING  reader may be broken for {}: the site probably changed its page layout (check data/broker_sites.csv / the reader)", st.publisher);
+        }
+    }
     for s in &st.skipped {
         println!("skipped   {s}");
     }

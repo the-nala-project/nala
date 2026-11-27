@@ -18,9 +18,12 @@ pub struct Site {
     pub tag: &'static str,
     /// platform_listing_id prefix: "YachtBroker:10378580", "Wellington:2006-morris-36-belle"
     pub id_prefix: &'static str,
+    /// generic reader only: path part that marks a listing page, and where the "similar boats" strip starts ("" = none)
+    pub listing_path: &'static str,
+    pub stop: &'static str,
 }
 
-pub const SITES: [Site; 3] = [
+pub const SITES: [Site; 2] = [
     Site {
         host: "hinckleybrokerage.com",
         publisher: "Hinckley Yacht Brokerage",
@@ -29,6 +32,8 @@ pub const SITES: [Site; 3] = [
         by: "extractor:hinckley-v1",
         tag: "HYB",
         id_prefix: "YachtBroker",
+        listing_path: "",
+        stop: "",
     },
     Site {
         host: "wellingtonyachts.com",
@@ -38,32 +43,39 @@ pub const SITES: [Site; 3] = [
         by: "extractor:wellington-v1",
         tag: "WYP",
         id_prefix: "Wellington",
-    },
-    // Curtis Stokes runs on YachtBroker, like Hinckley: same page layout, so BJ's listing.rs parser reads it.
-    // Their sitemap is the shared YachtBroker pool (10,103 listings); the scope rules keep our sail builders only.
-    Site {
-        host: "curtisstokes.net",
-        publisher: "Curtis Stokes & Associates",
-        website: "https://www.curtisstokes.net",
-        short: "Curtis Stokes",
-        by: "extractor:curtisstokes-v1",
-        tag: "CSA",
-        id_prefix: "YachtBroker",
+        listing_path: "",
+        stop: "",
     },
 ];
 
+/// Brokers read by the generic reader, from data/broker_sites.csv (one line per broker; BJ: as generic as possible)
+fn configured() -> &'static [Site] {
+    static CFG: std::sync::OnceLock<Vec<Site>> = std::sync::OnceLock::new();
+    CFG.get_or_init(|| {
+        let leak = |s: &str| -> &'static str { Box::leak(s.to_string().into_boxed_str()) };
+        let Ok(mut rdr) = csv::Reader::from_path("data/broker_sites.csv") else { return vec![] };
+        rdr.records().flatten().filter(|r| r.len() >= 9).map(|r| Site {
+            host: leak(&r[0]), publisher: leak(&r[1]), website: leak(&r[2]), short: leak(&r[3]), tag: leak(&r[4]),
+            by: leak(&r[5]), id_prefix: leak(&r[6]), listing_path: leak(&r[7]), stop: leak(&r[8]),
+        }).collect()
+    })
+}
+
 pub fn site_for(host: &str) -> Option<&'static Site> {
     let h = host.trim_start_matches("www.");
-    SITES.iter().find(|s| s.host == h)
+    SITES.iter().find(|s| s.host == h).or_else(|| configured().iter().find(|s| s.host == h))
 }
 
 /// Pick the parser for the page's site
 pub fn parse(url: &Url, html: &str) -> Result<Option<Listing>> {
     match site_for(url.host_str().unwrap_or("")).map(|s| s.host) {
         Some("hinckleybrokerage.com") => listing::parse(url, html),
-        Some("curtisstokes.net") => crate::curtisstokes::parse(url, html),
         Some("wellingtonyachts.com") => crate::wellington::parse(url, html),
-        _ => Ok(None),
+        Some(_) => {
+            let site = site_for(url.host_str().unwrap_or("")).expect("site_for just matched");
+            crate::generic::parse(url, html, site.listing_path, site.stop)
+        }
+        None => Ok(None),
     }
 }
 
