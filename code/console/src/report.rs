@@ -250,6 +250,9 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
     Ok(h)
 }
 
+/// Where our survival evidence comes from (BJ, Nov 27): every "survivor" figure carries this qualifier
+pub(crate) const SURVIVOR_SCOPE: &str = "East Coast, Caribbean, North America";
+
 /// N11 completeness meter: share of dossier sections with something on file, and how many sources stand behind it
 async fn meter(conn: &mut PgConnection, hull: &str, filled: &[(&str, bool)]) -> Result<String> {
     let sources: i64 = sqlx::query_scalar(
@@ -281,7 +284,9 @@ async fn status(conn: &mut PgConnection, hull: &str, f: &BTreeMap<String, Fact>,
                 "Lost" => "documented total loss",
                 _ => "no dated evidence on file yet",
             };
-            h += &format!(r#"<tr><th>Survival</th><td><b>{}</b> <small class="muted">{why}{}</small></td></tr>"#, esc(&surv),
+            let known = matches!(surv.as_str(), "Active" | "Dormant" | "Stored");
+            h += &format!(r#"<tr><th>Known survivor<br><small>{SURVIVOR_SCOPE}</small></th><td>{} · <b>{}</b> <small class="muted">{why}{}</small></td></tr>"#,
+                if known { "Yes" } else if surv == "Lost" { "No" } else { "Not known" }, esc(&surv),
                 note.or(seen.map(|d| format!("last record {d}"))).map(|n| format!(" · {}", esc(&n))).unwrap_or_default());
         }
         None => filled.push(("Survival status", false)),

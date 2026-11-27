@@ -83,10 +83,11 @@ pub async fn render(conn: &mut PgConnection, design: &str) -> Result<String> {
     // N2 survival of the fleet
     let surv: Vec<(String, i64)> = sqlx::query_as(sqlx::AssertSqlSafe(format!("SELECT survival, count(*) FROM gold.hull_survival WHERE hull_id IN ({HULLS}) GROUP BY 1 ORDER BY 2 DESC")))
         .bind(design).fetch_all(&mut *conn).await?;
-    filled.push(("Fleet survival", surv.iter().any(|(s, _)| s != "Unknown")));
-    h += "<h2>The fleet today</h2><p>";
+    filled.push(("Known survivors", surv.iter().any(|(s, _)| s != "Unknown")));
+    let known: i64 = surv.iter().filter(|(s, _)| matches!(s.as_str(), "Active" | "Dormant" | "Stored")).map(|(_, n)| n).sum();
+    h += &format!("<h2>Known survivors <small class=\"muted\">({})</small></h2><p><b>{known} known survivors</b>: ", crate::report::SURVIVOR_SCOPE);
     h += &surv.iter().map(|(s, n)| format!("<b>{n}</b> {}", esc(s))).collect::<Vec<_>>().join(" · ");
-    h += r#"<br><small class="muted">Active = a record within 10 years (registry, listing). A boat is never counted lost without a documented loss.</small></p>"#;
+    h += r#"<br><small class="muted">Active = a record within 10 years (registry, listing). A boat is never counted lost without a documented loss. Our records come from US and Canadian registries and East Coast brokers, so boats elsewhere may survive without a record here.</small></p>"#;
 
     // N5 prices by decade
     let t = sqlx::query("SELECT decade, price_points, median_ask_nominal::float8, median_ask_today_usd::float8
@@ -137,7 +138,7 @@ pub async fn render(conn: &mut PgConnection, design: &str) -> Result<String> {
            FROM core.entity e LEFT JOIN gold.hull_survival s ON s.hull_id = e.entity_id
           WHERE e.entity_id IN ({HULLS}) ORDER BY 3 NULLS LAST, 2")))
         .bind(design).fetch_all(&mut *conn).await?;
-    h += &format!("<h2>Hulls on file ({})</h2><table><tr><th>Boat</th><th>Year</th><th>Status</th><th>Asking</th></tr>", hulls.len());
+    h += &format!("<h2>Hulls on file ({})</h2><table><tr><th>Boat</th><th>Year</th><th>Known survivor status</th><th>Asking</th></tr>", hulls.len());
     for r in &hulls {
         let (id, name, year, surv, ask): (String, String, Option<i32>, String, Option<f64>) = (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4));
         h += &format!(r#"<tr><td><a href="/report/{id}">{}</a></td><td>{}</td><td>{}</td><td>{}</td></tr>"#, esc(&name),
