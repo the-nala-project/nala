@@ -46,3 +46,22 @@ Stripe Checkout for packs and subscriptions. Nala never stores card data (standi
 - Prices: 1-pack, 3-pack, owner monthly (~$3).
 - Does the owner fee include every hull dossier in their class, or only class-level data?
 - Which give-to-get rewards.
+
+## Classic Buyer's Guide (wizard) (BJ, Nov 27)
+A short questionnaire that points a buyer to the classes that suit them, each answer explained, each result linking to its
+Class Profile. Free for members: it is the front door to dossier purchases.
+
+| Question (plain, a little wry) | What it filters on | Data we have? |
+|---|---|---|
+| How do you feel about varnish? (love it / some / none) | brightwork, wood vs glass hull, teak decks | hull_material yes; brightwork, teak deck: no (design attribute) |
+| Who sails with you, and do they need a real galley and a hot shower? (good sport / needs comfort) | galley, heads, headroom, cockpit comfort | no (design attribute) |
+| Sugar-scoop / open transom a must, a no, or don't care? | transom style | no (design attribute) |
+| Where do you sail? (thin water / coastal / offshore) | draft, centreboard, comfort ratio, D/L | draft yes; centreboard partly; ratios need LWL + sail area |
+| Who handles the boat? (singlehanded / couple / crew) | length, displacement, rig | yes |
+| Race, cruise or both? | rating history, rig | partly (races are N6) |
+| All-in budget to get her sailing (price + first-year work) | asking prices, cost model | asking yes; refit costs later (N12) |
+| Sloop, cutter, yawl or ketch? | rig | partly |
+
+Needs: a small set of design attributes curated per class (transom, brightwork level, galley/heads, headroom, rig options),
+sourced from brochures and class data. The wizard ranks classes, says why ("shoal draft for the Chesapeake; little
+varnish"), and offers "track this class" or "buy a dossier on one of these hulls".
