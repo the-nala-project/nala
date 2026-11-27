@@ -24,6 +24,9 @@ Those boats are still out there. So are the Swans, the Morrises, the Spirits and
 their pedigree: every surviving hull we can find, its designer and builder, where it has sailed, what it has had done,
 and what it is worth, each fact with its source. These yachts are what is left of that tradition. Each one has a story.
 
+**Watch:** [How Hinckley Outlived 90 Years of American Boatbuilding Disasters](https://www.youtube.com/watch?v=MjC5QiTGRYo) (Telltale Boats, YouTube). Shown as a link or YouTube's own embed player; never re-hosted.
+Related from the same channel: [Fiberglass vs. Wood: The Material Switch That Wiped Out American Boatbuilding](https://www.youtube.com/watch?v=BD79avoj1LA).
+
 ---
 
 ## Facts from the documentary worth sourcing for dossiers and class profiles
