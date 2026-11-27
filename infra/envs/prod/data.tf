@@ -43,7 +43,7 @@ resource "azurerm_storage_account" "data" {
   resource_group_name             = azurerm_resource_group.main.name
   location                        = azurerm_resource_group.main.location
   account_tier                    = "Standard"
-  account_replication_type        = "LRS"
+  account_replication_type        = "GRS" # 3 copies here + 3 in East US 2 (bronze is the irreplaceable raw source)
   min_tls_version                 = "TLS1_2"
   shared_access_key_enabled       = false # Entra sign-in only
   allow_nested_items_to_be_public = false
@@ -76,6 +76,18 @@ resource "azurerm_storage_container" "exports" {
 
 resource "azurerm_storage_management_policy" "data" {
   storage_account_id = azurerm_storage_account.data.id
+  rule {
+    name    = "pgdump-12-weeks" # weekly database dumps are kept 12 weeks, then deleted
+    enabled = true
+    filters {
+      blob_types   = ["blockBlob"]
+      prefix_match = ["pgdump/"]
+    }
+    actions {
+      base_blob { delete_after_days_since_modification_greater_than = 84 }
+      version { delete_after_days_since_creation = 84 }
+    }
+  }
   rule {
     name    = "bronze-to-cool"
     enabled = true
@@ -130,8 +142,15 @@ resource "azurerm_postgresql_flexible_server" "main" {
   storage_mb   = 32768
   storage_tier = "P4"
 
-  backup_retention_days        = 7
-  geo_redundant_backup_enabled = false
+  backup_retention_days        = 35                # the longest Azure allows: restore to any minute of the last 5 weeks
+  geo_redundant_backup_enabled = var.pg_geo_backup # copy of backups in the paired region (East US 2). Set only at creation
+
+  # Azure patches the server in this hour (UTC). 07:00 UTC = 02:00 Eastern in winter, 03:00 in summer. 0 = Sunday.
+  maintenance_window {
+    day_of_week  = 0
+    start_hour   = 7
+    start_minute = 0
+  }
 
   delegated_subnet_id           = azurerm_subnet.db.id
   private_dns_zone_id           = azurerm_private_dns_zone.postgres.id
@@ -160,6 +179,9 @@ resource "azurerm_postgresql_flexible_server_active_directory_administrator" "bj
   object_id           = var.entra_admin_object_id
   principal_name      = var.entra_admin_upn
   principal_type      = "User"
+  lifecycle {
+    replace_triggered_by = [azurerm_postgresql_flexible_server.main.id] # a rebuilt server needs its admin again
+  }
 }
 
 # Same extensions and preload as dev (migrations then CREATE EXTENSION them).

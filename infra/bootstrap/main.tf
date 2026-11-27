@@ -44,6 +44,7 @@ resource "azurerm_storage_account" "tfstate" {
   blob_properties {
     versioning_enabled = true # every state version kept, like OCI object versioning
     delete_retention_policy { days = 30 }
+    container_delete_retention_policy { days = 30 } # a deleted tfstate container can be restored for 30 days
   }
   tags = { project = "nala", purpose = "terraform-state" }
 }

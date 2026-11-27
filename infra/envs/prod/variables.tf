@@ -50,7 +50,7 @@ variable "jumpbox_size" {
 
 variable "budget_amount" {
   type    = number
-  default = 40
+  default = 50
 }
 variable "budget_alert_emails" {
   type    = list(string)
@@ -75,4 +75,14 @@ variable "web_health_path" {
   type        = string
   default     = ""
   description = "Health check path once the real app runs (/healthz). Empty for the placeholder"
+}
+variable "pg_geo_backup" {
+  type        = bool
+  default     = true
+  description = "Geo-redundant PostgreSQL backups. Can only be set when the server is created (changing it rebuilds the server)"
+}
+variable "backup_image" {
+  type        = string
+  default     = ""
+  description = "pg_dump job image, e.g. crnalaprodcsn8.azurecr.io/nala-pgdump:1. Empty = job not created yet"
 }
