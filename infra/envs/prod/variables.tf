@@ -71,3 +71,8 @@ variable "stripe_secrets_enabled" {
   default     = false
   description = "Hand STRIPE_SECRET_KEY / STRIPE_WEBHOOK_SECRET from Key Vault to the app. Only after BJ has stored them"
 }
+variable "web_health_path" {
+  type        = string
+  default     = ""
+  description = "Health check path once the real app runs (/healthz). Empty for the placeholder"
+}

@@ -6,7 +6,7 @@ C = `cargo run -q --release --manifest-path code/Cargo.toml -p collector --`
 
 | # | Step | Command | Dev result to compare |
 |---|---|---|---|
-| 1 | Schema + reference seeds | `sqlx migrate run --source db/migrations` | 37 migrations |
+| 1 | Schema + reference seeds | `sqlx migrate run --source db/migrations` | 38 migrations |
 | 2 | Broker pages (6 sites) | `C load --dir bronze_local/hinckleybrokerage.com --commit`, then the same for `www.wellingtonyachts.com`, `www.curtisstokes.net`, `knot10.com`, `www.northpointyachtsales.com`, `www.crusaderyachts.com` | see Overview counts |
 | 3 | US Coast Guard | `C uscg load --file "bronze_local/uscg/vesdocNov26Rtab.txt" --commit`; `C uscg match --commit`; `C uscg fleet --commit` | +1,989 fleet boats |
 | 4 | Transport Canada | `C canada load --commit` (default file `bronze_local/canada/large-vessel-registry_dataset_en.xlsx`); `C canada match --commit`; `C canada fleet --commit` | +32 |
@@ -26,6 +26,6 @@ Not loaded in prod: `db/dev/stripe_sandbox_prices.sql` (dev only; prod gets its 
    exist after the loads (catalog groups, designs, hulls). On prod they run at step 1 against empty tables. Step 7 re-runs them
    after the loads. BJ's catalog decisions made in the console (names, sail/power/skip, year splits) live only in dev's
    `ref.design_cluster` rows: they need the curation replay export (step 6), keyed by builder + length + year range.
-2. **The console is a curator tool, not a public site**: binds 127.0.0.1, no sign-in, POST routes that change data, uses the
+2. **(Solved: public web mode, `console --public`, Nov 27.)** The console is a curator tool, not a public site: binds 127.0.0.1, no sign-in, POST routes that change data, uses the
    az CLI token. Production needs a public, read-only web mode (landing page, Class Profiles, dossiers behind payment,
    members, Stripe) with the curator routes off or behind sign-in, and a managed identity for the database.

@@ -117,6 +117,22 @@ resource "azurerm_container_app" "web" {
         name  = "NALA_PUBLIC" # public read-only mode: curator routes off
         value = "1"
       }
+      dynamic "liveness_probe" {
+        for_each = var.web_health_path == "" ? [] : [1]
+        content {
+          transport = "HTTP"
+          port      = var.web_port
+          path      = var.web_health_path
+        }
+      }
+      dynamic "readiness_probe" {
+        for_each = var.web_health_path == "" ? [] : [1]
+        content {
+          transport = "HTTP"
+          port      = var.web_port
+          path      = var.web_health_path
+        }
+      }
       dynamic "env" {
         for_each = var.stripe_secrets_enabled ? local.stripe_secrets : {}
         content {
