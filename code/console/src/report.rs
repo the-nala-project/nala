@@ -105,8 +105,8 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
     let design_label = designs.first().map(|d| d.1.clone()).unwrap_or_else(|| "design not on file".into());
 
     let mut h = format!(
-        r#"<article class="report"><p class="kicker">Nala Pedigree Report</p><h1>{}</h1>
-        <p class="sub">{} · {}</p>"#,
+        r#"<article class="report"><p class="kicker">Nala Hull Dossier · Pedigree Report</p><h1>{}</h1>
+        <p class="sub">{} · {}</p>@@METER@@"#,
         esc(&name), esc(&design_label),
         f.get("year_built").map(|y| y.text.clone()).unwrap_or_else(|| "year not on file".into()));
 
@@ -114,9 +114,13 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
     let design_ids: Vec<String> = designs.iter().map(|d| d.0.clone()).collect();
     let designer_ids: Vec<String> = designers.iter().map(|d| d.0.clone()).collect();
     let have_images: bool = sqlx::query_scalar("SELECT to_regclass('bronze.image') IS NOT NULL").fetch_one(&mut *conn).await?;
+    let mut filled: Vec<(&str, bool)> = Vec::new();
     if have_images {
-        h += &crate::images::for_report(conn, &design_ids, &designer_ids, esc).await?;
+        let imgs = crate::images::for_report(conn, &design_ids, &designer_ids, esc).await?;
+        filled.push(("Images", imgs.contains("<img")));
+        h += &imgs;
     }
+    filled.push(("Lineage", !designers.is_empty() || !builders.is_empty()));
 
     // 1. lineage
     h += "<h2>Lineage</h2><table>";
@@ -163,6 +167,10 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
         }
     }
     h += "</table>";
+    filled.push(("Specifications", SPECS.iter().filter(|(a, _, _)| f.contains_key(*a)).count() >= 5));
+
+    // 2b. status (N2) and registry
+    h += &status(conn, hull, &f, &mut filled).await?;
 
     // 3. computed
     let n = |a: &str| f.get(a).and_then(|x| x.num);
@@ -182,6 +190,8 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
     // 4. sister ships
     if let Some((design_id, _, _)) = designs.first() {
         let sisters = linked(conn, design_id, "instance_of_design", false).await?;
+        filled.push(("Sister ships", sisters.len() > 1));
+        h += &production(conn, design_id, f.get("year_built").and_then(|y| y.num)).await?;
         h += &format!("<h2>Sister ships on file ({})</h2>", sisters.len().saturating_sub(1));
         if sisters.len() > 1 {
             h += "<table><tr><th>Boat</th><th>Year</th><th>LOA</th><th>Draft</th><th>Ballast</th><th>Asking</th></tr>";
@@ -214,10 +224,13 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
             esc(&lf.get("location").map(|x| x.text.clone()).unwrap_or("—".into())));
     }
     h += "</table>";
+    h += &prices(conn, hull, designs.first().map(|d| d.0.as_str()), &mut filled).await?;
+    h += &gear(conn, hull, &mut filled).await?;
 
     // 6. corroboration from our research rosters
     h += "<h2>Corroboration</h2>";
     let hits = rosters(&name, &design_label, &designers.iter().map(|d| d.1.clone()).collect::<Vec<_>>());
+    filled.push(("Corroboration", !hits.is_empty()));
     if hits.is_empty() {
         h += r#"<p class="muted">No match in our research rosters yet.</p>"#;
     } else {
@@ -227,10 +240,143 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
     }
 
     // 7. what we don't have yet
-    h += r#"<h2>Not on file yet</h2><p class="muted">Hull number / HIN · previous names · race history · storage and refit history ·
-           survey. Nala shows these only when a source documents them.</p>"#;
+    filled.push(("Hull number / HIN", f.contains_key("hull_no") || f.contains_key("hin")));
+    for later in ["Races and regattas", "Ownership turnover", "Refit and yard history"] { filled.push((later, false)); }
+    let missing: Vec<&str> = filled.iter().filter(|(_, ok)| !ok).map(|(n, _)| *n).collect();
+    h += &format!(r#"<h2>Not on file yet</h2><p class="muted">{} · previous names · survey. Nala shows these only when a source documents them.</p>"#,
+        esc(&missing.join(" · ")));
+    h = h.replacen("@@METER@@", &meter(conn, hull, &filled).await?, 1);
     h += &format!(r#"<p class="foot">Report built from the Nala database. Facts marked broker-claimed are what a listing says and are not yet verified. Internal id: {}</p></article>"#, esc(&label));
     Ok(h)
+}
+
+/// N11 completeness meter: share of dossier sections with something on file, and how many sources stand behind it
+async fn meter(conn: &mut PgConnection, hull: &str, filled: &[(&str, bool)]) -> Result<String> {
+    let sources: i64 = sqlx::query_scalar(
+        "SELECT count(DISTINCT c.source_id) FROM core.claim c
+          WHERE c.recorded_to IS NULL AND c.status <> 'rejected' AND c.source_id IS NOT NULL
+            AND (c.entity_id = $1::uuid OR c.entity_id IN (SELECT r.from_entity FROM core.relationship r
+                  WHERE r.to_entity = $1::uuid AND r.rel_type = 'listing_of' AND r.recorded_to IS NULL AND r.status <> 'rejected'))")
+        .bind(hull).fetch_one(&mut *conn).await?;
+    let done = filled.iter().filter(|(_, ok)| *ok).count();
+    let pct = (100 * done).checked_div(filled.len()).unwrap_or(0);
+    Ok(format!(r#"<div class="meter"><div class="bar"><span style="width:{pct}%"></span></div>
+        <p><b>{pct}% complete</b> · {done} of {} sections · {sources} source{}</p></div>"#,
+        filled.len(), if sources == 1 { "" } else { "s" }))
+}
+
+/// N2 survival and registry status
+async fn status(conn: &mut PgConnection, hull: &str, f: &BTreeMap<String, Fact>, filled: &mut Vec<(&str, bool)>) -> Result<String> {
+    let row = sqlx::query("SELECT survival, last_seen::text, note FROM gold.hull_survival WHERE hull_id = $1::uuid")
+        .bind(hull).fetch_optional(&mut *conn).await?;
+    let mut h = "<h2>Status</h2><table>".to_string();
+    match row {
+        Some(r) => {
+            let (surv, seen, note): (String, Option<String>, Option<String>) = (r.get(0), r.get(1), r.get(2));
+            filled.push(("Survival status", surv != "Unknown"));
+            let why = match surv.as_str() {
+                "Active" => "evidence within the last 10 years",
+                "Dormant" => "no evidence in 10 years; never counted as lost without a documented loss",
+                "Stored" => "latest record is a storage record",
+                "Lost" => "documented total loss",
+                _ => "no dated evidence on file yet",
+            };
+            h += &format!(r#"<tr><th>Survival</th><td><b>{}</b> <small class="muted">{why}{}</small></td></tr>"#, esc(&surv),
+                note.or(seen.map(|d| format!("last record {d}"))).map(|n| format!(" · {}", esc(&n))).unwrap_or_default());
+        }
+        None => filled.push(("Survival status", false)),
+    }
+    let mut reg = false;
+    for (attr, title) in [("uscg_status", "US Coast Guard"), ("registration", "Registry"), ("hailing_port", "Hailing port")] {
+        if let Some(x) = f.get(attr) {
+            reg = true;
+            h += &format!("<tr><th>{title}</th><td>{} {}</td></tr>", esc(&x.text), badge(&x.status));
+        }
+    }
+    filled.push(("Registry record", reg));
+    Ok(h + "</table>")
+}
+
+/// N1 production: hulls of this design on file, by decade, and where this one sits
+async fn production(conn: &mut PgConnection, design: &str, year: Option<f64>) -> Result<String> {
+    let Some(r) = sqlx::query("SELECT hulls_on_file, first_year, last_year FROM gold.design_production WHERE design_id = $1::uuid")
+        .bind(design).fetch_optional(&mut *conn).await? else { return Ok(String::new()) };
+    let (n, first, last): (i64, Option<i32>, Option<i32>) = (r.get(0), r.get(1), r.get(2));
+    let by: BTreeMap<String, i64> = sqlx::query_as::<_, (String, i64)>(
+        "SELECT d.key, d.value::text::bigint FROM gold.design_production p, jsonb_each(p.by_decade) d WHERE p.design_id = $1::uuid")
+        .bind(design).fetch_all(&mut *conn).await?.into_iter().collect();
+    let mine = year.map(|y| format!("{}s", (y as i32) / 10 * 10));
+    let cells: Vec<String> = by.iter().map(|(d, c)| {
+        if Some(d) == mine.as_ref() { format!("<b>{d}: {c}</b>") } else { format!("{d}: {c}") }
+    }).collect();
+    Ok(format!(r#"<p><b>Production on file:</b> {n} hulls, {}–{} <small class="muted">(hulls Nala holds records for, not the builder's total)</small><br>
+        <small>{}</small></p>"#, first.map(|y| y.to_string()).unwrap_or("?".into()), last.map(|y| y.to_string()).unwrap_or("?".into()), cells.join(" · ")))
+}
+
+/// N5 price history for this hull, and the design's trend by decade
+async fn prices(conn: &mut PgConnection, hull: &str, design: Option<&str>, filled: &mut Vec<(&str, bool)>) -> Result<String> {
+    let rows = sqlx::query("SELECT seen_on::text, amount::float8, currency, price_kind FROM gold.price_point WHERE hull_id = $1::uuid ORDER BY seen_on")
+        .bind(hull).fetch_all(&mut *conn).await?;
+    filled.push(("Price history", !rows.is_empty()));
+    let mut h = "<h2>Price history</h2>".to_string();
+    if rows.is_empty() {
+        h += r#"<p class="muted">No price on file for this hull yet.</p>"#;
+    } else {
+        h += "<table><tr><th>Date</th><th>Price</th><th>Kind</th></tr>";
+        for r in &rows {
+            h += &format!("<tr><td>{}</td><td>{} {}</td><td>{}</td></tr>", esc(&r.get::<String, _>(0)), money(r.get(1)),
+                esc(&r.get::<String, _>(2)), esc(&r.get::<String, _>(3)));
+        }
+        h += "</table>";
+    }
+    if let Some(d) = design {
+        let t = sqlx::query("SELECT decade, price_points, median_ask_nominal::float8, median_ask_today_usd::float8
+                               FROM gold.design_price_trend WHERE design_id = $1::uuid ORDER BY decade")
+            .bind(d).fetch_all(&mut *conn).await?;
+        if !t.is_empty() {
+            h += "<p><b>This design's asking prices by decade</b></p><table><tr><th>Decade</th><th>Prices</th><th>Median ask</th><th>In today's dollars</th></tr>";
+            for r in &t {
+                let today: Option<f64> = r.get(3);
+                h += &format!("<tr><td>{}s</td><td>{}</td><td>{}</td><td>{}</td></tr>", r.get::<i32, _>(0), r.get::<i64, _>(1), money(r.get(2)),
+                    today.map(money).unwrap_or_else(|| r#"<span class="muted">CPI not loaded yet</span>"#.into()));
+            }
+            h += "</table>";
+        }
+    }
+    Ok(h)
+}
+
+/// N8 equipment named in listings, by category, each with the words it came from
+async fn gear(conn: &mut PgConnection, hull: &str, filled: &mut Vec<(&str, bool)>) -> Result<String> {
+    let rows = sqlx::query(
+        "SELECT c.value->>'category', c.value->>'maker', c.value->>'mention', c.status, s.url, s.fetched_at::date::text
+           FROM core.claim c LEFT JOIN bronze.source s ON s.source_id = c.source_id
+          WHERE c.entity_id = $1::uuid AND c.attribute = 'gear' AND c.recorded_to IS NULL AND c.status <> 'rejected'
+          ORDER BY 1, 2, s.fetched_at DESC")
+        .bind(hull).fetch_all(&mut *conn).await?;
+    filled.push(("Equipment", !rows.is_empty()));
+    let mut h = "<h2>Equipment named in listings</h2>".to_string();
+    if rows.is_empty() { return Ok(h + r#"<p class="muted">No equipment named in any listing on file.</p>"#); }
+    h += "<table>";
+    let mut seen = std::collections::BTreeSet::new();
+    for r in &rows {
+        let (cat, maker, mention, st): (String, String, String, String) = (r.get(0), r.get(1), r.get(2), r.get(3));
+        if !seen.insert(maker.clone()) { continue; }
+        let link = r.get::<Option<String>, _>(4).map(|u| format!(r#" <a href="{}" target="_blank" rel="noopener">source</a>"#, esc(&u))).unwrap_or_default();
+        h += &format!(r#"<tr><th>{}</th><td><b>{}</b> {}{link}<br><small class="muted">{} · listing seen {}</small></td></tr>"#,
+            esc(&cat), esc(&maker), badge(&st), esc(&mention), esc(&r.get::<Option<String>, _>(5).unwrap_or_default()));
+    }
+    Ok(h + "</table>")
+}
+
+fn money(v: f64) -> String {
+    let whole = format!("{:.0}", v);
+    let mut s = String::new();
+    for (i, ch) in whole.chars().rev().enumerate() {
+        if i > 0 && i % 3 == 0 { s.push(','); }
+        s.push(ch);
+    }
+    format!("${}", s.chars().rev().collect::<String>())
 }
 
 /// "$189,384.50 USD" from the hull's or listing's current ask_price
@@ -304,5 +450,7 @@ pub const REPORT_CSS: &str = r#"
 .report .sub { color: var(--muted); margin-top: 0; font-size: 18px; } .report h2 { margin-top: 28px; border-bottom: 2px solid var(--line); padding-bottom: 4px; }
 .report th { width: 34%; color: var(--muted); font-weight: 600; } .v { font-size: 12px; padding: 1px 7px; border-radius: 9px; background: var(--chip); margin-left: 6px; }
 .v.ok { color: var(--ok); } .v.no { color: var(--no); } .muted { color: var(--muted); } .warn { color: var(--no); } tr.me td { font-weight: 700; }
+.meter { margin: 10px 0 4px; } .meter .bar { height: 10px; background: var(--chip); border-radius: 5px; overflow: hidden; max-width: 420px; }
+.meter .bar span { display: block; height: 100%; background: var(--ok); } .meter p { margin: 6px 0 0; font-size: 15px; }
 .foot { margin-top: 28px; font-size: 13px; color: var(--muted); }
 "#;
