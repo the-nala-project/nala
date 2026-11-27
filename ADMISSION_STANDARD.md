@@ -6,7 +6,7 @@ Decision 23 (Nov 25, 2026). Bernard's rule: **careful admission standards**. Let
 | Tier | Meaning | Examples |
 |---|---|---|
 | **1: Custom / one-off** | Built to one owner's brief | Lyman-Morse (ANNA), Brooklin Boat Yard, Hinckley custom builds |
-| **2: Semi-custom, limited run** | Small numbers, owner-specified details | Hinckley (Bermuda 40), Little Harbor (LAMLASH), Morris, Lyman-Morse Seguin series (NALA) |
+| **2: Semi-custom, limited run** | Small numbers, owner-specified details | Hinckley (Bermuda 40), Little Harbor (LAMLASH), Morris, Lyman-Morse Seguin series (NALA); Spirit Yachts (all sizes); Hallberg-Rassy, Baltic Yachts, Rustler Yachts, Leonardo Yachts Eagle (to be added) |
 | **3: Premium production, admitted models only** | Larger production runs; only models that pass §3 | Candidates: Sabre, Tartan, Gozzard, Pacific Seacraft; Cal 40; Columbia 50 |
 
 Tiers 1 and 2 are admitted by builder/designer reputation, plus the hard rules in §2. Tier 3 must also pass the points test in §3.

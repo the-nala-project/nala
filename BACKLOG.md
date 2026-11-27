@@ -23,6 +23,7 @@ Tags: **[D]** demo, **[P]** product, **[B]** both. Status: todo / doing / done /
 | Status | Tag | Task |
 |---|---|---|
 | todo | [D] | **Next schema-change session: add Spirit Yachts (all models)** (BJ, Nov 27, 2026: "include all spirit yachts"). Tracked builder + confirmed aliases, catalog groups as sail, broker scope rules. **Exempt from the 35 ft size rule, like Morris, Shannon and Hinckley** (BJ: "spirit will be yes ... all included"). Count unknown. No re-load now; the next regular loads pick them up |
+| todo | [D] | **Same session: add Tier 2 builders Hallberg-Rassy, Baltic Yachts, Rustler Yachts, Leonardo Yachts (Eagle)** (BJ, Nov 27). Tracked builders + aliases (e.g. "Hallberg Rassy", "HR"; "Leonardo Eagle"), catalog groups, scope rules. The 35 ft rule still applies to these (only Spirit is exempt). Watch for power: Baltic and Leonardo build sail only; Hallberg-Rassy and Rustler sail only (check any motorsailer) |
 | todo | [D] | Enums: BuildCountry, RestorationGrade, RefitType; PRC exclusion + tests (D2) |
 | todo | [D] | `ratios` module + unit tests: hull speed, D/L, SA/D, CSF, comfort ratio, LWL/LOA (SPECS_AND_RATINGS §5) |
 | todo | [B] | Collect Bermuda 40 specs per mark + PHRF (New England, Florida) with sources |
