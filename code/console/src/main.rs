@@ -1122,6 +1122,7 @@ body::before { content:""; position:fixed; z-index:-1; pointer-events:none; widt
 /* boardroom overrides */
 figure.banner { margin:14px 0 8px; position:relative; } figure.banner img { width:100%; height:clamp(180px, 30vh, 340px); object-fit:cover; display:block;
   border-radius:4px; border-bottom:3px solid var(--brass); filter:sepia(.18) saturate(.9) contrast(1.02); }
+figure.banner.class-pic img { object-fit:contain; background:linear-gradient(180deg, var(--chip), var(--panel)); filter:none; }
 figure.banner.strip { margin:10px 0 2px; } figure.banner.strip img { height:clamp(90px, 14vh, 140px); object-position:center 45%; }
 figure.banner figcaption { font-size:12px; color:var(--muted); margin-top:4px; text-align:right; letter-spacing:.02em; } figure.banner figcaption a { color:var(--muted); }
 body { position:relative; isolation:isolate; font-family:var(--sans); font-feature-settings:"tnum" 1, "lnum" 1; }

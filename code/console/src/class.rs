@@ -173,7 +173,8 @@ pub async fn render(conn: &mut PgConnection, design: &str) -> Result<String> {
         ("Sources", sources.to_string(), "behind these figures".into()),
     ]);
     h = h.replacen("@@KPIS@@", &strip, 1);
-    h = h.replacen("@@BANNER@@", &crate::stock::banner(design, "banner", esc), 1);
+    let banner = crate::stock::class_banner(conn, &[design.to_string()], design, esc).await?;
+    h = h.replacen("@@BANNER@@", &banner, 1);
     h += r#"<p class="foot">Class Profile built from the Nala database. Free for registered members.</p></article>"#;
     Ok(h)
 }

@@ -261,7 +261,8 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
         ("Sister ships", sisters.to_string(), "on file".into()),
     ]);
     h = h.replacen("@@KPIS@@", &strip, 1);
-    h = h.replacen("@@BANNER@@", &crate::stock::banner(hull, "banner", esc), 1);
+    let banner = crate::stock::class_banner(conn, &design_ids, hull, esc).await?;
+    h = h.replacen("@@BANNER@@", &banner, 1);
     h += &format!(r#"<p class="foot">Report built from the Nala database. Facts marked broker-claimed are what a listing says and are not yet verified. Internal id: {}</p></article>"#, esc(&label));
     Ok(h)
 }
