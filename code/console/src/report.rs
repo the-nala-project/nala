@@ -243,6 +243,7 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
     filled.push(("Hull number / HIN", f.contains_key("hull_no") || f.contains_key("hin")));
     for later in ["Races and regattas", "Ownership turnover", "Refit and yard history"] { filled.push((later, false)); }
     let missing: Vec<&str> = filled.iter().filter(|(_, ok)| !ok).map(|(n, _)| *n).collect();
+    h += &crate::stock::strip("trimming-sail.jpg", esc);
     h += &format!(r#"<h2>Not on file yet</h2><p class="muted">{} · previous names · survey. Nala shows these only when a source documents them.</p>"#,
         esc(&missing.join(" · ")));
     h = h.replacen("@@METER@@", &meter(conn, hull, &filled).await?, 1);

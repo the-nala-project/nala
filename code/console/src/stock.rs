@@ -32,3 +32,11 @@ pub fn banner(key: &str, kind: &str, esc: fn(&str) -> String) -> String {
     format!(r#"<figure class="banner"><img src="/stock/{}" alt="{}"><figcaption>{} · {} · <a href="{}" target="_blank" rel="noopener">{}</a></figcaption></figure>"#,
         esc(&a.file), esc(&a.title), esc(&a.title), esc(&a.author), esc(&a.source), esc(&a.licence))
 }
+
+/// A slim masthead strip for a console tab: one named artwork, cropped low, with its credit on hover and below
+pub fn strip(file: &str, esc: fn(&str) -> String) -> String {
+    let Some(a) = list().into_iter().find(|a| a.file == file) else { return String::new() };
+    format!(r#"<figure class="banner strip"><img src="/stock/{}" alt="{}" title="{} · {} · {}"><figcaption>{} · {} · <a href="{}" target="_blank" rel="noopener">{}</a></figcaption></figure>"#,
+        esc(&a.file), esc(&a.title), esc(&a.title), esc(&a.author), esc(&a.licence),
+        esc(&a.title), esc(&a.author), esc(&a.source), esc(&a.licence))
+}

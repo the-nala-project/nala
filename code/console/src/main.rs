@@ -150,7 +150,7 @@ async fn group_route(State(app): State<App>, Path(id): Path<String>, headers: He
 }
 
 async fn check_route(State(app): State<App>, headers: HeaderMap) -> Result<Html<String>, AppError> {
-    let body = check_load(State(app.clone())).await?.0;
+    let body = stock::strip("teak-deck-rail.jpg", esc) + &check_load(State(app.clone())).await?.0;
     panel_or_page(&app, &headers, body).await
 }
 
@@ -528,7 +528,7 @@ async fn merge(State(app): State<App>, Path((dup, into)): Path<(String, String)>
 /// Design catalog (decision 57): name each registry size group and mark it sail / power / skip
 async fn catalog_page(State(app): State<App>, headers: HeaderMap) -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;
-    let body = catalog::page(&mut conn, esc).await?;
+    let body = stock::strip("navahoe-emerald-1897-johnston.jpg", esc) + &catalog::page(&mut conn, esc).await?;
     drop(conn);
     panel_or_page(&app, &headers, body).await
 }
@@ -658,7 +658,7 @@ async fn power_bulk_remove(State(app): State<App>, axum::Form(f): axum::Form<Bul
 /// Images (migration 26): approve freely licensed sister-ship images
 async fn images_page(State(app): State<App>, headers: HeaderMap) -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;
-    let body = images::page(&mut conn, esc).await?;
+    let body = stock::strip("moonbeam-of-fife-2009.jpg", esc) + &images::page(&mut conn, esc).await?;
     drop(conn);
     panel_or_page(&app, &headers, body).await
 }
@@ -691,7 +691,7 @@ async fn images_bulk(State(app): State<App>, Path(decision): Path<String>, axum:
 /// USCG monthly file: steps, status, and buttons that run the collector (decision 53)
 async fn uscg_page(State(app): State<App>, headers: HeaderMap) -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;
-    let body = uscg::page(&mut conn, app.dry_run, esc).await?;
+    let body = stock::strip("colonia-1895-johnston.jpg", esc) + &uscg::page(&mut conn, app.dry_run, esc).await?;
     drop(conn);
     panel_or_page(&app, &headers, body).await
 }
@@ -1085,6 +1085,7 @@ body::before { content:""; position:fixed; z-index:-1; pointer-events:none; widt
 /* boardroom overrides */
 figure.banner { margin:14px 0 8px; position:relative; } figure.banner img { width:100%; height:clamp(180px, 30vh, 340px); object-fit:cover; display:block;
   border-radius:4px; border-bottom:3px solid var(--brass); filter:sepia(.18) saturate(.9) contrast(1.02); }
+figure.banner.strip { margin:10px 0 2px; } figure.banner.strip img { height:clamp(90px, 14vh, 140px); object-position:center 45%; }
 figure.banner figcaption { font-size:12px; color:var(--muted); margin-top:4px; text-align:right; letter-spacing:.02em; } figure.banner figcaption a { color:var(--muted); }
 body { position:relative; isolation:isolate; font-family:var(--sans); font-feature-settings:"tnum" 1, "lnum" 1; }
 header { background:linear-gradient(180deg, var(--navy2), var(--navy)); border-bottom:2px solid var(--brass); padding:14px 28px; }

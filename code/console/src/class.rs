@@ -86,6 +86,7 @@ pub async fn render(conn: &mut PgConnection, design: &str) -> Result<String> {
     filled.push(("Known survivors", surv.iter().any(|(s, _)| s != "Unknown")));
     let known_n: i64 = surv.iter().filter(|(s, _)| matches!(s.as_str(), "Active" | "Dormant" | "Stored")).map(|(_, n)| n).sum();
     let known: i64 = surv.iter().filter(|(s, _)| matches!(s.as_str(), "Active" | "Dormant" | "Stored")).map(|(_, n)| n).sum();
+    h += &crate::stock::strip("skipper-crew-foredeck.jpg", esc);
     h += &format!("<h2>Known survivors <small class=\"muted\">({})</small></h2><p><b>{known} known survivors</b>: ", crate::report::SURVIVOR_SCOPE);
     h += &surv.iter().map(|(s, n)| format!("<b>{n}</b> {}", esc(s))).collect::<Vec<_>>().join(" · ");
     h += r#"<br><small class="muted">Active = a record within 10 years (registry, listing). A boat is never counted lost without a documented loss. Our records come from US and Canadian registries and East Coast brokers, so boats elsewhere may survive without a record here.</small></p>"#;
