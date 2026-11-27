@@ -78,7 +78,7 @@ variable "web_health_path" {
 }
 variable "pg_geo_backup" {
   type        = bool
-  default     = true
+  default     = false # BJ chose same-region backups (Nov 27)
   description = "Geo-redundant PostgreSQL backups. Can only be set when the server is created (changing it rebuilds the server)"
 }
 variable "backup_image" {
