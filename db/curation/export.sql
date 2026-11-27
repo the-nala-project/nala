@@ -30,5 +30,9 @@ SELECT jsonb_build_object(
              LEFT JOIN bronze.source s ON s.source_id = r.source_id
             WHERE r.recorded_to IS NULL AND r.status <> 'proposed'),
   'merges', (SELECT coalesce(jsonb_agg(jsonb_build_object('t', d.entity_type, 'dup', d.label, 'into', k.label)), '[]')
-               FROM core.entity d JOIN core.entity k ON k.entity_id = d.merged_into)
+               FROM core.entity d JOIN core.entity k ON k.entity_id = d.merged_into
+              -- merges are replayed by label: skip one whose label also has a live record on dev (BJ re-created the
+              -- design after the merge, e.g. Sabre 35 on Nov 26 21:00), or prod would merge the live one (found Nov 27)
+              WHERE NOT EXISTS (SELECT 1 FROM core.entity l WHERE l.entity_type = d.entity_type AND l.label = d.label
+                                AND l.merged_into IS NULL))
 );
