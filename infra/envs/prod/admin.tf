@@ -1,6 +1,8 @@
 # ---------- Jump host: the only way in to the private database for BJ (SSH tunnel). Off unless jumpbox_enabled ----------
+# The public IP exists only while BJ needs it (infra/envs/prod/jump.sh up / down): billed by the hour.
+# (Azure retired the old "dynamic" Basic IPs, so on-demand is how a Standard IP stops costing money.)
 resource "azurerm_public_ip" "jump" {
-  count               = var.jumpbox_enabled ? 1 : 0
+  count               = var.jumpbox_enabled && var.jumpbox_public_ip ? 1 : 0
   name                = "pip-jump-${local.base}"
   location            = azurerm_resource_group.main.location
   resource_group_name = azurerm_resource_group.main.name
@@ -18,7 +20,7 @@ resource "azurerm_network_interface" "jump" {
     name                          = "ipconfig"
     subnet_id                     = azurerm_subnet.admin.id
     private_ip_address_allocation = "Dynamic"
-    public_ip_address_id          = azurerm_public_ip.jump[0].id
+    public_ip_address_id          = one(azurerm_public_ip.jump[*].id)
   }
   tags = local.tags
 }

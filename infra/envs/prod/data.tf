@@ -37,7 +37,7 @@ resource "azurerm_role_assignment" "web_kv" {
   principal_id         = azurerm_user_assigned_identity.web.principal_id
 }
 
-# ---------- Blob storage: private endpoint for Azure; firewall refuses everyone else but BJ's IP ----------
+# ---------- Blob storage: firewall (default deny) + service endpoints; Entra sign-in only ----------
 resource "azurerm_storage_account" "data" {
   name                            = "stnalaprod${var.name_suffix}"
   resource_group_name             = azurerm_resource_group.main.name
@@ -47,13 +47,15 @@ resource "azurerm_storage_account" "data" {
   min_tls_version                 = "TLS1_2"
   shared_access_key_enabled       = false # Entra sign-in only
   allow_nested_items_to_be_public = false
-  # The web tier and jump host use the private endpoint. The internet is refused, except BJ's home IP so the
-  # Mac can upload bronze_local (az storage blob upload-batch --auth-mode login). Set Disabled to close that.
-  public_network_access = var.storage_admin_ip_access ? "Enabled" : "Disabled"
+  # Not public: the firewall refuses everyone except (a) the web tier, the backup job and the jump host, which
+  # come in over their subnets' service endpoints (Azure's backbone, no internet), and (b) BJ's home IP for uploads.
+  # (A private endpoint would also hide the public name, at ~$7.30/month; BJ chose the firewall.)
+  public_network_access = "Enabled"
   network_rules {
-    default_action = "Deny"
-    bypass         = ["AzureServices"]
-    ip_rules       = var.storage_admin_ip_access ? var.admin_ip_addresses : []
+    default_action             = "Deny"
+    bypass                     = ["AzureServices"]
+    ip_rules                   = var.storage_admin_ip_access ? var.admin_ip_addresses : []
+    virtual_network_subnet_ids = [azurerm_subnet.apps.id, azurerm_subnet.admin.id]
   }
   blob_properties {
     versioning_enabled = true
@@ -110,24 +112,6 @@ resource "azurerm_role_assignment" "web_blob" {
   scope                = azurerm_storage_account.data.id
   role_definition_name = "Storage Blob Data Contributor"
   principal_id         = azurerm_user_assigned_identity.web.principal_id
-}
-
-resource "azurerm_private_endpoint" "blob" {
-  name                = "pe-blob-${local.base}"
-  location            = azurerm_resource_group.main.location
-  resource_group_name = azurerm_resource_group.main.name
-  subnet_id           = azurerm_subnet.pe.id
-  private_service_connection {
-    name                           = "psc-blob-${local.base}"
-    private_connection_resource_id = azurerm_storage_account.data.id
-    subresource_names              = ["blob"]
-    is_manual_connection           = false
-  }
-  private_dns_zone_group {
-    name                 = "blob"
-    private_dns_zone_ids = [azurerm_private_dns_zone.blob.id]
-  }
-  tags = local.tags
 }
 
 # ---------- PostgreSQL 16: inside the VNet (delegated subnet), no public endpoint, Entra sign-in only ----------

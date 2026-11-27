@@ -30,7 +30,8 @@ resource "azurerm_subnet" "apps" {
   resource_group_name  = azurerm_resource_group.main.name
   virtual_network_name = azurerm_virtual_network.main.name
   address_prefixes     = [local.cidr.apps]
-  service_endpoint { service = "Microsoft.KeyVault" } # app reads Key Vault over the Azure backbone
+  service_endpoint { service = "Microsoft.KeyVault" } # app and backup job reach Key Vault and storage
+  service_endpoint { service = "Microsoft.Storage" }  # over the Azure backbone, not the internet
   delegation {
     name = "containerapps"
     service_delegation {
@@ -67,6 +68,7 @@ resource "azurerm_subnet" "admin" {
   resource_group_name  = azurerm_resource_group.main.name
   virtual_network_name = azurerm_virtual_network.main.name
   address_prefixes     = [local.cidr.admin]
+  service_endpoint { service = "Microsoft.Storage" }
 }
 
 # ---------- NSGs (deny by default) ----------
@@ -201,18 +203,6 @@ resource "azurerm_private_dns_zone" "postgres" {
 resource "azurerm_private_dns_zone_virtual_network_link" "postgres" {
   name                = "link-postgres"
   private_dns_zone_id = azurerm_private_dns_zone.postgres.id
-  virtual_network_id  = azurerm_virtual_network.main.id
-  tags                = local.tags
-}
-
-resource "azurerm_private_dns_zone" "blob" {
-  name                = "privatelink.blob.core.windows.net"
-  resource_group_name = azurerm_resource_group.main.name
-  tags                = local.tags
-}
-resource "azurerm_private_dns_zone_virtual_network_link" "blob" {
-  name                = "link-blob"
-  private_dns_zone_id = azurerm_private_dns_zone.blob.id
   virtual_network_id  = azurerm_virtual_network.main.id
   tags                = local.tags
 }

@@ -21,7 +21,7 @@ variable "entra_admin_upn" { type = string }
 variable "web_image" {
   type        = string
   default     = "mcr.microsoft.com/k8se/quickstart:latest" # placeholder page until a public Nala image exists
-  description = "Container image for the web app, e.g. <registry>.azurecr.io/nala-web:<tag>"
+  description = "Public image for the web app, e.g. ghcr.io/the-nala-project/nala-web:<git sha>"
 }
 variable "web_port" {
   type    = number
@@ -84,5 +84,10 @@ variable "pg_geo_backup" {
 variable "backup_image" {
   type        = string
   default     = ""
-  description = "pg_dump job image, e.g. crnalaprodcsn8.azurecr.io/nala-pgdump:1. Empty = job not created yet"
+  description = "Public pg_dump job image, e.g. ghcr.io/the-nala-project/nala-pgdump:<git sha>. Empty = job not created yet"
+}
+variable "jumpbox_public_ip" {
+  type        = bool
+  default     = false
+  description = "Give the jump host a public IP. Normally false; jump.sh up turns it on for a session"
 }

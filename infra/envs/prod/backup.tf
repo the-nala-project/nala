@@ -21,11 +21,6 @@ resource "azurerm_role_assignment" "backup_blob" {
   role_definition_name = "Storage Blob Data Contributor"
   principal_id         = azurerm_user_assigned_identity.backup.principal_id
 }
-resource "azurerm_role_assignment" "backup_acr" {
-  scope                = azurerm_container_registry.main.id
-  role_definition_name = "AcrPull"
-  principal_id         = azurerm_user_assigned_identity.backup.principal_id
-}
 
 resource "azurerm_container_app_job" "pgdump" {
   count                        = var.backup_image == "" ? 0 : 1
@@ -43,10 +38,6 @@ resource "azurerm_container_app_job" "pgdump" {
   identity {
     type         = "UserAssigned"
     identity_ids = [azurerm_user_assigned_identity.backup.id]
-  }
-  registry {
-    server   = azurerm_container_registry.main.login_server
-    identity = azurerm_user_assigned_identity.backup.id
   }
   template {
     container {
@@ -76,6 +67,6 @@ resource "azurerm_container_app_job" "pgdump" {
       }
     }
   }
-  depends_on = [azurerm_role_assignment.backup_acr, azurerm_role_assignment.backup_blob]
+  depends_on = [azurerm_role_assignment.backup_blob]
   tags       = local.tags
 }

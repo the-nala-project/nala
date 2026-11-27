@@ -31,21 +31,6 @@ resource "azurerm_monitor_diagnostic_setting" "blob" {
   enabled_log { category_group = "audit" }
 }
 
-# ---------- Image registry (Basic). The app pulls with its identity; no registry passwords ----------
-resource "azurerm_container_registry" "main" {
-  name                = "crnalaprod${var.name_suffix}"
-  resource_group_name = azurerm_resource_group.main.name
-  location            = azurerm_resource_group.main.location
-  sku                 = "Basic"
-  admin_enabled       = false
-  tags                = local.tags
-}
-resource "azurerm_role_assignment" "web_acr" {
-  scope                = azurerm_container_registry.main.id
-  role_definition_name = "AcrPull"
-  principal_id         = azurerm_user_assigned_identity.web.principal_id
-}
-
 locals {
   stripe_secrets = { STRIPE_SECRET_KEY = "stripe-secret-key", STRIPE_WEBHOOK_SECRET = "stripe-webhook-secret" }
 }
@@ -78,10 +63,6 @@ resource "azurerm_container_app" "web" {
   identity {
     type         = "UserAssigned"
     identity_ids = [azurerm_user_assigned_identity.web.id]
-  }
-  registry {
-    server   = azurerm_container_registry.main.login_server
-    identity = azurerm_user_assigned_identity.web.id
   }
 
   template {
@@ -166,7 +147,7 @@ resource "azurerm_container_app" "web" {
       percentage      = 100
     }
   }
-  depends_on = [azurerm_role_assignment.web_acr, azurerm_role_assignment.web_kv]
+  depends_on = [azurerm_role_assignment.web_kv]
   tags       = local.tags
 }
 

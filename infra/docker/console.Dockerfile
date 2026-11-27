@@ -1,6 +1,6 @@
 # Nala public web image: the `console` binary in public mode (NALA_PUBLIC=1).
-# Built in Azure, no Docker needed on the Mac (from ~/nala-project):
-#   az acr build -r crnalaprodcsn8 -f infra/docker/console.Dockerfile -t nala-web:<git sha> .
+# Built on GitHub, no Docker needed on the Mac:
+#   GitHub Actions workflow "images" (.github/workflows/images.yml) -> ghcr.io/the-nala-project/nala-web:<git sha>
 # The build context is the repo root; .dockerignore lets in only code/ and the approved images.
 
 FROM rust:1-bookworm AS build

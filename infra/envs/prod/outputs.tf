@@ -1,6 +1,5 @@
 output "resource_group" { value = azurerm_resource_group.main.name }
 output "web_default_url" { value = "https://${azurerm_container_app.web.ingress[0].fqdn}" }
-output "registry" { value = azurerm_container_registry.main.login_server }
 output "key_vault" { value = azurerm_key_vault.main.name }
 output "storage_account" { value = azurerm_storage_account.data.name }
 output "postgres_host" {
@@ -24,9 +23,9 @@ output "dns_records" {
 
 output "jump_ssh_tunnel" {
   description = "Opens localhost:5432 on the Mac to the private database"
-  value       = var.jumpbox_enabled ? "ssh -N -L 5432:${azurerm_postgresql_flexible_server.main.fqdn}:5432 nala@${azurerm_public_ip.jump[0].ip_address}" : "jump host is off (jumpbox_enabled = false)"
+  value       = length(azurerm_public_ip.jump) > 0 ? "ssh -i ~/.ssh/nala_prod_jump -N -L 6543:${azurerm_postgresql_flexible_server.main.fqdn}:5432 nala@${azurerm_public_ip.jump[0].ip_address}" : "no public IP now: infra/envs/prod/jump.sh up"
 }
 
 output "jump_public_ip" {
-  value = var.jumpbox_enabled ? azurerm_public_ip.jump[0].ip_address : ""
+  value = length(azurerm_public_ip.jump) > 0 ? azurerm_public_ip.jump[0].ip_address : ""
 }
