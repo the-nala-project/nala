@@ -1,4 +1,4 @@
--- Run ONCE in the `postgres` database, as BJ (Entra admin), through the tunnel, after BJ's OK:
---   infra/envs/prod/with_prod_db.sh sh -c 'psql "${DATABASE_URL/\/nala?/\/postgres?}" -f infra/envs/prod/sql/01_web_role_postgres_db.sql'
+-- Run ONCE in the `postgres` database, as BJ (Entra admin), through the tunnel. Done 2026-11-27. How:
+--   infra/envs/prod/with_prod_db.sh bash -c 'psql "$(printf %s "$DATABASE_URL" | sed "s#/nala?#/postgres?#")" -f infra/envs/prod/sql/01_web_role_postgres_db.sql'
 -- Creates the PostgreSQL login for the web app's managed identity (no password; it signs in with an Entra token).
 SELECT * FROM pgaadauth_create_principal('id-web-nala-prod', false, false);

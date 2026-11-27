@@ -1,6 +1,6 @@
 # Nala production (infra/envs/prod)
 
-Status 2026-11-27: **live**. https://yachtpedigree.com and www serve the placeholder page over HTTPS (free managed certificates, valid to May 2027). Database: all 40 migrations applied, no data yet. Backups, maintenance window and cost trims applied.
+Status 2026-11-27: **live with the real public app.** https://yachtpedigree.com and www serve the console in public mode (image ghcr.io/the-nala-project/nala-web:3da7973), reading the loaded prod data (2,362 hulls, 225 designs). Weekly pg_dump job and the /healthz availability check are on. Stripe keys not set yet (buy buttons inactive). Locks still off.
 Region Central US, resource group `rg-nala-prod`. Everything here is Terraform; state is in the same state
 account as dev, blob `nala-prod.tfstate`. `terraform.tfvars`, `backend.hcl` and `tfplan` are git-ignored.
 

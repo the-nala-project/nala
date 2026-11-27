@@ -15,7 +15,7 @@ HOST=$(cd "$TF" && terraform output -raw postgres_host)
 JUMP=$(az network public-ip show -g rg-nala-prod -n pip-jump-nala-prod --query ipAddress -o tsv 2>/dev/null || true)
 [ -n "$JUMP" ] || { echo "The jump host is down. Run: infra/envs/prod/jump.sh up" >&2; exit 1; }
 KEY="$HOME/.ssh/nala_prod_jump"
-PORT=6543 # not 5432, so it never collides with a local PostgreSQL
+PORT=${NALA_TUNNEL_PORT:-6543} # not 5432; set NALA_TUNNEL_PORT if another tunnel already uses 6543
 
 ssh -i "$KEY" -o ExitOnForwardFailure=yes -o StrictHostKeyChecking=accept-new -o ServerAliveInterval=30 \
     -f -N -M -S "/tmp/nala-prod-tunnel.$$" -L "$PORT:$HOST:5432" "nala@$JUMP"
