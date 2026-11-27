@@ -1,0 +1,161 @@
+//! Class Profile (Claude's file): one model, e.g. the Bermuda 40 (DOSSIER_SPEC v0.2; decision 67).
+//! Free for registered users (no sign-in yet in the console). It links to each hull's dossier.
+//! Sections: images, lineage, class specifications (what the hulls on file say, as medians with ranges and counts),
+//! production by decade (N1), survival of the fleet (N2), asking prices by decade (N5), equipment seen across
+//! the fleet (N8), and the hull list. Every figure counts only what Nala holds; nothing is guessed.
+
+use anyhow::Result;
+use sqlx::{PgConnection, Row};
+
+use crate::esc;
+use crate::report::{badge, linked, money, production};
+
+/// hull attributes summarised across the fleet: (attribute, title, unit)
+const CLASS_SPECS: [(&str, &str, &str); 6] = [
+    ("loa_ft", "Length overall", "ft"),
+    ("beam_ft", "Beam", "ft"),
+    ("draft_max_ft", "Draft", "ft"),
+    ("displacement_lb", "Displacement", "lb"),
+    ("ballast_lb", "Ballast", "lb"),
+    ("sail_area_sqft", "Sail area", "sq ft"),
+];
+
+/// hulls of the design (not rejected, not merged, not marked "not admitted")
+const HULLS: &str = "SELECT r.from_entity FROM core.relationship r JOIN core.entity e ON e.entity_id = r.from_entity AND e.merged_into IS NULL
+     WHERE r.to_entity = $1::uuid AND r.rel_type = 'instance_of_design' AND r.recorded_to IS NULL AND r.status <> 'rejected'
+       AND NOT EXISTS (SELECT 1 FROM core.claim a WHERE a.entity_id = r.from_entity AND a.attribute = 'admission_status'
+                        AND a.value_text = 'rejected' AND a.status = 'accepted' AND a.recorded_to IS NULL)";
+
+pub async fn render(conn: &mut PgConnection, design: &str) -> Result<String> {
+    let label: String = sqlx::query_scalar("SELECT label FROM core.entity WHERE entity_id = $1::uuid")
+        .bind(design).fetch_one(&mut *conn).await?;
+    let designers = linked(conn, design, "designed", false).await?;
+    let mut filled: Vec<(&str, bool)> = Vec::new();
+
+    let mut h = format!(r#"<article class="report"><p class="kicker">Nala Class Profile</p><h1>The {}</h1>@@METER@@"#, esc(&label));
+
+    // images of the class (sister-ship images) and the designer's work
+    let designer_ids: Vec<String> = designers.iter().map(|d| d.0.clone()).collect();
+    let imgs = crate::images::for_report(conn, &[design.to_string()], &designer_ids, esc).await?;
+    filled.push(("Images", imgs.contains("<img")));
+    h += &imgs;
+
+    // lineage: designer, and builders as recorded on the hulls
+    let builders: Vec<(String, i64)> = sqlx::query_as(sqlx::AssertSqlSafe(format!("SELECT e.label, count(*) FROM core.relationship b JOIN core.entity e ON e.entity_id = b.to_entity
+          WHERE b.rel_type = 'hull_built_by' AND b.recorded_to IS NULL AND b.status <> 'rejected' AND b.from_entity IN ({HULLS})
+          GROUP BY 1 ORDER BY 2 DESC")))
+        .bind(design).fetch_all(&mut *conn).await?;
+    filled.push(("Lineage", !designers.is_empty() || !builders.is_empty()));
+    h += "<h2>Lineage</h2><table>";
+    h += &format!("<tr><th>Designer</th><td>{}</td></tr>", if designers.is_empty() { "<em>no record on file</em>".into() }
+        else { designers.iter().map(|(_, l, s)| format!("{} {}", esc(l), badge(s))).collect::<Vec<_>>().join("<br>") });
+    h += &format!("<tr><th>Builder</th><td>{}</td></tr></table>", if builders.is_empty() { "<em>no record on file</em>".into() }
+        else { builders.iter().map(|(b, n)| format!("{} <small class=\"muted\">({n} hulls)</small>", esc(b))).collect::<Vec<_>>().join("<br>") });
+
+    // class specifications from the hulls (median, range, how many hulls report it)
+    h += r#"<h2>Specifications across the fleet</h2><p class="muted">What the hulls on file report: the middle value, the range, and how many hulls give it. Rigs, keels and model years vary.</p><table>"#;
+    let mut specs = 0;
+    for (attr, title, unit) in CLASS_SPECS {
+        let r = sqlx::query(sqlx::AssertSqlSafe(format!("SELECT count(DISTINCT c.entity_id), percentile_cont(.5) WITHIN GROUP (ORDER BY c.value_num)::float8, min(c.value_num)::float8, max(c.value_num)::float8
+               FROM core.claim c WHERE c.attribute = $2 AND c.recorded_to IS NULL AND c.status IN ('accepted','proposed') AND c.value_num IS NOT NULL
+                AND c.entity_id IN ({HULLS})")))
+            .bind(design).bind(attr).fetch_one(&mut *conn).await?;
+        let n: i64 = r.get(0);
+        if n == 0 {
+            h += &format!(r#"<tr><th>{title}</th><td class="muted">no record on file</td></tr>"#);
+            continue;
+        }
+        specs += 1;
+        let (mid, lo, hi): (f64, f64, f64) = (r.get(1), r.get(2), r.get(3));
+        let show = |v: f64| if unit == "ft" { crate::checks::ft_in(v, false) } else { format!("{:.0} {unit}", v) };
+        let range = if (hi - lo).abs() < 0.01 { String::new() } else { format!(" <small class=\"muted\">range {} to {}</small>", show(lo), show(hi)) };
+        h += &format!("<tr><th>{title}</th><td>{}{range} <small class=\"muted\">· {n} hull{}</small></td></tr>", show(mid), if n == 1 { "" } else { "s" });
+    }
+    h += "</table>";
+    filled.push(("Specifications", specs >= 3));
+
+    // N1 production
+    h += "<h2>Production</h2>";
+    let prod = production(conn, design, None).await?;
+    filled.push(("Production", !prod.is_empty()));
+    h += if prod.is_empty() { r#"<p class="muted">No hulls on file.</p>"# } else { &prod };
+
+    // N2 survival of the fleet
+    let surv: Vec<(String, i64)> = sqlx::query_as(sqlx::AssertSqlSafe(format!("SELECT survival, count(*) FROM gold.hull_survival WHERE hull_id IN ({HULLS}) GROUP BY 1 ORDER BY 2 DESC")))
+        .bind(design).fetch_all(&mut *conn).await?;
+    filled.push(("Fleet survival", surv.iter().any(|(s, _)| s != "Unknown")));
+    h += "<h2>The fleet today</h2><p>";
+    h += &surv.iter().map(|(s, n)| format!("<b>{n}</b> {}", esc(s))).collect::<Vec<_>>().join(" · ");
+    h += r#"<br><small class="muted">Active = a record within 10 years (registry, listing). A boat is never counted lost without a documented loss.</small></p>"#;
+
+    // N5 prices by decade
+    let t = sqlx::query("SELECT decade, price_points, median_ask_nominal::float8, median_ask_today_usd::float8
+                           FROM gold.design_price_trend WHERE design_id = $1::uuid ORDER BY decade")
+        .bind(design).fetch_all(&mut *conn).await?;
+    filled.push(("Price trend", !t.is_empty()));
+    h += "<h2>Asking prices by decade</h2>";
+    if t.is_empty() {
+        h += r#"<p class="muted">No prices on file yet.</p>"#;
+    } else {
+        h += "<table><tr><th>Decade</th><th>Prices</th><th>Median ask</th><th>In today's dollars</th></tr>";
+        for r in &t {
+            let today: Option<f64> = r.get(3);
+            h += &format!("<tr><td>{}s</td><td>{}</td><td>{}</td><td>{}</td></tr>", r.get::<i32, _>(0), r.get::<i64, _>(1), money(r.get(2)),
+                today.map(money).unwrap_or_else(|| r#"<span class="muted">CPI not loaded yet</span>"#.into()));
+        }
+        h += "</table>";
+    }
+
+    // N8 equipment seen across the fleet
+    let gear: Vec<(String, String, i64)> = sqlx::query_as(sqlx::AssertSqlSafe(format!("SELECT value->>'category', value->>'maker', count(DISTINCT entity_id) FROM core.claim
+          WHERE attribute = 'gear' AND recorded_to IS NULL AND status <> 'rejected' AND entity_id IN ({HULLS})
+          GROUP BY 1, 2 ORDER BY 1, 3 DESC, 2")))
+        .bind(design).fetch_all(&mut *conn).await?;
+    filled.push(("Equipment", !gear.is_empty()));
+    h += "<h2>Equipment seen across the fleet</h2>";
+    if gear.is_empty() {
+        h += r#"<p class="muted">No equipment named in listings yet.</p>"#;
+    } else {
+        h += r#"<p class="muted">Makers named in listings of these hulls; the number is how many hulls. Broker-claimed until verified.</p><table>"#;
+        let mut cats: Vec<(String, Vec<String>)> = Vec::new();
+        for (c, m, n) in gear {
+            let item = format!("{} ({n})", esc(&m));
+            match cats.last_mut() { Some((lc, v)) if *lc == c => v.push(item), _ => cats.push((c, vec![item])) }
+        }
+        for (c, v) in cats { h += &format!("<tr><th>{}</th><td>{}</td></tr>", esc(&c), v.join(" · ")); }
+        h += "</table>";
+    }
+
+    // the hulls, each linking to its dossier
+    let hulls = sqlx::query(sqlx::AssertSqlSafe(format!("SELECT e.entity_id::text, coalesce((SELECT c.value_text FROM core.claim c WHERE c.entity_id = e.entity_id AND c.attribute = 'name'
+                  AND c.recorded_to IS NULL AND c.status <> 'rejected' ORDER BY c.status = 'accepted' DESC LIMIT 1), '(name not on file)'),
+                (SELECT c.value_num::int FROM core.claim c WHERE c.entity_id = e.entity_id AND c.attribute = 'year_built'
+                  AND c.recorded_to IS NULL AND c.status <> 'rejected' ORDER BY c.status = 'accepted' DESC LIMIT 1),
+                coalesce(s.survival, 'Unknown'),
+                (SELECT max(p.amount)::float8 FROM gold.price_point p WHERE p.hull_id = e.entity_id AND p.seen_on = (
+                   SELECT max(seen_on) FROM gold.price_point q WHERE q.hull_id = e.entity_id))
+           FROM core.entity e LEFT JOIN gold.hull_survival s ON s.hull_id = e.entity_id
+          WHERE e.entity_id IN ({HULLS}) ORDER BY 3 NULLS LAST, 2")))
+        .bind(design).fetch_all(&mut *conn).await?;
+    h += &format!("<h2>Hulls on file ({})</h2><table><tr><th>Boat</th><th>Year</th><th>Status</th><th>Asking</th></tr>", hulls.len());
+    for r in &hulls {
+        let (id, name, year, surv, ask): (String, String, Option<i32>, String, Option<f64>) = (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4));
+        h += &format!(r#"<tr><td><a href="/report/{id}">{}</a></td><td>{}</td><td>{}</td><td>{}</td></tr>"#, esc(&name),
+            year.map(|y| y.to_string()).unwrap_or("—".into()), esc(&surv), ask.map(money).unwrap_or("—".into()));
+    }
+    h += "</table>";
+
+    for later in ["Design brief", "Race history", "Naval architect profile"] { filled.push((later, false)); }
+    let missing: Vec<&str> = filled.iter().filter(|(_, ok)| !ok).map(|(n, _)| *n).collect();
+    h += &format!(r#"<h2>Not on file yet</h2><p class="muted">{}. Nala shows these only when a source documents them.</p>"#, esc(&missing.join(" · ")));
+
+    let sources: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(format!("SELECT count(DISTINCT c.source_id) FROM core.claim c WHERE c.recorded_to IS NULL AND c.status <> 'rejected' AND c.source_id IS NOT NULL
+            AND (c.entity_id IN ({HULLS}) OR c.entity_id = $1::uuid)")))
+        .bind(design).fetch_one(&mut *conn).await?;
+    let done = filled.iter().filter(|(_, ok)| *ok).count();
+    let pct = (100 * done).checked_div(filled.len()).unwrap_or(0);
+    h = h.replacen("@@METER@@", &format!(r#"<div class="meter"><div class="bar"><span style="width:{pct}%"></span></div>
+        <p><b>{pct}% complete</b> · {done} of {} sections · {sources} sources · {} hulls</p></div>"#, filled.len(), hulls.len()), 1);
+    h += r#"<p class="foot">Class Profile built from the Nala database. Free for registered members.</p></article>"#;
+    Ok(h)
+}

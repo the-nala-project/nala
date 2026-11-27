@@ -9,6 +9,7 @@
 
 mod checks;
 mod report;
+mod class;
 mod catalog;
 mod images;
 mod uscg;
@@ -65,6 +66,7 @@ async fn main() -> Result<()> {
         .route("/group/{id}/accept-all", post(accept_all))
         .route("/check-load", get(check_route))
         .route("/report/{id}", get(report_page))
+        .route("/class/{id}", get(class_page))
         .route("/accept-load/{by}", post(accept_load))
         .route("/auto-review/{mode}", post(auto_review))
         .route("/merge/{dup}/{into}", post(merge))
@@ -487,6 +489,17 @@ async fn report_page(State(app): State<App>, Path(id): Path<String>) -> Result<H
     Ok(Html(format!(
         r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pedigree report</title><style>{CSS}{}</style></head><body><main style="display:block;padding:0 24px 40px">{body}</main></body></html>"#,
+        report::REPORT_CSS
+    )))
+}
+
+/// Class Profile: one model and its fleet, linking to each hull's dossier
+async fn class_page(State(app): State<App>, Path(id): Path<String>) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    let body = class::render(&mut conn, &id).await?;
+    Ok(Html(format!(
+        r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Class profile</title><style>{CSS}{}</style></head><body><main style="display:block;padding:0 24px 40px">{body}</main></body></html>"#,
         report::REPORT_CSS
     )))
 }

@@ -50,7 +50,7 @@ async fn facts(conn: &mut PgConnection, entity: &str) -> Result<BTreeMap<String,
 }
 
 /// Entities linked from/to `entity` by `rel` (not rejected): (entity_id, label, status)
-async fn linked(conn: &mut PgConnection, entity: &str, rel: &str, outgoing: bool) -> Result<Vec<(String, String, String)>> {
+pub(crate) async fn linked(conn: &mut PgConnection, entity: &str, rel: &str, outgoing: bool) -> Result<Vec<(String, String, String)>> {
     let sql = if outgoing {
         "SELECT r.to_entity::text, e.label, r.status FROM core.relationship r JOIN core.entity e ON e.entity_id = r.to_entity
           WHERE r.from_entity = $1::uuid AND r.rel_type = $2 AND r.recorded_to IS NULL AND r.status <> 'rejected' ORDER BY e.label"
@@ -62,7 +62,7 @@ async fn linked(conn: &mut PgConnection, entity: &str, rel: &str, outgoing: bool
     Ok(rows.iter().map(|r| (r.get(0), r.get(1), r.get(2))).collect())
 }
 
-fn badge(status: &str) -> &'static str {
+pub(crate) fn badge(status: &str) -> &'static str {
     match status {
         "accepted" => r#"<span class="v ok">curator-verified</span>"#,
         "disputed" => r#"<span class="v no">disputed</span>"#,
@@ -107,7 +107,7 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
     let mut h = format!(
         r#"<article class="report"><p class="kicker">Nala Hull Dossier · Pedigree Report</p><h1>{}</h1>
         <p class="sub">{} · {}</p>@@METER@@"#,
-        esc(&name), esc(&design_label),
+        esc(&name), designs.first().map(|d| format!(r#"<a href="/class/{}">{}</a>"#, d.0, esc(&d.1))).unwrap_or_else(|| esc(&design_label)),
         f.get("year_built").map(|y| y.text.clone()).unwrap_or_else(|| "year not on file".into()));
 
     // 0. images: approved sister-ship images of the model, then the designers' work (migration 26)
@@ -298,7 +298,7 @@ async fn status(conn: &mut PgConnection, hull: &str, f: &BTreeMap<String, Fact>,
 }
 
 /// N1 production: hulls of this design on file, by decade, and where this one sits
-async fn production(conn: &mut PgConnection, design: &str, year: Option<f64>) -> Result<String> {
+pub(crate) async fn production(conn: &mut PgConnection, design: &str, year: Option<f64>) -> Result<String> {
     let Some(r) = sqlx::query("SELECT hulls_on_file, first_year, last_year FROM gold.design_production WHERE design_id = $1::uuid")
         .bind(design).fetch_optional(&mut *conn).await? else { return Ok(String::new()) };
     let (n, first, last): (i64, Option<i32>, Option<i32>) = (r.get(0), r.get(1), r.get(2));
@@ -369,7 +369,7 @@ async fn gear(conn: &mut PgConnection, hull: &str, filled: &mut Vec<(&str, bool)
     Ok(h + "</table>")
 }
 
-fn money(v: f64) -> String {
+pub(crate) fn money(v: f64) -> String {
     let whole = format!("{:.0}", v);
     let mut s = String::new();
     for (i, ch) in whole.chars().rev().enumerate() {
