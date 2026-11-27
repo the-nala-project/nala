@@ -49,6 +49,10 @@ pub async fn render(conn: &mut PgConnection, design: &str) -> Result<String> {
     h += "<h2>Lineage</h2><table>";
     h += &format!("<tr><th>Designer</th><td>{}</td></tr>", if designers.is_empty() { "<em>no record on file</em>".into() }
         else { designers.iter().map(|(_, l, s)| format!("{} {}", esc(l), badge(s))).collect::<Vec<_>>().join("<br>") });
+    let parents = linked(conn, design, "derived_from", true).await?;
+    if !parents.is_empty() {
+        h += &format!("<tr><th>Derived from</th><td>{}</td></tr>", parents.iter().map(|(_, l, s)| format!("{} {}", esc(l), badge(s))).collect::<Vec<_>>().join("<br>"));
+    }
     h += &format!("<tr><th>Builder</th><td>{}</td></tr></table>", if builders.is_empty() { "<em>no record on file</em>".into() }
         else { builders.iter().map(|(b, n)| format!("{} <small class=\"muted\">({n} hulls)</small>", esc(b))).collect::<Vec<_>>().join("<br>") });
 
