@@ -28,6 +28,8 @@ Results on Nov 26: cargo test 8/8 passed; parse --summary 30 PASS / 6 EXEMPT / 1
 
 - Open project (Nov 26): buy yachtpedigree.com + yacht-pedigree.com (BJ to do); infra_draft/ (private DB behind web tier) waiting for the dev session.
 
+- Nov 27 design work (BJ-driven, system design): DOSSIER_SPEC.md v0.2 in the side-session notes folder (Hull Dossier sold, Class Profile free for registered users, N1-N12 incl. give-to-get yard reports + 13-group job catalog); diagram dossier_blocks.html here. Handed to the dev session. Tutorial resumes at lesson 7: sqlx + PostgreSQL (lesson 6 async/fetch.rs done; its &mut self drill is open).
+
 ## Curriculum (next first)
 1. Rust basics: ownership and borrowing `&` (started Nov 26), Option/Result, `?`, closures, iterators
 2. HTML + CSS selectors + scraper (bronze_local/hinckleybrokerage.com, read-only)
