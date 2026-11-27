@@ -14,6 +14,8 @@ case "${1:-status}" in
     echo "Jump host up at $(az network public-ip show -g "$RG" -n pip-jump-nala-prod --query ipAddress -o tsv). It stops itself at 7 pm Eastern." ;;
   down)
     az vm deallocate -g "$RG" -n "$VM" -o none
+    # Azure won't delete an attached IP: detach it first, then delete it.
+    terraform apply -auto-approve -var jumpbox_public_ip=true -var jumpbox_ip_attached=false "${TARGETS[@]}"
     terraform apply -var jumpbox_public_ip=false "${TARGETS[@]}"
     echo "Jump host down: VM deallocated, public IP removed." ;;
   status)

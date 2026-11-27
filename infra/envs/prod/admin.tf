@@ -20,7 +20,7 @@ resource "azurerm_network_interface" "jump" {
     name                          = "ipconfig"
     subnet_id                     = azurerm_subnet.admin.id
     private_ip_address_allocation = "Dynamic"
-    public_ip_address_id          = one(azurerm_public_ip.jump[*].id)
+    public_ip_address_id          = var.jumpbox_ip_attached ? one(azurerm_public_ip.jump[*].id) : null
   }
   tags = local.tags
 }

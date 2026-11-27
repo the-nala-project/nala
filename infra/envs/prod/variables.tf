@@ -91,3 +91,8 @@ variable "jumpbox_public_ip" {
   default     = false
   description = "Give the jump host a public IP. Normally false; jump.sh up turns it on for a session"
 }
+variable "jumpbox_ip_attached" {
+  type        = bool
+  default     = true
+  description = "Internal step for jump.sh down: Azure refuses to delete an IP still attached, so detach first"
+}
