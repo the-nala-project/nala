@@ -91,3 +91,11 @@ BJ downloaded "CSD Dataset v3.0 public.xlsx" + "CSD Quick Start Guide-version 3.
   THETIS port-state inspections, EU Fleet Register (fishing), RFMO fishing lists, S&P Global commercial ships > 100 GT, banned ships.
 - Verdict: no pleasure-yacht data, records behind an authority login: OUT. The field list is a useful reference model only
   (IMO, MMSI, call sign, flag, port of registry, ex-names, ship type codes).
+
+## Trades and organisations that may hold boat records (BJ Nov 27): brokers first, then these
+- **Sailmakers** (BJ: they boast about their work and run clinics on yachts like ours): Doyle Sails (https://www.doylesails.com/lofts-america/),
+  North Sails (https://www.northsails.com/en-us/pages/sailloft-san-diego-california-us), Elvström (https://elvstromsails.com/elvstroem-sails-north-america/).
+  Look for blogs, case studies, clinic write-ups naming boats (name, model, refit, new sails). Site-policy check first.
+- Riggers, marine diesel centers, surveyors (defect knowledge), yacht clubs, class associations' public rosters, race results
+  (Newport Bermuda Race, CCA, SORC already YELLOW_OK), rating certificates.
+- Florida brokers: https://www.yachtmann.com/best-yacht-brokers-in-florida-our-top-20/ (to extract + check, like the Newport/SpinSheet lists).
