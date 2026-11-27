@@ -1002,11 +1002,13 @@ impl IntoResponse for AppError {
 }
 
 const CSS: &str = r#"
-/* Nala executive look: navy + brass, calm type, generous space. Light and dark. */
-:root { --bg:#f6f4ef; --panel:#ffffff; --fg:#14202e; --muted:#667085; --line:#e4dfd4; --navy:#0f2740; --brass:#a8834f;
-        --ok:#1d6b45; --no:#a3392a; --accent:#1f4f7d; --chip:#eef1f5; --shadow:0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08); }
-@media (prefers-color-scheme: dark) { :root { --bg:#0e141b; --panel:#151d26; --fg:#e8ecf1; --muted:#98a2b3; --line:#263241; --navy:#0a1a2b;
-        --brass:#c9a46b; --ok:#4cbf86; --no:#ec8a7a; --accent:#8cb8e6; --chip:#1d2733; --shadow:none; } }
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap');
+/* Nala boardroom look (BJ Nov 27): mahogany, brass and ivory; serif for titles, clean sans + tabular figures for data. Light and dark. */
+:root { --bg:#f4eee3; --panel:#fbf8f2; --fg:#2a1d16; --muted:#7a6858; --line:#e2d6c3; --navy:#3a1c12; --navy2:#55291a; --brass:#b08d57;
+        --brass-ink:#8a6a37; --ok:#2f5d3a; --no:#8b2e24; --accent:#7a3b1e; --chip:#efe6d6; --shadow:0 1px 2px rgba(58,28,18,.06), 0 2px 8px rgba(58,28,18,.06);
+        --serif:"Cormorant Garamond", Georgia, "Times New Roman", serif; --sans:"Source Sans 3", -apple-system, "Helvetica Neue", Arial, sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg:#15100c; --panel:#1e1611; --fg:#efe6d8; --muted:#a8988a; --line:#3a2c22; --navy:#120b08; --navy2:#2a160e;
+        --brass:#c9a46b; --brass-ink:#d8b984; --ok:#7fb38a; --no:#e08a7c; --accent:#e0b18a; --chip:#2a2019; --shadow:none; } }
 * { box-sizing:border-box; }
 body { margin:0; background:var(--bg); color:var(--fg); font:17px/1.5 -apple-system, "Helvetica Neue", "Segoe UI", Arial, sans-serif;
        height:100vh; display:flex; flex-direction:column; }
@@ -1067,4 +1069,30 @@ pre { background:var(--chip); padding:12px; border-radius:8px; white-space:pre-w
   section { order:-1; overflow:visible; border-bottom:1px solid var(--line); padding:4px 16px 24px; }
   nav { border-right:0; max-height:50vh; }
 }
+/* compass rose (BJ): one faint brass rose, fixed behind the page */
+body::before { content:""; position:fixed; z-index:-1; pointer-events:none; width:min(86vh, 86vw); aspect-ratio:1; right:-12vh; bottom:-14vh;
+  background:url('data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 600 600%22 fill=%22none%22 stroke=%22%23b08d57%22 stroke-width=%221.2%22%3E %3Ccircle cx=%22300%22 cy=%22300%22 r=%22278%22/%3E%3Ccircle cx=%22300%22 cy=%22300%22 r=%22250%22/%3E%3Ccircle cx=%22300%22 cy=%22300%22 r=%2290%22/%3E %3Cg stroke-width=%221%22%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(0.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(11.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(22.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(33.75 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(45.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(56.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(67.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(78.75 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(90.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(101.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(112.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(123.75 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(135.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(146.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(157.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(168.75 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(180.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(191.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(202.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(213.75 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(225.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(236.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(247.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(258.75 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(270.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(281.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(292.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(303.75 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(315.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(326.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(337.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(348.75 300 300)%22/%3E%3C/g%3E %3Cg stroke-linejoin=%22round%22%3E%3Cpath d=%22M300 60 L326 274 L300 300 L274 274 Z%22/%3E%3Cpath d=%22M300 540 L326 326 L300 300 L274 326 Z%22/%3E %3Cpath d=%22M60 300 L274 274 L300 300 L274 326 Z%22/%3E%3Cpath d=%22M540 300 L326 274 L300 300 L326 326 Z%22/%3E %3Cg transform=%22rotate(45 300 300)%22%3E%3Cpath d=%22M300 130 L314 286 L300 300 L286 286 Z%22/%3E%3Cpath d=%22M300 470 L314 314 L300 300 L286 314 Z%22/%3E %3Cpath d=%22M130 300 L286 286 L300 300 L286 314 Z%22/%3E%3Cpath d=%22M470 300 L314 286 L300 300 L314 314 Z%22/%3E%3C/g%3E%3C/g%3E %3Cpath d=%22M292 18 L292 2 L308 18 L308 2%22 stroke-width=%222%22/%3E%3C/svg%3E') center/contain no-repeat; opacity:.13; }
+@media (prefers-color-scheme: dark) { body::before { opacity:.09; } }
+/* boardroom overrides */
+body { position:relative; isolation:isolate; font-family:var(--sans); font-feature-settings:"tnum" 1, "lnum" 1; }
+header { background:linear-gradient(180deg, var(--navy2), var(--navy)); border-bottom:2px solid var(--brass); padding:14px 28px; }
+h1, h2, .report h1, .report h2 { font-family:var(--serif); font-weight:600; letter-spacing:.01em; }
+h1 { font-size:26px; } a.home span { color:var(--brass); font-style:italic; }
+h2 { font-size:26px; } h3 { color:var(--brass-ink); font-size:13px; letter-spacing:.12em; }
+a.tab { color:#e9dcc6; letter-spacing:.02em; } a.tab.active { background:var(--brass); color:#1c0f09; }
+nav { background:var(--panel); } nav li.current { box-shadow:inset 3px 0 0 var(--brass); }
+a.card { border-top:3px solid var(--brass); border-radius:6px; } a.card .big { font-family:var(--serif); font-size:40px; font-weight:600; }
+table { border-radius:6px; } th { background:transparent; color:var(--brass-ink); border-bottom:1px solid var(--brass); font-weight:600; letter-spacing:.1em; }
+td { border-top:1px solid var(--line); } tr:hover td { background:color-mix(in srgb, var(--chip) 55%, transparent); }
+button, a.btn { border-radius:4px; letter-spacing:.02em; } button.ok { background:var(--ok); border-color:var(--ok); }
+a.btn { border-color:var(--brass); color:var(--accent); }
+.bulkbar, .card-box, figure.img { border-radius:6px; }
+.kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:0; margin:18px 0 8px; border-top:2px solid var(--brass); border-bottom:1px solid var(--line); }
+.kpi { padding:14px 16px 12px; border-right:1px solid var(--line); } .kpi:last-child { border-right:0; }
+.kpi .kk { font-size:11px; text-transform:uppercase; letter-spacing:.14em; color:var(--brass-ink); font-weight:600; }
+.kpi .kv { font-family:var(--serif); font-size:34px; font-weight:600; line-height:1.15; color:var(--fg); }
+.kpi .ks { font-size:13px; color:var(--muted); }
+svg.chart text { font-family:var(--sans); fill:var(--muted); font-size:12px; } svg.chart .val { fill:var(--fg); font-weight:600; }
+svg.chart rect.bar { fill:color-mix(in srgb, var(--accent) 70%, var(--panel)); } svg.chart rect.bar.me { fill:var(--brass); }
+svg.chart line { stroke:var(--line); }
 "#;

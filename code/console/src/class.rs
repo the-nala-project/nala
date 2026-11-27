@@ -32,7 +32,7 @@ pub async fn render(conn: &mut PgConnection, design: &str) -> Result<String> {
     let designers = linked(conn, design, "designed", false).await?;
     let mut filled: Vec<(&str, bool)> = Vec::new();
 
-    let mut h = format!(r#"<article class="report"><p class="kicker">Nala Class Profile</p><h1>The {}</h1>@@METER@@"#, esc(&label));
+    let mut h = format!(r#"<article class="report"><p class="kicker">Nala Class Profile</p><h1>The {}</h1>@@METER@@@@KPIS@@"#, esc(&label));
 
     // images of the class (sister-ship images) and the designer's work
     let designer_ids: Vec<String> = designers.iter().map(|d| d.0.clone()).collect();
@@ -84,6 +84,7 @@ pub async fn render(conn: &mut PgConnection, design: &str) -> Result<String> {
     let surv: Vec<(String, i64)> = sqlx::query_as(sqlx::AssertSqlSafe(format!("SELECT survival, count(*) FROM gold.hull_survival WHERE hull_id IN ({HULLS}) GROUP BY 1 ORDER BY 2 DESC")))
         .bind(design).fetch_all(&mut *conn).await?;
     filled.push(("Known survivors", surv.iter().any(|(s, _)| s != "Unknown")));
+    let known_n: i64 = surv.iter().filter(|(s, _)| matches!(s.as_str(), "Active" | "Dormant" | "Stored")).map(|(_, n)| n).sum();
     let known: i64 = surv.iter().filter(|(s, _)| matches!(s.as_str(), "Active" | "Dormant" | "Stored")).map(|(_, n)| n).sum();
     h += &format!("<h2>Known survivors <small class=\"muted\">({})</small></h2><p><b>{known} known survivors</b>: ", crate::report::SURVIVOR_SCOPE);
     h += &surv.iter().map(|(s, n)| format!("<b>{n}</b> {}", esc(s))).collect::<Vec<_>>().join(" · ");
@@ -157,6 +158,20 @@ pub async fn render(conn: &mut PgConnection, design: &str) -> Result<String> {
     let pct = (100 * done).checked_div(filled.len()).unwrap_or(0);
     h = h.replacen("@@METER@@", &format!(r#"<div class="meter"><div class="bar"><span style="width:{pct}%"></span></div>
         <p><b>{pct}% complete</b> · {done} of {} sections · {sources} sources · {} hulls</p></div>"#, filled.len(), hulls.len()), 1);
+    let years: (Option<i32>, Option<i32>) = sqlx::query_as("SELECT first_year, last_year FROM gold.design_production WHERE design_id = $1::uuid")
+        .bind(design).fetch_optional(&mut *conn).await?.unwrap_or((None, None));
+    let latest_ask: Option<(i32, f64, i64)> = sqlx::query_as(
+        "SELECT decade, median_ask_nominal::float8, price_points FROM gold.design_price_trend WHERE design_id = $1::uuid ORDER BY decade DESC LIMIT 1")
+        .bind(design).fetch_optional(&mut *conn).await?;
+    let strip = crate::report::kpis(&[
+        ("Hulls on file", hulls.len().to_string(), "records Nala holds".into()),
+        ("Known survivors", known_n.to_string(), esc(crate::report::SURVIVOR_SCOPE)),
+        ("Built", match years { (Some(a), Some(b)) => format!("{a}–{b}"), _ => "—".into() }, "years on file".into()),
+        ("Median ask", latest_ask.map(|(_, m, _)| money(m)).unwrap_or("—".into()),
+            latest_ask.map(|(d, _, n)| format!("{d}s · {n} prices")).unwrap_or_default()),
+        ("Sources", sources.to_string(), "behind these figures".into()),
+    ]);
+    h = h.replacen("@@KPIS@@", &strip, 1);
     h += r#"<p class="foot">Class Profile built from the Nala database. Free for registered members.</p></article>"#;
     Ok(h)
 }

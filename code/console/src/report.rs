@@ -106,7 +106,7 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
 
     let mut h = format!(
         r#"<article class="report"><p class="kicker">Nala Hull Dossier · Pedigree Report</p><h1>{}</h1>
-        <p class="sub">{} · {}</p>@@METER@@"#,
+        <p class="sub">{} · {}</p>@@METER@@@@KPIS@@"#,
         esc(&name), designs.first().map(|d| format!(r#"<a href="/class/{}">{}</a>"#, d.0, esc(&d.1))).unwrap_or_else(|| esc(&design_label)),
         f.get("year_built").map(|y| y.text.clone()).unwrap_or_else(|| "year not on file".into()));
 
@@ -246,12 +246,55 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
     h += &format!(r#"<h2>Not on file yet</h2><p class="muted">{} · previous names · survey. Nala shows these only when a source documents them.</p>"#,
         esc(&missing.join(" · ")));
     h = h.replacen("@@METER@@", &meter(conn, hull, &filled).await?, 1);
+    let surv: Option<String> = sqlx::query_scalar("SELECT survival FROM gold.hull_survival WHERE hull_id = $1::uuid")
+        .bind(hull).fetch_optional(&mut *conn).await?;
+    let known = match surv.as_deref() { Some("Active" | "Dormant" | "Stored") => "Yes", Some("Lost") => "No", _ => "Not known" };
+    let sisters = match designs.first() { Some(d) => linked(conn, &d.0, "instance_of_design", false).await?.len().saturating_sub(1), None => 0 };
+    let loa = f.get("loa_ft").and_then(|x| x.num).map(|v| crate::checks::ft_in(v, false)).unwrap_or("—".into());
+    let ask = asking(conn, hull).await?.map(|a| a.trim_end_matches(" USD").to_string()).unwrap_or("—".into());
+    let strip = kpis(&[
+        ("Built", f.get("year_built").map(|y| esc(&y.text)).unwrap_or("—".into()), "year".into()),
+        ("Length", loa, "overall".into()),
+        ("Asking", ask, "latest listing".into()),
+        ("Known survivor", known.into(), format!("{}", esc(SURVIVOR_SCOPE))),
+        ("Sister ships", sisters.to_string(), "on file".into()),
+    ]);
+    h = h.replacen("@@KPIS@@", &strip, 1);
     h += &format!(r#"<p class="foot">Report built from the Nala database. Facts marked broker-claimed are what a listing says and are not yet verified. Internal id: {}</p></article>"#, esc(&label));
     Ok(h)
 }
 
 /// Where our survival evidence comes from (BJ, Nov 27): every "survivor" figure carries this qualifier
 pub(crate) const SURVIVOR_SCOPE: &str = "East Coast, Caribbean, North America";
+
+/// Headline figures across the top of a dossier or class profile: (label, value, small print)
+pub(crate) fn kpis(items: &[(&str, String, String)]) -> String {
+    let mut h = String::from(r#"<div class="kpis">"#);
+    for (k, v, sub) in items {
+        h += &format!(r#"<div class="kpi"><div class="kk">{}</div><div class="kv">{}</div><div class="ks">{}</div></div>"#, esc(k), v, sub);
+    }
+    h + "</div>"
+}
+
+/// Hulls on file by decade as a bar chart (inline SVG); the highlighted decade is this hull's
+pub(crate) fn decade_chart(by: &BTreeMap<String, i64>, mine: Option<&str>) -> String {
+    let rows: Vec<(&String, &i64)> = by.iter().filter(|(d, _)| d.as_str() != "unknown").collect();
+    if rows.is_empty() { return String::new(); }
+    let max = rows.iter().map(|(_, n)| **n).max().unwrap_or(1).max(1) as f64;
+    let (w, bh, gap, top) = (78.0, 150.0, 14.0, 22.0);
+    let width = rows.len() as f64 * (w + gap) + gap;
+    let mut s = format!(r#"<svg class="chart" viewBox="0 0 {width} {}" width="100%" style="max-width:{width}px" role="img" aria-label="Hulls on file by decade">"#, bh + top + 26.0);
+    s += &format!(r#"<line x1="0" x2="{width}" y1="{}" y2="{}"/>"#, top + bh, top + bh);
+    for (i, (d, n)) in rows.iter().enumerate() {
+        let x = gap + i as f64 * (w + gap);
+        let hgt = (**n as f64 / max * bh).max(2.0);
+        let me = if Some(d.as_str()) == mine { " me" } else { "" };
+        s += &format!(r#"<rect class="bar{me}" x="{x}" y="{}" width="{w}" height="{hgt}" rx="2"><title>{d}: {n} hulls</title></rect>"#, top + bh - hgt);
+        s += &format!(r#"<text class="val" x="{}" y="{}" text-anchor="middle">{n}</text>"#, x + w / 2.0, top + bh - hgt - 6.0);
+        s += &format!(r#"<text x="{}" y="{}" text-anchor="middle">{d}</text>"#, x + w / 2.0, top + bh + 18.0);
+    }
+    s + "</svg>"
+}
 
 /// N11 completeness meter: share of dossier sections with something on file, and how many sources stand behind it
 async fn meter(conn: &mut PgConnection, hull: &str, filled: &[(&str, bool)]) -> Result<String> {
@@ -311,11 +354,10 @@ pub(crate) async fn production(conn: &mut PgConnection, design: &str, year: Opti
         "SELECT d.key, d.value::text::bigint FROM gold.design_production p, jsonb_each(p.by_decade) d WHERE p.design_id = $1::uuid")
         .bind(design).fetch_all(&mut *conn).await?.into_iter().collect();
     let mine = year.map(|y| format!("{}s", (y as i32) / 10 * 10));
-    let cells: Vec<String> = by.iter().map(|(d, c)| {
-        if Some(d) == mine.as_ref() { format!("<b>{d}: {c}</b>") } else { format!("{d}: {c}") }
-    }).collect();
-    Ok(format!(r#"<p><b>Production on file:</b> {n} hulls, {}–{} <small class="muted">(hulls Nala holds records for, not the builder's total)</small><br>
-        <small>{}</small></p>"#, first.map(|y| y.to_string()).unwrap_or("?".into()), last.map(|y| y.to_string()).unwrap_or("?".into()), cells.join(" · ")))
+    let unknown = by.get("unknown").map(|u| format!(" · {u} with no year on file")).unwrap_or_default();
+    Ok(format!(r#"<p><b>Hulls on file by decade:</b> {n} hulls, {}–{}{unknown} <small class="muted">(hulls Nala holds records for, not the builder's total{})</small></p>{}"#,
+        first.map(|y| y.to_string()).unwrap_or("?".into()), last.map(|y| y.to_string()).unwrap_or("?".into()),
+        if mine.is_some() { "; this boat's decade in brass" } else { "" }, decade_chart(&by, mine.as_deref())))
 }
 
 /// N5 price history for this hull, and the design's trend by decade
@@ -451,11 +493,17 @@ fn rosters(name: &str, design: &str, designers: &[String]) -> Vec<String> {
 }
 
 pub const REPORT_CSS: &str = r#"
-.report { max-width: 860px; } .report h1 { font-size: 34px; margin: 4px 0; } .kicker { text-transform: uppercase; letter-spacing: .12em; color: var(--muted); font-size: 13px; margin: 18px 0 0; }
-.report .sub { color: var(--muted); margin-top: 0; font-size: 18px; } .report h2 { margin-top: 28px; border-bottom: 2px solid var(--line); padding-bottom: 4px; }
-.report th { width: 34%; color: var(--muted); font-weight: 600; } .v { font-size: 12px; padding: 1px 7px; border-radius: 9px; background: var(--chip); margin-left: 6px; }
-.v.ok { color: var(--ok); } .v.no { color: var(--no); } .muted { color: var(--muted); } .warn { color: var(--no); } tr.me td { font-weight: 700; }
-.meter { margin: 10px 0 4px; } .meter .bar { height: 10px; background: var(--chip); border-radius: 5px; overflow: hidden; max-width: 420px; }
-.meter .bar span { display: block; height: 100%; background: var(--ok); } .meter p { margin: 6px 0 0; font-size: 15px; }
-.foot { margin-top: 28px; font-size: 13px; color: var(--muted); }
+body { background:var(--bg); } section, nav { background:transparent; } .report { max-width:980px; margin:0 auto; }
+.report h1 { font-size:52px; line-height:1.05; margin:6px 0 4px; } .report h1 a, .report .sub a { color:inherit; text-decoration:none; border-bottom:1px solid var(--brass); }
+.kicker { text-transform:uppercase; letter-spacing:.22em; color:var(--brass-ink); font-size:12px; font-weight:600; margin:34px 0 0; }
+.report .sub { color:var(--muted); margin-top:0; font-size:20px; font-family:var(--serif); font-style:italic; }
+.report h2 { font-size:30px; margin-top:40px; border-bottom:1px solid var(--brass); padding-bottom:6px; }
+.report th { width:34%; } .report table th { text-transform:none; letter-spacing:.02em; font-size:14px; color:var(--muted); border-bottom:0; font-weight:600; }
+.report table tr:first-child th { border-bottom:1px solid var(--brass); }
+.v { font-size:11px; padding:1px 8px; border-radius:3px; background:var(--chip); margin-left:6px; letter-spacing:.06em; text-transform:uppercase; }
+.v.ok { color:var(--ok); } .v.no { color:var(--no); } .muted { color:var(--muted); } .warn { color:var(--no); } tr.me td { font-weight:700; background:var(--chip); }
+.meter { margin:14px 0 4px; } .meter .bar { height:6px; background:var(--line); overflow:hidden; max-width:520px; }
+.meter .bar span { display:block; height:100%; background:var(--brass); } .meter p { margin:8px 0 0; font-size:14px; color:var(--muted); letter-spacing:.02em; }
+.meter p b { color:var(--fg); }
+.foot { margin-top:40px; padding-top:12px; border-top:1px solid var(--line); font-size:13px; color:var(--muted); }
 "#;
