@@ -15,3 +15,18 @@ DO $$ BEGIN
   RAISE EXCEPTION 'card digits were NOT refused';
 EXCEPTION WHEN check_violation THEN RAISE NOTICE 'OK: card digits refused';
 END $$;
+-- give-to-get: 1 shared verified report opens all-class figures; 3 earn a free credit; private or unverified reports count for nothing
+INSERT INTO member.owned_boat (customer_id, hull_id, verification) VALUES ('00000000-0000-0000-0000-0000000000a1', '418e436f-5747-47d5-88d6-a085763ff58a', 'document_checked');
+INSERT INTO member.contribution (customer_id, hull_id, kind, sharing, verified) VALUES
+  ('00000000-0000-0000-0000-0000000000a1', '418e436f-5747-47d5-88d6-a085763ff58a', 'job_report', 'private', true),
+  ('00000000-0000-0000-0000-0000000000a1', '418e436f-5747-47d5-88d6-a085763ff58a', 'job_report', 'anonymous_benchmarks', false);
+SELECT 'after private + unverified' AS step, count(*) FILTER (WHERE source = 'reward') AS rewards FROM member.entitlement;
+INSERT INTO member.contribution (customer_id, hull_id, kind, sharing, verified) VALUES
+  ('00000000-0000-0000-0000-0000000000a1', '418e436f-5747-47d5-88d6-a085763ff58a', 'job_report', 'anonymous_benchmarks', true);
+SELECT 'after 1 shared verified' AS step, string_agg(kind, ', ') FILTER (WHERE source = 'reward') AS rewards FROM member.entitlement;
+UPDATE member.contribution SET verified = true WHERE verified = false;
+INSERT INTO member.contribution (customer_id, hull_id, kind, sharing, verified) VALUES
+  ('00000000-0000-0000-0000-0000000000a1', '418e436f-5747-47d5-88d6-a085763ff58a', 'maintenance', 'show_on_dossier', true);
+SELECT 'after 3 shared verified' AS step, string_agg(kind || coalesce(' ' || credits, ''), ', ') FILTER (WHERE source = 'reward') AS rewards FROM member.entitlement;
+SELECT member.owner_verified_history('418e436f-5747-47d5-88d6-a085763ff58a') AS scooch_badge,
+       member.owner_verified_history('51bbe820-6e43-4f14-8c06-fda2ecb9756d') AS other_badge;

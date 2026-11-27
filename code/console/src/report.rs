@@ -344,6 +344,11 @@ async fn status(conn: &mut PgConnection, hull: &str, f: &BTreeMap<String, Fact>,
         }
     }
     filled.push(("Registry record", reg));
+    // give-to-get reward 4 (migration 34): yes/no only, the owner is never named
+    let has_fn: bool = sqlx::query_scalar("SELECT to_regprocedure('member.owner_verified_history(uuid)') IS NOT NULL").fetch_one(&mut *conn).await?;
+    if has_fn && sqlx::query_scalar::<_, bool>("SELECT member.owner_verified_history($1::uuid)").bind(hull).fetch_one(&mut *conn).await? {
+        h += r#"<tr><th>Owner-verified history</th><td><span class="v ok">owner-verified</span> <small class="muted">the owner's records for this boat are checked against invoices and shared here by their choice</small></td></tr>"#;
+    }
     Ok(h + "</table>")
 }
 

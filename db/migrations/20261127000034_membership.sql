@@ -38,7 +38,8 @@ ALTER TABLE member.subscription ADD CONSTRAINT subscription_plan_fk FOREIGN KEY 
 CREATE TABLE member.entitlement (
     entitlement_id   bigint GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
     customer_id      uuid NOT NULL REFERENCES member.customer,
-    kind             text NOT NULL CHECK (kind IN ('dossier_credit','dossier_unlocked','owner_class_access')),
+    kind             text NOT NULL CHECK (kind IN ('dossier_credit','dossier_unlocked','owner_class_access','benchmarks_all_classes')),
+    source           text NOT NULL DEFAULT 'purchase' CHECK (source IN ('purchase','subscription','reward','staff')),
     hull_id          uuid REFERENCES core.entity(entity_id),     -- dossier_unlocked: the boat
     design_id        uuid REFERENCES core.entity(entity_id),     -- owner_class_access: the class
     credits          int CHECK (credits >= 0),                   -- dossier_credit: credits left
@@ -91,6 +92,49 @@ CREATE TABLE member.contribution (
     verified         boolean NOT NULL DEFAULT false,              -- invoice / work order checked (N12 rule)
     added_at         timestamptz NOT NULL DEFAULT now()
 );
+
+-- 5b. Give-to-get rewards (BJ Nov 27: recommendations 1, 2 and 4). Only VERIFIED reports the owner chose to share count.
+--   1. benchmarks_all_classes: yard and job-cost figures for every class, from the first shared verified report
+--   2. dossier credits: one free credit for every `per_credit` shared verified reports
+--   4. owner-verified history: the boat's dossier says so, when the owner's ownership is document-checked and they chose
+--      to show verified records on it (the owner is never named)
+CREATE TABLE member.reward_rule (
+    rule       text PRIMARY KEY,
+    threshold  int NOT NULL CHECK (threshold > 0),
+    note       text NOT NULL
+);
+INSERT INTO member.reward_rule VALUES
+  ('benchmarks_all_classes', 1, 'shared verified reports needed to open cost figures for every class'),
+  ('dossier_credit',         3, 'shared verified reports per free dossier credit');
+
+CREATE FUNCTION member.apply_rewards(p_customer uuid) RETURNS void LANGUAGE plpgsql AS $$
+DECLARE shared int; earned int; given int;
+BEGIN
+  SELECT count(*) INTO shared FROM member.contribution
+   WHERE customer_id = p_customer AND verified AND sharing <> 'private';
+  IF shared >= (SELECT threshold FROM member.reward_rule WHERE rule = 'benchmarks_all_classes')
+     AND NOT EXISTS (SELECT 1 FROM member.entitlement WHERE customer_id = p_customer AND kind = 'benchmarks_all_classes') THEN
+    INSERT INTO member.entitlement (customer_id, kind, source) VALUES (p_customer, 'benchmarks_all_classes', 'reward');
+  END IF;
+  earned := shared / (SELECT threshold FROM member.reward_rule WHERE rule = 'dossier_credit');
+  SELECT count(*) INTO given FROM member.entitlement WHERE customer_id = p_customer AND kind = 'dossier_credit' AND source = 'reward';
+  IF earned > given THEN
+    INSERT INTO member.entitlement (customer_id, kind, credits, source)
+    SELECT p_customer, 'dossier_credit', 1, 'reward' FROM generate_series(1, earned - given);
+  END IF;
+END $$;
+
+CREATE FUNCTION member.contribution_rewards() RETURNS trigger LANGUAGE plpgsql AS $$
+BEGIN PERFORM member.apply_rewards(NEW.customer_id); RETURN NEW; END $$;
+CREATE TRIGGER contribution_rewards AFTER INSERT OR UPDATE OF verified, sharing ON member.contribution
+  FOR EACH ROW EXECUTE FUNCTION member.contribution_rewards();
+
+-- Reward 4, for the dossier: yes/no only, never who
+CREATE FUNCTION member.owner_verified_history(p_hull uuid) RETURNS boolean LANGUAGE sql STABLE AS $$
+  SELECT EXISTS (SELECT 1 FROM member.owned_boat o JOIN member.contribution c ON c.customer_id = o.customer_id AND c.hull_id = o.hull_id
+                  WHERE o.hull_id = p_hull AND o.ended_at IS NULL AND o.verification = 'document_checked'
+                    AND c.verified AND c.sharing = 'show_on_dossier')
+$$;
 
 -- 6. Who opened what (and every staff look at a private entry)
 CREATE TABLE member.access_log (

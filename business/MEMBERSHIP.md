@@ -15,7 +15,7 @@ Builds on PRICING.md (decision 44), MEMBER_FLOWS.md, DOSSIER_SPEC N10/N12, RESTO
 | Owner | member who registers their boat | small monthly fee (BJ: ~$3) | everything on their class: full maintenance and yard aggregates, price trend, equipment, all hull dossiers of the class? (BJ to decide), their own boat's private log |
 | Contributor (owner who adds maintenance records) | owner | same fee | the give-to-get rewards below |
 
-## Give-to-get: what an owner gets for adding maintenance records (proposals for BJ)
+## Give-to-get: what an owner gets for adding maintenance records (BJ chose 1, 2 and 4: decision 73, migration 34)
 1. Unlocks the yard and job-cost benchmarks across all classes (N12), not only their own class.
 2. Dossier credits: e.g. one free dossier per N verified job reports.
 3. Fee waived or reduced while they keep contributing (e.g. a month free per verified report).
@@ -45,7 +45,7 @@ Stripe Checkout for packs and subscriptions. Nala never stores card data (standi
 - Does decision 44 still hold (a one-boat Pedigree Search with no sign-up, guest checkout)? Or is sign-up now required?
 - Prices: 1-pack, 3-pack, owner monthly (~$3).
 - Does the owner fee include every hull dossier in their class, or only class-level data?
-- Which give-to-get rewards.
+- ~~Which give-to-get rewards~~: 1, 2 and 4 (decision 73).
 
 ## Classic Buyer's Guide (wizard) (BJ, Nov 27)
 A short questionnaire that points a buyer to the classes that suit them, each answer explained, each result linking to its
