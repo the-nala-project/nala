@@ -10,6 +10,7 @@
 mod checks;
 mod report;
 mod class;
+mod stock;
 mod catalog;
 mod images;
 mod uscg;
@@ -72,6 +73,7 @@ async fn main() -> Result<()> {
         .route("/merge/{dup}/{into}", post(merge))
         .route("/images", get(images_page))
         .route("/img/{id}", get(image_file))
+        .route("/stock/{name}", get(stock_file))
         .route("/images-bulk/{decision}", post(images_bulk))
         .route("/catalog", get(catalog_page))
         .route("/catalog/{id}/{decision}", post(catalog_decide))
@@ -166,7 +168,8 @@ async fn overview(app: &App) -> Result<String> {
     let cam: Option<String> = sqlx::query_scalar("SELECT max(snapshot) FROM bronze.registry_snapshot WHERE registry = 'CA-TC'").fetch_one(&app.pool).await.unwrap_or(None);
     let card = |big: String, label: &str, link: &str| format!(
         r##"<a class="card" href="{link}" hx-get="{link}" hx-target="#detail" hx-push-url="true"><span class="big">{big}</span><span>{label}</span></a>"##);
-    let mut h = String::from(r#"<h2>Overview</h2><div class="cards">"#);
+    let mut h = stock::banner("overview", "banner", esc);
+    h += r#"<h2>Overview</h2><div class="cards">"#;
     h += &card(boats.to_string(), "boats on file", "/");
     h += &card(models.to_string(), "models (designs)", "/catalog");
     h += &card(accepted.to_string(), "facts verified", "/check-load");
@@ -660,6 +663,12 @@ async fn images_page(State(app): State<App>, headers: HeaderMap) -> Result<Html<
     panel_or_page(&app, &headers, body).await
 }
 
+/// Background artwork from the credit list (decision 72)
+async fn stock_file(Path(name): Path<String>) -> Result<Response, AppError> {
+    let bytes = stock::file(&name)?;
+    Ok(([(axum::http::header::CONTENT_TYPE, "image/jpeg"), (axum::http::header::CACHE_CONTROL, "max-age=86400")], bytes).into_response())
+}
+
 async fn image_file(State(app): State<App>, Path(id): Path<i64>) -> Result<Response, AppError> {
     let mut conn = app.pool.acquire().await?;
     let (mime, bytes) = images::file(&mut conn, id).await?;
@@ -1074,6 +1083,9 @@ body::before { content:""; position:fixed; z-index:-1; pointer-events:none; widt
   background:url('data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 600 600%22 fill=%22none%22 stroke=%22%23b08d57%22 stroke-width=%221.2%22%3E %3Ccircle cx=%22300%22 cy=%22300%22 r=%22278%22/%3E%3Ccircle cx=%22300%22 cy=%22300%22 r=%22250%22/%3E%3Ccircle cx=%22300%22 cy=%22300%22 r=%2290%22/%3E %3Cg stroke-width=%221%22%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(0.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(11.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(22.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(33.75 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(45.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(56.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(67.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(78.75 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(90.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(101.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(112.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(123.75 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(135.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(146.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(157.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(168.75 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(180.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(191.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(202.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(213.75 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(225.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(236.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(247.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(258.75 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(270.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(281.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(292.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(303.75 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(315.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(326.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(337.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(348.75 300 300)%22/%3E%3C/g%3E %3Cg stroke-linejoin=%22round%22%3E%3Cpath d=%22M300 60 L326 274 L300 300 L274 274 Z%22/%3E%3Cpath d=%22M300 540 L326 326 L300 300 L274 326 Z%22/%3E %3Cpath d=%22M60 300 L274 274 L300 300 L274 326 Z%22/%3E%3Cpath d=%22M540 300 L326 274 L300 300 L326 326 Z%22/%3E %3Cg transform=%22rotate(45 300 300)%22%3E%3Cpath d=%22M300 130 L314 286 L300 300 L286 286 Z%22/%3E%3Cpath d=%22M300 470 L314 314 L300 300 L286 314 Z%22/%3E %3Cpath d=%22M130 300 L286 286 L300 300 L286 314 Z%22/%3E%3Cpath d=%22M470 300 L314 286 L300 300 L314 314 Z%22/%3E%3C/g%3E%3C/g%3E %3Cpath d=%22M292 18 L292 2 L308 18 L308 2%22 stroke-width=%222%22/%3E%3C/svg%3E') center/contain no-repeat; opacity:.13; }
 @media (prefers-color-scheme: dark) { body::before { opacity:.09; } }
 /* boardroom overrides */
+figure.banner { margin:14px 0 8px; position:relative; } figure.banner img { width:100%; height:clamp(180px, 30vh, 340px); object-fit:cover; display:block;
+  border-radius:4px; border-bottom:3px solid var(--brass); filter:sepia(.18) saturate(.9) contrast(1.02); }
+figure.banner figcaption { font-size:12px; color:var(--muted); margin-top:4px; text-align:right; letter-spacing:.02em; } figure.banner figcaption a { color:var(--muted); }
 body { position:relative; isolation:isolate; font-family:var(--sans); font-feature-settings:"tnum" 1, "lnum" 1; }
 header { background:linear-gradient(180deg, var(--navy2), var(--navy)); border-bottom:2px solid var(--brass); padding:14px 28px; }
 h1, h2, .report h1, .report h2 { font-family:var(--serif); font-weight:600; letter-spacing:.01em; }

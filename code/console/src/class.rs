@@ -32,7 +32,7 @@ pub async fn render(conn: &mut PgConnection, design: &str) -> Result<String> {
     let designers = linked(conn, design, "designed", false).await?;
     let mut filled: Vec<(&str, bool)> = Vec::new();
 
-    let mut h = format!(r#"<article class="report"><p class="kicker">Nala Class Profile</p><h1>The {}</h1>@@METER@@@@KPIS@@"#, esc(&label));
+    let mut h = format!(r#"<article class="report"><p class="kicker">Nala Class Profile</p><h1>The {}</h1>@@METER@@@@KPIS@@@@BANNER@@"#, esc(&label));
 
     // images of the class (sister-ship images) and the designer's work
     let designer_ids: Vec<String> = designers.iter().map(|d| d.0.clone()).collect();
@@ -172,6 +172,7 @@ pub async fn render(conn: &mut PgConnection, design: &str) -> Result<String> {
         ("Sources", sources.to_string(), "behind these figures".into()),
     ]);
     h = h.replacen("@@KPIS@@", &strip, 1);
+    h = h.replacen("@@BANNER@@", &crate::stock::banner(design, "banner", esc), 1);
     h += r#"<p class="foot">Class Profile built from the Nala database. Free for registered members.</p></article>"#;
     Ok(h)
 }

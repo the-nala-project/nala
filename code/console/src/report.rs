@@ -106,7 +106,7 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
 
     let mut h = format!(
         r#"<article class="report"><p class="kicker">Nala Hull Dossier · Pedigree Report</p><h1>{}</h1>
-        <p class="sub">{} · {}</p>@@METER@@@@KPIS@@"#,
+        <p class="sub">{} · {}</p>@@METER@@@@KPIS@@@@BANNER@@"#,
         esc(&name), designs.first().map(|d| format!(r#"<a href="/class/{}">{}</a>"#, d.0, esc(&d.1))).unwrap_or_else(|| esc(&design_label)),
         f.get("year_built").map(|y| y.text.clone()).unwrap_or_else(|| "year not on file".into()));
 
@@ -260,6 +260,7 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
         ("Sister ships", sisters.to_string(), "on file".into()),
     ]);
     h = h.replacen("@@KPIS@@", &strip, 1);
+    h = h.replacen("@@BANNER@@", &crate::stock::banner(hull, "banner", esc), 1);
     h += &format!(r#"<p class="foot">Report built from the Nala database. Facts marked broker-claimed are what a listing says and are not yet verified. Internal id: {}</p></article>"#, esc(&label));
     Ok(h)
 }
