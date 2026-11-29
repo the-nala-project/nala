@@ -21,7 +21,7 @@ WITH ins AS (
 INSERT INTO ids SELECT label, entity_id FROM ins;
 
 -- helper: claim insert by labels
-CREATE TEMP TABLE src AS SELECT tag, source_id FROM bronze.source;
+CREATE TEMP TABLE src AS SELECT DISTINCT ON (tag) tag, source_id FROM bronze.source ORDER BY tag, source_id;
 INSERT INTO core.claim (entity_id, attribute, value, valid_period, source_id, locator, evidence_type, basis, asserted_by, asserted_kind, confidence)
 SELECT i.id, v.attr, v.val::jsonb, v.vp::daterange, s.source_id, v.loc, v.ev, v.basis, v.by, v.kind, v.conf
 FROM (VALUES

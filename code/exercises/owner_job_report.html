@@ -1,0 +1,135 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Owner job report</title>
+<style>
+:root{--surface-2:#fff;--page:#faf9f5;--bg-neutral:#f1efe8;--border:#e3e1d8;--border-strong:#c9c6ba;--text-primary:#2c2c2a;--text-secondary:#5f5e5a;--text-danger:#a32d2d;--text-success:#27500a}
+@media (prefers-color-scheme:dark){:root{--surface-2:#262624;--page:#1d1d1b;--bg-neutral:#30302d;--border:#3a3a37;--border-strong:#55544f;--text-primary:#ecebe6;--text-secondary:#b4b2a9;--text-danger:#f09595;--text-success:#c0dd97}}
+body{margin:0;padding:16px;background:var(--page);color:var(--text-primary);font-family:-apple-system,system-ui,sans-serif}
+main{max-width:760px;margin:0 auto}h1{font-size:22px;font-weight:500;margin:0 0 10px}
+input,select,button{font:inherit;font-size:14px;color:var(--text-primary);background:var(--surface-2);border:0.5px solid var(--border-strong);border-radius:8px;height:34px;padding:0 8px}
+button{cursor:pointer;padding:0 14px}
+.wrap{background:var(--bg-neutral);border-radius:12px;padding:14px}
+.card{background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:12px 14px;margin-bottom:10px}
+.ct{font-size:15px;font-weight:500;margin-bottom:8px;display:flex;justify-content:space-between}
+.ct span{font-weight:400;font-size:12px;color:var(--text-secondary)}
+.g2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.f label{display:block;font-size:12px;color:var(--text-secondary);margin-bottom:3px}
+.f input,.f select{width:100%;box-sizing:border-box}
+.grp{border-bottom:0.5px solid var(--border);padding:8px 0}.grp:last-child{border-bottom:none}
+.gl{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:500;cursor:pointer}
+.gl .n{font-weight:400;font-size:12px;color:var(--text-secondary)}
+.jobs{margin:6px 0 2px 24px}
+.job{display:grid;grid-template-columns:minmax(0,1fr) 110px 120px;gap:8px;align-items:center;padding:3px 0;font-size:13px}
+.job label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.job select{font-size:13px;height:30px}.off select{opacity:.45}
+.story{grid-column:1/-1;display:none;align-items:center;gap:8px;margin:2px 0 6px 22px}
+.story input{flex:1;height:30px;font-size:13px}
+.story .cnt{font-size:12px;color:var(--text-secondary);min-width:44px;text-align:right}
+.job:not(.off) .story{display:flex}
+.err{font-size:13px;color:var(--text-danger);margin-top:4px}
+.tot{display:flex;gap:12px;flex-wrap:wrap}
+.m{background:var(--bg-neutral);border-radius:8px;padding:8px 12px;min-width:120px}
+.m .l{font-size:12px;color:var(--text-secondary)}.m .v{font-size:20px;font-weight:500}
+.ok{font-size:13px;color:var(--text-success);margin-top:6px}
+input[type=checkbox]{width:auto;height:auto;margin:0}
+@media (max-width:520px){.job{grid-template-columns:1fr 1fr}.job label{grid-column:1/-1}}
+</style></head><body><main>
+<h1>Owner job report (mockup v3)</h1>
+<div class="wrap">
+<div class="card"><div class="ct">Job header <span>1 boat buck (BB) = $1,000</span></div>
+<div style="font-size:13px;margin-bottom:8px">Hinckley Bermuda 40 &middot; hull #37 &middot; 1969 <span style="color:var(--text-secondary)">(prefilled example)</span></div>
+<div class="g2">
+<div class="f"><label>Which yard</label><input id="h_yard" list="yards" placeholder="Hinckley Services"><datalist id="yards"><option value="Hinckley Services"><option value="Lyman-Morse"><option value="Brooklin Boat Yard"><option value="DIY (I did it myself)"></datalist><div class="err" id="e_yard"></div></div>
+<div class="f"><label>Yard location</label><input id="h_loc" placeholder="Southwest Harbor, ME"></div>
+<div class="f"><label>Started</label><input id="h_start" type="month"><div class="err" id="e_start"></div></div>
+<div class="f"><label>Finished</label><input id="h_end" type="month"><div class="err" id="e_end"></div></div>
+<div class="f"><label>Project completed?</label><select id="h_done"><option value="">Choose</option><option>Yes, completed</option><option>Still in progress</option><option>Stopped, not finished</option></select><div class="err" id="e_done"></div></div>
+<div class="f"><label>On time?</label><select id="h_time"><option value="">Choose</option><option>Early</option><option>On time</option><option>Late, under 1 month</option><option>Late, 1-3 months</option><option>Late, over 3 months</option></select></div>
+<div class="f"><label>Quoted budget</label><select id="h_quote"></select></div>
+<div class="f"><label>Over / under budget</label><select id="h_budget"><option value="">Choose</option><option>Under budget</option><option>On budget (within 5%)</option><option>Over by 5-15%</option><option>Over by 15-30%</option><option>Over by more than 30%</option></select><div class="err" id="e_budget"></div></div>
+<div class="f"><label>How happy are you?</label><select id="h_happy"><option value="">Choose</option><option>5 - excellent</option><option>4 - good</option><option>3 - okay</option><option>2 - poor</option><option>1 - very poor</option></select><div class="err" id="e_happy"></div></div>
+<div class="f"><label>Use this yard again?</label><select id="h_again"><option value="">Choose</option><option>Yes</option><option>No</option><option>Not sure</option></select></div>
+</div>
+<label style="display:flex;align-items:center;gap:6px;font-size:13px;margin-top:10px"><input type="checkbox" id="refit"> Tag as a refit (major multi-item project)</label>
+</div>
+<div class="card"><div class="ct">What was done <span>tick a group, then each job</span></div><div id="groups"></div></div>
+<div class="card"><div class="tot">
+<div class="m"><div class="l">Jobs ticked</div><div class="v" id="tj">0</div></div>
+<div class="m"><div class="l">Actual total</div><div class="v" id="tb">0 BB</div></div>
+<div class="m"><div class="l">In dollars</div><div class="v" id="td">$0</div></div>
+</div>
+<div style="display:flex;margin-top:10px"><button id="go" style="margin-left:auto">Review report</button></div>
+<div id="msg"></div></div>
+</div>
+</main>
+<script>
+const G=[
+["Propulsion",["Engine repair (mechanical)","Engine overhaul / rebuild","Engine replacement (repower)","Transmission / saildrive","Shaft + cutless bearing","Propeller repair / replace","Fuel system","Cooling / exhaust","Bow / stern thruster"]],
+["Mechanical",["Steering","Plumbing / pumps","Tanks","Marine head + holding tank","Refrigeration","Air conditioning","Heaters","Blowers / ventilation","Watermaker","Diesel generator"]],
+["Electrical",["Battery replacement (AGM)","Lithium conversion","Charging (alternator, shore, solar)","Wiring / rewire","Panel","Lightning ground"]],
+["Electronics",["Radar","GPS / plotter","Autopilot","Instruments","VHF / AIS","SSB + ground plate"]],
+["Paint and finish",["Topsides (Awlgrip)","Anti-fouling","Varnish / brightwork","Gelcoat"]],
+["Structure",["Fiberglass repair","Deck / core repair","Blisters","Keel + keel bolts","Chainplates","Frames / floors","Planking (wood)"]],
+["Woodwork",["Interior joinery","Teak deck","Exterior trim"]],
+["Rig and sails",["Standing rigging","Running rigging","Spars (mast / boom)","Furlers","Sails"]],
+["Deck and ground tackle",["Anchor / chain / rode","Windlass","Capstan","Winches","Mainsheet traveler","Hatches / ports","Dorade vents","Deck hardware","Stainless (pulpits, stanchions, lifelines)","Davits"]],
+["Underwater and appendages",["Rudder + rudder bearings","Centerboard + pennant","Zincs / anodes","Through-hulls / seacocks","Bonding + ground plates"]],
+["Tender and dock gear",["Tender / dinghy","Outboard","Docking lines","Fenders"]],
+["Canvas and upholstery",["Dodger","Bimini","Covers","Other canvas work","Cockpit cushions","Interior upholstery"]],
+["Survey and yard",["Survey","Haul-out / launch","Storage season"]]];
+const steps=[["","Cost"],["0.5","Under 1 BB"]];
+for(let i=1;i<=20;i++)steps.push([String(i),i+" BB"]);
+for(let i=25;i<=100;i+=5)steps.push([String(i),i+" BB"]);
+[125,150,175,200,250,300,400,500].forEach(v=>steps.push([String(v),v+" BB"]));
+const opts=steps.map(([v,t])=>`<option value="${v}">${t}</option>`).join("");
+document.getElementById("h_quote").innerHTML=opts.replace(">Cost<",">Optional<");
+const root=document.getElementById("groups");
+G.forEach(([g,jobs],gi)=>{
+ const d=document.createElement("div");d.className="grp";
+ d.innerHTML=`<label class="gl"><input type="checkbox" data-g="${gi}"> ${g} <span class="n">${jobs.length} items</span></label><div class="jobs"></div>`;
+ root.appendChild(d);
+ const box=d.querySelector(".jobs");box.style.display="none";
+ jobs.forEach(j=>{
+  const r=document.createElement("div");r.className="job off";
+  r.innerHTML=`<label><input type="checkbox" class="jc"> ${j}</label><select class="ru"><option>Repair</option><option>Upgrade</option></select><select class="bb">${opts}</select><div class="err" style="grid-column:1/-1;display:none;margin:0"></div><div class="story"><input class="st" maxlength="100" placeholder="Optional: tell the story in 100 characters"><span class="cnt">0/100</span></div>`;
+  const st=r.querySelector(".st");st.addEventListener("input",()=>{r.querySelector(".cnt").textContent=st.value.length+"/100";});
+  box.appendChild(r);
+ });
+ d.querySelector("input[data-g]").addEventListener("change",e=>{box.style.display=e.target.checked?"block":"none";calc();});
+});
+function calc(){
+ let n=0,t=0;
+ document.querySelectorAll(".job").forEach(r=>{
+  const on=r.querySelector(".jc").checked&&r.parentElement.style.display!=="none";
+  r.classList.toggle("off",!on);
+  if(on){n++;t+=parseFloat(r.querySelector(".bb").value||0);}
+ });
+ document.getElementById("tj").textContent=n;
+ document.getElementById("tb").textContent=(Math.round(t*10)/10).toLocaleString()+" BB";
+ document.getElementById("td").textContent="$"+Math.round(t*1000).toLocaleString();
+ document.getElementById("msg").innerHTML="";
+}
+root.addEventListener("change",e=>{const r=e.target.closest(".job");if(r)r.querySelector(".err").style.display="none";calc();});
+const req=[["h_yard","e_yard","Enter the yard, or pick DIY"],["h_start","e_start","Enter the month work started"],["h_done","e_done","Say whether it was completed"],["h_budget","e_budget","Pick over or under budget"],["h_happy","e_happy","Pick how happy you are"]];
+req.forEach(([f,e])=>document.getElementById(f).addEventListener("input",()=>{document.getElementById(e).textContent="";}));
+document.getElementById("h_end").addEventListener("input",()=>{document.getElementById("e_end").textContent="";});
+document.getElementById("go").addEventListener("click",()=>{
+ const msg=document.getElementById("msg");let bad=0,n=0;
+ req.forEach(([f,e,t])=>{const el=document.getElementById(f);if(!el.value.trim()){document.getElementById(e).textContent=t;bad++;}});
+ const done=document.getElementById("h_done").value, s=document.getElementById("h_start").value, en=document.getElementById("h_end").value;
+ if(done==="Yes, completed"&&!en){document.getElementById("e_end").textContent="Enter the finish month";bad++;}
+ if(s&&en&&en<s){document.getElementById("e_end").textContent="Finish can't be before start";bad++;}
+ document.querySelectorAll(".job").forEach(r=>{
+  const er=r.querySelector(".err");er.style.display="none";
+  const on=r.querySelector(".jc").checked&&r.parentElement.style.display!=="none";
+  if(on){n++;if(!r.querySelector(".bb").value){er.textContent="Pick a cost for this job";er.style.display="block";bad++;}}
+ });
+ if(n===0){msg.innerHTML='<div class="err">Tick at least one job</div>';return;}
+ if(bad){msg.innerHTML='<div class="err">'+bad+' item(s) still need an answer</div>';return;}
+ const tag=document.getElementById("refit").checked?" Tagged as a refit.":"";
+ const stories=[...document.querySelectorAll(".job:not(.off) .st")].filter(s=>s.value.trim()).length;
+ const st=stories?" "+stories+" story note(s) will be reviewed before anyone sees them.":"";
+ msg.innerHTML='<div class="ok">Ready to submit: '+n+' job(s), '+document.getElementById("tb").textContent+' ('+document.getElementById("td").textContent+') at '+document.getElementById("h_yard").value+', '+document.getElementById("h_budget").value.toLowerCase()+'.'+tag+st+' Next: invoice upload.</div>';
+});
+</script>
+</body></html>
