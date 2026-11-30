@@ -126,6 +126,21 @@ pub async fn load(dir: &str, commit: bool) -> Result<()> {
         if l.availability.as_deref() == Some("InStock") {
             claim(&mut tx, &listing_id, "listing_status", json!("active"), source_id, Some(s.fetched_epoch), &mut st).await?;
         }
+        // listing history (migration 46): one sighting per listing per day, with that day's asking price
+        sqlx::query(
+            "INSERT INTO bronze.listing_seen (listing_id, seen_on, ask_amount, currency, status, source_id)
+             VALUES ($1::uuid, to_timestamp($2)::date, $3::numeric, $4, $5, $6)
+             ON CONFLICT (listing_id, seen_on) DO UPDATE SET
+               ask_amount = coalesce(EXCLUDED.ask_amount, bronze.listing_seen.ask_amount),
+               currency   = coalesce(EXCLUDED.currency, bronze.listing_seen.currency),
+               status     = coalesce(EXCLUDED.status, bronze.listing_seen.status)")
+            .bind(&listing_id)
+            .bind(s.fetched_epoch)
+            .bind(l.asking_price.as_ref().map(|p| p.to_string()))
+            .bind(l.asking_price.as_ref().map(|_| l.price_currency.clone().unwrap_or("USD".into())))
+            .bind(if l.availability.as_deref() == Some("InStock") { Some("active") } else { None })
+            .bind(source_id)
+            .execute(&mut *tx).await.context("listing sighting")?;
         if let Some(v) = &l.location {
             claim(&mut tx, &listing_id, "location", json!(v), source_id, None, &mut st).await?;
         }

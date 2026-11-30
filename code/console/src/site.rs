@@ -159,6 +159,7 @@ pub fn robots() -> String {
 pub async fn sitemap(conn: &mut PgConnection) -> Result<String> {
     let base = crate::stripe::public_url();
     let mut urls = vec![format!("{base}/"), format!("{base}/pricing")];
+    urls.extend(crate::reports::sitemap_urls(&mut *conn, &base).await?);
     urls.extend(LEGAL_PAGES.iter().map(|(p, _)| format!("{base}/legal/{p}")));
     for id in sqlx::query_scalar::<_, String>("SELECT design_id::text FROM gold.design_production WHERE hulls_on_file > 0")
         .fetch_all(&mut *conn).await? {

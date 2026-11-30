@@ -18,6 +18,7 @@ mod catalog;
 mod images;
 mod uscg;
 mod journal;
+mod reports;
 
 use anyhow::Result;
 use axum::Router;
@@ -105,6 +106,10 @@ async fn main() -> Result<()> {
             .route("/legal/{page}", get(public_legal))
             .route("/robots.txt", get(|| async { ([(axum::http::header::CONTENT_TYPE, "text/plain")], site::robots()) }))
             .route("/sitemap.xml", get(public_sitemap))
+            .route("/fleet", get(public_fleet))
+            .route("/fleet/{year}", get(public_fleet_year))
+            .route("/market", get(public_market))
+            .route("/market/{id}", get(public_market_class))
             .route("/signin", get(signin_page).post(signin_post))
             .route("/signin/{token}", get(signin_link))
             .route("/signout", get(signout))
@@ -147,6 +152,9 @@ async fn main() -> Result<()> {
         .route("/uscg/run/{action}/{file}/{mode}", post(uscg_run))
         .route("/journal", get(journal_queue))
         .route("/journal/{id}/{decision}", post(journal_decide))
+        .route("/reports", get(reports_page))
+        .route("/reports/fleet", post(reports_fleet))
+        .route("/reports/market", post(reports_market))
         .with_state(app);
     let listener = tokio::net::TcpListener::bind(&cli.addr).await?;
     println!(
@@ -183,7 +191,8 @@ async fn public_class(State(app): State<App>, Path(id): Path<String>, headers: H
     let mut conn = app.pool.acquire().await?;
     let member = journal::current(&mut conn, &headers).await?;
     let journal = journal::class_section(&mut conn, &id, member.as_ref()).await?;
-    Ok(Html(public::page("Class Profile", &(public::crumbs("") + &class::render(&mut conn, &id).await? + &journal))))
+    let reports = reports::class_blocks(&mut conn, &id).await?;
+    Ok(Html(public::page("Class Profile", &(public::crumbs("") + &class::render(&mut conn, &id).await? + &reports + &journal))))
 }
 
 #[derive(serde::Deserialize)]
@@ -279,6 +288,66 @@ async fn share_post(State(app): State<App>, Path(id): Path<String>, headers: Hea
         }
     }
 }
+// ---- Report products (migration 46): public pages and the curator's publish buttons ----
+async fn public_fleet(State(app): State<App>) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    Ok(Html(public::page("State of the Fleet", &reports::fleet_index(&mut conn).await?)))
+}
+async fn public_fleet_year(State(app): State<App>, Path(year): Path<i32>) -> Result<Response, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    Ok(match reports::fleet_edition(&mut conn, year).await? {
+        Some(body) => Html(public::page(&format!("State of the Fleet {year}"), &body)).into_response(),
+        None => (StatusCode::NOT_FOUND, Html(public::page("Not found",
+            r#"<article class="report"><h1>No such edition</h1><p><a href="/fleet">All editions</a></p></article>"#))).into_response(),
+    })
+}
+async fn public_market(State(app): State<App>) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    Ok(Html(public::page("Class Market Reports", &reports::market_index(&mut conn).await?)))
+}
+async fn public_market_class(State(app): State<App>, Path(id): Path<String>) -> Result<Response, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    Ok(match reports::market_class(&mut conn, &id).await? {
+        Some(body) => Html(public::page("Class Market Report", &body)).into_response(),
+        None => (StatusCode::NOT_FOUND, Html(public::page("Not found",
+            r#"<article class="report"><h1>No such class</h1><p><a href="/market">All market reports</a></p></article>"#))).into_response(),
+    })
+}
+async fn reports_page(State(app): State<App>, headers: HeaderMap) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    let body = reports::console_page(&mut conn, "").await?;
+    drop(conn);
+    panel_or_page(&app, &headers, body).await
+}
+#[derive(serde::Deserialize)]
+struct FleetForm { year: i32, #[serde(default)] headline: String }
+#[derive(serde::Deserialize)]
+struct MarketForm { period: String }
+async fn reports_fleet(State(app): State<App>, axum::Form(f): axum::Form<FleetForm>) -> Result<Html<String>, AppError> {
+    let mut tx = app.pool.begin().await?;
+    let msg = match reports::publish_fleet(&mut tx, f.year, &f.headline, CURATOR).await {
+        Ok(n) => format!(r#"<p class="ok-msg">Published the {} edition: {n} classes, frozen.</p>"#, f.year),
+        Err(e) => format!(r#"<p class="err">{}</p>"#, esc(&format!("{e:#}"))),
+    };
+    finish(tx, app.dry_run).await?;
+    let mut conn = app.pool.acquire().await?;
+    let body = reports::console_page(&mut conn, &msg).await?;
+    drop(conn);
+    home_page(&app, Some(body)).await
+}
+async fn reports_market(State(app): State<App>, axum::Form(f): axum::Form<MarketForm>) -> Result<Html<String>, AppError> {
+    let mut tx = app.pool.begin().await?;
+    let msg = match reports::publish_market(&mut tx, &f.period, CURATOR).await {
+        Ok(n) => format!(r#"<p class="ok-msg">Published market period {}: {n} classes, frozen.</p>"#, esc(&f.period)),
+        Err(e) => format!(r#"<p class="err">{}</p>"#, esc(&format!("{e:#}"))),
+    };
+    finish(tx, app.dry_run).await?;
+    let mut conn = app.pool.acquire().await?;
+    let body = reports::console_page(&mut conn, &msg).await?;
+    drop(conn);
+    home_page(&app, Some(body)).await
+}
+
 async fn journal_queue(State(app): State<App>, headers: HeaderMap) -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;
     let body = journal::queue(&mut conn).await?;
@@ -479,7 +548,8 @@ document.addEventListener("htmx:beforeSwap", function (e) {{
   <a class="tab" data-tab="/images" href="/images" hx-get="/images" hx-target="#detail" hx-push-url="true">Images</a>
   <a class="tab" data-tab="/uscg" href="/uscg" hx-get="/uscg" hx-target="#detail" hx-push-url="true">Registries</a>
   <a class="tab" data-tab="/members" href="/members" hx-get="/members" hx-target="#detail" hx-push-url="true">Members</a>
-  <a class="tab" data-tab="/journal" href="/journal" hx-get="/journal" hx-target="#detail" hx-push-url="true">Journal</a></span>
+  <a class="tab" data-tab="/journal" href="/journal" hx-get="/journal" hx-target="#detail" hx-push-url="true">Journal</a>
+  <a class="tab" data-tab="/reports" href="/reports" hx-get="/reports" hx-target="#detail" hx-push-url="true">Reports</a></span>
   <span class="muted">{total} waiting · <a href="" onclick="location.reload(); return false;">refresh</a></span></header>
 <main><nav id="nav"><input class="find" placeholder="Find a boat or model…" oninput="nalaFind(this.value)">{left}</nav><section id="detail">{detail}</section></main>
 <script>
