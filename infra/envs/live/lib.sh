@@ -11,6 +11,10 @@ if [ ! -f "$ENVF" ]; then
                  echo "DB_APP_PASSWORD=$(openssl rand -hex 20)"; } > "$ENVF" )
 fi
 set -a; . "$ENVF"; set +a
+# added later (scheduled scraper, Nov 30 2026): the loader login's password, generated once like the others
+if ! grep -q '^LOADER_PASSWORD=' "$ENVF"; then
+  ( umask 077; echo "LOADER_PASSWORD=$(openssl rand -base64 36 | tr -dc 'A-Za-z0-9' | head -c 40)" >> "$ENVF" ); set -a; . "$ENVF"; set +a
+fi
 out() { (cd "$HERE" && terraform output -raw "$1" 2>/dev/null) || true; }
 admin_url() { echo "postgres://nalaadmin:${DB_ADMIN_PASSWORD}@$(out db_host):5432/${1:-nala}?sslmode=require&connect_timeout=15"; }
 allow_my_ip() { :; }   # no-op: the database firewall is open to all addresses (TLS + passwords)

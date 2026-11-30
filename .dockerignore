@@ -5,6 +5,9 @@
 !code/collector/
 !code/console/
 !bronze_local/images/
+!data/site_policy.csv
+!data/scope/
+!infra/docker/scrape.sh
 code/target/
 **/target/
 **/.env*

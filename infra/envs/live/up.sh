@@ -33,7 +33,7 @@ echo "Stripe: $([ "$STRIPE_LIVE" = true ] && echo "LIVE key (real payments)" || 
 say "2 Azure resources (terraform)"
 cd "$HERE"
 export TF_IN_AUTOMATION=1 TF_INPUT=0
-export TF_VAR_suffix="$SUFFIX" TF_VAR_db_admin_password="$DB_ADMIN_PASSWORD" TF_VAR_db_app_password="$DB_APP_PASSWORD"
+export TF_VAR_suffix="$SUFFIX" TF_VAR_db_admin_password="$DB_ADMIN_PASSWORD" TF_VAR_db_app_password="$DB_APP_PASSWORD" TF_VAR_db_loader_password="$LOADER_PASSWORD"
 export TF_VAR_stripe_secret_key="$STRIPE_KEY" TF_VAR_stripe_webhook_secret="${STRIPE_WEBHOOK_SECRET:-}" TF_VAR_stripe_live="$STRIPE_LIVE"
 domains_ready() {   # Cloudflare already points yachtpedigree.com and www at this environment?
   local ip fq vid; ip=$(out env_static_ip); fq=$(out web_fqdn); vid=$(out domain_verification_id)
@@ -80,6 +80,7 @@ else echo "database already has $HAVE entities: data left as is (REBUILD_DATA=1 
 
 say "6 app login + grants"
 psql "$(admin_url nala)" -X -q -v ON_ERROR_STOP=1 -v pw="$DB_APP_PASSWORD" -f "$HERE/app_grants.sql"
+psql "$(admin_url nala)" -X -q -v ON_ERROR_STOP=1 -v pw="$LOADER_PASSWORD" -f "$HERE/loader_grants.sql"   # scheduled scraper's login
 if [ -n "$STRIPE_KEY" ]; then
   psql "$(admin_url nala)" -X -qAt -c "UPDATE member.product SET stripe_price_id='$DOSSIER_PRICE' WHERE product='dossier_1' RETURNING 'Stripe price set on '||product"; fi
 

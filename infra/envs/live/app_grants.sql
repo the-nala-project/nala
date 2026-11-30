@@ -2,6 +2,7 @@
 -- up.sh runs it in the nala database after the data load, with -v pw=<DB_APP_PASSWORD>.
 SELECT set_config('nala.pw', :'pw', false);
 DO $$ BEGIN
+  IF length(current_setting('nala.pw')) < 30 THEN RAISE EXCEPTION 'refusing a short web password: use DB_APP_PASSWORD from .env.live'; END IF;
   IF NOT EXISTS (SELECT 1 FROM pg_roles WHERE rolname = 'nala_web') THEN
     EXECUTE format('CREATE ROLE nala_web LOGIN PASSWORD %L', current_setting('nala.pw'));
   ELSE
