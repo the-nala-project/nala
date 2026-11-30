@@ -17,6 +17,7 @@ mod site;
 mod catalog;
 mod images;
 mod uscg;
+mod journal;
 
 use anyhow::Result;
 use axum::Router;
@@ -104,6 +105,12 @@ async fn main() -> Result<()> {
             .route("/legal/{page}", get(public_legal))
             .route("/robots.txt", get(|| async { ([(axum::http::header::CONTENT_TYPE, "text/plain")], site::robots()) }))
             .route("/sitemap.xml", get(public_sitemap))
+            .route("/signin", get(signin_page).post(signin_post))
+            .route("/signin/{token}", get(signin_link))
+            .route("/signout", get(signout))
+            .route("/account", get(account_page))
+            .route("/account/name", post(account_name))
+            .route("/class/{id}/share", get(share_page).post(share_post))
             .with_state(app);
         let listener = tokio::net::TcpListener::bind(&cli.addr).await?;
         println!("Nala public site on {} (public mode: read-only pages + payments)", cli.addr);
@@ -138,6 +145,8 @@ async fn main() -> Result<()> {
         .route("/power/remove", post(power_remove))
         .route("/uscg", get(uscg_page))
         .route("/uscg/run/{action}/{file}/{mode}", post(uscg_run))
+        .route("/journal", get(journal_queue))
+        .route("/journal/{id}/{decision}", post(journal_decide))
         .with_state(app);
     let listener = tokio::net::TcpListener::bind(&cli.addr).await?;
     println!(
@@ -170,9 +179,11 @@ async fn public_landing(State(app): State<App>) -> Result<Html<String>, AppError
     Ok(Html(public::page("Heirloom sailing yachts", &public::landing(&mut conn).await?)))
 }
 
-async fn public_class(State(app): State<App>, Path(id): Path<String>) -> Result<Html<String>, AppError> {
+async fn public_class(State(app): State<App>, Path(id): Path<String>, headers: HeaderMap) -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;
-    Ok(Html(public::page("Class Profile", &(public::crumbs("") + &class::render(&mut conn, &id).await?))))
+    let member = journal::current(&mut conn, &headers).await?;
+    let journal = journal::class_section(&mut conn, &id, member.as_ref()).await?;
+    Ok(Html(public::page("Class Profile", &(public::crumbs("") + &class::render(&mut conn, &id).await? + &journal))))
 }
 
 #[derive(serde::Deserialize)]
@@ -182,7 +193,104 @@ async fn public_dossier(State(app): State<App>, Path(id): Path<String>, axum::ex
     -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;
     let body = public::dossier(&mut conn, &id, q.cs.as_deref()).await?;
-    Ok(Html(public::page("Hull Dossier", &(public::crumbs(&body) + &body))))
+    let journal = journal::boat_teaser(&mut conn, &body).await?;
+    Ok(Html(public::page("Hull Dossier", &(public::crumbs(&body) + &body + &journal))))
+}
+
+// ---------- members and the class journal (journal.rs) ----------
+#[derive(serde::Deserialize)]
+struct Next { next: Option<String> }
+#[derive(serde::Deserialize)]
+struct SigninForm { email: String, #[serde(default)] display_name: String, next: Option<String> }
+#[derive(serde::Deserialize)]
+struct NameForm { display_name: String }
+#[derive(serde::Deserialize)]
+struct KindQ { kind: Option<String> }
+#[derive(serde::Deserialize, Default)]
+struct NoteForm { #[serde(default)] note: String }
+
+fn see_other(to: &str, cookie: Option<String>) -> Response {
+    let mut r = (StatusCode::SEE_OTHER, [(axum::http::header::LOCATION, to.to_string())]).into_response();
+    if let Some(c) = cookie { r.headers_mut().insert(axum::http::header::SET_COOKIE, c.parse().expect("cookie")); }
+    r
+}
+fn forbidden() -> Response { (StatusCode::FORBIDDEN, Html(public::page("Not allowed", "<article class=\"report\"><h1>Not allowed</h1></article>"))).into_response() }
+
+async fn signin_page(axum::extract::Query(q): axum::extract::Query<Next>) -> Html<String> {
+    Html(public::page("Sign in", &journal::signin_form(q.next.as_deref(), "")))
+}
+async fn signin_post(State(app): State<App>, headers: HeaderMap, axum::Form(f): axum::Form<SigninForm>) -> Result<Response, AppError> {
+    if !journal::same_origin(&headers) { return Ok(forbidden()); }
+    let mut conn = app.pool.acquire().await?;
+    let h = journal::signin_request(&mut conn, &f.email, &f.display_name, f.next.as_deref()).await?;
+    Ok(Html(public::page("Sign in", &h)).into_response())
+}
+async fn signin_link(State(app): State<App>, Path(token): Path<String>) -> Result<Response, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    Ok(match journal::signin_use(&mut conn, &token).await? {
+        Some((session, next)) => see_other(&next, Some(journal::session_cookie(&session))),
+        None => Html(public::page("Sign in", &journal::signin_form(None,
+            r#"<p class="err">That sign-in link has expired or was already used. Ask for a new one below.</p>"#))).into_response(),
+    })
+}
+async fn signout(State(app): State<App>, headers: HeaderMap) -> Result<Response, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    journal::signout(&mut conn, &headers).await?;
+    Ok(see_other("/", Some(journal::clear_cookie())))
+}
+async fn account_page(State(app): State<App>, headers: HeaderMap) -> Result<Response, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    Ok(match journal::current(&mut conn, &headers).await? {
+        Some(m) => Html(public::page("Your account", &journal::account(&mut conn, &m, "").await?)).into_response(),
+        None => see_other("/signin?next=/account", None),
+    })
+}
+async fn account_name(State(app): State<App>, headers: HeaderMap, axum::Form(f): axum::Form<NameForm>) -> Result<Response, AppError> {
+    if !journal::same_origin(&headers) { return Ok(forbidden()); }
+    let mut conn = app.pool.acquire().await?;
+    let Some(m) = journal::current(&mut conn, &headers).await? else { return Ok(see_other("/signin?next=/account", None)) };
+    let msg = match journal::set_name(&mut conn, &m, &f.display_name).await? {
+        Some(e) => format!("<p class=\"err\">{}</p>", esc(e)),
+        None => return Ok(see_other("/account", None)),
+    };
+    Ok(Html(public::page("Your account", &journal::account(&mut conn, &m, &msg).await?)).into_response())
+}
+async fn share_page(State(app): State<App>, Path(id): Path<String>, headers: HeaderMap, axum::extract::Query(q): axum::extract::Query<KindQ>)
+    -> Result<Response, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    let Some(m) = journal::current(&mut conn, &headers).await? else { return Ok(see_other(&format!("/signin?next=/class/{id}/share"), None)) };
+    if m.display_name.is_none() { return Ok(see_other("/account", None)); }
+    Ok(match journal::share_form(&mut conn, &id, q.kind.as_deref().unwrap_or("story"), &journal::PostForm::default(), "").await? {
+        Some(h) => Html(public::page("Share", &h)).into_response(),
+        None => (StatusCode::NOT_FOUND, Html(public::page("Not found", r#"<article class="report"><h1>Class not found</h1></article>"#))).into_response(),
+    })
+}
+async fn share_post(State(app): State<App>, Path(id): Path<String>, headers: HeaderMap, axum::Form(f): axum::Form<journal::PostForm>)
+    -> Result<Response, AppError> {
+    if !journal::same_origin(&headers) { return Ok(forbidden()); }
+    let mut conn = app.pool.acquire().await?;
+    let Some(m) = journal::current(&mut conn, &headers).await? else { return Ok(see_other(&format!("/signin?next=/class/{id}/share"), None)) };
+    match journal::share_save(&mut conn, &m, &id, &f).await? {
+        Ok(()) => Ok(Html(public::page("Thank you", &journal::account(&mut conn, &m,
+            r#"<p class="ok">Thank you: your post is waiting for review and will appear on the class page once approved.</p>"#).await?)).into_response()),
+        Err(msg) => {
+            let h = journal::share_form(&mut conn, &id, &f.kind, &f, &format!("<p class=\"err\">{}</p>", esc(&msg))).await?.unwrap_or_default();
+            Ok(Html(public::page("Share", &h)).into_response())
+        }
+    }
+}
+async fn journal_queue(State(app): State<App>, headers: HeaderMap) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    let body = journal::queue(&mut conn).await?;
+    panel_or_page(&app, &headers, body).await
+}
+async fn journal_decide(State(app): State<App>, Path((id, decision)): Path<(i64, String)>, axum::Form(f): axum::Form<NoteForm>)
+    -> Result<Html<String>, AppError> {
+    let mut tx = app.pool.begin().await?;
+    journal::decide(&mut tx, id, &decision, &f.note, CURATOR).await?;
+    let body = journal::queue(&mut tx).await?;
+    finish(tx, app.dry_run).await?;
+    Ok(Html(body))
 }
 
 async fn public_pricing(State(app): State<App>) -> Result<Html<String>, AppError> {
@@ -370,7 +478,8 @@ document.addEventListener("htmx:beforeSwap", function (e) {{
   <a class="tab" data-tab="/catalog" href="/catalog" hx-get="/catalog" hx-target="#detail" hx-push-url="true">Model catalog</a>
   <a class="tab" data-tab="/images" href="/images" hx-get="/images" hx-target="#detail" hx-push-url="true">Images</a>
   <a class="tab" data-tab="/uscg" href="/uscg" hx-get="/uscg" hx-target="#detail" hx-push-url="true">Registries</a>
-  <a class="tab" data-tab="/members" href="/members" hx-get="/members" hx-target="#detail" hx-push-url="true">Members</a></span>
+  <a class="tab" data-tab="/members" href="/members" hx-get="/members" hx-target="#detail" hx-push-url="true">Members</a>
+  <a class="tab" data-tab="/journal" href="/journal" hx-get="/journal" hx-target="#detail" hx-push-url="true">Journal</a></span>
   <span class="muted">{total} waiting · <a href="" onclick="location.reload(); return false;">refresh</a></span></header>
 <main><nav id="nav"><input class="find" placeholder="Find a boat or model…" oninput="nalaFind(this.value)">{left}</nav><section id="detail">{detail}</section></main>
 <script>

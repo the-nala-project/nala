@@ -85,6 +85,12 @@ source. Facts a broker listing claims are marked as broker-claimed until verifie
 told (see <a href="/legal/corrections">Corrections</a>). We are not liable for decisions made on the strength of a dossier.</p>
 <h2>Acceptable use</h2><p>A dossier you buy is for your own use. Do not resell it, republish it in bulk, or copy this site by automated
 means (scraping, crawling beyond what our robots.txt allows).</p>
+<h2>Member accounts and the class journal</h2><p>Members sign in with a one-time link sent to their email. In each
+class's journal, members may share regattas and events, stories and cruises, and yard and service tips. By posting you confirm that what you
+post is your own, true to the best of your knowledge, and that you may share it. You keep ownership of your post and give us a non-exclusive,
+royalty-free licence to show it on this site. Posts appear under your display name, never your email, and only after we review them.
+Do not name the owners of other boats, post anyone's personal details, or make claims about a business you cannot back with facts. We may
+decline, edit for length, or remove any post, and close accounts that break these rules.</p>
 <h2>Payments</h2><p>Payments are taken by Stripe. Prices are shown before you pay. See the <a href="/legal/refunds">refund policy</a>.</p>
 <h2>No warranty</h2><p>The site and every dossier are provided "as is" and "as available", without warranties of any kind, express or
 implied, including fitness for a particular purpose and accuracy, to the fullest extent the law allows.</p>
@@ -97,10 +103,12 @@ bought something apply to that purchase.</p>"#),
         "privacy" => ("Privacy Policy", r#"
 <p>We keep as little about you as we can.</p>
 <h2>What we keep</h2><ul><li>Your email address, when you buy something or sign up, so we can deliver what you bought and send your receipt.</li>
-<li>What you bought and when, with Stripe's payment reference.</li></ul>
+<li>What you bought and when, with Stripe's payment reference.</li>
+<li>If you become a member: your display name, the journal posts you send, and when you signed in.</li></ul>
 <h2>What we never keep</h2><ul><li>Card or bank details: Stripe takes the payment on its own page; we never see your card.</li>
 <li>The names of private boat owners: they are never stored or published.</li></ul>
-<h2>Cookies and tracking</h2><p>We set no advertising or tracking cookies. Stripe sets its own cookies on its checkout page.</p>
+<h2>Cookies and tracking</h2><p>We set no advertising or tracking cookies. When you sign in we set one cookie that keeps you signed in
+for 30 days; signing out removes it. Stripe sets its own cookies on its checkout page.</p>
 <h2>Who sees your data</h2><p>Stripe (payments) and our hosting provider, Microsoft Azure. We do not sell or share it with anyone else.</p>
 <h2>Your choices</h2><p>Ask us to show you or delete what we hold about you by emailing <a href="mailto:{CONTACT}">{CONTACT}</a>. Purchase records we must keep for tax are kept
 for as long as the law requires, and nothing more.</p>"#),
