@@ -16,8 +16,8 @@ variable "scrape_schedule" {
 }
 variable "scrape_sites" {
   type = string
-  # url|sitemap-filter; Crusader is left out: its sitemap does not list its boats (pages were fetched by hand)
-  default = "https://hinckleybrokerage.com|inventory https://www.wellingtonyachts.com|listing https://www.curtisstokes.net|listing https://knot10.com|boat https://www.northpointyachtsales.com|boat"
+  # url|sitemap-filter. Left out: Crusader (its sitemap does not list its boats), Southpaw (answers 403 to our bot)
+  default = "https://hinckleybrokerage.com|inventory https://www.wellingtonyachts.com|listing https://www.curtisstokes.net|listing https://knot10.com|boat https://www.northpointyachtsales.com|boat https://cmafyachtdonation.org|post"
 }
 variable "scrape_limit" {
   type    = number
