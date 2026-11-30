@@ -428,12 +428,17 @@ profile_h AS MATERIALIZED (
          0 AS ymin, 9999 AS ymax,
          -- the design's known build years +/- 3 (5+ dated hulls), used only for registry boats with no propulsion on file:
          -- without it a 2008 power boat of the same builder and length lands on a 1960s sail design (migration 43, Nov 30)
+         -- BJ's catalog year split wins when the design has one (Sabre 42 sloop before 2000, Salon Express after)
+         coalesce((SELECT min(dc.year_min) FROM ref.design_cluster dc WHERE dc.design_id = d.entity_id AND dc.status IN ('sail', 'power')
+                   HAVING bool_or(dc.year_min > 0 OR dc.year_max < 9999)),
          (SELECT CASE WHEN count(*) >= 5 THEN min(y.value_num)::int - 3 END FROM hull_design hd
             JOIN core.claim y ON y.entity_id = hd.hull AND y.attribute = 'year_built' AND y.recorded_to IS NULL AND y.status <> 'rejected'
-           WHERE hd.design = d.entity_id) AS yfrom,
+           WHERE hd.design = d.entity_id)) AS yfrom,
+         coalesce((SELECT max(dc.year_max) FROM ref.design_cluster dc WHERE dc.design_id = d.entity_id AND dc.status IN ('sail', 'power')
+                   HAVING bool_or(dc.year_min > 0 OR dc.year_max < 9999)),
          (SELECT CASE WHEN count(*) >= 5 THEN max(y.value_num)::int + 3 END FROM hull_design hd
             JOIN core.claim y ON y.entity_id = hd.hull AND y.attribute = 'year_built' AND y.recorded_to IS NULL AND y.status <> 'rejected'
-           WHERE hd.design = d.entity_id) AS yto,
+           WHERE hd.design = d.entity_id)) AS yto,
          -- sail or power (migration 43): the design's vessel_type, else its catalog group's status, else sail
          coalesce((SELECT c.value_text FROM core.claim c WHERE c.entity_id = d.entity_id AND c.attribute = 'vessel_type'
                      AND c.recorded_to IS NULL AND c.status <> 'rejected' ORDER BY c.status = 'accepted' DESC LIMIT 1),

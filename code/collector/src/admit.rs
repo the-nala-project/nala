@@ -7,6 +7,8 @@ use crate::listing::Listing;
 
 pub const MIN_LOA_FT: f64 = 35.0;
 pub const LOA_EXEMPT_MAKES: [&str; 3] = ["Morris", "Shannon", "Hinckley"];
+/// Builders with their own floor (BJ Nov 30 2026; ref.builder_min_loa, migration 44): very high-end daysailers from 29 ft
+pub const MAKE_MIN_LOA: [(&str, f64); 2] = [("alerion", 29.0), ("spirit yacht", 29.0)];
 pub const BANNED_BRANDS: [&str; 6] = ["Hunter", "Catalina", "Beneteau", "Jeanneau", "Bavaria", "Island Packet"];
 
 #[derive(Debug, PartialEq)]
@@ -20,7 +22,7 @@ pub enum Verdict {
 // All hard rules in order: a banned brand fails first, then the LOA rule
 pub fn admit(l: &Listing) -> Verdict {
     match brand_check(l) {
-        Verdict::Pass => loa_check(l),
+        Verdict::Pass => match center_console_check(l) { Verdict::Pass => loa_check(l), other => other },
         other => other,
     }
 }
@@ -40,13 +42,26 @@ pub fn brand_check(l: &Listing) -> Verdict {
     Verdict::Pass
 }
 
+/// BJ (Nov 30 2026): center consoles only from 40 ft; under 40 they are mass-market (the big ones run to millions)
+pub fn center_console_check(l: &Listing) -> Verdict {
+    let text = format!("{} {}", l.model.as_deref().unwrap_or(""), l.source_url).to_lowercase().replace(['-', '_'], " ");
+    let cc = text.contains("center console") || text.contains("centre console") || text.split_whitespace().any(|w| w == "cc");
+    match l.loa_ft {
+        Some(loa) if cc && loa < 40.0 => Verdict::Fail(format!("center console of {loa} ft: center consoles only from 40 ft")),
+        _ => Verdict::Pass,
+    }
+}
+
 pub fn loa_check(l: &Listing) -> Verdict {
     let exempt = match &l.make {
         Some(make) => LOA_EXEMPT_MAKES.iter().any(|e| e.eq_ignore_ascii_case(make)),
         None => false,
     };
+    let make = l.make.as_deref().unwrap_or("").to_lowercase();
+    let floor = MAKE_MIN_LOA.iter().find(|(m, _)| make.contains(m) || (*m == "spirit yacht" && make == "spirit")).map(|(_, f)| *f);
     match l.loa_ft {
         Some(loa) if loa >= MIN_LOA_FT => Verdict::Pass,
+        Some(loa) if floor.is_some_and(|f| loa >= f) => Verdict::Exempt(format!("{} admitted from {} ft (BJ)", l.make.as_deref().unwrap_or(""), floor.unwrap_or(0.0))),
         _ if exempt => Verdict::Exempt("Morris rule: builder exempt from the 35 ft LOA rule".to_string()),
         Some(loa) => Verdict::Fail(format!("LOA {loa} ft is under {MIN_LOA_FT} ft")),
         None => Verdict::Review("no LOA on the page".to_string()),
@@ -69,6 +84,22 @@ mod tests {
         assert!(matches!(loa_check(&boat("Gozzard", None)), Verdict::Review(_)));
     }
 
+    #[test]
+    fn center_consoles_from_40_ft() {
+        let mut b = boat("Viking", Some(38.0)); b.model = Some("38 Center Console".into());
+        assert!(matches!(admit(&b), Verdict::Fail(_)));
+        b.loa_ft = Some(52.0);
+        assert_eq!(admit(&b), Verdict::Pass);
+        let mut s = boat("Hinckley", Some(36.0)); s.model = Some("Picnic Boat".into());
+        assert_eq!(center_console_check(&s), Verdict::Pass);
+    }
+    #[test]
+    fn alerion_and_spirit_from_29_ft() {
+        assert!(matches!(loa_check(&boat("Alerion", Some(33.0))), Verdict::Exempt(_)));
+        assert!(matches!(loa_check(&boat("Alerion Yachts", Some(28.25))), Verdict::Fail(_)));
+        assert!(matches!(loa_check(&boat("Spirit Yachts", Some(30.0))), Verdict::Exempt(_)));
+        assert!(matches!(loa_check(&boat("Sabre", Some(30.0))), Verdict::Fail(_)));
+    }
     #[test]
     fn morris_rule() {
         assert!(matches!(loa_check(&boat("Morris", Some(26.0))), Verdict::Exempt(_)));

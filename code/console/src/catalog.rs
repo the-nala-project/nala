@@ -13,11 +13,13 @@ pub fn row_html(r: &sqlx::postgres::PgRow, esc: fn(&str) -> String) -> String {
     let ft: i32 = r.get("length_ft");
     let existing: Option<String> = r.get("existing_designs");
     let chosen: Option<String> = r.get("model_name");
-    let name: String = chosen.clone().unwrap_or_else(|| suggest(&builder, ft, existing.as_deref()));
+    let later = r.get::<Option<i32>, _>("year_min").unwrap_or(0) > 0;   // the newer half of a year split
+    let name: String = chosen.clone().unwrap_or_else(|| if later { suggest_newer(&builder, ft) } else { suggest(&builder, ft, existing.as_deref()) });
     let years = format!("{}–{}", r.get::<Option<i32>, _>("year_from").unwrap_or(0), r.get::<Option<i32>, _>("year_to").unwrap_or(0));
     let beam = r.get::<Option<f64>, _>("beam").map(|b| crate::checks::ft_in(b, false)).unwrap_or_default();
     let length = r.get::<Option<f64>, _>("len").map(|l| crate::checks::ft_in(l, false)).unwrap_or_default();
-    let hint = existing.map(|e| format!(r#"<small>on file: {}</small>"#, esc(&e))).unwrap_or_default();
+    let hint = existing.map(|e| format!(r#"<small>on file: {}</small>"#, esc(&e))).unwrap_or_default()
+        + if later && chosen.is_none() { r#"<small> newer model of this size: usually a 3- or 4-digit number (Sabre 36 → 362, Tartan 37 → 3700, Bristol 35 → 35.5): check the name</small>"# } else { "" };
     let examples = r.get::<Option<String>, _>("examples").map(|e| format!("<small>{}</small>", esc(&e))).unwrap_or_default();
     let act = if status == "new" {
         format!(
@@ -99,15 +101,20 @@ pub async fn decide(tx: &mut PgConnection, id: i64, decision: &str, name: Option
             sqlx::query("UPDATE ref.design_cluster SET status = 'new', decided_by = NULL, decided_at = NULL WHERE cluster_id = $1")
                 .bind(id).execute(&mut *tx).await?;
         }
-        "power" | "skip" => {
+        // power without a name: the old "not ours" flag; power WITH a name is a power design, made like a sail one (migration 43)
+        "power" if name.is_none() => {
+            sqlx::query("UPDATE ref.design_cluster SET status = 'power', decided_by = $2, decided_at = now() WHERE cluster_id = $1")
+                .bind(id).bind(by).execute(&mut *tx).await?;
+        }
+        "skip" => {
             sqlx::query("UPDATE ref.design_cluster SET status = $2, model_name = coalesce($3, model_name), decided_by = $4, decided_at = now() WHERE cluster_id = $1")
                 .bind(id).bind(decision).bind(&name).bind(by).execute(&mut *tx).await?;
         }
-        "sail" => {
+        "sail" | "power" => {
             let Some(name) = name else { bail!("type the model name first (for example 'Sabre 34')") };
             // the 35 ft rule (Morris rule + BJ's exception list), migration 28
             let ok: bool = sqlx::query_scalar(
-                "SELECT ref.size_admitted(builder, $2, median_len) FROM ref.design_cluster WHERE cluster_id = $1")
+                "SELECT ref.size_admitted(builder, $2, coalesce(median_len, length_ft)) FROM ref.design_cluster WHERE cluster_id = $1")
                 .bind(id).bind(&name).fetch_one(&mut *tx).await?;
             if !ok {
                 bail!("{name} is under 35 ft and its builder is not Morris, Shannon or Hinckley: not admitted. \
@@ -133,8 +140,16 @@ pub async fn decide(tx: &mut PgConnection, id: i64, decision: &str, name: Option
                                        AND r.rel_type = 'built_by' AND r.recorded_to IS NULL AND r.status <> 'rejected')
                   LIMIT 1")
                 .bind(&design).bind(by).bind(&builder).execute(&mut *tx).await?;
-            sqlx::query("UPDATE ref.design_cluster SET status = 'sail', model_name = $2, design_id = $3::uuid, decided_by = $4, decided_at = now() WHERE cluster_id = $1")
-                .bind(id).bind(&name).bind(&design).bind(by).execute(&mut *tx).await?;
+            sqlx::query("UPDATE ref.design_cluster SET status = $5, model_name = $2, design_id = $3::uuid, decided_by = $4, decided_at = now() WHERE cluster_id = $1")
+                .bind(id).bind(&name).bind(&design).bind(by).bind(decision).execute(&mut *tx).await?;
+            // the design says whether it is sail or power (the fleet matches registered sailboats to sail designs only)
+            sqlx::query(
+                "INSERT INTO core.claim (entity_id, attribute, value, basis, asserted_by, asserted_kind, confidence, status, decided_by, decided_at, accepted_at, note)
+                 SELECT $1::uuid, 'vessel_type', to_jsonb($2::text), 'curator_observed', $3, 'curator', 'curator_observed', 'accepted', $3, now(), now(),
+                        'design catalog: named as a ' || $2 || ' group'
+                  WHERE to_regclass('ref.power_style') IS NOT NULL
+                    AND NOT EXISTS (SELECT 1 FROM core.claim c WHERE c.entity_id = $1::uuid AND c.attribute = 'vessel_type' AND c.recorded_to IS NULL AND c.status <> 'rejected')")
+                .bind(&design).bind(decision).bind(by).execute(&mut *tx).await?;
         }
         _ => bail!("decision must be sail, power, skip or new"),
     }
@@ -189,6 +204,13 @@ pub async fn power_remove(tx: &mut PgConnection, name: &str) -> Result<()> {
 
 /// A starting name for BJ: the design already on file at this size (the base one when several versions fit),
 /// else "<builder> <length>" (e.g. "Sabre 34"). BJ checks it and presses Sail or Power.
+/// The newer half of a year-split group (BJ Nov 30): builders like Sabre, Tartan and Bristol give the newer model of the
+/// same size a longer number (Sabre 36 -> 362, Tartan 37 -> 3700, Bristol 35 -> 35.5). A starting point only: BJ checks it.
+pub fn suggest_newer(builder: &str, ft: i32) -> String {
+    let short = builder.trim_end_matches(" Yachts").trim_end_matches(" Yacht");
+    format!("{short} {ft}2")
+}
+
 pub fn suggest(builder: &str, ft: i32, existing: Option<&str>) -> String {
     if let Some(e) = existing {
         let names: Vec<&str> = e.split(" / ").map(str::trim).filter(|n| !n.is_empty()).collect();
@@ -210,6 +232,7 @@ mod tests {
     #[test]
     fn suggestions() {
         assert_eq!(suggest("Sabre Yachts", 34, None), "Sabre 34");
+        assert_eq!(suggest_newer("Sabre Yachts", 36), "Sabre 362");
         assert_eq!(suggest("Hinckley", 41, Some("Hinckley Bermuda 40 / Hinckley Bermuda 40 MKII / Hinckley Bermuda 40 MKIII")), "Hinckley Bermuda 40");
         assert_eq!(suggest("Morris Yachts", 36, Some("Morris 36 / Morris M36")), "Morris 36");
         assert_eq!(suggest("Hinckley", 59, Some("Hinckley Sou'wester 59")), "Hinckley Sou'wester 59");
@@ -226,14 +249,16 @@ pub async fn split(tx: &mut PgConnection, id: i64, year: i32, by: &str) -> Resul
 pub async fn decide_many(tx: &mut PgConnection, ids: &[i64], decision: &str, by: &str) -> Result<usize> {
     let mut n = 0;
     for id in ids {
-        let r = sqlx::query("SELECT builder, length_ft, existing_designs, model_name, status FROM ref.design_cluster WHERE cluster_id = $1")
+        let r = sqlx::query("SELECT builder, length_ft, existing_designs, model_name, status, year_min FROM ref.design_cluster WHERE cluster_id = $1")
             .bind(id).fetch_optional(&mut *tx).await?;
         let Some(r) = r else { continue };
+        // the newer half of a year split is never named by a guess in bulk: its model number needs BJ's eye
+        if r.get::<Option<i32>, _>("year_min").unwrap_or(0) > 0 && r.get::<Option<String>, _>("model_name").is_none() && decision != "skip" { continue; }
         let name: Option<String> = r.get::<Option<String>, _>("model_name").or_else(|| {
             Some(suggest(&r.get::<String, _>("builder"), r.get::<i32, _>("length_ft"), r.get::<Option<String>, _>("existing_designs").as_deref()))
         });
         if decision == "sail" {
-            let ok: bool = sqlx::query_scalar("SELECT ref.size_admitted(builder, $2, median_len) FROM ref.design_cluster WHERE cluster_id = $1")
+            let ok: bool = sqlx::query_scalar("SELECT ref.size_admitted(builder, $2, coalesce(median_len, length_ft)) FROM ref.design_cluster WHERE cluster_id = $1")
                 .bind(id).bind(&name).fetch_one(&mut *tx).await?;
             if !ok {
                 continue; // under 35 ft and not exempt: left as it is (the page says how many)

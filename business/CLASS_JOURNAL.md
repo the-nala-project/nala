@@ -21,5 +21,9 @@ Before it goes live:
   for yachtpedigree.com in Cloudflare (BJ). Until then the live site says "Sign-in opens soon" and never fakes a sent link.
 - Apply migration 42 to live (`up.sh` runs migrations), then deploy the image, both when BJ says push.
 
-Next (not built): photos on stories (upload, storage, BJ approval of each image), Owner badge (`member.owned_boat` verified),
+Next release (with the database photo storage parked on branch next/images, migration 45):
+- **Member photo uploads (BJ Nov 30):** a signed-in member uploads photos of their own boat from its dossier page (credit + "these are
+  mine to share" confirmation, size limits, image files only). Each waits in the curator console like journal posts; once BJ approves,
+  it joins that boat's gallery under the class header. BJ's curated class photos (add_images.sh) come first.
+- Then: photos on stories (upload, storage, BJ approval of each image), Owner badge (`member.owned_boat` verified),
 email when a post is approved.
