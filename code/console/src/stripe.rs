@@ -27,7 +27,7 @@ pub fn key() -> Result<Option<(String, &'static str)>> {
     bail!("STRIPE_SECRET_KEY does not look like a Stripe key")
 }
 
-fn public_url() -> String { std::env::var("NALA_PUBLIC_URL").unwrap_or_else(|_| "http://localhost:3001".into()) }
+pub(crate) fn public_url() -> String { std::env::var("NALA_PUBLIC_URL").unwrap_or_else(|_| "http://localhost:3001".into()) }
 
 /// Step 1: record the buyer and the pending purchase, then hand over to Stripe Checkout (or explain the stub)
 pub async fn checkout(conn: &mut PgConnection, product: &str, email: &str, hull: Option<&str>) -> Result<Outcome> {

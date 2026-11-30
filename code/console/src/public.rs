@@ -19,6 +19,7 @@ use crate::esc;
 /// A full public page: the same mahogany look, a slim public header, no curator tabs
 pub fn page(title: &str, body: &str) -> String {
     format!(r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Pedigreed Yacht Guide: the sourced pedigree of classic American and heirloom sailing yachts, class by class and hull by hull.">
 <title>{} · Pedigreed Yacht Guide</title><style>{}{}
 header.pub h1 a.home {{ display:flex; flex-direction:column; line-height:1.05; }} .powered {{ font-family:var(--sans); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--brass); font-weight:600; margin-top:3px; }}
 header.pub {{ display:flex; align-items:center; gap:24px; padding:14px 28px; }} header.pub nav {{ background:none; border:0; padding:0; display:flex; gap:18px; }}
@@ -28,9 +29,9 @@ header.pub nav a {{ color:#e9dcc6; text-decoration:none; }} .lede {{ font-family
 .classes a small {{ display:block; color:var(--muted); }} .buy {{ background:var(--panel); border:1px solid var(--brass); border-radius:6px; padding:16px 18px; margin:18px 0; }}
 .buy input {{ min-width:240px; }} .locked {{ color:var(--muted); }}
 </style></head><body style="height:auto;display:block">
-<header class="pub"><h1><a href="/" class="home">Pedigreed Yacht Guide<small class="powered">Powered by Nala</small></a></h1><nav><a href="/#classes">Classes</a></nav></header>
-<main style="display:block;padding:0 24px 40px">{}</main></body></html>"#,
-        esc(title), crate::CSS, crate::report::REPORT_CSS, body)
+<header class="pub"><h1><a href="/" class="home">Pedigreed Yacht Guide<small class="powered">Powered by Nala</small></a></h1><nav><a href="/#classes">Classes</a><a href="/pricing">Pricing</a></nav></header>
+<main style="display:block;padding:0 24px 40px">{}</main>{}</body></html>"#,
+        esc(title), crate::CSS, crate::report::REPORT_CSS, body, crate::site::footer())
 }
 
 /// Landing page: the preamble and every class with hulls on file

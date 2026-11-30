@@ -29,7 +29,7 @@ enc() { python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1]
 export PGPASSFILE=$(mktemp -t nala-prod-pgpass)
 chmod 600 "$PGPASSFILE"
 put_token() { local t; t=$(az account get-access-token --resource-type oss-rdbms --query accessToken -o tsv) &&
-  printf 'localhost:%s:nala:*:%s\n' "$PORT" "$t" > "$PGPASSFILE.new" && chmod 600 "$PGPASSFILE.new" && mv "$PGPASSFILE.new" "$PGPASSFILE"; }
+  printf 'localhost:%s:*:*:%s\n' "$PORT" "$t" > "$PGPASSFILE.new" && chmod 600 "$PGPASSFILE.new" && mv "$PGPASSFILE.new" "$PGPASSFILE"; }
 put_token
 ( while sleep 1200; do put_token || true; done ) &
 REFRESH=$!; disown $REFRESH

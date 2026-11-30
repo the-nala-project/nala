@@ -13,6 +13,7 @@ mod class;
 mod stock;
 mod stripe;
 mod public;
+mod site;
 mod catalog;
 mod images;
 mod uscg;
@@ -67,7 +68,7 @@ async fn main() -> Result<()> {
             let host = std::env::var("PGHOST").map_err(|_| anyhow::anyhow!("set DATABASE_URL, or PGHOST/PGDATABASE/PGUSER"))?;
             let db = std::env::var("PGDATABASE").unwrap_or_else(|_| "nala".into());
             let user = std::env::var("PGUSER")?;
-            let token = db_token().await?;
+            let token = db_token().await.map_err(|e| anyhow::anyhow!("could not get a database token for {user} (managed identity / az login): {e}"))?;
             let enc = |v: &str| v.bytes().map(|b| if b.is_ascii_alphanumeric() || b"-._~".contains(&b) { (b as char).to_string() } else { format!("%{b:02X}") }).collect::<String>();
             format!("postgres://{}:{}@{host}:5432/{db}?sslmode=require", enc(&user), enc(&token))
         }
@@ -75,10 +76,16 @@ async fn main() -> Result<()> {
     // Entra tokens last about an hour: connections are recycled every 40 minutes and the token is renewed every
     // 45, so the console never needs a restart for "token expired".
     let pool = PgPoolOptions::new()
-        .max_connections(16)
+        .max_connections(std::env::var("NALA_DB_POOL").ok().and_then(|v| v.parse().ok()).unwrap_or(5))
         .max_lifetime(std::time::Duration::from_secs(40 * 60))
-        .connect(&url)
-        .await?;
+        .acquire_timeout(std::time::Duration::from_secs(10))
+        // lazy: the web server starts and answers /healthz even if the database is unreachable;
+        // each failed page logs the real database error instead of the container crash-looping
+        .connect_lazy(&url)?;
+    match sqlx::query_scalar::<_, i32>("SELECT 1").fetch_one(&pool).await {
+        Ok(_) => println!("database connected"),
+        Err(e) => eprintln!("database NOT reachable at startup (will keep retrying per request): {e}"),
+    }
     tokio::spawn(renew_token(pool.clone(), url));
     let app = App { pool, dry_run: cli.dry_run, public: cli.public };
     if cli.public {
@@ -93,6 +100,10 @@ async fn main() -> Result<()> {
             .route("/stock/{name}", get(stock_file))
             .route("/buy/{product}", get(buy))
             .route("/stripe/webhook", axum::routing::post(stripe_webhook))
+            .route("/pricing", get(public_pricing))
+            .route("/legal/{page}", get(public_legal))
+            .route("/robots.txt", get(|| async { ([(axum::http::header::CONTENT_TYPE, "text/plain")], site::robots()) }))
+            .route("/sitemap.xml", get(public_sitemap))
             .with_state(app);
         let listener = tokio::net::TcpListener::bind(&cli.addr).await?;
         println!("Nala public site on {} (public mode: read-only pages + payments)", cli.addr);
@@ -173,6 +184,20 @@ async fn public_dossier(State(app): State<App>, Path(id): Path<String>, axum::ex
     Ok(Html(public::page("Hull Dossier", &public::dossier(&mut conn, &id, q.cs.as_deref()).await?)))
 }
 
+async fn public_pricing(State(app): State<App>) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    Ok(Html(public::page("Pricing", &site::pricing(&mut conn).await?)))
+}
+async fn public_legal(Path(page): Path<String>) -> Response {
+    match site::legal(&page) {
+        Some((title, body)) => Html(public::page(title, &body)).into_response(),
+        None => (StatusCode::NOT_FOUND, Html(public::page("Not found", r#"<article class="report"><h1>Not found</h1><p><a href="/">Home</a></p></article>"#))).into_response(),
+    }
+}
+async fn public_sitemap(State(app): State<App>) -> Result<Response, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    Ok(([(axum::http::header::CONTENT_TYPE, "application/xml")], site::sitemap(&mut conn).await?).into_response())
+}
 /// Every 45 minutes: a fresh Entra token from the Azure CLI (BJ's own sign-in), given to the pool for new connections.
 /// If `az` fails (signed out, offline), the old token stays and the console says so in its terminal.
 async fn renew_token(pool: PgPool, url: String) {
@@ -752,12 +777,20 @@ struct BuyForm { email: String, hull: Option<String> }
 /// Hand a buyer to Stripe Checkout (or show the stub while Stripe is not connected)
 async fn buy(State(app): State<App>, Path(product): Path<String>, axum::extract::Query(f): axum::extract::Query<BuyForm>, headers: HeaderMap)
     -> Result<Response, AppError> {
+    let hull = f.hull.as_deref().filter(|h| !h.is_empty());
+    // Public site, before member sign-in (PLATFORM_REVIEW gap 4): only the listed products, and a dossier only for a chosen boat
+    if app.public && (!site::PUBLIC_PRODUCTS.contains(&product.as_str()) || (site::needs_hull(&product) && hull.is_none())) {
+        return Ok((StatusCode::NOT_FOUND, Html(public::page("Not available", &site::not_open()))).into_response());
+    }
     let mut tx = app.pool.begin().await?;
-    let out = stripe::checkout(&mut tx, &product, f.email.trim(), f.hull.as_deref().filter(|h| !h.is_empty())).await?;
+    let out = stripe::checkout(&mut tx, &product, f.email.trim(), hull).await?;
     finish(tx, app.dry_run).await?;
     match out {
         stripe::Outcome::Redirect(url) => Ok(axum::response::Redirect::to(&url).into_response()),
-        stripe::Outcome::Stub(html) if app.public => Ok(Html(public::page("Checkout", &format!(r#"<article class="report">{html}</article>"#))).into_response()),
+        // the sparse-dossier message is meant for buyers; the "not connected" developer stub is not
+        stripe::Outcome::Stub(html) if app.public && html.contains("Not enough on file") =>
+            Ok(Html(public::page("Checkout", &format!(r#"<article class="report">{html}</article>"#))).into_response()),
+        stripe::Outcome::Stub(_) if app.public => Ok(Html(public::page("Checkout", &site::not_open())).into_response()),
         stripe::Outcome::Stub(html) => Ok(panel_or_page(&app, &headers, html).await?.into_response()),
     }
 }

@@ -1,0 +1,147 @@
+//! Public site pages added for the 1.0 roll-out (business/PLATFORM_REVIEW.md §2, §3 gaps 1, 4 and 8):
+//!   /pricing                 what can be bought today, and what comes with member sign-in
+//!   /legal/<page>            Terms, Privacy, Refunds, Disclaimer, Credits, Corrections: DRAFTS for lawyer review (gap 1)
+//!   /robots.txt, /sitemap.xml   for search engines (gap 8)
+//! Gap 4: until member sign-in exists, only products in PUBLIC_PRODUCTS may be bought on the public site, and only for
+//! one chosen boat, because the return link is the buyer's only key to what they bought.
+
+use anyhow::Result;
+use sqlx::{PgConnection, Row};
+
+use crate::esc;
+
+/// Products the public site may sell before sign-in exists (gap 4). The 3-pack and Owner membership stay off.
+pub const PUBLIC_PRODUCTS: &[&str] = &["dossier_1"];
+
+/// Products that must be bought for one particular boat on the public site (the dossier opens on the return link)
+pub fn needs_hull(product: &str) -> bool { product == "dossier_1" }
+
+/// What a public visitor sees instead of the developer stub when a payment can't start
+pub fn not_open() -> String {
+    r#"<article class="report"><h1>Payments aren't open yet</h1><p>Hull Dossiers go on sale shortly. Nothing has been charged.</p>
+<p><a href="/#classes">Back to the classes</a></p></article>"#.into()
+}
+
+/// Price of a Stripe price id, e.g. "$29" or "$3 a month"; None when Stripe isn't connected or doesn't answer quickly
+async fn stripe_price(price_id: &str) -> Option<String> {
+    let (key, _) = crate::stripe::key().ok()??;
+    let v: serde_json::Value = reqwest::Client::new()
+        .get(format!("https://api.stripe.com/v1/prices/{price_id}"))
+        .basic_auth(key, None::<&str>)
+        .timeout(std::time::Duration::from_secs(3))
+        .send().await.ok()?.json().await.ok()?;
+    let cents = v["unit_amount"].as_i64()?;
+    let cur = v["currency"].as_str().unwrap_or("usd");
+    let sym = if cur == "usd" { "$".to_string() } else { format!("{} ", cur.to_uppercase()) };
+    let amount = if cents % 100 == 0 { format!("{sym}{}", cents / 100) } else { format!("{sym}{}.{:02}", cents / 100, cents % 100) };
+    Some(match v["recurring"]["interval"].as_str() { Some(i) => format!("{amount} a {i}"), None => amount })
+}
+
+/// The pricing page: live products with their Stripe price; the rest shown as "with member sign-in"
+pub async fn pricing(conn: &mut PgConnection) -> Result<String> {
+    let mut h = String::from(r#"<article class="report"><p class="kicker">Pricing</p><h1>What Nala offers</h1>
+<p class="lede">The classes and their Class Profiles are free. A Hull Dossier is the full, sourced record of one boat.</p>
+<div class="classes" style="grid-template-columns:repeat(auto-fill, minmax(260px, 1fr))">
+<a href="/#classes"><b>Class Profiles</b><small>Free</small><small>Every class on file: production years, the hulls we know of, designer and builder, what owners have fitted.</small></a>"#);
+    for r in sqlx::query("SELECT product, title, stripe_price_id FROM member.product WHERE active AND product = ANY($1) ORDER BY product")
+        .bind(PUBLIC_PRODUCTS.iter().map(|s| s.to_string()).collect::<Vec<String>>()).fetch_all(&mut *conn).await? {
+        let (code, title, price_id): (String, String, Option<String>) = (r.get(0), r.get(1), r.get(2));
+        let price = match &price_id { Some(p) => stripe_price(p).await, None => None };
+        let (price, how) = match (price_id.is_some(), price) {
+            (true, Some(p)) => (p, "Choose a boat from any Class Profile, then buy its dossier from the boat's page."),
+            (true, None) => ("Price shown at checkout".to_string(), "Choose a boat from any Class Profile, then buy its dossier from the boat's page."),
+            (false, _) => ("Coming shortly".to_string(), "Preview any boat's dossier today from its Class Profile."),
+        };
+        let what = if code == "dossier_1" {
+            " Lineage, specifications with their sources, sister ships, the market and survival record of one boat. Yours to keep. \
+             You are never charged for a dossier with too little on file."
+        } else { "" };
+        h += &format!(r#"<a href="/#classes"><b>{}</b><small>{}</small><small>{}{}</small></a>"#, esc(&title), esc(&price), esc(how), esc(what));
+    }
+    h += r#"</div><h2>Coming with member sign-in</h2><ul>
+<li><b>Hull Dossier 3-pack</b>: three dossiers, used when you choose.</li>
+<li><b>Owner membership</b>: for owners of a boat on file. Everything on your class, including maintenance and yard figures, and a private log for your own boat.</li>
+<li><b>Tracking</b>: follow a class, designer or builder; hear about new listings and sales.</li></ul>
+<p class="muted">Payments are handled by Stripe; Nala never sees or stores your card. See the <a href="/legal/refunds">refund policy</a>.</p></article>"#;
+    Ok(h)
+}
+
+/// The draft legal pages (PLATFORM_REVIEW §6). Shown with a draft notice until a lawyer has reviewed them.
+pub fn legal(page: &str) -> Option<(&'static str, String)> {
+    let (title, body) = match page {
+        "terms" => ("Terms of Service", r#"
+<p>Pedigreed Yacht Guide ("Nala", "we") publishes sourced information about classic sailing yachts. By using this site you agree to these terms.</p>
+<h2>What a Hull Dossier is</h2><p>A dossier gathers what public records, published sources and broker listings say about one boat, each fact with its
+source. Facts a broker listing claims are marked as broker-claimed until verified. A dossier is research, not an inspection: it is
+<b>not a marine survey, appraisal, title search, or legal, financial or insurance advice</b>. Have any boat surveyed before you buy it.</p>
+<h2>Accuracy</h2><p>We work to get facts right and cite where each comes from, but sources can be wrong or out of date. We correct errors when
+told (see <a href="/legal/corrections">Corrections</a>). We are not liable for decisions made on the strength of a dossier.</p>
+<h2>Acceptable use</h2><p>A dossier you buy is for your own use. Do not resell it, republish it in bulk, or copy this site by automated
+means (scraping, crawling beyond what our robots.txt allows).</p>
+<h2>Payments</h2><p>Payments are taken by Stripe. Prices are shown before you pay. See the <a href="/legal/refunds">refund policy</a>.</p>
+<h2>Changes</h2><p>We may update these terms; the date of the current version is shown on this page.</p>"#),
+        "privacy" => ("Privacy Policy", r#"
+<p>We keep as little about you as we can.</p>
+<h2>What we keep</h2><ul><li>Your email address, when you buy something or sign up, so we can deliver what you bought and send your receipt.</li>
+<li>What you bought and when, with Stripe's payment reference.</li></ul>
+<h2>What we never keep</h2><ul><li>Card or bank details: Stripe takes the payment on its own page; we never see your card.</li>
+<li>The names of private boat owners: they are never stored or published.</li></ul>
+<h2>Cookies and tracking</h2><p>We set no advertising or tracking cookies. Stripe sets its own cookies on its checkout page.</p>
+<h2>Who sees your data</h2><p>Stripe (payments) and our hosting provider, Microsoft Azure. We do not sell or share it with anyone else.</p>
+<h2>Your choices</h2><p>Ask us to show you or delete what we hold about you by replying to your receipt email. Purchase records we must keep for tax are kept
+for as long as the law requires, and nothing more.</p>"#),
+        "refunds" => ("Refund policy", r#"
+<p>A Hull Dossier is digital and opens as soon as you have paid, so it is not refundable once opened, except as below.</p>
+<ul><li><b>Never charged for a sparse dossier:</b> a dossier with too little on file cannot be bought; you are told before you pay.</li>
+<li><b>Paid but it didn't open:</b> if a payment went through and the dossier did not open, reply to your receipt email and we will open it or refund you.</li>
+<li><b>Charged twice:</b> we refund the duplicate.</li>
+<li><b>Errors:</b> if a dossier contains a factual error, we correct it (see <a href="/legal/corrections">Corrections</a>).</li></ul>"#),
+        "disclaimer" => ("Disclaimer", r#"
+<p>Nothing on this site is a marine survey, an appraisal or valuation, or legal, financial, tax or insurance advice. Asking prices and market
+figures are what listings and records say, not a valuation of any boat. Always have a boat surveyed by a qualified marine surveyor, and take
+professional advice, before you buy, insure or finance it.</p>"#),
+        "credits" => ("Credits and sources", r#"
+<p>Facts on this site come from public records and published sources, each cited where it is shown. Main sources:</p>
+<ul><li>United States Coast Guard, Merchant Vessels of the United States (public information).</li>
+<li>Transport Canada, Vessel Registration (Open Government Licence – Canada).</li>
+<li>Yacht broker listings (marked broker-claimed until verified).</li>
+<li>Published histories, class associations and archives, cited on the page where they are used.</li></ul>
+<p>Images are freely licensed and credited where they appear; each image's licence and author are shown with it. Video links go to their
+publishers (for example Telltale Boats on YouTube).</p>"#),
+        "corrections" => ("Corrections", r#"
+<p>If something we publish about a boat is wrong, we want to know. Tell us what is wrong and, if you can, where the correct information is
+published. We check every report against its source and correct the record; the correction is logged, never silently overwritten.</p>
+<p>To report an error, reply to any receipt email from us, or contact us at the address on your receipt. We will not publish your name.</p>"#),
+        _ => return None,
+    };
+    Some((title, format!(r#"<article class="report"><p class="kicker">Legal</p><h1>{title}</h1>
+<p class="muted" style="border:1px solid var(--brass);border-radius:4px;padding:8px 12px">Draft, pending legal review.</p>{body}</article>"#)))
+}
+
+pub const LEGAL_PAGES: &[(&str, &str)] = &[("terms", "Terms"), ("privacy", "Privacy"), ("refunds", "Refunds"),
+    ("disclaimer", "Disclaimer"), ("credits", "Credits"), ("corrections", "Corrections")];
+
+/// Footer on every public page
+pub fn footer() -> String {
+    let links: Vec<String> = LEGAL_PAGES.iter().map(|(p, t)| format!(r#"<a href="/legal/{p}">{t}</a>"#)).collect();
+    format!(r#"<footer style="padding:18px 28px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap">
+<span>Pedigreed Yacht Guide · Powered by Nala</span><a href="/pricing">Pricing</a>{}</footer>"#, links.join(""))
+}
+
+pub fn robots() -> String {
+    format!("User-agent: *\nDisallow: /buy/\nDisallow: /stripe/\nDisallow: /thanks\nSitemap: {}/sitemap.xml\n", crate::stripe::public_url())
+}
+
+/// Sitemap: the landing page, pricing, legal pages and every Class Profile
+pub async fn sitemap(conn: &mut PgConnection) -> Result<String> {
+    let base = crate::stripe::public_url();
+    let mut urls = vec![format!("{base}/"), format!("{base}/pricing")];
+    urls.extend(LEGAL_PAGES.iter().map(|(p, _)| format!("{base}/legal/{p}")));
+    for id in sqlx::query_scalar::<_, String>("SELECT design_id::text FROM gold.design_production WHERE hulls_on_file > 0")
+        .fetch_all(&mut *conn).await? {
+        urls.push(format!("{base}/class/{id}"));
+    }
+    let mut x = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n");
+    for u in urls { x += &format!("<url><loc>{}</loc></url>\n", esc(&u)); }
+    Ok(x + "</urlset>\n")
+}
