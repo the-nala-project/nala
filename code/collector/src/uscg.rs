@@ -425,7 +425,20 @@ profile_h AS MATERIALIZED (
          (SELECT CASE WHEN count(DISTINCT b.to_entity) = 1 THEN min(b.to_entity::text) END FROM hull_design hd
             JOIN core.relationship b ON b.from_entity = hd.hull AND b.rel_type = 'hull_built_by' AND b.recorded_to IS NULL AND b.status <> 'rejected'
            WHERE hd.design = d.entity_id) builder_id,
-         0 AS ymin, 9999 AS ymax
+         0 AS ymin, 9999 AS ymax,
+         -- the design's known build years +/- 3 (5+ dated hulls), used only for registry boats with no propulsion on file:
+         -- without it a 2008 power boat of the same builder and length lands on a 1960s sail design (migration 43, Nov 30)
+         (SELECT CASE WHEN count(*) >= 5 THEN min(y.value_num)::int - 3 END FROM hull_design hd
+            JOIN core.claim y ON y.entity_id = hd.hull AND y.attribute = 'year_built' AND y.recorded_to IS NULL AND y.status <> 'rejected'
+           WHERE hd.design = d.entity_id) AS yfrom,
+         (SELECT CASE WHEN count(*) >= 5 THEN max(y.value_num)::int + 3 END FROM hull_design hd
+            JOIN core.claim y ON y.entity_id = hd.hull AND y.attribute = 'year_built' AND y.recorded_to IS NULL AND y.status <> 'rejected'
+           WHERE hd.design = d.entity_id) AS yto,
+         -- sail or power (migration 43): the design's vessel_type, else its catalog group's status, else sail
+         coalesce((SELECT c.value_text FROM core.claim c WHERE c.entity_id = d.entity_id AND c.attribute = 'vessel_type'
+                     AND c.recorded_to IS NULL AND c.status <> 'rejected' ORDER BY c.status = 'accepted' DESC LIMIT 1),
+                  (SELECT dc.status FROM ref.design_cluster dc WHERE dc.design_id = d.entity_id AND dc.status IN ('sail','power') LIMIT 1),
+                  'sail') AS vtype
     FROM core.entity d WHERE d.entity_type = 'design' AND d.merged_into IS NULL),
 -- Designs BJ named in the design catalog (decision 57): the cluster's registered size and its builder
 profile AS MATERIALIZED (
@@ -435,9 +448,9 @@ profile AS MATERIALIZED (
          (SELECT array_agg(DISTINCT x) FROM (SELECT dc.builder UNION SELECT a.alias FROM ref.name_alias a
                                               WHERE a.kind = 'builder' AND a.status = 'confirmed' AND dc.builder = ANY(a.canonical)) z(x)),
          (SELECT min(p.entity_id::text) FROM core.entity p WHERE p.entity_type = 'party' AND p.label = dc.builder AND p.merged_into IS NULL),
-         dc.year_min, dc.year_max
+         dc.year_min, dc.year_max, dc.year_min AS yfrom, dc.year_max AS yto, dc.status AS vtype
     FROM ref.design_cluster dc JOIN core.entity d ON d.entity_id = dc.design_id AND d.merged_into IS NULL
-   WHERE dc.status = 'sail')
+   WHERE dc.status IN ('sail', 'power'))   -- power groups join (migration 43)
 ";
 
 const FLEET_SELECT: &str = "SELECT v.vessel_id, v.official_number, v.vessel_name, v.build_year, v.hin, v.hull_number, v.call_sign,
@@ -447,6 +460,14 @@ const FLEET_SELECT: &str = "SELECT v.vessel_id, v.official_number, v.vessel_name
   FROM bronze.uscg_vessel v, profile p
  WHERE v.snapshot = (SELECT s FROM snap) AND p.plen IS NOT NULL AND p.builders IS NOT NULL AND v.official_number IS NOT NULL
    AND abs(v.length_ft - p.plen) <= 1.0
+   -- a registered sailboat only fits a sail design, a motor yacht only a power design; no propulsion on file: either
+   AND (v.propulsion_type IS NULL OR (p.vtype = 'power') = (v.propulsion_type !~* 'sail'))
+   AND (v.propulsion_type IS NOT NULL OR coalesce(v.build_year, 0) BETWEEN coalesce(p.yfrom, 0) AND coalesce(p.yto, 9999))
+   -- a boat from a power-only builder (Talaria, Sabreline, Grand Banks …: ref.power_builder, migration 44) is power whatever
+   -- the registry's propulsion says; it never lands on a sail design by size alone
+   AND (p.vtype = 'power' OR NOT EXISTS (SELECT 1 FROM ref.power_builder pb
+          WHERE regexp_replace(upper(coalesce(v.builder, '') || coalesce(v.shipyard, '')), '[^A-Z0-9]', '', 'g')
+                LIKE '%' || regexp_replace(upper(pb.spelling::text), '[^A-Z0-9]', '', 'g') || '%'))
    AND coalesce(v.build_year, 0) BETWEEN p.ymin AND p.ymax
    AND (p.pbeam IS NULL OR v.breadth_ft IS NULL OR abs(v.breadth_ft - p.pbeam) <= 0.6)
    AND EXISTS (SELECT 1 FROM unnest(p.builders) b WHERE length(regexp_replace(upper(b), '[^A-Z0-9]', '', 'g')) >= 4

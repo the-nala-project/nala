@@ -1,0 +1,2 @@
+host,template,types,stop_below_ft,notes
+southpawyachtsales.com,https://southpawyachtsales.com/yachts-for-sale?type={type}&sortby=length_1&vp={page},Sail Power,35,"IYBA search: longest first; a page with fewer than 5 boats of 35 ft+ ends that type"

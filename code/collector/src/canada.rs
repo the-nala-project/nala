@@ -288,7 +288,7 @@ pub async fn matcher(commit: bool) -> Result<()> {
     finish(tx, commit).await
 }
 
-/// Fleet register for Canada: our builder (confirmed code) + sail + size fits one of that builder's designs
+/// Fleet register for Canada: our builder (confirmed code) + size fits one of that builder's designs, sail to sail, power to power
 pub async fn fleet(commit: bool) -> Result<()> {
     let mut conn = connect().await?;
     let mut tx = sqlx::Connection::begin(&mut conn).await?;
@@ -300,7 +300,8 @@ pub async fn fleet(commit: bool) -> Result<()> {
            FROM bronze.registry_vessel v
            JOIN ref.builder_mic bm ON bm.mic = v.mic AND bm.status = 'confirmed'
            JOIN profile p ON bm.builder = ANY (p.builders) AND p.plen IS NOT NULL
-          WHERE v.registry = $2 AND v.snapshot = $3 AND v.propulsion IN ('AUXILIARY', 'SAIL')
+          WHERE v.registry = $2 AND v.snapshot = $3
+            AND (p.vtype = 'power') = (coalesce(v.propulsion, '') NOT IN ('AUXILIARY', 'SAIL'))   -- migration 43
             AND NOT EXISTS (SELECT 1 FROM ref.power_exclusion pe WHERE upper(coalesce(v.vessel_name, '')) ~* ('\\m' || pe.name::text || '\\M')
                       AND NOT EXISTS (SELECT 1 FROM unnest(string_to_array(coalesce(pe.except_when, ''), ',')) w
                                        WHERE trim(w) <> '' AND upper(coalesce(v.vessel_name, '')) LIKE '%' || upper(trim(w)) || '%'))

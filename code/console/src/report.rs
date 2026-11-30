@@ -172,6 +172,9 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
     // 2b. status (N2) and registry
     h += &status(conn, hull, &f, &mut filled).await?;
 
+    // 2c. engines and their hours (migration 43; BJ: hours are a big factor in a power boat's value)
+    h += &engines(conn, hull, f.contains_key("rig")).await?;   // a sailboat's single engine is its auxiliary
+
     // 3. computed
     let n = |a: &str| f.get(a).and_then(|x| x.num);
     h += "<h2>Computed from these facts</h2><table>";
@@ -522,3 +525,48 @@ body { background:var(--bg); } section, nav { background:transparent; } .report 
 .meter p b { color:var(--fg); }
 .foot { margin-top:40px; padding-top:12px; border-top:1px solid var(--line); font-size:13px; color:var(--muted); }
 "#;
+
+/// Engines fitted to the boat now: maker, model, power, fuel, year and the latest hours reading with its date
+async fn engines(conn: &mut PgConnection, hull: &str, sail: bool) -> Result<String> {
+    let rows = sqlx::query(
+        "WITH e AS (
+           SELECT r.from_entity id, x.label FROM core.relationship r JOIN core.entity x ON x.entity_id = r.from_entity AND x.merged_into IS NULL
+            WHERE r.to_entity = $1::uuid AND r.rel_type = 'engine_of' AND r.recorded_to IS NULL AND r.status <> 'rejected'
+              AND (r.valid_period IS NULL OR upper_inf(r.valid_period))),
+         v AS (
+           SELECT DISTINCT ON (c.entity_id, c.attribute) c.entity_id, c.attribute, c.value #>> '{}' AS val, c.status,
+                  to_char(lower(c.valid_period), 'Mon YYYY') AS asof
+             FROM core.claim c JOIN e ON e.id = c.entity_id
+            WHERE c.recorded_to IS NULL AND c.status <> 'rejected'
+            ORDER BY c.entity_id, c.attribute, (c.status = 'accepted') DESC, lower(c.valid_period) DESC NULLS LAST)
+         SELECT e.label,
+                max(val) FILTER (WHERE attribute = 'engine_position'), max(val) FILTER (WHERE attribute = 'engine_make'),
+                max(val) FILTER (WHERE attribute = 'engine_model'), max(val) FILTER (WHERE attribute = 'engine_hp'),
+                max(val) FILTER (WHERE attribute = 'engine_fuel'), max(val) FILTER (WHERE attribute = 'engine_year'),
+                max(val) FILTER (WHERE attribute = 'engine_hours'), max(asof) FILTER (WHERE attribute = 'engine_hours'),
+                bool_or(status <> 'accepted')
+           FROM e LEFT JOIN v ON v.entity_id = e.id GROUP BY e.label ORDER BY e.label")
+        .bind(hull).fetch_all(&mut *conn).await?;
+    if rows.is_empty() { return Ok(String::new()); }
+    let mut h = "<h2>Engines</h2><table><tr><th>Engine</th><th>Make and model</th><th>Power</th><th>Fuel</th><th>Year</th><th>Hours</th></tr>".to_string();
+    let mut unverified = false;
+    for r in &rows {
+        let g = |i: usize| r.get::<Option<String>, _>(i).unwrap_or_default();
+        let hours = match (g(7).as_str(), g(8)) {
+            ("", _) => "—".to_string(),
+            (n, d) => format!("<b>{}</b>{}", esc(&thousands(n)), if d.is_empty() { String::new() } else { format!(" <small class=\"muted\">as of {}</small>", esc(&d)) }),
+        };
+        unverified |= r.get::<Option<bool>, _>(9).unwrap_or(false);
+        h += &format!("<tr><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{hours}</td></tr>",
+            esc(&if sail && g(1) == "single" { "Auxiliary".to_string() } else { cap(&g(1)) }), esc(format!("{} {}", g(2), g(3)).trim()), if g(4).is_empty() { "—".into() } else { format!("{} hp", esc(&g(4))) },
+            esc(&g(5)), esc(&g(6)));
+    }
+    h += "</table>";
+    if unverified { h += r#"<p class="muted">Engine details are as broker listings state them, until verified.</p>"#; }
+    Ok(h)
+}
+fn thousands(n: &str) -> String {
+    let d: String = n.split('.').next().unwrap_or(n).to_string();
+    d.as_bytes().rchunks(3).rev().map(|c| std::str::from_utf8(c).unwrap_or("")).collect::<Vec<_>>().join(",")
+}
+fn cap(s: &str) -> String { let mut c = s.chars(); c.next().map(|f| f.to_uppercase().collect::<String>() + c.as_str()).unwrap_or_default() }

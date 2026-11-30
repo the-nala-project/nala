@@ -19,7 +19,7 @@ use url::Url;
 enum Field { Loa, Beam, Draft, Year, Make, Model, Designer, Hull, Displacement, Ballast, Kind, Location, Price, Name }
 
 /// The label dictionary: lower-case label text -> field
-const LABELS: [(&str, Field); 47] = [
+const LABELS: [(&str, Field); 48] = [
     ("length", Field::Loa), ("loa", Field::Loa), ("boat length", Field::Loa), ("length overall (loa)", Field::Loa), ("length overall", Field::Loa), ("length (loa)", Field::Loa), ("l.o.a.", Field::Loa),
     ("beam", Field::Beam), ("max beam", Field::Beam), ("width", Field::Beam),
     ("draft", Field::Draft), ("max draft", Field::Draft), ("draft (max)", Field::Draft), ("draft - max", Field::Draft), ("draught", Field::Draft),
@@ -34,6 +34,7 @@ const LABELS: [(&str, Field); 47] = [
     ("price", Field::Price), ("asking", Field::Price), ("asking price", Field::Price), ("yacht price", Field::Price),
     ("list price", Field::Price), ("sale price", Field::Price), ("our price", Field::Price),
     ("vessel name", Field::Name),
+    ("name", Field::Name),            // CMAF: "Name: Nellie" (exact label only; the value must look like a boat name)
 ];
 
 /// Two-word makes in page addresses
@@ -44,14 +45,14 @@ const MULTIWORD: [(&str, &str); 12] = [
     ("hallberg-rassy", "Hallberg-Rassy"), ("sparkman-stephens", "Sparkman & Stephens"), ("cabo-rico", "Cabo Rico"),
 ];
 
-const POWER: [&str; 9] = ["power", "motor yacht", "motoryacht", "trawler", "express", "sportfish", "sport fish", "center console", "flybridge"];
 
 pub fn parse(url: &Url, page: &str, listing_path: &str, stop: &str) -> Result<Option<Listing>> {
     if !listing_path.is_empty() && !url.path().contains(listing_path) {
         return Ok(None);
     }
-    let slug = url.path().trim_end_matches('/').rsplit('/').next().unwrap_or("").to_string();
+    let slug = crate::scope::slug_of(url);
     let mut l = Listing { source_url: url.to_string(), ..Default::default() };
+    if let Some((_, v)) = url.query_pairs().find(|(k, _)| k == "vessel") { l.yachtbroker_id = Some(v.to_string()); }
 
     // 1. structured data
     let mut kinds: Vec<String> = Vec::new();
@@ -96,13 +97,12 @@ pub fn parse(url: &Url, page: &str, listing_path: &str, stop: &str) -> Result<Op
         apply(&mut l, &mut kinds, &label, &value);
     }
 
-    // power boats are out
-    if kinds.iter().any(|k| { let k = k.to_lowercase(); POWER.iter().any(|p| k.contains(p)) && !k.contains("sail") }) {
-        return Ok(None);
-    }
+    // power boats are read like sailboats since Nov 30 2026 (migration 43); scope rules and admission decide what is ours
+    let _ = &kinds;
 
     // 3. the page address fills what is still missing
-    let (y, make, model, id) = from_slug(&slug);
+    let iyba = url.query_pairs().any(|(k, _)| k == "title");
+    let (y, make, model, id) = if iyba { iyba_title(&slug) } else { from_slug(&slug) };
     l.year = l.year.or(y);
     if l.make.is_none() { l.make = make; }
     if l.model.as_deref().map(str::is_empty).unwrap_or(true) { l.model = model; }
@@ -136,7 +136,7 @@ fn apply(l: &mut Listing, kinds: &mut Vec<String>, label: &str, value: &str) {
                 if let Some((cur, p)) = money(v) { l.asking_price = Some(p); l.price_currency = Some(cur.into()); }
             }
         }
-        Field::Name => { if l.boat_name.is_none() { l.boat_name = Some(v.to_string()); } }
+        Field::Name => { if l.boat_name.is_none() && v.chars().count() <= 40 && !v.contains(['@', ':']) { l.boat_name = Some(v.to_string()); } }
     }
 }
 
@@ -320,6 +320,18 @@ fn money(s: &str) -> Option<(&'static str, rust_decimal::Decimal)> {
 }
 
 /// "1971-hinckley-bermuda-40-mk-ii-40-2765775" -> (1971, Hinckley, "Bermuda 40 Mk Ii", 2765775)
+/// IYBA search titles put the make before the year ("princess-2015-v52-greenwich-connecticut-…"): year and make only;
+/// the model runs into the town, so it is left to the page's own fields
+pub fn iyba_title(slug: &str) -> (Option<u16>, Option<String>, Option<String>, Option<String>) {
+    let parts: Vec<&str> = slug.split('-').filter(|p| !p.is_empty()).collect();
+    let Some(i) = parts.iter().position(|p| p.len() == 4 && p.parse::<u16>().is_ok_and(|y| (1850..=2100).contains(&y))) else {
+        return (None, None, None, None);
+    };
+    let joined = parts[..i].join("-");
+    let make = MULTIWORD.iter().find(|(k, _)| joined == *k).map(|(_, n)| n.to_string()).or_else(|| Some(title(&joined))).filter(|m| !m.is_empty());
+    (parts[i].parse().ok(), make, None, None)
+}
+
 pub fn from_slug(slug: &str) -> (Option<u16>, Option<String>, Option<String>, Option<String>) {
     let mut parts: Vec<&str> = slug.split(['-', '_']).filter(|p| !p.is_empty()).collect();
     let year = parts.first().filter(|p| p.len() == 4).and_then(|p| p.parse::<u16>().ok()).filter(|y| (1850..=2100).contains(y));
@@ -364,6 +376,8 @@ mod tests {
         assert_eq!(money("Call for price"), None);
         assert_eq!(from_slug("1988-sabre-34-2830039").2.as_deref(), Some("34"));
         assert_eq!(from_slug("1985-tartan-40").1.as_deref(), Some("Tartan"));
+        assert_eq!(iyba_title("nautor-swan-2013-53-bella-vela-jamestown-rhode-island").0, Some(2013));
+        assert!(iyba_title("princess-2015-v52-greenwich").1.as_deref() == Some("Princess") && iyba_title("princess-2015-v52").2.is_none());
         let np = from_slug("1995-alerion-express-286ac57416367fe4488f09e8f9");
         assert_eq!((np.1.as_deref(), np.2.as_deref()), (Some("Alerion"), Some("Express")));
         let page = "<dl><dt>Length</dt><dd>40'</dd><dt>Type</dt><dd>Sail</dd></dl><p>Draft: 5' 6\"</p><div>Beam</div><div>11' 9\"</div>";
@@ -374,6 +388,6 @@ mod tests {
         assert_eq!((one_line.loa_ft, one_line.beam_ft), (Some(43.0), Some(12.5)));
         assert_eq!(decode("43&#039; 6&#8243;"), "43' 6\"");
         let power = "<dl><dt>Type</dt><dd>Power</dd></dl>";
-        assert!(parse(&u, power, "/boat/", "").unwrap().is_none());
+        assert!(parse(&u, power, "/boat/", "").unwrap().is_some()); // power boats are read since Nov 30 2026 (migration 43)
     }
 }

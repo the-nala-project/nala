@@ -16,6 +16,7 @@ C = `cargo run -q --release --manifest-path code/Cargo.toml -p collector --`
 | 7 | Data-dependent fix-ups | re-run, with psql, the data parts of the migrations that act on loaded rows: 30 (only the SW52 merge `DO` block at the end), 31 (sections 2-4 only), 32, 36, 37 (whole files). Do not re-run 30 or 31 whole: they create tables, functions and a trigger, and 30 renames `auto_review`. The data parts are guarded, safe to repeat | no-op on the first pass; 10 rows at 11b |
 | 8 | Images | `C images --commit` (manifest `bronze_local/images/manifest.jsonl`) | 27 images |
 | 9 | Equipment reader | `C gear --commit --dir bronze_local/hinckleybrokerage.com bronze_local/www.wellingtonyachts.com bronze_local/www.curtisstokes.net bronze_local/knot10.com bronze_local/www.northpointyachtsales.com bronze_local/www.crusaderyachts.com` | 1,426 gear + 1,304 feature facts (dev Nov 27: 2,747 `collector:gear` facts, 176 hulls) |
+| 9b | Engine reader (migration 43) | `C engines --commit --dir` (same six folders as step 9): one engine record per engine (make, model, hp, fuel, year, dated hours), linked to its boat | staging Nov 30: see SAVEPOINT |
 | 10 | Auto-review | `psql -c "SELECT * FROM core.auto_review('rule:initial-load-v1')"` | review queue ~45 facts + 13 links before gear |
 | 11 | Curation replay (rules, merges, catalog, facts, links) | on dev first: `db/curation/replay.sh export` (writes `data/curation/replay.json`); then on prod: `infra/envs/prod/with_prod_db.sh db/curation/replay.sh import` | dev: 128 sail / 1 power / 12 skip; 14,263 facts, 4,432 links, 22 merges; result lists anything 'missing' |
 | 11b | Second pass (after the replay names the catalog designs) | `C uscg fleet --commit`; `C canada fleet --commit`; step 7 again (now writes ~10 "not admitted" marks); `db/curation/replay.sh import` again; then once more `C uscg fleet`, `C uscg match`, `C canada match`, `C canada fleet` (all `--commit`) and the replay, for boats whose design only the second replay settles. **Do not run auto-review here**: its family rule (R4) merges designs that boats are torn between before the replay has applied BJ's link decisions (this merged 18 families on the Nov 27 load) | prod Nov 27: +1,562 USCG, +25 Canada boats; third round +26 USCG, +33 proposed Canada facts |
@@ -26,6 +27,10 @@ arrive with the catalog and the replay. The first fleet pass adds 431 + 12 boats
 The replay's merges are keyed by label, so `export.sql` skips a merge whose label also has a live record on dev (15 designs BJ
 re-created after the family rule merged them on Nov 26); migration 41 lets the replay find a fleet hull by its "[USCG n]" /
 "[Canada n]" key when its label differs (labels carry the design known when the boat was created).
+
+**Power boats (migration 43, Nov 30):** the power exclusion list is retired (kept in `ref.power_exclusion_retired`), power builders are tracked, and the fleet matches sail registrations to sail designs and motor registrations to power designs. New power catalog groups appear as `new` for BJ to name, like the sail ones.
+
+**Scheduled scraper (Nov 30):** new broker pages go to blob `scrape/` and are deleted 10 days after they load, so a rebuild from bronze covers only the pages in `bronze_local/` / blob `bronze/`; anything newer comes back from the database backups.
 
 Not loaded in prod: `db/dev/stripe_sandbox_prices.sql` (dev only; prod gets its own Stripe prices).
 

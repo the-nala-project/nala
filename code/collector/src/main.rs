@@ -18,6 +18,7 @@ mod canada;
 mod catalog;
 mod images;
 mod gear;
+mod engines;
 
 use anyhow::Result;
 use clap::{Parser, Subcommand};
@@ -31,7 +32,7 @@ struct Cli {
     /// Site-policy file (the collector refuses sites not marked YELLOW_OK/GREEN)
     #[arg(long, default_value = "data/site_policy.csv", global = true)]
     policy: String,
-    /// Sail-only scope rules (the collector refuses power boats)
+    /// Scope rules: the makes/models we cover, sail and power (banned brands and small boats refused)
     #[arg(long, default_value = "data/scope/sail_slugs.csv", global = true)]
     scope: String,
 }
@@ -71,6 +72,12 @@ enum Cmd {
     },
     /// Equipment reader (N8): makers named on saved listing pages become PROPOSED `gear` facts. Dry run unless --commit
     Gear {
+        /// Saved-page folders to read (one or more)
+        #[arg(long, num_args = 1.., default_value = "bronze_local/hinckleybrokerage.com")] dir: Vec<String>,
+        #[arg(long)] commit: bool,
+    },
+    /// Engine reader (migration 43): engine records from the listings' engine lines. Dry run unless --commit
+    Engines {
         /// Saved-page folders to read (one or more)
         #[arg(long, num_args = 1.., default_value = "bronze_local/hinckleybrokerage.com")] dir: Vec<String>,
         #[arg(long)] commit: bool,
@@ -147,6 +154,9 @@ async fn main() -> Result<()> {
     if let Cmd::Gear { dir, commit } = &cli.cmd {
         return gear::run(dir, *commit).await;
     }
+    if let Cmd::Engines { dir, commit } = &cli.cmd {
+        return engines::run(dir, *commit).await;
+    }
     if let Cmd::Catalog { commit } = &cli.cmd {
         return catalog::build(*commit).await;
     }
@@ -167,7 +177,7 @@ async fn main() -> Result<()> {
     let policies = policy::load(&cli.policy)?;
     let scope_rules = scope::load(&cli.scope)?;
     match cli.cmd {
-        Cmd::Parse { .. } | Cmd::Load { .. } | Cmd::Uscg { .. } | Cmd::Canada { .. } | Cmd::Catalog { .. } | Cmd::Images { .. } | Cmd::Gear { .. } => unreachable!(),
+        Cmd::Parse { .. } | Cmd::Load { .. } | Cmd::Uscg { .. } | Cmd::Canada { .. } | Cmd::Catalog { .. } | Cmd::Images { .. } | Cmd::Gear { .. } | Cmd::Engines { .. } => unreachable!(),
         Cmd::List { site, filter, sitemap } => {
             let p = policy::check(&policies, &site)?;
             eprintln!("policy OK: {} ({}, checked {})", p.firm, p.verdict, p.checked_on);
@@ -176,7 +186,7 @@ async fn main() -> Result<()> {
             let n = all.len();
             let urls = scope::filter(&scope_rules, &site, all)?;
             for (u, kind) in &urls { println!("{kind}\t{u}"); }
-            eprintln!("{} listing URLs, {} in sail scope ({} dropped as power/out of scope)", n, urls.len(), n - urls.len());
+            eprintln!("{} listing URLs, {} in scope ({} dropped as out of scope)", n, urls.len(), n - urls.len());
         }
         Cmd::Fetch { site, filter, sitemap, limit } => {
             let p = policy::check(&policies, &site)?;
@@ -192,12 +202,44 @@ async fn main() -> Result<()> {
                 std::fs::write(format!("{dir}/{}.html", page.sha256), &page.body)?;
                 writeln!(manifest, "{}", serde_json::json!({"url": u.as_str(), "status": page.status, "sha256": page.sha256,
                     "bytes": page.body.len(), "policy_verdict": p.verdict, "rights_note": "facts only",
-                    "scope": kind, "sail_check": if kind == "sail" { "none" } else { "rig present and SA/D >= 12" }}))?;
+                    "scope": kind, "sail_check": if kind == "sail" || kind == "power" { "none" } else { "rig present and SA/D >= 12" }}))?;
                 eprintln!("{} {} {}", page.status, &page.sha256[..12], u);
             }
         }
     }
     Ok(())
+}
+
+/// Listing addresses from a site's own search pages, for sites with no listing sitemap (data/scope/search_pages.csv).
+/// Pages are read longest boat first; a type stops at the first page with fewer than 5 boats at the minimum length
+/// (a few featured boats repeat on every page), or when a page brings nothing new. Polite fetching as everywhere.
+async fn search_urls(f: &mut fetch::Polite, site: &Url) -> Result<Option<Vec<Url>>> {
+    let host = site.host_str().unwrap_or("").trim_start_matches("www.").to_string();
+    let Ok(mut rdr) = csv::Reader::from_path("data/scope/search_pages.csv") else { return Ok(None) };
+    let Some(r) = rdr.records().flatten().find(|r| r.get(0) == Some(host.as_str())) else { return Ok(None) };
+    let (tpl, types, min_ft) = (r[1].to_string(), r[2].to_string(), r[3].parse::<u32>().unwrap_or(35));
+    let link = regex::Regex::new(r#"href="(https?://[^"]*/yacht-details/\?[^"]+)""#)?;
+    let (mut out, mut seen) = (Vec::new(), std::collections::BTreeSet::new());
+    for ty in types.split_whitespace() {
+        for page in 1..=500 {
+            let u = Url::parse(&tpl.replace("{type}", ty).replace("{page}", &page.to_string()))?;
+            let p = f.get(&u).await?;
+            let html = String::from_utf8_lossy(&p.body);
+            let (mut big, mut new) = (0, 0);
+            for c in link.captures_iter(&html) {
+                let Ok(l) = Url::parse(&c[1].replace("&amp;", "&")) else { continue };
+                let Some((_, v)) = l.query_pairs().find(|(k, _)| k == "vessel") else { continue };
+                let ft: u32 = l.query_pairs().find(|(k, _)| k == "title")
+                    .and_then(|(_, t)| t.split('-').next().and_then(|n| n.parse().ok())).unwrap_or(0);
+                if !seen.insert(v.to_string()) { continue; }
+                new += 1;
+                if ft >= min_ft { big += 1; out.push(l); }
+            }
+            eprintln!("search {ty} page {page}: {new} new boats, {big} of {min_ft} ft or more");
+            if big < 5 || new == 0 { break; }
+        }
+    }
+    Ok(Some(out))
 }
 
 /// Reads manifest.jsonl, loads each saved page, runs Bernard's parser, prints the result as JSON.
@@ -233,10 +275,13 @@ fn parse_saved(dir: &str, summary: bool) -> Result<()> {
 }
 
 async fn listing_urls(f: &mut fetch::Polite, site: &Url, explicit: Option<&Url>, filter: &str) -> Result<Vec<Url>> {
+    if let Some(found) = search_urls(f, site).await? { return Ok(found); }
     let robots = f.sitemaps.clone();
     let candidates = sitemap::candidates(site, explicit, &robots)?;
     let (used, all) = sitemap::discover(f, &candidates, filter).await?;
     eprintln!("sitemap: {used}");
-    // keep only real listing pages (skip the index pages like /yachts-for-sale/)
-    Ok(all.into_iter().filter(|u| u.path().trim_end_matches('/').matches('/').count() >= 2).collect())
+    // keep only real listing pages (skip the index pages like /yachts-for-sale/), unless the site keeps its boats at the
+    // root (broker_sites.csv listing_path "/": CMAF's "/1960-hinckley-bermuda-40-yawl/"); the scope rules then do the sorting
+    let root = sites::site_for(site.host_str().unwrap_or("")).is_some_and(|s| s.listing_path == "/");
+    Ok(all.into_iter().filter(|u| root || u.path().trim_end_matches('/').matches('/').count() >= 2).collect())
 }

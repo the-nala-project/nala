@@ -4,3 +4,5 @@ knot10.com,Knot 10 Yacht Sales,https://knot10.com,Knot 10,K10,extractor:knot10-v
 northpointyachtsales.com,North Point Yacht Sales,https://www.northpointyachtsales.com,North Point,NPY,extractor:northpoint-v1,NorthPoint,/used-pre-owned-boats-for-sale-detail/,,Boats Group-powered site (decision 62: ambiguity not a ban); used boats only
 crusaderyachts.com,Crusader Yacht Sales,https://www.crusaderyachts.com,Crusader,CRU,extractor:crusader-v1,Crusader,/listings/,,WordPress
 nortonyachts.com,Norton Yachts,https://www.nortonyachts.com,Norton,NOR,extractor:norton-v1,Norton,/inventory/,,terms bind scrapers but do not ban (decision 62)
+southpawyachtsales.com,Southpaw Yacht Sales,https://southpawyachtsales.com,Southpaw,SPW,extractor:southpaw-v1,YachtBroker,/yacht-details/,,IYBA search plugin (shared MLS: boats listed by many brokers); YachtBroker id = vessel= in the address
+cmafyachtdonation.org,Cal Poly Maritime Academy Yacht Donation Program,https://cmafyachtdonation.org,CMAF,CMA,extractor:cmaf-v1,CMAF,/,,Donation program; boats are posts at the site root (listing_path / keeps root-level addresses)

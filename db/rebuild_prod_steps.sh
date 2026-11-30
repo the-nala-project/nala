@@ -28,6 +28,7 @@ step "5  design catalog";                       C catalog --commit
 step "7  data fix-ups (30 tail, 31 §2-4, 32, 36, 37)"; fixups
 step "8  images";                               C images --commit
 step "9  equipment reader";                     C gear --commit --dir $(printf 'bronze_local/%s ' "${SITES[@]}")
+step "9b engine reader (migration 43)";        C engines --commit --dir $(printf 'bronze_local/%s ' "${SITES[@]}")
 step "10 auto-review";                          psql "$DATABASE_URL" -X -c "SELECT * FROM core.auto_review('rule:initial-load-v1')"
 step "11 curation replay";                      db/curation/replay.sh import > /tmp/nala_replay_11.json; tail -c 1500 /tmp/nala_replay_11.json
 step "11b second pass: fleets";                 C uscg fleet --commit; C canada fleet --commit

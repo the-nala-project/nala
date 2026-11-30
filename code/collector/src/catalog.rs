@@ -16,9 +16,11 @@ const CLUSTERS: &str = "
     CROSS JOIN LATERAL (SELECT p.label UNION SELECT a.alias FROM ref.name_alias a
                          WHERE a.kind = 'builder' AND a.status = 'confirmed' AND p.label = ANY (a.canonical)) z(x)
    WHERE p.entity_type = 'party' AND p.merged_into IS NULL
-     -- a builder of one of our boats, or of a model BJ added (e.g. Valiant: built_by on the design)
-     AND EXISTS (SELECT 1 FROM core.relationship r WHERE r.to_entity = p.entity_id AND r.rel_type IN ('hull_built_by', 'built_by')
+     -- a builder of one of our boats, of a model BJ added (e.g. Valiant: built_by on the design),
+     -- or a builder BJ tracks by name before any boat of theirs is on file (the power builders, migration 43)
+     AND (EXISTS (SELECT 1 FROM core.relationship r WHERE r.to_entity = p.entity_id AND r.rel_type IN ('hull_built_by', 'built_by')
                     AND r.recorded_to IS NULL AND r.status <> 'rejected')
+          OR EXISTS (SELECT 1 FROM ref.name_alias a WHERE a.kind = 'builder' AND a.status = 'confirmed' AND p.label = ANY (a.canonical)))
      AND length(regexp_replace(upper(x), '[^A-Z0-9]', '', 'g')) >= 4),
 boats AS MATERIALIZED (
   SELECT u.vessel_name, u.length_ft, u.breadth_ft, u.build_year,
@@ -33,7 +35,7 @@ boats AS MATERIALIZED (
    WHERE u.snapshot = (SELECT s FROM snap) AND u.length_ft BETWEEN 20 AND 120
      AND NOT EXISTS (SELECT 1 FROM ref.banned_brand bb
                       WHERE upper(coalesce(u.builder, '') || ' ' || coalesce(u.shipyard, '')) LIKE '%' || upper(bb.brand::text) || '%')
-     -- power brands are out (BJ): Hunt, Grand Banks, Fleming, Palm Beach, Talaria …
+     -- BJ's power list (empty since migration 43: power boats join; the list stays for future exceptions)
      AND NOT EXISTS (SELECT 1 FROM ref.power_exclusion pe
                       WHERE upper(coalesce(u.builder, '') || ' ' || coalesce(u.shipyard, '') || ' ' || coalesce(u.vessel_name, ''))
                             ~* ('\\m' || pe.name::text || '\\M')

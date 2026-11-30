@@ -69,18 +69,7 @@ pub async fn run(dirs: &[String], commit: bool) -> Result<()> {
             let Some(src) = sqlx::query("SELECT source_id, fetched_at::date::text FROM bronze.source WHERE url = $1 AND content_hash = $2")
                 .bind(url).bind(sha).fetch_optional(&mut *tx).await? else { not_loaded += 1; continue };
             let (source_id, fetched): (i64, String) = (src.get(0), src.get(1));
-            let hull: Option<String> = sqlx::query_scalar(
-                "WITH RECURSIVE h AS (
-                   SELECT r.to_entity AS id, 0 AS hop FROM core.claim c
-                     JOIN core.relationship r ON r.from_entity = c.entity_id AND r.rel_type = 'listing_of'
-                                             AND r.recorded_to IS NULL AND r.status <> 'rejected'
-                    WHERE c.attribute = 'listing_url' AND c.value = to_jsonb($1::text) AND c.recorded_to IS NULL
-                   UNION
-                   SELECT e.merged_into, h.hop + 1 FROM h JOIN core.entity e ON e.entity_id = h.id
-                    WHERE e.merged_into IS NOT NULL AND h.hop < 5)
-                 SELECT h.id::text FROM h JOIN core.entity e ON e.entity_id = h.id AND e.merged_into IS NULL LIMIT 1")
-                .bind(url).fetch_optional(&mut *tx).await?;
-            let Some(hull) = hull else { no_hull += 1; continue };
+            let Some(hull) = hull_of_listing(&mut tx, url).await? else { no_hull += 1; continue };
             pages += 1;
             let text = visible_text(&html);
             if has_features {
@@ -156,11 +145,26 @@ fn find(text: &str, mk: &Maker) -> Option<String> {
     None
 }
 
-fn floor(s: &str, mut i: usize) -> usize { while !s.is_char_boundary(i) { i -= 1; } i }
-fn ceil(s: &str, mut i: usize) -> usize { while !s.is_char_boundary(i) { i += 1; } i }
+/// The hull a listing page belongs to (its listing's `listing_of`, following merges), if any
+pub(crate) async fn hull_of_listing(conn: &mut sqlx::PgConnection, url: &str) -> Result<Option<String>> {
+    Ok(sqlx::query_scalar(
+        "WITH RECURSIVE h AS (
+           SELECT r.to_entity AS id, 0 AS hop FROM core.claim c
+             JOIN core.relationship r ON r.from_entity = c.entity_id AND r.rel_type = 'listing_of'
+                                     AND r.recorded_to IS NULL AND r.status <> 'rejected'
+            WHERE c.attribute = 'listing_url' AND c.value = to_jsonb($1::text) AND c.recorded_to IS NULL
+           UNION
+           SELECT e.merged_into, h.hop + 1 FROM h JOIN core.entity e ON e.entity_id = h.id
+            WHERE e.merged_into IS NOT NULL AND h.hop < 5)
+         SELECT h.id::text FROM h JOIN core.entity e ON e.entity_id = h.id AND e.merged_into IS NULL LIMIT 1")
+        .bind(url).fetch_optional(&mut *conn).await?)
+}
+
+pub(crate) fn floor(s: &str, mut i: usize) -> usize { while !s.is_char_boundary(i) { i -= 1; } i }
+pub(crate) fn ceil(s: &str, mut i: usize) -> usize { while !s.is_char_boundary(i) { i += 1; } i }
 
 /// The page's readable text: scripts, styles, menus, headers and footers left out; whitespace collapsed
-fn visible_text(html: &str) -> String {
+pub(crate) fn visible_text(html: &str) -> String {
     let doc = Html::parse_document(html);
     let skip = ["script", "style", "noscript", "nav", "header", "footer", "svg", "form"];
     let mut out = String::new();
