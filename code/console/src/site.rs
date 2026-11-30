@@ -1,6 +1,6 @@
 //! Public site pages added for the 1.0 roll-out (business/PLATFORM_REVIEW.md §2, §3 gaps 1, 4 and 8):
 //!   /pricing                 what can be bought today, and what comes with member sign-in
-//!   /legal/<page>            Terms, Privacy, Refunds, Disclaimer, Credits, Corrections: DRAFTS for lawyer review (gap 1)
+//!   /legal/<page>            Terms, Privacy, Refunds, Disclaimer, Credits, Corrections (final Nov 30 2026; operator, contact and law in the consts below)
 //!   /robots.txt, /sitemap.xml   for search engines (gap 8)
 //! Gap 4: until member sign-in exists, only products in PUBLIC_PRODUCTS may be bought on the public site, and only for
 //! one chosen boat, because the return link is the buyer's only key to what they bought.
@@ -66,11 +66,18 @@ pub async fn pricing(conn: &mut PgConnection) -> Result<String> {
     Ok(h)
 }
 
-/// The draft legal pages (PLATFORM_REVIEW §6). Shown with a draft notice until a lawyer has reviewed them.
+/// Who runs the site, how to reach us, which law governs, and the date of the current legal pages (BJ, Nov 30 2026)
+pub const OPERATOR: &str = "Bernard Lachance, doing business as Pedigreed Yacht Guide";
+pub const CONTACT: &str = "bjl_sailor@yahoo.com";
+pub const LAW: &str = "Florida";
+pub const LEGAL_UPDATED: &str = "November 30, 2026";
+
+/// The legal pages (PLATFORM_REVIEW §6). {OPERATOR}, {CONTACT}, {LAW} in the texts are filled from the consts above.
 pub fn legal(page: &str) -> Option<(&'static str, String)> {
     let (title, body) = match page {
         "terms" => ("Terms of Service", r#"
-<p>Pedigreed Yacht Guide ("Nala", "we") publishes sourced information about classic sailing yachts. By using this site you agree to these terms.</p>
+<p>yachtpedigree.com, the Pedigreed Yacht Guide powered by Nala, is run by {OPERATOR} ("we", "us"). It publishes sourced information
+about classic sailing yachts. By using this site or buying from it you agree to these terms. Questions: <a href="mailto:{CONTACT}">{CONTACT}</a>.</p>
 <h2>What a Hull Dossier is</h2><p>A dossier gathers what public records, published sources and broker listings say about one boat, each fact with its
 source. Facts a broker listing claims are marked as broker-claimed until verified. A dossier is research, not an inspection: it is
 <b>not a marine survey, appraisal, title search, or legal, financial or insurance advice</b>. Have any boat surveyed before you buy it.</p>
@@ -79,7 +86,14 @@ told (see <a href="/legal/corrections">Corrections</a>). We are not liable for d
 <h2>Acceptable use</h2><p>A dossier you buy is for your own use. Do not resell it, republish it in bulk, or copy this site by automated
 means (scraping, crawling beyond what our robots.txt allows).</p>
 <h2>Payments</h2><p>Payments are taken by Stripe. Prices are shown before you pay. See the <a href="/legal/refunds">refund policy</a>.</p>
-<h2>Changes</h2><p>We may update these terms; the date of the current version is shown on this page.</p>"#),
+<h2>No warranty</h2><p>The site and every dossier are provided "as is" and "as available", without warranties of any kind, express or
+implied, including fitness for a particular purpose and accuracy, to the fullest extent the law allows.</p>
+<h2>Limitation of liability</h2><p>To the fullest extent the law allows, we are not liable for any indirect, incidental or consequential loss,
+and our total liability for any claim about a purchase is limited to the amount you paid for it.</p>
+<h2>Governing law</h2><p>These terms are governed by the laws of the State of {LAW}, United States. Any dispute will be heard in the state or
+federal courts located in {LAW}, unless the law where you live gives you the right to bring it there.</p>
+<h2>Changes</h2><p>We may update these terms; the date of the current version is shown at the top of this page. The terms in force when you
+bought something apply to that purchase.</p>"#),
         "privacy" => ("Privacy Policy", r#"
 <p>We keep as little about you as we can.</p>
 <h2>What we keep</h2><ul><li>Your email address, when you buy something or sign up, so we can deliver what you bought and send your receipt.</li>
@@ -88,12 +102,12 @@ means (scraping, crawling beyond what our robots.txt allows).</p>
 <li>The names of private boat owners: they are never stored or published.</li></ul>
 <h2>Cookies and tracking</h2><p>We set no advertising or tracking cookies. Stripe sets its own cookies on its checkout page.</p>
 <h2>Who sees your data</h2><p>Stripe (payments) and our hosting provider, Microsoft Azure. We do not sell or share it with anyone else.</p>
-<h2>Your choices</h2><p>Ask us to show you or delete what we hold about you by replying to your receipt email. Purchase records we must keep for tax are kept
+<h2>Your choices</h2><p>Ask us to show you or delete what we hold about you by emailing <a href="mailto:{CONTACT}">{CONTACT}</a>. Purchase records we must keep for tax are kept
 for as long as the law requires, and nothing more.</p>"#),
         "refunds" => ("Refund policy", r#"
 <p>A Hull Dossier is digital and opens as soon as you have paid, so it is not refundable once opened, except as below.</p>
 <ul><li><b>Never charged for a sparse dossier:</b> a dossier with too little on file cannot be bought; you are told before you pay.</li>
-<li><b>Paid but it didn't open:</b> if a payment went through and the dossier did not open, reply to your receipt email and we will open it or refund you.</li>
+<li><b>Paid but it didn't open:</b> if a payment went through and the dossier did not open, email <a href="mailto:{CONTACT}">{CONTACT}</a> and we will open it or refund you.</li>
 <li><b>Charged twice:</b> we refund the duplicate.</li>
 <li><b>Errors:</b> if a dossier contains a factual error, we correct it (see <a href="/legal/corrections">Corrections</a>).</li></ul>"#),
         "disclaimer" => ("Disclaimer", r#"
@@ -111,11 +125,12 @@ publishers (for example Telltale Boats on YouTube).</p>"#),
         "corrections" => ("Corrections", r#"
 <p>If something we publish about a boat is wrong, we want to know. Tell us what is wrong and, if you can, where the correct information is
 published. We check every report against its source and correct the record; the correction is logged, never silently overwritten.</p>
-<p>To report an error, reply to any receipt email from us, or contact us at the address on your receipt. We will not publish your name.</p>"#),
+<p>To report an error, email <a href="mailto:{CONTACT}">{CONTACT}</a>. We will not publish your name.</p>"#),
         _ => return None,
     };
     Some((title, format!(r#"<article class="report"><p class="kicker">Legal</p><h1>{title}</h1>
-<p class="muted" style="border:1px solid var(--brass);border-radius:4px;padding:8px 12px">Draft, pending legal review.</p>{body}</article>"#)))
+<p class="muted">Last updated {LEGAL_UPDATED}</p>{body}</article>"#,
+        body = body.replace("{OPERATOR}", OPERATOR).replace("{CONTACT}", CONTACT).replace("{LAW}", LAW))))
 }
 
 pub const LEGAL_PAGES: &[(&str, &str)] = &[("terms", "Terms"), ("privacy", "Privacy"), ("refunds", "Refunds"),
