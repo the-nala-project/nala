@@ -13,7 +13,15 @@ ENVF=.env.live
 [ -f "$ENVF" ] || { echo "STOP: $ENVF not found"; exit 1; }
 grep -q '^STRIPE_LIVE_SECRET_KEY=' "$ENVF" && { echo "STOP: live Stripe values are already in $ENVF (nothing done)"; exit 1; }
 read -rs -p "Stripe LIVE secret key (sk_live_... or rk_live_..., typing is hidden): " K; echo
-case "$K" in sk_live_*|rk_live_*) ;; *) echo "STOP: that is not a live secret key"; exit 1;; esac
+K=$(printf '%s' "$K" | tr -d '[:space:]')
+echo "received: ${K:0:8}... (${#K} characters)"   # the first 8 characters say which kind of key it is; the rest stays hidden
+case "$K" in
+  sk_live_*|rk_live_*) [ ${#K} -ge 60 ] || { echo "STOP: too short for a full key: copy the whole key, not the shortened one Stripe displays"; exit 1; } ;;
+  "")        echo "STOP: nothing was pasted (the clipboard was empty)"; exit 1 ;;
+  pk_*)      echo "STOP: that is the PUBLISHABLE key (pk_): use the SECRET key (sk_live_)"; exit 1 ;;
+  sk_test_*|rk_test_*) echo "STOP: that is a TEST key: switch Stripe out of test mode / the sandbox first"; exit 1 ;;
+  *)         echo "STOP: that is not a Stripe secret key"; exit 1 ;;
+esac
 api() { local path=$1; shift   # the key goes to curl on stdin, not on the command line
   printf 'user = "%s:"\n' "$K" | curl -s -K - "https://api.stripe.com/v1/$path" "$@"; }
 field() { python3 -c 'import json,sys
