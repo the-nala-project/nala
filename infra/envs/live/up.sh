@@ -25,13 +25,16 @@ if [ -n "$STRIPE_KEY" ] && [ -z "${STRIPE_WEBHOOK_SECRET:-}" ] && command -v str
         -d "enabled_events[]=checkout.session.completed" 2>/dev/null | python3 -c 'import json,sys; print(json.load(sys.stdin).get("secret",""))' || true)
   [ -n "$W" ] && { echo "STRIPE_WEBHOOK_SECRET=$W" >> "$ENVF"; STRIPE_WEBHOOK_SECRET=$W; echo "Stripe webhook endpoint created"; }
 fi
-echo "Stripe: $([ -n "$STRIPE_KEY" ] && echo "test key found" || echo "no test key: payments stay off")"
+STRIPE_LIVE=false; DOSSIER_PRICE=price_1UgFbwEVQMCnjUgC7DMFpBW1   # test (sandbox) price
+case "${STRIPE_LIVE_SECRET_KEY:-}" in sk_live_*|rk_live_*)   # stripe_go_live.sh wrote live values into .env.live: they win
+  STRIPE_KEY=$STRIPE_LIVE_SECRET_KEY; STRIPE_WEBHOOK_SECRET=$STRIPE_LIVE_WEBHOOK_SECRET; DOSSIER_PRICE=$STRIPE_LIVE_PRICE_DOSSIER_1; STRIPE_LIVE=true;; esac
+echo "Stripe: $([ "$STRIPE_LIVE" = true ] && echo "LIVE key (real payments)" || { [ -n "$STRIPE_KEY" ] && echo "test key found" || echo "no test key: payments stay off"; })"
 
 say "2 Azure resources (terraform)"
 cd "$HERE"
 export TF_IN_AUTOMATION=1 TF_INPUT=0
 export TF_VAR_suffix="$SUFFIX" TF_VAR_db_admin_password="$DB_ADMIN_PASSWORD" TF_VAR_db_app_password="$DB_APP_PASSWORD"
-export TF_VAR_stripe_secret_key="$STRIPE_KEY" TF_VAR_stripe_webhook_secret="${STRIPE_WEBHOOK_SECRET:-}"
+export TF_VAR_stripe_secret_key="$STRIPE_KEY" TF_VAR_stripe_webhook_secret="${STRIPE_WEBHOOK_SECRET:-}" TF_VAR_stripe_live="$STRIPE_LIVE"
 domains_ready() {   # Cloudflare already points yachtpedigree.com and www at this environment?
   local ip fq vid; ip=$(out env_static_ip); fq=$(out web_fqdn); vid=$(out domain_verification_id)
   [ -n "$ip" ] && command -v dig >/dev/null || { echo false; return; }
@@ -78,7 +81,7 @@ else echo "database already has $HAVE entities: data left as is (REBUILD_DATA=1 
 say "6 app login + grants"
 psql "$(admin_url nala)" -X -q -v ON_ERROR_STOP=1 -v pw="$DB_APP_PASSWORD" -f "$HERE/app_grants.sql"
 if [ -n "$STRIPE_KEY" ]; then
-  psql "$(admin_url nala)" -X -qAt -c "UPDATE member.product SET stripe_price_id='price_1UgFbwEVQMCnjUgC7DMFpBW1' WHERE product='dossier_1' RETURNING 'Stripe price set on '||product"; fi
+  psql "$(admin_url nala)" -X -qAt -c "UPDATE member.product SET stripe_price_id='$DOSSIER_PRICE' WHERE product='dossier_1' RETURNING 'Stripe price set on '||product"; fi
 
 say "7 app restart + health"
 REV=$(az containerapp show -n "$APP" -g "$RG" --query properties.latestRevisionName -o tsv)

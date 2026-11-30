@@ -192,6 +192,13 @@ resource "azurerm_container_app" "web" {
           secret_name = env.key
         }
       }
+      dynamic "env" {
+        for_each = var.stripe_live ? { live = "1" } : {}
+        content {
+          name  = "NALA_STRIPE_LIVE"
+          value = env.value
+        }
+      }
       liveness_probe {
         transport = "HTTP"
         port      = 8080

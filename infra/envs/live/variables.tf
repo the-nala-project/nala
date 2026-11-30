@@ -43,6 +43,11 @@ variable "stripe_webhook_secret" {
   default   = ""
   sensitive = true
 }
+variable "stripe_live" {
+  type        = bool
+  default     = false
+  description = "Live payments: sets NALA_STRIPE_LIVE=1 (the app refuses an sk_live_ key without it). up.sh sets it when .env.live has a live key"
+}
 variable "custom_domains_enabled" {
   type        = bool
   default     = false
