@@ -1,0 +1,16 @@
+# Shared by the live scripts. Loads .env.live (creating it the first time) and the Terraform outputs.
+export PATH="$HOME/.cargo/bin:/opt/homebrew/bin:/opt/homebrew/opt/libpq/bin:/usr/local/bin:$PATH"   # sqlx, cargo, psql, az
+HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd); ROOT=$(cd "$HERE/../../.." && pwd)
+ENVF="$ROOT/.env.live"; BK="$HOME/nala-backups"; mkdir -p "$BK"
+say() { echo; echo "=== $(date +%H:%M:%S) $*"; }
+die() { echo; echo "STOP: $*"; exit 1; }
+if [ ! -f "$ENVF" ]; then
+  ( umask 077; { echo "# Nala live secrets (git-ignored; also copied into each backup). Generated $(date)."
+                 echo "SUFFIX=$(openssl rand -hex 3)"
+                 echo "DB_ADMIN_PASSWORD=$(openssl rand -hex 20)"
+                 echo "DB_APP_PASSWORD=$(openssl rand -hex 20)"; } > "$ENVF" )
+fi
+set -a; . "$ENVF"; set +a
+out() { (cd "$HERE" && terraform output -raw "$1" 2>/dev/null) || true; }
+admin_url() { echo "postgres://nalaadmin:${DB_ADMIN_PASSWORD}@$(out db_host):5432/${1:-nala}?sslmode=require&connect_timeout=15"; }
+allow_my_ip() { :; }   # no-op: the database firewall is open to all addresses (TLS + passwords)

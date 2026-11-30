@@ -1,0 +1,9 @@
+output "resource_group" { value = azurerm_resource_group.main.name }
+output "db_host" { value = azurerm_postgresql_flexible_server.main.fqdn }
+output "db_server" { value = azurerm_postgresql_flexible_server.main.name }
+output "web_app" { value = azurerm_container_app.web.name }
+output "web_url" { value = "https://${azurerm_container_app.web.ingress[0].fqdn}" }
+output "web_fqdn" { value = azurerm_container_app.web.ingress[0].fqdn }
+output "env_static_ip" { value = azurerm_container_app_environment.main.static_ip_address }
+output "domain_verification_id" { value = nonsensitive(azurerm_container_app.web.custom_domain_verification_id) }
+output "storage_account" { value = azurerm_storage_account.bronze.name }
