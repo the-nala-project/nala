@@ -28,10 +28,18 @@ header.pub nav a {{ color:#e9dcc6; text-decoration:none; }} .lede {{ font-family
 .classes a {{ display:block; padding:12px 14px; background:var(--panel); border:1px solid var(--line); border-top:3px solid var(--brass); border-radius:4px; text-decoration:none; color:var(--fg); }}
 .classes a small {{ display:block; color:var(--muted); }} .buy {{ background:var(--panel); border:1px solid var(--brass); border-radius:6px; padding:16px 18px; margin:18px 0; }}
 .buy input {{ min-width:240px; }} .locked {{ color:var(--muted); }}
+nav.crumbs {{ max-width:980px; margin:14px auto 0; font-size:15px; }} nav.crumbs a {{ color:var(--accent); text-decoration:none; }}
+nav.crumbs a:hover, header.pub nav a:hover {{ text-decoration:underline; }}
 </style></head><body style="height:auto;display:block">
-<header class="pub"><h1><a href="/" class="home">Pedigreed Yacht Guide<small class="powered">Powered by Nala</small></a></h1><nav><a href="/#classes">Classes</a><a href="/pricing">Pricing</a></nav></header>
+<header class="pub"><h1><a href="/" class="home">Pedigreed Yacht Guide<small class="powered">Powered by Nala</small></a></h1><nav><a href="/">Home</a><a href="/#classes">Classes</a><a href="/pricing">Pricing</a></nav></header>
 <main style="display:block;padding:0 24px 40px">{}</main>{}</body></html>"#,
         esc(title), crate::CSS, crate::report::REPORT_CSS, body, crate::site::footer())
+}
+
+/// "← All classes" trail above a page; on a boat page it also links the boat's class (the first class link in the page)
+pub fn crumbs(body: &str) -> String {
+    let class = body.find(r#"<a href="/class/"#).and_then(|i| body[i..].find("</a>").map(|j| body[i..i + j + 4].to_string()));
+    format!(r#"<nav class="crumbs"><a href="/#classes">← All classes</a>{}</nav>"#, class.map(|a| format!(" › {a}")).unwrap_or_default())
 }
 
 /// Landing page: the preamble and every class with hulls on file

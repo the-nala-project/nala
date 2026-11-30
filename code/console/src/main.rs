@@ -172,7 +172,7 @@ async fn public_landing(State(app): State<App>) -> Result<Html<String>, AppError
 
 async fn public_class(State(app): State<App>, Path(id): Path<String>) -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;
-    Ok(Html(public::page("Class Profile", &class::render(&mut conn, &id).await?)))
+    Ok(Html(public::page("Class Profile", &(public::crumbs("") + &class::render(&mut conn, &id).await?))))
 }
 
 #[derive(serde::Deserialize)]
@@ -181,7 +181,8 @@ struct PaidLink { cs: Option<String> }
 async fn public_dossier(State(app): State<App>, Path(id): Path<String>, axum::extract::Query(q): axum::extract::Query<PaidLink>)
     -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;
-    Ok(Html(public::page("Hull Dossier", &public::dossier(&mut conn, &id, q.cs.as_deref()).await?)))
+    let body = public::dossier(&mut conn, &id, q.cs.as_deref()).await?;
+    Ok(Html(public::page("Hull Dossier", &(public::crumbs(&body) + &body))))
 }
 
 async fn public_pricing(State(app): State<App>) -> Result<Html<String>, AppError> {
