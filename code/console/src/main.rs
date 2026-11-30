@@ -75,7 +75,7 @@ async fn main() -> Result<()> {
     // Entra tokens last about an hour: connections are recycled every 40 minutes and the token is renewed every
     // 45, so the console never needs a restart for "token expired".
     let pool = PgPoolOptions::new()
-        .max_connections(4)
+        .max_connections(16)
         .max_lifetime(std::time::Duration::from_secs(40 * 60))
         .connect(&url)
         .await?;
