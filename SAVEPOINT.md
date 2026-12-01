@@ -2,8 +2,8 @@
 
 Current state only; history goes in DECISIONS.md. Loaded at session start by `~/certification_path/.claude/hooks/nala_savepoint.sh`.
 
-FIRST THING: Release 3.0 is LIVE (1344ddb, 14:17 Dec 1): services pages + inquiry form (migration 47), USCG accident records loaded (migration 48; 52,482 rows, 221 of our hulls). Next: BJ tests, then outreach per business/TARGETS.md; "wait and see" phase while BJ curates. Possible next: B-40 hull USCG 288715 (1962) not on file. Outreach list: business/TARGETS.md. Ask BJ what "image accepting not working" meant.
-> Rollback if needed: `infra/envs/live/deploy_app.sh eddc7fe` (back to 2.6; migrations 47-48 can stay).
+FIRST THING: Release 3.1 is LIVE (876e241, 15:59 Dec 1): insurance guide /guide/insurance (every class page + Services resources link). Console-only fix 332ca0e: boat list query 45 s -> 0.1 s (BJ saw accept-all "looping"); BJ to restart console. Before that, 3.0 (1344ddb, 14:17 Dec 1): services pages + inquiry form (migration 47), USCG accident records loaded (migration 48; 52,482 rows, 221 of our hulls). Next: BJ tests, then outreach per business/TARGETS.md; "wait and see" phase while BJ curates. Possible next: B-40 hull USCG 288715 (1962) not on file. Outreach list: business/TARGETS.md. Ask BJ what "image accepting not working" meant.
+> Rollback if needed: `infra/envs/live/deploy_app.sh 1344ddb` (back to 3.0); `deploy_app.sh eddc7fe` (back to 2.6; migrations 47-48 can stay).
 
 **Dec 1 so far:** small point releases only (memory: small-point-releases). BJ's designer notes (RTF) parsed: designers + 32
 designer->design rows + 9 builders loaded on live as proposals; BJ accepted the first 7 links (builders pending on References tab).
