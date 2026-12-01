@@ -33,7 +33,7 @@ async fn classes(conn: &mut PgConnection, party: &str, designed: bool) -> Result
             AND d.entity_type = 'design' ORDER BY 2"
     };
     let rows: Vec<(String, String)> = sqlx::query_as(sql).bind(party).fetch_all(&mut *conn).await?;
-    Ok(rows.iter().map(|(id, l)| format!(r#"<a href="/class/{id}">{}</a>"#, esc(l))).collect::<Vec<_>>().join(", "))
+    Ok(rows.iter().map(|(_, l)| format!(r#"<a href="/class/{}">{}</a>"#, crate::public::slug(l), esc(l))).collect::<Vec<_>>().join(", "))
 }
 
 /// "Where did the molds go": accepted 'acquired' links touching this yard, as sentences

@@ -35,6 +35,8 @@ cd "$HERE"
 export TF_IN_AUTOMATION=1 TF_INPUT=0
 export TF_VAR_suffix="$SUFFIX" TF_VAR_db_admin_password="$DB_ADMIN_PASSWORD" TF_VAR_db_app_password="$DB_APP_PASSWORD" TF_VAR_db_loader_password="$LOADER_PASSWORD"
 export TF_VAR_stripe_secret_key="$STRIPE_KEY" TF_VAR_stripe_webhook_secret="${STRIPE_WEBHOOK_SECRET:-}" TF_VAR_stripe_live="$STRIPE_LIVE"
+# sign-in email (optional): NALA_EMAIL_PROVIDER / NALA_EMAIL_KEY / NALA_EMAIL_FROM in .env.live
+export TF_VAR_email_provider="${NALA_EMAIL_PROVIDER:-}" TF_VAR_email_key="${NALA_EMAIL_KEY:-}" TF_VAR_email_from="${NALA_EMAIL_FROM:-}"
 domains_ready() {   # Cloudflare already points yachtpedigree.com and www at this environment?
   local ip fq vid; ip=$(out env_static_ip); fq=$(out web_fqdn); vid=$(out domain_verification_id)
   [ -n "$ip" ] && command -v dig >/dev/null || { echo false; return; }

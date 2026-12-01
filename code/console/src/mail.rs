@@ -1,0 +1,36 @@
+//! Outgoing email (Claude's file; BJ, Nov 30 2026): the one-time sign-in link. One small HTTP call to the mail service.
+//! Off until BJ sets, in .env.live (deploy passes them to the app):
+//!   NALA_EMAIL_PROVIDER = resend | postmark
+//!   NALA_EMAIL_KEY      = the service's API key (a secret)
+//!   NALA_EMAIL_FROM     = the sender, e.g. "Pedigreed Yacht Guide <signin@yachtpedigree.com>" (its domain verified at the service)
+//! With them unset the site keeps saying sign-in opens soon (or, on staging, shows the link on the page).
+
+use anyhow::{Result, bail};
+
+pub fn configured() -> bool {
+    ["NALA_EMAIL_PROVIDER", "NALA_EMAIL_KEY", "NALA_EMAIL_FROM"].iter().all(|k| std::env::var(k).map(|v| !v.trim().is_empty()).unwrap_or(false))
+}
+
+/// Send one email (plain text and simple HTML)
+pub async fn send(to: &str, subject: &str, text: &str, html: &str) -> Result<()> {
+    let provider = std::env::var("NALA_EMAIL_PROVIDER").unwrap_or_default();
+    let key = std::env::var("NALA_EMAIL_KEY").unwrap_or_default();
+    let from = std::env::var("NALA_EMAIL_FROM").unwrap_or_default();
+    let client = reqwest::Client::builder().timeout(std::time::Duration::from_secs(15)).build()?;
+    let resp = match provider.trim().to_lowercase().as_str() {
+        "resend" => client.post("https://api.resend.com/emails").bearer_auth(key.trim())
+            .json(&serde_json::json!({ "from": from, "to": [to], "subject": subject, "text": text, "html": html }))
+            .send().await?,
+        "postmark" => client.post("https://api.postmarkapp.com/email").header("X-Postmark-Server-Token", key.trim())
+            .header("Accept", "application/json")
+            .json(&serde_json::json!({ "From": from, "To": to, "Subject": subject, "TextBody": text, "HtmlBody": html, "MessageStream": "outbound" }))
+            .send().await?,
+        other => bail!("NALA_EMAIL_PROVIDER '{other}' is not resend or postmark"),
+    };
+    if !resp.status().is_success() {
+        let status = resp.status();
+        let body: String = resp.text().await.unwrap_or_default().chars().take(300).collect();
+        bail!("mail service said {status}: {body}");
+    }
+    Ok(())
+}

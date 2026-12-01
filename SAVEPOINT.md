@@ -12,7 +12,17 @@ App image 5f7d0a1. **Stripe LIVE** ($29 dossier; no real purchase tested yet). O
 web app/job/env deleted — delete the group only on BJ's word. Dev DB stopped (auto-restarts after 7 days).
 **Backup:** ~/nala-backups/flashback_2026-11-30_1337 (verified restore) + git tag; Azure PITR 35 d.
 
-**Release 2.2 (staged Nov 30 night, NOT pushed until BJ says):** Builders + Designers directories (public /builders, /designers;
+**Release 2.3 (staged Nov 30 late night, tag rel-2.3 local, NOT pushed until BJ says):** (1) Sail / Power: landing has both
+sections (top 24 each), /sail and /power list every class (power = accepted vessel_type 'power'), header nav Sail · Power, wording
+"sailing and power yachts" (legal terms text NOT changed). (2) Readable class addresses /class/hinckley-bermuda-40 (old id links
+still work; sitemap uses them). (3) Catalog: brokers' LOA (median of broker_claimed loa_ft, n) beside the registered length, red when
+3+ ft apart. (2b) "Why two lengths?" click-open note (USCG documentation: 5 net tons = volume; registered length between LWL and LOA)
+on catalog rows, class LOA row and dossiers, which now show the Coast Guard registered length. (4) Member photo uploads
+/class/<id>/photo (JPEG/PNG/WebP <= 8 MB, consent, 5/day) -> PROPOSED in bronze.image; BJ approves on the Images tab; app_grants.sql
+gives nala_web INSERT on bronze.image + image_file. (5) Sign-in email (mail.rs, Resend or Postmark): set NALA_EMAIL_PROVIDER,
+NALA_EMAIL_KEY, NALA_EMAIL_FROM in .env.live, then up.sh (Terraform passes them); unset = sign-in stays closed.
+
+**Release 2.2 (shipped Nov 30 ~21:47, tag rel-2.2):** Builders + Designers directories (public /builders, /designers;
 class pages link designers and show "Builder today" + "Molds and plans"; dossiers too), curator References tab (accept/reject in
 bulk), infra/envs/live/load_refs.sh (data/builders.csv, data/reference/designers.csv + designer_designs.csv, data/builder_lineage.csv
 -> PROPOSED facts; re-runs add only what is new). No migration. On nala_stage everything was accepted as a test.

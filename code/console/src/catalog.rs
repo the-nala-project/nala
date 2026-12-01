@@ -18,6 +18,17 @@ pub fn row_html(r: &sqlx::postgres::PgRow, esc: fn(&str) -> String) -> String {
     let years = format!("{}–{}", r.get::<Option<i32>, _>("year_from").unwrap_or(0), r.get::<Option<i32>, _>("year_to").unwrap_or(0));
     let beam = r.get::<Option<f64>, _>("beam").map(|b| crate::checks::ft_in(b, false)).unwrap_or_default();
     let length = r.get::<Option<f64>, _>("len").map(|l| crate::checks::ft_in(l, false)).unwrap_or_default();
+    // BJ: the broker's listed length overall next to the Coast Guard's registered length (they differ for overhang classics:
+    // a Bermuda 40 registers at about 33 ft); when they are far apart the class is probably named after the wrong length
+    let broker = match (r.get::<Option<f64>, _>("broker_loa"), r.get::<i64, _>("broker_n")) {
+        (Some(l), n) if n > 0 => {
+            let far = (l - ft as f64).abs() >= 3.0;
+            format!(r#"<small{}>brokers: LOA {} ({n} listing{})</small>"#, if far { r#" class="err""# } else { "" },
+                crate::checks::ft_in(l, false), if n == 1 { "" } else { "s" })
+        }
+        _ => String::new(),
+    };
+    let note = if broker.contains("class=\"err\"") { crate::report::length_note() } else { "" };
     let hint = existing.map(|e| format!(r#"<small>on file: {}</small>"#, esc(&e))).unwrap_or_default()
         + if later && chosen.is_none() { r#"<small> newer model of this size: usually a 3- or 4-digit number (Sabre 36 → 362, Tartan 37 → 3700, Bristol 35 → 35.5): check the name</small>"# } else { "" };
     let examples = r.get::<Option<String>, _>("examples").map(|e| format!("<small>{}</small>", esc(&e))).unwrap_or_default();
@@ -47,12 +58,21 @@ pub fn row_html(r: &sqlx::postgres::PgRow, esc: fn(&str) -> String) -> String {
             hx-confirm="Split this group at that year? Each half is named and decided on its own.">Split at year</button></small>"##);
     let cls = if status == "new" { "" } else { r#" class="done""# };
     format!(
-        r#"<tr{cls}><td class="pickcol"><input type="checkbox" class="pick" value="{id}"></td><td><b>{}</b><small>{ft} ft class{era}</small></td><td>{length}<small>beam {beam}</small></td><td>{years}</td><td>{}</td><td>{examples}{hint}</td><td class="act">{act}{split}</td></tr>"#,
+        r#"<tr{cls}><td class="pickcol"><input type="checkbox" class="pick" value="{id}"></td><td><b>{}</b><small>{ft} ft class{era}</small></td><td>{length} <small class="muted">registered</small>{broker}{note}<small>beam {beam}</small></td><td>{years}</td><td>{}</td><td>{examples}{hint}</td><td class="act">{act}{split}</td></tr>"#,
         esc(&builder), r.get::<i32, _>("boats"))
 }
 
 const ROW_SQL: &str = "SELECT cluster_id, builder, length_ft, median_len::float8 AS len, median_beam::float8 AS beam, year_from, year_to,
-       boats, examples, existing_designs, status, model_name, year_min, year_max FROM ref.design_cluster";
+       boats, examples, existing_designs, status, model_name, year_min, year_max,
+       (SELECT percentile_cont(.5) WITHIN GROUP (ORDER BY c.value_num)::float8 FROM core.claim c
+          JOIN core.relationship r ON r.from_entity = c.entity_id AND r.rel_type = 'instance_of_design' AND r.recorded_to IS NULL AND r.status <> 'rejected'
+         WHERE r.to_entity = design_cluster.design_id AND c.attribute = 'loa_ft' AND c.basis = 'broker_claimed'
+           AND c.recorded_to IS NULL AND c.status <> 'rejected') AS broker_loa,
+       (SELECT count(*) FROM core.claim c
+          JOIN core.relationship r ON r.from_entity = c.entity_id AND r.rel_type = 'instance_of_design' AND r.recorded_to IS NULL AND r.status <> 'rejected'
+         WHERE r.to_entity = design_cluster.design_id AND c.attribute = 'loa_ft' AND c.basis = 'broker_claimed'
+           AND c.recorded_to IS NULL AND c.status <> 'rejected') AS broker_n
+  FROM ref.design_cluster";
 
 pub async fn page(conn: &mut PgConnection, esc: fn(&str) -> String) -> Result<String> {
     let have: bool = sqlx::query_scalar("SELECT to_regclass('ref.design_cluster') IS NOT NULL").fetch_one(&mut *conn).await?;

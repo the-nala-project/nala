@@ -76,7 +76,8 @@ pub async fn render(conn: &mut PgConnection, design: &str) -> Result<String> {
         let (mid, lo, hi): (f64, f64, f64) = (r.get(1), r.get(2), r.get(3));
         let show = |v: f64| if unit == "ft" { crate::checks::ft_in(v, false) } else { format!("{:.0} {unit}", v) };
         let range = if (hi - lo).abs() < 0.01 { String::new() } else { format!(" <small class=\"muted\">range {} to {}</small>", show(lo), show(hi)) };
-        h += &format!("<tr><th>{title}</th><td>{}{range} <small class=\"muted\">· {n} hull{}</small></td></tr>", show(mid), if n == 1 { "" } else { "s" });
+        h += &format!("<tr><th>{title}</th><td>{}{range} <small class=\"muted\">· {n} hull{}</small>{}</td></tr>", show(mid), if n == 1 { "" } else { "s" },
+            if attr == "loa_ft" { crate::report::length_note() } else { "" });
     }
     h += "</table>";
     filled.push(("Specifications", specs >= 3));

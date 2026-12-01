@@ -15,6 +15,7 @@ GRANT SELECT ON ALL TABLES IN SCHEMA core, ref, bronze, gold TO nala_web;
 GRANT EXECUTE ON ALL FUNCTIONS IN SCHEMA core, gold, member TO nala_web;
 GRANT SELECT, INSERT, UPDATE ON ALL TABLES IN SCHEMA member TO nala_web;
 GRANT USAGE, SELECT ON ALL SEQUENCES IN SCHEMA member TO nala_web;
+GRANT INSERT ON bronze.image, bronze.image_file TO nala_web;   -- member photo uploads (proposed; BJ approves)
 ALTER DEFAULT PRIVILEGES IN SCHEMA core, ref, bronze, gold GRANT SELECT ON TABLES TO nala_web;
 ALTER DEFAULT PRIVILEGES IN SCHEMA core, gold, member GRANT EXECUTE ON FUNCTIONS TO nala_web;
 ALTER DEFAULT PRIVILEGES IN SCHEMA member GRANT SELECT, INSERT, UPDATE ON TABLES TO nala_web;

@@ -61,3 +61,18 @@ variable "entra_admin_upn" {
   type    = string
   default = ""
 }
+
+variable "email_provider" {
+  type        = string
+  default     = ""
+  description = "Sign-in email service: resend or postmark (empty = sign-in stays closed). up.sh reads NALA_EMAIL_PROVIDER from .env.live"
+}
+variable "email_key" {
+  type      = string
+  default   = ""
+  sensitive = true
+}
+variable "email_from" {
+  type    = string
+  default = ""
+}

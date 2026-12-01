@@ -150,6 +150,13 @@ resource "azurerm_container_app" "web" {
     value = local.app_db_url
   }
   dynamic "secret" {
+    for_each = var.email_key != "" ? { "email-key" = var.email_key } : {}
+    content {
+      name  = secret.key
+      value = secret.value
+    }
+  }
+  dynamic "secret" {
     for_each = local.stripe
     content {
       name  = secret.key
@@ -190,6 +197,21 @@ resource "azurerm_container_app" "web" {
         content {
           name        = local.stripe_env[env.key]
           secret_name = env.key
+        }
+      }
+      # sign-in email (mail.rs): only when all three are set in .env.live
+      dynamic "env" {
+        for_each = var.email_key != "" && var.email_provider != "" && var.email_from != "" ? { k = 1 } : {}
+        content {
+          name        = "NALA_EMAIL_KEY"
+          secret_name = "email-key"
+        }
+      }
+      dynamic "env" {
+        for_each = var.email_key != "" && var.email_provider != "" && var.email_from != "" ? { NALA_EMAIL_PROVIDER = var.email_provider, NALA_EMAIL_FROM = var.email_from } : {}
+        content {
+          name  = env.key
+          value = env.value
         }
       }
       dynamic "env" {

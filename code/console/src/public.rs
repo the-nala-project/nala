@@ -19,7 +19,7 @@ use crate::esc;
 /// A full public page: the same mahogany look, a slim public header, no curator tabs
 pub fn page(title: &str, body: &str) -> String {
     format!(r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Pedigreed Yacht Guide: the sourced pedigree of classic American and heirloom sailing yachts, class by class and hull by hull.">
+<meta name="description" content="Pedigreed Yacht Guide: the sourced pedigree of classic American and heirloom sailing and power yachts, class by class and hull by hull.">
 <title>{} · Pedigreed Yacht Guide</title><style>{}{}
 header.pub h1 a.home {{ display:flex; flex-direction:column; line-height:1.05; }} .powered {{ font-family:var(--sans); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--brass); font-weight:600; margin-top:3px; }}
 header.pub {{ display:flex; align-items:center; gap:24px; padding:14px 28px; }} header.pub nav {{ background:none; border:0; padding:0; display:flex; gap:18px; }}
@@ -31,7 +31,7 @@ header.pub nav a {{ color:#e9dcc6; text-decoration:none; }} .lede {{ font-family
 nav.crumbs {{ max-width:980px; margin:14px auto 0; font-size:15px; }} nav.crumbs a {{ color:var(--accent); text-decoration:none; }}
 nav.crumbs a:hover, header.pub nav a:hover {{ text-decoration:underline; }}
 </style></head><body style="height:auto;display:block">
-<header class="pub"><h1><a href="/" class="home">Pedigreed Yacht Guide<small class="powered">Powered by Nala</small></a></h1><nav><a href="/">Home</a><a href="/#classes">Classes</a><a href="/builders">Builders</a><a href="/designers">Designers</a><a href="/pricing">Pricing</a><a href="/account">Account</a></nav></header>
+<header class="pub"><h1><a href="/" class="home">Pedigreed Yacht Guide<small class="powered">Powered by Nala</small></a></h1><nav><a href="/">Home</a><a href="/sail">Sail</a><a href="/power">Power</a><a href="/builders">Builders</a><a href="/designers">Designers</a><a href="/pricing">Pricing</a><a href="/account">Account</a></nav></header>
 <main style="display:block;padding:0 24px 40px">{}</main>{}</body></html>"#,
         esc(title), crate::CSS, crate::report::REPORT_CSS, body, crate::site::footer())
 }
@@ -57,17 +57,64 @@ yacht inside a fibreglass hull and stayed in production for three decades.</p>
 pedigree: every surviving hull we can find, its designer and builder, where it has sailed and what it is worth, each fact with its source.
 These yachts are what is left of that tradition. Each one has a story.</p>
 <p><a href="https://www.youtube.com/watch?v=MjC5QiTGRYo" target="_blank" rel="noopener">Watch: How Hinckley Outlived 90 Years of American Boatbuilding Disasters</a> <small class="muted">(Telltale Boats, YouTube)</small></p>"#;
-    h += r#"<h2 id="classes">The classes</h2><p class="muted">Free Class Profiles. Each lists the hulls on file; a full Hull Dossier on any boat is available to buy.</p><div class="classes">"#;
-    for r in sqlx::query("SELECT design_id::text, design, hulls_on_file, first_year, last_year FROM gold.design_production
-                           WHERE hulls_on_file > 0 ORDER BY hulls_on_file DESC, design LIMIT 200").fetch_all(&mut *conn).await? {
-        let (id, name, n, a, b): (String, String, i64, Option<i32>, Option<i32>) = (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4));
-        let years = match (a, b) { (Some(a), Some(b)) if a != b => format!("{a}–{b}"), (Some(a), _) => a.to_string(), _ => String::new() };
-        h += &format!(r#"<a href="/class/{id}"><b>{}</b><small>{n} hull{} on file{}</small></a>"#, esc(&name), if n == 1 { "" } else { "s" },
-            if years.is_empty() { String::new() } else { format!(" · {years}") });
+    h += r#"<p class="lede">The same yards built power yachts to the same standard: Hinckley's Picnic Boats and Talarias, the Hatteras
+and Bertram sportfishermen, Grand Banks trawlers, Burger motor yachts. They are here too, kept apart from the sailboats.</p>"#;
+    h += r#"<h2 id="classes">The classes</h2><p class="muted">Free Class Profiles. Each lists the hulls on file; a full Hull Dossier on any boat is available to buy.</p>"#;
+    for (kind, title, all) in [("sail", "Sailing yachts", "/sail"), ("power", "Power yachts", "/power")] {
+        let (n, list) = class_cards(conn, kind, 24).await?;
+        h += &format!(r#"<h3 id="{kind}">{title} <small class="muted">· {n} classes</small></h3>{list}<p><a href="{all}">See all {n} {} classes →</a></p>"#,
+            if kind == "sail" { "sailing" } else { "power" });
     }
-    h += "</div>";
     h += r#"<p class="foot">Pedigreed Yacht Guide, powered by Nala. Facts are cited to their sources; broker-claimed facts are marked until verified. Owner names are never published.</p></article>"#;
     Ok(h)
+}
+
+/// "/class/<slug>" form of a class name: "Hinckley Bermuda 40" -> "hinckley-bermuda-40"
+pub fn slug(label: &str) -> String {
+    let mut out = String::new();
+    for ch in label.to_lowercase().chars() {
+        if ch.is_ascii_alphanumeric() { out.push(ch) } else if !out.ends_with('-') { out.push('-') }
+    }
+    out.trim_matches('-').to_string()
+}
+
+/// the same rule in SQL, for looking a slug up
+pub const SLUG_SQL: &str = "trim(both '-' from regexp_replace(lower(d.label), '[^a-z0-9]+', '-', 'g'))";
+
+/// A class id from a slug or an id (old links keep working); the class with the most hulls wins a shared slug
+pub async fn class_id(conn: &mut PgConnection, key: &str) -> Result<Option<String>> {
+    if uuid_like(key) { return Ok(Some(key.to_string())); }
+    Ok(sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+        "SELECT d.entity_id::text FROM core.entity d LEFT JOIN gold.design_production g ON g.design_id = d.entity_id
+          WHERE d.entity_type = 'design' AND d.merged_into IS NULL AND {SLUG_SQL} = $1 ORDER BY coalesce(g.hulls_on_file, 0) DESC LIMIT 1")))
+        .bind(key).fetch_optional(&mut *conn).await?)
+}
+
+fn uuid_like(s: &str) -> bool { s.len() == 36 && s.chars().all(|c| c.is_ascii_hexdigit() || c == '-') }
+
+/// sail or power classes with hulls on file, as cards (power = an accepted vessel_type 'power' on the class; all else is sail)
+pub async fn class_cards(conn: &mut PgConnection, kind: &str, limit: i64) -> Result<(i64, String)> {
+    let rows = sqlx::query("SELECT g.design, g.hulls_on_file, g.first_year, g.last_year, count(*) OVER () FROM gold.design_production g
+          WHERE g.hulls_on_file > 0 AND (EXISTS (SELECT 1 FROM core.claim v WHERE v.entity_id = g.design_id AND v.attribute = 'vessel_type'
+                 AND v.value_text = 'power' AND v.status = 'accepted' AND v.recorded_to IS NULL)) = ($1 = 'power')
+          ORDER BY g.hulls_on_file DESC, g.design LIMIT $2").bind(kind).bind(limit).fetch_all(&mut *conn).await?;
+    let total: i64 = rows.first().map(|r| r.get(4)).unwrap_or(0);
+    let mut h = String::from(r#"<div class="classes">"#);
+    for r in rows {
+        let (name, n, a, b): (String, i64, Option<i32>, Option<i32>) = (r.get(0), r.get(1), r.get(2), r.get(3));
+        let years = match (a, b) { (Some(a), Some(b)) if a != b => format!("{a}–{b}"), (Some(a), _) => a.to_string(), _ => String::new() };
+        h += &format!(r#"<a href="/class/{}"><b>{}</b><small>{n} hull{} on file{}</small></a>"#, slug(&name), esc(&name), if n == 1 { "" } else { "s" },
+            if years.is_empty() { String::new() } else { format!(" · {years}") });
+    }
+    Ok((total, h + "</div>"))
+}
+
+/// /sail and /power: every class of that kind
+pub async fn class_list(conn: &mut PgConnection, kind: &str) -> Result<String> {
+    let (n, list) = class_cards(conn, kind, 10_000).await?;
+    let (title, other, other_t) = if kind == "power" { ("Power yachts", "/sail", "sailing yachts") } else { ("Sailing yachts", "/power", "power yachts") };
+    Ok(format!(r#"<article class="report"><p class="kicker">Pedigreed Yacht Guide</p><h1>{title}</h1><p class="muted">{n} classes with hulls on file,
+most hulls first. Free Class Profiles; a full Hull Dossier on any boat is available to buy. Looking for <a href="{other}">{other_t}</a>?</p>{list}</article>"#))
 }
 
 /// Hull Dossier: full when this checkout paid for this boat; otherwise a preview with the purchase box

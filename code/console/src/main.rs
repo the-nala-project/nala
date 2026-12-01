@@ -19,6 +19,8 @@ mod images;
 mod uscg;
 mod journal;
 mod directory;
+mod mail;
+mod photos;
 
 use anyhow::Result;
 use axum::Router;
@@ -105,6 +107,8 @@ async fn main() -> Result<()> {
             .route("/pricing", get(public_pricing))
             .route("/builders", get(public_builders))
             .route("/designers", get(public_designers))
+            .route("/sail", get(public_sail))
+            .route("/power", get(public_power))
             .route("/legal/{page}", get(public_legal))
             .route("/robots.txt", get(|| async { ([(axum::http::header::CONTENT_TYPE, "text/plain")], site::robots()) }))
             .route("/sitemap.xml", get(public_sitemap))
@@ -114,6 +118,7 @@ async fn main() -> Result<()> {
             .route("/account", get(account_page))
             .route("/account/name", post(account_name))
             .route("/class/{id}/share", get(share_page).post(share_post))
+            .route("/class/{id}/photo", get(photo_page).post(photo_post).layer(axum::extract::DefaultBodyLimit::max(photos::MAX_BYTES + 64 * 1024)))
             .with_state(app);
         let listener = tokio::net::TcpListener::bind(&cli.addr).await?;
         println!("Nala public site on {} (public mode: read-only pages + payments)", cli.addr);
@@ -183,11 +188,14 @@ async fn db_token() -> Result<String> {
 /// Public landing page
 async fn public_landing(State(app): State<App>) -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;
-    Ok(Html(public::page("Heirloom sailing yachts", &public::landing(&mut conn).await?)))
+    Ok(Html(public::page("Heirloom sailing and power yachts", &public::landing(&mut conn).await?)))
 }
 
-async fn public_class(State(app): State<App>, Path(id): Path<String>, headers: HeaderMap) -> Result<Html<String>, AppError> {
+async fn public_class(State(app): State<App>, Path(key): Path<String>, headers: HeaderMap) -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;
+    let Some(id) = public::class_id(&mut conn, &key).await? else {
+        return Ok(Html(public::page("Class not found", r#"<article class="report"><h1>Class not found</h1><p><a href="/#classes">See all classes</a></p></article>"#)));
+    };
     let member = journal::current(&mut conn, &headers).await?;
     let journal = journal::class_section(&mut conn, &id, member.as_ref()).await?;
     Ok(Html(public::page("Class Profile", &(public::crumbs("") + &class::render(&mut conn, &id).await? + &journal))))
@@ -262,6 +270,39 @@ async fn account_name(State(app): State<App>, headers: HeaderMap, axum::Form(f):
     };
     Ok(Html(public::page("Your account", &journal::account(&mut conn, &m, &msg).await?)).into_response())
 }
+async fn photo_page(State(app): State<App>, Path(id): Path<String>, headers: HeaderMap) -> Result<Response, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    let Some(m) = journal::current(&mut conn, &headers).await? else { return Ok(see_other(&format!("/signin?next=/class/{id}/photo"), None)) };
+    if m.display_name.is_none() { return Ok(see_other("/account", None)); }
+    Ok(match photos::form(&mut conn, &id, "").await? {
+        Some(h) => Html(public::page("Add a photo", &h)).into_response(),
+        None => (StatusCode::NOT_FOUND, Html(public::page("Not found", r#"<article class="report"><h1>Class not found</h1></article>"#))).into_response(),
+    })
+}
+
+async fn photo_post(State(app): State<App>, Path(id): Path<String>, headers: HeaderMap, mut mp: axum::extract::Multipart) -> Result<Response, AppError> {
+    if !journal::same_origin(&headers) { return Ok(forbidden()); }
+    let mut conn = app.pool.acquire().await?;
+    let Some(m) = journal::current(&mut conn, &headers).await? else { return Ok(see_other(&format!("/signin?next=/class/{id}/photo"), None)) };
+    let (mut bytes, mut caption, mut consent) = (Vec::new(), String::new(), false);
+    while let Some(field) = mp.next_field().await.map_err(|e| AppError(anyhow::anyhow!("upload failed: {e}")))? {
+        match field.name().unwrap_or("") {
+            "photo" => bytes = field.bytes().await.map_err(|e| AppError(anyhow::anyhow!("upload failed (over 8 MB?): {e}")))?.to_vec(),
+            "caption" => caption = field.text().await.unwrap_or_default(),
+            "consent" => consent = field.text().await.unwrap_or_default() == "yes",
+            _ => {}
+        }
+    }
+    match photos::save(&mut conn, &m, &id, &bytes, &caption, consent).await? {
+        Ok(()) => Ok(Html(public::page("Thank you", &journal::account(&mut conn, &m,
+            r#"<p class="ok">Thank you: your photo is waiting for review and will appear in the class gallery once approved.</p>"#).await?)).into_response()),
+        Err(msg) => {
+            let h = photos::form(&mut conn, &id, &format!("<p class=\"err\">{}</p>", esc(&msg))).await?.unwrap_or_default();
+            Ok(Html(public::page("Add a photo", &h)).into_response())
+        }
+    }
+}
+
 async fn share_page(State(app): State<App>, Path(id): Path<String>, headers: HeaderMap, axum::extract::Query(q): axum::extract::Query<KindQ>)
     -> Result<Response, AppError> {
     let mut conn = app.pool.acquire().await?;
@@ -310,6 +351,16 @@ async fn public_legal(Path(page): Path<String>) -> Response {
         None => (StatusCode::NOT_FOUND, Html(public::page("Not found", r#"<article class="report"><h1>Not found</h1><p><a href="/">Home</a></p></article>"#))).into_response(),
     }
 }
+async fn public_sail(State(app): State<App>) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    Ok(Html(public::page("Sailing yachts", &public::class_list(&mut conn, "sail").await?)))
+}
+
+async fn public_power(State(app): State<App>) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    Ok(Html(public::page("Power yachts", &public::class_list(&mut conn, "power").await?)))
+}
+
 async fn public_builders(State(app): State<App>) -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;
     Ok(Html(public::page("Builders", &(public::crumbs("") + &directory::builders(&mut conn).await?))))
@@ -975,7 +1026,7 @@ async fn stock_file(Path(name): Path<String>) -> Result<Response, AppError> {
 
 async fn image_file(State(app): State<App>, Path(id): Path<i64>) -> Result<Response, AppError> {
     let mut conn = app.pool.acquire().await?;
-    let (mime, bytes) = images::file(&mut conn, id).await?;
+    let (mime, bytes) = images::file(&mut conn, id, !app.public).await?;
     Ok(([(axum::http::header::CONTENT_TYPE, mime), (axum::http::header::CACHE_CONTROL, "public, max-age=86400".to_string())], bytes).into_response())
 }
 

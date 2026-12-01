@@ -77,6 +77,18 @@ fn src(f: &Fact) -> String {
     }
 }
 
+/// "Why two lengths?": a click-to-open note wherever the broker's LOA and the Coast Guard's registered length appear (BJ, Nov 30)
+pub fn length_note() -> &'static str {
+    r#"<details class="lennote" style="display:inline-block;margin-left:6px"><summary style="cursor:pointer;color:var(--accent);font-size:13px">Why two lengths?</summary>
+<div style="max-width:620px;font-size:14px;line-height:1.45;margin:6px 0;padding:8px 10px;border-left:3px solid var(--brass);background:var(--panel)">
+<b>USCG documentation and length.</b> A broker lists the <b>length overall (LOA)</b>: tip of the bow to the end of the stern. The Coast
+Guard's <b>registered length</b> is a different measurement, made for documentation. To be documented, a boat must measure at least
+<b>5 net tons</b>, and net tonnage is not weight: it is a calculation of the hull's enclosed volume from its length, breadth and depth.
+The length used for it is taken along the hull itself and leaves out the long overhangs of a classic bow and stern, so for those boats
+it falls between the <b>waterline length (LWL)</b> and the LOA. A Hinckley Bermuda 40, about 40 ft 9 in overall, is registered at about
+33 ft. Small daysailers often measure under 5 net tons and are not federally documented, so they are not in the registry at all.</div></details>"#
+}
+
 const SPECS: [(&str, &str, &str); 9] = [
     ("year_built", "Year built", ""),
     ("loa_ft", "Length overall", "ft"),
@@ -169,6 +181,17 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
                 h += &format!("<tr><th>{title}</th><td>{shown} {}{}{warn}</td></tr>", badge(&x.status), src(x));
             }
             None => h += &format!(r#"<tr><th>{title}</th><td class="muted">no record on file</td></tr>"#),
+        }
+        if attr == "loa_ft" {
+            // the Coast Guard's registered length, from the latest registry file, next to the broker's LOA
+            if let Some(on) = f.get("official_number") {
+                let reg: Option<f64> = sqlx::query_scalar("SELECT length_ft::float8 FROM bronze.uscg_vessel WHERE official_number = $1
+                        AND length_ft > 0 ORDER BY snapshot DESC LIMIT 1").bind(&on.text).fetch_optional(&mut *conn).await?.flatten();
+                if let Some(l) = reg {
+                    h += &format!(r#"<tr><th>Registered length</th><td>{} <small class="muted">U.S. Coast Guard documentation</small> {}</td></tr>"#,
+                        crate::checks::ft_in(l, false), length_note());
+                }
+            }
         }
     }
     h += "</table>";

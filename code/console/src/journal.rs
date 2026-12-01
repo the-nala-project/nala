@@ -9,8 +9,8 @@
 //! Class pages show the approved posts; boat pages show the latest three of their class.
 //! Curator console: /journal lists posts waiting for BJ; approve or reject each.
 //!
-//! Email: until a mail service is connected, a link can only be shown on the page, and only when
-//! NALA_SIGNIN_SHOW_LINK=1 (staging). Without it the public site says sign-in is not open yet.
+//! Email: the link is sent by mail.rs once NALA_EMAIL_PROVIDER/KEY/FROM are set. Without them it can only be shown on the
+//! page, and only when NALA_SIGNIN_SHOW_LINK=1 (staging); otherwise the public site says sign-in is not open yet.
 //! Only hashes of links and session tokens are stored. Posters are shown by display name only, never with a boat.
 
 use anyhow::Result;
@@ -59,7 +59,7 @@ fn safe_next(n: Option<&str>) -> Option<String> {
               && p.bytes().all(|b| b.is_ascii_alphanumeric() || b"/_.?=&%-".contains(&b))).map(str::to_string)
 }
 
-fn article(h: &str) -> String { format!(r#"<article class="report">{h}</article>"#) }
+pub fn article(h: &str) -> String { format!(r#"<article class="report">{h}</article>"#) }
 
 pub fn signin_form(next: Option<&str>, msg: &str) -> String {
     let next = safe_next(next).unwrap_or_default();
@@ -89,7 +89,7 @@ pub async fn signin_request(conn: &mut PgConnection, email: &str, display_name: 
     if recent >= 5 {
         return Ok(article(r#"<h1>Too many sign-in links</h1><p>Five links were sent to this address in the last hour. Please use one of those, or try again later.</p>"#));
     }
-    if !show_link() {
+    if !show_link() && !crate::mail::configured() {
         // no mail service yet: never pretend a link was sent
         return Ok(article(r#"<h1>Sign-in opens soon</h1><p>Member sign-in is being switched on. Please check back shortly.</p>"#));
     }
@@ -99,6 +99,15 @@ pub async fn signin_request(conn: &mut PgConnection, email: &str, display_name: 
          SELECT sha256(convert_to(tok, 'UTF8')), $1::uuid, $2, nullif($3, '') FROM t RETURNING (SELECT tok FROM t)")
         .bind(&id).bind(safe_next(next)).bind(name).fetch_one(&mut *conn).await?;
     let link = format!("{}/signin/{token}", public_url().trim_end_matches('/'));
+    if crate::mail::configured() && !show_link() {
+        let text = format!("Your sign-in link for Pedigreed Yacht Guide (valid 30 minutes, one use):\n\n{link}\n\nIf you did not ask for it, ignore this email.");
+        let html = format!(r#"<p>Your sign-in link for Pedigreed Yacht Guide (valid 30 minutes, one use):</p><p><a href="{link}">Sign in</a></p><p>If you did not ask for it, ignore this email.</p>"#);
+        if let Err(e) = crate::mail::send(email, "Your sign-in link", &text, &html).await {
+            eprintln!("sign-in email to a member failed: {e}");
+            return Ok(article(r#"<h1>We could not send the email</h1><p>Something went wrong sending your sign-in link. Please try again in a few minutes.</p>"#));
+        }
+        return Ok(article(r#"<h1>Check your email</h1><p>We sent you a one-time sign-in link. It works once, for 30 minutes. If it does not arrive, look in your spam folder.</p>"#));
+    }
     println!("STAGING sign-in link for {email}: {link}");
     Ok(article(&format!(r#"<h1>Check your email</h1><p>STAGING: no email is sent yet. Your one-time sign-in link (valid 30 minutes):</p>
 <p><a class="btn" href="/signin/{token}">Sign in</a></p>"#)))
@@ -299,7 +308,8 @@ const CSS: &str = r#"<style>.jpost{background:var(--panel);border:1px solid var(
 pub async fn class_section(conn: &mut PgConnection, design: &str, member: Option<&Member>) -> Result<String> {
     let (cards, total) = cards(conn, design, 50).await?;
     let share = match member {
-        Some(_) => KINDS.iter().map(|(k, l)| format!(r#"<a class="btn" href="/class/{design}/share?kind={k}">{l}</a>"#)).collect::<String>(),
+        Some(_) => KINDS.iter().map(|(k, l)| format!(r#"<a class="btn" href="/class/{design}/share?kind={k}">{l}</a>"#)).collect::<String>()
+            + &format!(r#"<a class="btn" href="/class/{design}/photo">Add a photo</a>"#),
         None => format!(r#"<a class="btn" href="/signin?next=/class/{design}">Sign in to share</a>"#),
     };
     Ok(format!(r#"{CSS}<section class="journal report" id="journal"><h2>Class journal</h2>

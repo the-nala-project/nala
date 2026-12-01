@@ -160,9 +160,10 @@ pub async fn sitemap(conn: &mut PgConnection) -> Result<String> {
     let base = crate::stripe::public_url();
     let mut urls = vec![format!("{base}/"), format!("{base}/pricing"), format!("{base}/builders"), format!("{base}/designers")];
     urls.extend(LEGAL_PAGES.iter().map(|(p, _)| format!("{base}/legal/{p}")));
-    for id in sqlx::query_scalar::<_, String>("SELECT design_id::text FROM gold.design_production WHERE hulls_on_file > 0")
+    urls.push(format!("{base}/sail")); urls.push(format!("{base}/power"));
+    for name in sqlx::query_scalar::<_, String>("SELECT design FROM gold.design_production WHERE hulls_on_file > 0")
         .fetch_all(&mut *conn).await? {
-        urls.push(format!("{base}/class/{id}"));
+        urls.push(format!("{base}/class/{}", crate::public::slug(&name)));
     }
     let mut x = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n");
     for u in urls { x += &format!("<url><loc>{}</loc></url>\n", esc(&u)); }
