@@ -70,7 +70,7 @@ pub async fn pricing(conn: &mut PgConnection) -> Result<String> {
 pub const OPERATOR: &str = "Bernard Lachance, doing business as Pedigreed Yacht Guide";
 pub const CONTACT: &str = "bjl_sailor@yahoo.com";
 pub const LAW: &str = "Florida";
-pub const LEGAL_UPDATED: &str = "November 30, 2026";
+pub const LEGAL_UPDATED: &str = "December 1, 2026";
 
 /// The legal pages (PLATFORM_REVIEW §6). {OPERATOR}, {CONTACT}, {LAW} in the texts are filled from the consts above.
 pub fn legal(page: &str) -> Option<(&'static str, String)> {
@@ -104,7 +104,9 @@ bought something apply to that purchase.</p>"#),
 <p>We keep as little about you as we can.</p>
 <h2>What we keep</h2><ul><li>Your email address, when you buy something or sign up, so we can deliver what you bought and send your receipt.</li>
 <li>What you bought and when, with Stripe's payment reference.</li>
-<li>If you become a member: your display name, the journal posts you send, and when you signed in.</li></ul>
+<li>If you become a member: your display name, the journal posts you send, and when you signed in.</li>
+<li>Page views, so we know what is read: which page, when, your browser's family (Safari, Chrome...), whether it is a phone,
+and the site that sent you. Not your IP address, and no cookie.</li></ul>
 <h2>What we never keep</h2><ul><li>Card or bank details: Stripe takes the payment on its own page; we never see your card.</li>
 <li>The names of private boat owners: they are never stored or published.</li></ul>
 <h2>Cookies and tracking</h2><p>We set no advertising or tracking cookies. When you sign in we set one cookie that keeps you signed in

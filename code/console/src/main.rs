@@ -22,6 +22,7 @@ mod directory;
 mod mail;
 mod photos;
 mod editorial;
+mod traffic;
 
 use anyhow::Result;
 use axum::Router;
@@ -124,6 +125,7 @@ async fn main() -> Result<()> {
             .route("/account/name", post(account_name))
             .route("/class/{id}/share", get(share_page).post(share_post))
             .route("/class/{id}/photo", get(photo_page).post(photo_post).layer(axum::extract::DefaultBodyLimit::max(photos::MAX_BYTES + 64 * 1024)))
+            .layer(axum::middleware::from_fn_with_state(app.clone(), traffic::record))
             .with_state(app);
         let listener = tokio::net::TcpListener::bind(&cli.addr).await?;
         println!("Nala public site on {} (public mode: read-only pages + payments)", cli.addr);
