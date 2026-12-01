@@ -12,6 +12,12 @@ App image 5f7d0a1. **Stripe LIVE** ($29 dossier; no real purchase tested yet). O
 web app/job/env deleted — delete the group only on BJ's word. Dev DB stopped (auto-restarts after 7 days).
 **Backup:** ~/nala-backups/flashback_2026-11-30_1337 (verified restore) + git tag; Azure PITR 35 d.
 
+**Release 2 SHIPPED Nov 30 ~19:40 ET** (commit 7a71287): migrations 42-44, journal (sign-in off until email), power boats, CMAF,
+weekly scrape job (job-scrape-nala-live, Mon 06:00 UTC). Then power_catalog_and_fleet.sh: 160 power groups named (A), Burger
+yachts kept / work boats skipped, default styles, fleet run: live now 10,056 hulls / 382 designs — the 7,668 new ones are PROPOSED.
+**Pending BJ's OK:** `SELECT * FROM core.auto_review_r1_r3('rule:release2-power-v1')` (R1-R3 only, NEVER R4 here) — preview: 46,303
+registry facts + 14,454 one-candidate design links accepted, 11 held; makes power classes public. Then BJ hand-curates Sabre.
+
 **Release 2 — frozen Nov 30 evening, committed, NOT pushed** (branch cleanup/rel-1.0): final terms · nav · class journal (mig 42) ·
 power boats (mig 43-44: engines + Engines table, care signals, 8 power styles with center consoles 40 ft+, Alerion/Spirit from 29 ft,
 Hunt + Dykstra designers, power-only builders, type-aware fleet with catalog-split year windows) · CMAF + Southpaw sources ·
