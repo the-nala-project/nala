@@ -1,6 +1,16 @@
 # Backlog
 
-**TOP PRIORITY next release (BJ, Nov 30 2026):** separate sailboats from power boats on the public site (Sail and Power sections/pages).
+**Next release (BJ, Nov 30 2026, late):**
+- **Design:** a mezzotint-style compass rose, moderately adorned, as a faint background on every page (light enough never to hurt
+  reading; same in dark mode). Our own artwork (generated), not copied from an engraving.
+- **Draft and beam for every class** (draft matters most for sailboats): fill the class specs from sources beyond the hull listings
+  (designer lists, builder brochures, owners' associations; sources checked against site policy first), each figure cited.
+- **Sub-categories** for both fleets, chosen per class by BJ in the catalog/console and shown on /sail and /power as sections:
+  Sail: coastal cruiser, day sailer, blue water, modern classic, vintage classic.
+  Power: trawler, picnic boat, express cruiser, cabin cruiser, sportfisherman, adventure (expedition) yacht.
+  (Power already has ref.power_style with 8 styles: map them onto this list.)
+
+**DONE in 2.3:** separate sailboats from power boats on the public site (Sail and Power sections/pages).
 **Next release (BJ, Nov 30 2026): Surviving builders directory.** Public "Builders" page of yards still in business (location,
 what they do today: new builds / refit / service / parts, website, the classes they built), plus a line on each class page and
 dossier ("Builder still in business: ..."). Facts on the builder's party record (active/closed, website, location, services; later:
