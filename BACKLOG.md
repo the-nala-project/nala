@@ -137,3 +137,16 @@ Tags: **[D]** demo, **[P]** product, **[B]** both. Status: todo / doing / done /
   - *USCG Auxiliary and America's Boating Club (the renamed US Power Squadrons):* vessel safety checks go to a USCG portal shared with partners, not public. Better as marketing partners (members are exactly our boaters) than data sources. BJ's father was commodore of a Power Squadron chapter: a warm introduction.
   - *NTSB marine reports:* major accidents only; rarely yachts.
 - **Production-boat history reports, separate brand (BJ Dec 1): CONDITIONAL.** Only if the classic accident record proves itself (people buy dossiers for it, brokers take it up). Then: the same accident + registry + listing history for ordinary production boats, under its own brand and site, kept apart from the Pedigreed Yacht Guide. First step: check who already sells boat history reports (add to business/COMPETITORS.md), since this market likely has players. Don't use "Carfax" in the name or ads (trademark).
+
+## "Where is she?" AIS positions (BJ Dec 1 2026 idea; needs design decisions)
+- Member tool: find one hull's position by name / USCG number / HIN / hailing port. Fleet map: "where are all the B-40s now", anonymous.
+- The catch: AIS is keyed by MMSI, and we hold no MMSIs (USCG documentation doesn't carry them; US recreational MMSIs come from
+  BoatUS/Sea Tow/America's Boating Club and aren't published in bulk). Matching on the AIS name + length is guesswork.
+  Many classics carry no AIS at all, or a receive-only set.
+- Sources: NOAA Marine Cadastre (free, public domain, US waters, historical, published with a delay); AISHub (free only if
+  you feed a receiver; redistribution limits); Datalastic / Spire (paid, real time). MarineTraffic / VesselFinder: no scraping.
+- Privacy: a live position tells a thief the boat is empty on her mooring, and points a stalker at a person. Proposed rule:
+  exact live position only to the verified owner; everyone else gets a delayed, coarse view (region, "last seen in Maine, Aug");
+  the fleet map delayed and rounded. Never shown with owner identity (we hold none anyway).
+- Suggested first step (cheap): MMSI as a member-entered fact for their own boat, plus NOAA history ("where she has cruised")
+  in the dossier. Real-time paid feed only once there is traffic to justify the cost.
