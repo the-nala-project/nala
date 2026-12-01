@@ -6,7 +6,12 @@ use crate::esc;
 const BIOS: &str = include_str!("../editorial/designers.md");
 const READING: &str = include_str!("../editorial/reading.csv");
 /// Explainer pages at /guide/<slug>: (slug, text). Text: "# Title", a "classes:" line, then "## Heading" sections and paragraphs.
-const GUIDES: &[(&str, &str)] = &[("centerboards", include_str!("../editorial/centerboards.md"))];
+const GUIDES: &[(&str, &str)] = &[
+    ("centerboards", include_str!("../editorial/centerboards.md")),
+    ("insurance", include_str!("../editorial/insurance.md")),
+];
+/// Guides every class page links to, whatever the class
+const FOR_EVERY_CLASS: &[&str] = &["insurance"];
 
 /// An explainer page as (title, HTML), or None for an unknown slug.
 pub fn guide(slug: &str) -> Option<(String, String)> {
@@ -29,13 +34,13 @@ pub fn guide(slug: &str) -> Option<(String, String)> {
 }
 
 /// The explainers a class page links to, as (slug, title): those whose "classes:" line names the class,
-/// and the centerboard guide for any class with CB, C/B or centerboard in its name.
+/// every FOR_EVERY_CLASS guide, and the centerboard guide for any class with CB, C/B or centerboard in its name.
 pub fn guides_for(class_label: &str) -> Vec<(&'static str, String)> {
     let mut out = Vec::new();
     for (slug, text) in GUIDES {
         let named = text.lines().find_map(|l| l.trim().strip_prefix("classes:"))
             .map(|l| l.split(';').any(|c| c.trim().eq_ignore_ascii_case(class_label.trim()))).unwrap_or(false);
-        if named || (*slug == "centerboards" && crate::checks::is_cb_name(class_label)) {
+        if named || FOR_EVERY_CLASS.contains(slug) || (*slug == "centerboards" && crate::checks::is_cb_name(class_label)) {
             let title = text.lines().find_map(|l| l.strip_prefix("# ")).unwrap_or(slug).to_string();
             out.push((*slug, title));
         }
@@ -100,8 +105,12 @@ mod tests {
         assert!(title.starts_with("Centerboards"));
         assert!(body.contains("<h2>The catch</h2>") && !body.contains("classes:") && !body.contains("<!--"));
         assert!(super::guide("nope").is_none());
-        assert_eq!(super::guides_for("Hinckley Bermuda 40").len(), 1);
-        assert_eq!(super::guides_for("Hinckley Sou'wester Sloop C/B").len(), 1);
-        assert!(super::guides_for("Little Harbor 54").is_empty());
+        // centerboard guide where it fits, the insurance guide on every class
+        assert_eq!(super::guides_for("Hinckley Bermuda 40").len(), 2);
+        assert_eq!(super::guides_for("Hinckley Sou'wester Sloop C/B").len(), 2);
+        let lh: Vec<_> = super::guides_for("Little Harbor 54").into_iter().map(|g| g.0).collect();
+        assert_eq!(lh, ["insurance"]);
+        let (t, b) = super::guide("insurance").unwrap();
+        assert!(t.starts_with("Insuring a classic yacht") && b.contains("<h2>Agreed value or actual cash value</h2>") && !b.contains("<!--"));
     }
 }
