@@ -61,7 +61,7 @@ pub fn offer(slug: &str, f: &InquiryForm, msg: &str) -> Option<(&'static str, St
 <li><b>Her class:</b> the known weak spots of the design (centerboard trunks, keel bolts, chainplates, deck core and the like), and what to have the surveyor look at.</li>
 <li><b>The money:</b> what sister ships have asked, in today's dollars, and how she compares.</li>
 <li><b>Questions to ask</b> the seller and the broker.</li></ul>
-<h2>Price</h2><p>Quoted before any work starts, usually <b>$150 to $300</b> depending on the boat and how much of her history is on record.
+<h2>Price</h2><p><b>From $179.</b> Quoted before any work starts; boats with a long or tangled history may cost more.
 Delivered by email, usually within a week.</p>"#,
             "Which boat? (name, model and year, or a link to the listing)", "Anything we should know? What worries you about her?"),
         "brokers" => ("For brokers", r#"<h1>Pedigree pages for your classic listings</h1>

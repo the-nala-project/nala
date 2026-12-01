@@ -607,7 +607,8 @@ async fn accidents(conn: &mut PgConnection, hull: &str, filled: &mut Vec<(&str, 
     let have: bool = sqlx::query_scalar("SELECT to_regclass('bronze.accident') IS NOT NULL").fetch_one(&mut *conn).await?;
     if !have { return Ok(String::new()); }
     let rows = sqlx::query("SELECT coalesce(to_char(accident_date, 'Mon YYYY'), year::text), coalesce(state, ''), coalesce(water, ''),
-              coalesce(events, ''), coalesce(causes, ''), coalesce(damage, ''), vessel_lost
+              coalesce(events, ''), coalesce(causes, ''), coalesce(damage, ''), vessel_lost,
+              coalesce(to_char(total_damage, 'FM$999,999,990'), '')
          FROM gold.hull_accidents($1::uuid)").bind(hull).fetch_all(&mut *conn).await?;
     filled.push(("Reported accidents", !rows.is_empty()));
     let note = r#"<p class="muted"><small>Source: U.S. Coast Guard Boating Accident Report Database, public release 2009-2023 (obtained under FOIA by the
@@ -618,12 +619,17 @@ Data Liberation Project), matched on this boat's Coast Guard number or hull iden
     }
     let mut h = format!("<h2>Reported accidents ({})</h2><table><tr><th>When</th><th>Where</th><th>What happened</th><th>Damage reported</th></tr>", rows.len());
     for r in &rows {
-        let (when, state, water, events, causes, damage, lost): (String, String, String, String, String, String, bool) =
-            (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4), r.get(5), r.get(6));
+        let (when, state, water, events, causes, damage, lost, dollars): (String, String, String, String, String, String, bool, String) =
+            (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4), r.get(5), r.get(6), r.get(7));
+        // USCG writes "None; not at fault" for a boat that did nothing wrong
+        let causes = if causes.to_lowercase().starts_with("none") { "this boat not at fault".to_string() } else { causes };
         let place = [water.as_str(), state.as_str()].iter().filter(|s| !s.is_empty()).cloned().collect::<Vec<_>>().join(", ");
         let what = if causes.is_empty() { esc(&events) }
-                   else { format!(r#"{} <small class="muted">(cause: {})</small>"#, esc(&events), esc(&causes)) };
-        let dmg = if damage.is_empty() || damage.eq_ignore_ascii_case("none") { String::from("—") } else { esc(&damage) };
+                   else { format!(r#"{} <small class="muted">({})</small>"#, esc(&events), esc(&causes)) };
+        let mut dmg = if damage.is_empty() || damage.eq_ignore_ascii_case("none") { String::from("—") } else { esc(&damage) };
+        if !dollars.is_empty() && dollars != "$0" {
+            dmg += &format!(r#"<br><small class="muted">{} reported for the whole accident</small>"#, esc(&dollars));
+        }
         h += &format!("<tr><td>{}</td><td>{}</td><td>{what}</td><td>{dmg}{}</td></tr>", esc(&when), esc(&place),
             if lost { " <b>(boat lost)</b>" } else { "" });
     }
