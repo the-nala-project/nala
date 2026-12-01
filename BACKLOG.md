@@ -18,7 +18,9 @@ closed year and who holds molds/plans/records).
   Third source (BJ): Hinckley Club model list https://hinckleyclub.com/hinckley-models/ (owners club): models, years, lengths ->
   settles the Hinckley cleanup (Hinckley 32/34 groups, B-40 Mk II/MKII/MKIII duplicates, 28/29 and 48/49 pairs, Sou'wester 50 x2).
   Fourth source (BJ's personal hero): Ted Hood https://tedhood.com: Hood designs, Little Harbor and the Hood yards, the
-  twin-engine motorsailers -> designed_by links, Little Harbor's lineage (one of the "where did the molds go" stories). Source list: data/builders.csv (BJ curates; first draft from builders' own sites,
+  twin-engine motorsailers -> designed_by links, Little Harbor's lineage (one of the "where did the molds go" stories).
+  Fifth source (BJ): Stephens Waring Yacht Design https://stephenswaring.com/studio/ (Brooklin, ME; many builds at Brooklin
+  Boat Yard and other Maine yards) -> designed_by links for the Maine custom boats. Source list: data/builders.csv (BJ curates; first draft from builders' own sites,
 read not scraped; every fact accepted by BJ). Add Brooklin Boat Yard as a builder. About a day; independent of sail/power split.
 
 Tags: **[D]** demo, **[P]** product, **[B]** both. Status: todo / doing / done / parked.
