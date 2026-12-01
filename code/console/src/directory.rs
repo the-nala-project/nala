@@ -108,10 +108,13 @@ pub async fn designers(conn: &mut PgConnection) -> Result<String> {
     for r in rows {
         let (id, name, web, note): (String, String, String, String) = (r.get(0), r.get(1), r.get(2), r.get(3));
         let designed = classes(conn, &id, true).await?;
-        h += &format!(r#"<section class="dir" id="d-{id}"><h3>{}</h3>{}{}{}</section>"#, esc(&name),
-            if note.is_empty() { String::new() } else { format!("<p>{}</p>", esc(&note)) },
+        let bio = crate::editorial::bio(&name);
+        let read = crate::editorial::reading(&name);
+        h += &format!(r#"<section class="dir" id="d-{id}"><h3>{}</h3>{}{}{}{}</section>"#, esc(&name),
+            if !bio.is_empty() { bio } else if note.is_empty() { String::new() } else { format!("<p>{}</p>", esc(&note)) },
             if web.is_empty() { String::new() } else { format!("<p><b>More:</b> {}</p>", site(web.split("; ").next().unwrap_or(""))) },
-            if designed.is_empty() { String::new() } else { format!("<p><b>Classes on file:</b> {designed}</p>") });
+            if designed.is_empty() { String::new() } else { format!("<p><b>Classes on file:</b> {designed}</p>") },
+            if read.is_empty() { String::new() } else { format!("<p><b>Further reading:</b></p><ul>{read}</ul>") });
     }
     h += r#"<p class="foot">Designers' write-ups and drawings belong to them; we link to them rather than copy them.</p></article>"#;
     Ok(h)

@@ -58,6 +58,10 @@ pub async fn render(conn: &mut PgConnection, design: &str) -> Result<String> {
     let builder_names: Vec<String> = builders.iter().map(|(b, _)| b.clone()).collect();
     h += &crate::directory::class_rows(conn, design, &builder_names).await?;
     h += "</table>";
+    let read = crate::editorial::reading(&label);
+    if !read.is_empty() {
+        h += &format!(r#"<h2>Further reading</h2><ul>{read}</ul><p class="muted"><small>Articles belong to their publishers; we link rather than copy.</small></p>"#);
+    }
 
     // class specifications from the hulls (median, range, how many hulls report it)
     h += r#"<h2>Specifications across the fleet</h2><p class="muted">What the hulls on file report: the middle value, the range, and how many hulls give it. Rigs, keels and model years vary.</p><table>"#;

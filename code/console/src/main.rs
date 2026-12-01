@@ -21,6 +21,7 @@ mod journal;
 mod directory;
 mod mail;
 mod photos;
+mod editorial;
 
 use anyhow::Result;
 use axum::Router;
