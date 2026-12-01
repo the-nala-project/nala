@@ -47,15 +47,46 @@ pub async fn class_banner(conn: &mut sqlx::PgConnection, design_ids: &[String], 
     use sqlx::Row;
     let have: bool = sqlx::query_scalar("SELECT to_regclass('bronze.image') IS NOT NULL").fetch_one(&mut *conn).await?;
     if have && !design_ids.is_empty() {
-        let row = sqlx::query(
-            "SELECT image_id, coalesce(subject, ''), coalesce(author, ''), coalesce(license, ''), coalesce(page_url, '') FROM bronze.image
-              WHERE status = 'accepted' AND design_id::text = ANY($1) ORDER BY depicts = 'boat' DESC, kind <> 'photo', image_id LIMIT 1")
+        let roles: bool = sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'bronze' AND table_name = 'image' AND column_name = 'role')")
+            .fetch_one(&mut *conn).await?;
+        // BJ's header picture first (migration 45: role 'header'), then a picture of the boat itself, then any photo
+        let order = if roles { "(role = 'header') IS TRUE DESC, sort, " } else { "" };
+        let caption = if roles { "coalesce(caption, '')" } else { "''" };
+        let row = sqlx::query(sqlx::AssertSqlSafe(format!(
+            "SELECT image_id, coalesce(subject, ''), coalesce(author, credit, ''), coalesce(license, ''), coalesce(page_url, ''), kind, {caption} FROM bronze.image
+              WHERE status = 'accepted' AND design_id::text = ANY($1) ORDER BY {order}depicts = 'boat' DESC, kind <> 'photo', image_id LIMIT 1")))
             .bind(design_ids).fetch_optional(&mut *conn).await?;
         if let Some(r) = row {
-            let (id, subj, author, lic, url): (i64, String, String, String, String) = (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4));
-            return Ok(format!(r#"<figure class="banner class-pic"><img src="/img/{id}" alt="{}"><figcaption>{} · sister ship of this class, not necessarily this boat · {} · <a href="{}" target="_blank" rel="noopener">{}</a></figcaption></figure>"#,
-                esc(&subj), esc(&subj), esc(&author), esc(&url), esc(&lic)));
+            let (id, subj, author, lic, url, kind, cap): (i64, String, String, String, String, String, String) =
+                (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4), r.get(5), r.get(6));
+            let what = if !cap.is_empty() { cap } else if kind == "line_drawing" || kind == "sail_plan" { format!("{subj}: the lines of the class") }
+                       else { format!("{subj} · sister ship of this class, not necessarily this boat") };
+            let lic_html = if url.is_empty() { esc(&lic) } else { format!(r#"<a href="{}" target="_blank" rel="noopener">{}</a>"#, esc(&url), esc(&lic)) };
+            return Ok(format!(r#"<figure class="banner class-pic"><img src="/img/{id}" alt="{}"><figcaption>{} · {} · {lic_html}</figcaption></figure>{}"#,
+                esc(&subj), esc(&what), esc(&author), gallery(conn, design_ids, id, esc).await?));
         }
     }
     Ok(banner(key, "banner", esc))
+}
+
+/// The class's other approved pictures, small, under the header (BJ: 5 to 10 per class); each opens full size, with its credit
+pub async fn gallery(conn: &mut sqlx::PgConnection, design_ids: &[String], header: i64, esc: fn(&str) -> String) -> anyhow::Result<String> {
+    use sqlx::Row;
+    let roles: bool = sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM information_schema.columns WHERE table_schema = 'bronze' AND table_name = 'image' AND column_name = 'role')")
+        .fetch_one(&mut *conn).await?;
+    let (order, caption) = if roles { ("sort, ", "coalesce(caption, subject)") } else { ("", "subject") };
+    let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
+        "SELECT image_id, coalesce({caption}, ''), coalesce(author, credit, ''), coalesce(license, '') FROM bronze.image
+          WHERE status = 'accepted' AND design_id::text = ANY($1) AND image_id <> $2 ORDER BY {order}image_id LIMIT 12")))
+        .bind(design_ids).bind(header).fetch_all(&mut *conn).await?;
+    if rows.is_empty() { return Ok(String::new()); }
+    let mut h = String::from(r#"<style>.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:10px 0 18px}
+.gallery figure{margin:0}.gallery img{width:100%;height:130px;object-fit:cover;border-radius:4px;border:1px solid var(--line)}
+.gallery figcaption{font-size:12px;color:var(--muted);line-height:1.3;margin-top:3px}</style><div class="gallery">"#);
+    for r in rows {
+        let (id, cap, author, lic): (i64, String, String, String) = (r.get(0), r.get(1), r.get(2), r.get(3));
+        h += &format!(r#"<figure><a href="/img/{id}" target="_blank" rel="noopener"><img src="/img/{id}" alt="{}" loading="lazy"></a><figcaption>{} · {} · {}</figcaption></figure>"#,
+            esc(&cap), esc(&cap), esc(&author), esc(&lic));
+    }
+    Ok(h + "</div>")
 }

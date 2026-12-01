@@ -9,6 +9,15 @@ const ROOT: &str = "bronze_local/images/";
 
 /// The image file for <img src="/img/{id}">: only files under bronze_local/images
 pub async fn file(conn: &mut PgConnection, id: i64) -> Result<(String, Vec<u8>)> {
+    // pictures added with add_images.sh live in the database (migration 45); the older ones are files in the app image
+    let stored: bool = sqlx::query_scalar("SELECT to_regclass('bronze.image_file') IS NOT NULL").fetch_one(&mut *conn).await?;
+    if stored {
+        if let Some(r) = sqlx::query("SELECT coalesce(i.mime, 'image/jpeg'), f.bytes FROM bronze.image_file f JOIN bronze.image i USING (image_id)
+                                       WHERE f.image_id = $1 AND i.status = 'accepted'")
+            .bind(id).fetch_optional(&mut *conn).await? {
+            return Ok((r.get(0), r.get(1)));
+        }
+    }
     let r = sqlx::query("SELECT local_path, coalesce(mime, 'image/jpeg') FROM bronze.image WHERE image_id = $1")
         .bind(id).fetch_one(&mut *conn).await?;
     let path: String = r.get(0);

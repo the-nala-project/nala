@@ -923,7 +923,7 @@ async fn stock_file(Path(name): Path<String>) -> Result<Response, AppError> {
 async fn image_file(State(app): State<App>, Path(id): Path<i64>) -> Result<Response, AppError> {
     let mut conn = app.pool.acquire().await?;
     let (mime, bytes) = images::file(&mut conn, id).await?;
-    Ok(([(axum::http::header::CONTENT_TYPE, mime)], bytes).into_response())
+    Ok(([(axum::http::header::CONTENT_TYPE, mime), (axum::http::header::CACHE_CONTROL, "public, max-age=86400".to_string())], bytes).into_response())
 }
 
 async fn images_bulk(State(app): State<App>, Path(decision): Path<String>, axum::Form(f): axum::Form<BulkForm>) -> Result<Html<String>, AppError> {
