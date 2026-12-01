@@ -580,17 +580,21 @@ async fn home_page_with(app: &App, detail: Option<String>, all: bool) -> Result<
     // Boats: each candidate hull plus the listings that point at it
     // AssertSqlSafe: built only from the constant MEMBERS, never from user input
     let boats = sqlx::query(sqlx::AssertSqlSafe(format!(
-        "{MEMBERS}
+        "{MEMBERS},
+         -- counted once per boat in one pass (per-boat subqueries over m took 45 s on live, Dec 1)
+         pc AS (SELECT m.grp, count(*) AS n FROM core.claim c JOIN m ON m.member = c.entity_id
+                 WHERE c.status IN ('proposed','disputed') AND c.recorded_to IS NULL GROUP BY m.grp),
+         -- rej: links the loader rejected by rule (not BJ): exceptions for him to look at by hand
+         pr AS (SELECT m.grp,
+                       count(*) FILTER (WHERE r.status IN ('proposed','disputed')) AS n,
+                       count(*) FILTER (WHERE r.status = 'rejected' AND r.decided_by LIKE 'rule:%') AS rej
+                  FROM core.relationship r JOIN m ON m.member = r.from_entity
+                 WHERE r.recorded_to IS NULL
+                   AND (r.status IN ('proposed','disputed') OR (r.status = 'rejected' AND r.decided_by LIKE 'rule:%'))
+                 GROUP BY m.grp)
          SELECT * FROM (
-         SELECT h.entity_id::text, h.label,
-                (SELECT count(*) FROM core.claim c JOIN m ON m.member = c.entity_id
-                  WHERE m.grp = h.entity_id AND c.status IN ('proposed','disputed') AND c.recorded_to IS NULL)
-              + (SELECT count(*) FROM core.relationship r JOIN m ON m.member = r.from_entity
-                  WHERE m.grp = h.entity_id AND r.status IN ('proposed','disputed') AND r.recorded_to IS NULL) AS pending,
-                -- links the loader rejected by rule (not BJ): exceptions for him to look at by hand
-                (SELECT count(*) FROM core.relationship r JOIN m ON m.member = r.from_entity
-                  WHERE m.grp = h.entity_id AND r.status = 'rejected' AND r.decided_by LIKE 'rule:%' AND r.recorded_to IS NULL) AS rule_rejected
-           FROM core.entity h
+         SELECT h.entity_id::text, h.label, COALESCE(pc.n, 0) + COALESCE(pr.n, 0) AS pending, COALESCE(pr.rej, 0) AS rule_rejected
+           FROM core.entity h LEFT JOIN pc ON pc.grp = h.entity_id LEFT JOIN pr ON pr.grp = h.entity_id
           WHERE h.entity_type = 'hull' AND h.merged_into IS NULL) b
           WHERE {} OR pending > 0 OR rule_rejected > 0
           ORDER BY rule_rejected = 0, label", if all { "true" } else { "false" }
