@@ -74,7 +74,8 @@ const ROW_SQL: &str = "SELECT cluster_id, builder, length_ft, median_len::float8
            AND c.recorded_to IS NULL AND c.status <> 'rejected') AS broker_n
   FROM ref.design_cluster";
 
-pub async fn page(conn: &mut PgConnection, esc: fn(&str) -> String) -> Result<String> {
+/// `all`: false (the default) lists only groups still to decide; true lists every group.
+pub async fn page(conn: &mut PgConnection, esc: fn(&str) -> String, all: bool) -> Result<String> {
     let have: bool = sqlx::query_scalar("SELECT to_regclass('ref.design_cluster') IS NOT NULL").fetch_one(&mut *conn).await?;
     if !have {
         return Ok(r#"<h2>Model catalog</h2><p class="err">Migration 24 is not applied yet: run <code>db/apply_dev.sh run</code>.</p>"#.into());
@@ -104,8 +105,9 @@ The same name on two rows makes one design. Sail rows feed the fleet registers (
         ("Skip", "/catalog-bulk/skip".into(), "", ""),
         ("Undo", "/catalog-bulk/new".into(), "", "Put the selected groups back to undecided?"),
     ], "");
+    html += &crate::show_all_link("/catalog", all, open, rows.len(), "groups");
     html += "<table><tr><th></th><th>Builder</th><th>Length</th><th>Years</th><th>Boats</th><th>Examples</th><th>Your call</th></tr>";
-    for r in &rows {
+    for r in rows.iter().filter(|r| all || r.get::<String, _>("status") == "new") {
         html += &row_html(r, esc);
     }
     html += "</table></div>";

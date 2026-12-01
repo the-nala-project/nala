@@ -454,8 +454,22 @@ async fn renew_token(pool: PgPool, url: String) {
 // Pages
 // ---------------------------------------------------------------------------
 
-async fn home(State(app): State<App>) -> Result<Html<String>, AppError> {
-    home_page(&app, None).await
+async fn home(State(app): State<App>, axum::extract::Query(q): axum::extract::Query<ShowAll>) -> Result<Html<String>, AppError> {
+    home_page_with(&app, None, q.all.is_some()).await
+}
+
+/// `?all=1` on a console list: show finished items too. By default lists show only what needs BJ (BJ Dec 1:
+/// "I just need exceptions and rejections listed to hand curate").
+#[derive(serde::Deserialize)]
+struct ShowAll { all: Option<String> }
+
+/// The line above a list: how many need a decision, and a link to show everything (or back to exceptions only).
+fn show_all_link(path: &str, all: bool, waiting: usize, total: usize, noun: &str) -> String {
+    if all {
+        format!(r##"<p class="muted">Showing all {total} {noun}. <a href="{path}" hx-get="{path}" hx-target="#detail" hx-push-url="true">Show only the {waiting} that need you</a></p>"##)
+    } else {
+        format!(r##"<p class="muted">Showing the {waiting} {noun} that need you. <a href="{path}?all=1" hx-get="{path}?all=1" hx-target="#detail" hx-push-url="true">Show all {total}</a></p>"##)
+    }
 }
 
 /// A view clicked inside the console (htmx) gets just the panel; a browser refresh or typed URL gets the
@@ -511,18 +525,28 @@ async fn overview(app: &App) -> Result<String> {
 
 /// The full page; `detail` pre-fills the right side (so a browser refresh of /uscg stays on the USCG page)
 async fn home_page(app: &App, detail: Option<String>) -> Result<Html<String>, AppError> {
+    home_page_with(app, detail, false).await
+}
+
+/// `all`: list every boat, model and person on the left, not only those that need BJ
+async fn home_page_with(app: &App, detail: Option<String>, all: bool) -> Result<Html<String>, AppError> {
     // Boats: each candidate hull plus the listings that point at it
     // AssertSqlSafe: built only from the constant MEMBERS, never from user input
     let boats = sqlx::query(sqlx::AssertSqlSafe(format!(
         "{MEMBERS}
+         SELECT * FROM (
          SELECT h.entity_id::text, h.label,
                 (SELECT count(*) FROM core.claim c JOIN m ON m.member = c.entity_id
                   WHERE m.grp = h.entity_id AND c.status IN ('proposed','disputed') AND c.recorded_to IS NULL)
               + (SELECT count(*) FROM core.relationship r JOIN m ON m.member = r.from_entity
-                  WHERE m.grp = h.entity_id AND r.status IN ('proposed','disputed') AND r.recorded_to IS NULL) AS pending
+                  WHERE m.grp = h.entity_id AND r.status IN ('proposed','disputed') AND r.recorded_to IS NULL) AS pending,
+                -- links the loader rejected by rule (not BJ): exceptions for him to look at by hand
+                (SELECT count(*) FROM core.relationship r JOIN m ON m.member = r.from_entity
+                  WHERE m.grp = h.entity_id AND r.status = 'rejected' AND r.decided_by LIKE 'rule:%' AND r.recorded_to IS NULL) AS rule_rejected
            FROM core.entity h
-          WHERE h.entity_type = 'hull' AND h.merged_into IS NULL
-          ORDER BY h.label"
+          WHERE h.entity_type = 'hull' AND h.merged_into IS NULL) b
+          WHERE {} OR pending > 0 OR rule_rejected > 0
+          ORDER BY rule_rejected = 0, label", if all { "true" } else { "false" }
     )))
     .fetch_all(&app.pool)
     .await?;
@@ -538,19 +562,25 @@ async fn home_page(app: &App, detail: Option<String>) -> Result<Html<String>, Ap
     .fetch_all(&app.pool)
     .await?;
 
-    let mut left = String::from("<h2>Boats</h2><ul>");
+    // By default only what needs BJ: something waiting, or a link the loader rejected by rule (BJ Dec 1)
+    let others: Vec<_> = others.into_iter().filter(|r| all || r.get::<i64, _>(3) > 0).collect();
+    let toggle = if all { r#"<p class="muted"><a href="/">Show only what needs you</a></p>"# }
+                 else { r#"<p class="muted">Only boats, models and people that need you. <a href="/?all=1">Show all</a></p>"# };
+    let mut left = format!("{toggle}<h2>Boats ({})</h2><ul>", boats.len());
     let mut total = 0i64;
     for r in &boats {
-        let (id, label, n): (String, String, i64) = (r.get(0), r.get(1), r.get(2));
+        let (id, label, n, rej): (String, String, i64, i64) = (r.get(0), r.get(1), r.get(2), r.get(3));
         total += n;
-        left += &nav_item(&id, &label, n);
+        left += &nav_item(&id, &label, n, rej);
     }
-    left += "</ul><h2>Models &amp; people</h2><ul>";
+    if boats.is_empty() { left += "<li>None waiting.</li>"; }
+    left += &format!("</ul><h2>Models &amp; people ({})</h2><ul>", others.len());
     for r in &others {
         let (id, kind, label, n): (String, String, String, i64) = (r.get(0), r.get(1), r.get(2), r.get(3));
         total += n;
-        left += &nav_item(&id, &format!("{label} ({kind})"), n);
+        left += &nav_item(&id, &format!("{label} ({kind})"), n, 0);
     }
+    if others.is_empty() { left += "<li>None waiting.</li>"; }
     left += "</ul>";
     let banner = if app.dry_run {
         r#"<div class="dry">DRY RUN: decisions are rolled back, nothing is saved</div>"#
@@ -678,10 +708,12 @@ pub fn friendly_status(s: &str) -> &'static str {
     }
 }
 
-fn nav_item(id: &str, label: &str, n: i64) -> String {
-    let cls = if n == 0 { " class=\"done\"" } else { "" };
+/// One row of the left list: `n` facts waiting, `rej` links the loader rejected by rule (shown as "n rejected")
+fn nav_item(id: &str, label: &str, n: i64, rej: i64) -> String {
+    let cls = if n == 0 && rej == 0 { " class=\"done\"" } else { "" };
+    let rej = if rej > 0 { format!(r#" <small class="err">{rej} rejected</small>"#) } else { String::new() };
     format!(
-        r##"<li{cls}><a href="#" hx-get="/group/{id}" hx-target="#detail" hx-push-url="true">{}</a> <b>{n}</b></li>"##,
+        r##"<li{cls}><a href="#" hx-get="/group/{id}" hx-target="#detail" hx-push-url="true">{}</a> <b>{n}</b>{rej}</li>"##,
         esc(label)
     )
 }
@@ -853,9 +885,9 @@ async fn merge(State(app): State<App>, Path((dup, into)): Path<(String, String)>
 }
 
 /// Design catalog (decision 57): name each registry size group and mark it sail / power / skip
-async fn catalog_page(State(app): State<App>, headers: HeaderMap) -> Result<Html<String>, AppError> {
+async fn catalog_page(State(app): State<App>, axum::extract::Query(q): axum::extract::Query<ShowAll>, headers: HeaderMap) -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;
-    let body = stock::strip("navahoe-emerald-1897-johnston.jpg", esc) + &catalog::page(&mut conn, esc).await?;
+    let body = stock::strip("navahoe-emerald-1897-johnston.jpg", esc) + &catalog::page(&mut conn, esc, q.all.is_some()).await?;
     drop(conn);
     panel_or_page(&app, &headers, body).await
 }
@@ -876,7 +908,7 @@ async fn catalog_decide(
         let year: i32 = form.year.as_deref().unwrap_or("").trim().parse()
             .map_err(|_| AppError(anyhow::anyhow!("type a build year to split at, e.g. 1990")))?;
         catalog::split(&mut tx, id, year, CURATOR).await?;
-        let mut page = catalog::page(&mut tx, esc).await?;
+        let mut page = catalog::page(&mut tx, esc, false).await?;
         finish(tx, app.dry_run).await?;
         page.insert_str(0, &format!(r#"<p class="ok-msg">Split at {year}. Press <b>Refresh catalog</b> to recount both halves.</p>"#));
         return Ok(Html(page));
@@ -932,7 +964,7 @@ async fn catalog_bulk(State(app): State<App>, Path(decision): Path<String>, axum
     let mut tx = app.pool.begin().await?;
     let n = catalog::decide_many(&mut tx, &ids, &decision, CURATOR).await?;
     let held = ids.len() - n;
-    let page = catalog::page(&mut tx, esc).await?;
+    let page = catalog::page(&mut tx, esc, false).await?;
     finish(tx, app.dry_run).await?;
     let word = match decision.as_str() { "sail" => "Sail", "power" => "Power", "skip" => "Skip", _ => "undecided" };
     let note = if held > 0 { format!(r#"<p class="err">{held} not marked: under 35 ft and not exempt (Morris rule / exception list).</p>"#) } else { String::new() };
@@ -977,15 +1009,15 @@ async fn power_bulk_remove(State(app): State<App>, axum::Form(f): axum::Form<Bul
     for name in id_list(&f.ids) {
         catalog::power_remove(&mut tx, &name).await?;
     }
-    let html = catalog::page(&mut tx, esc).await?;
+    let html = catalog::page(&mut tx, esc, false).await?;
     finish(tx, app.dry_run).await?;
     Ok(Html(html))
 }
 
 /// Images (migration 26): approve freely licensed sister-ship images
-async fn images_page(State(app): State<App>, headers: HeaderMap) -> Result<Html<String>, AppError> {
+async fn images_page(State(app): State<App>, axum::extract::Query(q): axum::extract::Query<ShowAll>, headers: HeaderMap) -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;
-    let body = stock::strip("moonbeam-of-fife-2009.jpg", esc) + &images::page(&mut conn, esc).await?;
+    let body = stock::strip("moonbeam-of-fife-2009.jpg", esc) + &images::page(&mut conn, esc, q.all.is_some()).await?;
     drop(conn);
     panel_or_page(&app, &headers, body).await
 }
@@ -1050,7 +1082,7 @@ async fn images_bulk(State(app): State<App>, Path(decision): Path<String>, axum:
     }
     let mut tx = app.pool.begin().await?;
     let n = images::decide(&mut tx, &ids, &decision, CURATOR).await?;
-    let page = images::page(&mut tx, esc).await?;
+    let page = images::page(&mut tx, esc, false).await?;
     finish(tx, app.dry_run).await?;
     Ok(Html(format!(r#"<p class="ok-msg">{n} images {}{}.</p>{page}"#, friendly_status(&decision).to_lowercase(),
         if app.dry_run { " (dry run: rolled back)" } else { "" })))

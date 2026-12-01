@@ -61,7 +61,8 @@ pub fn credit_line(r: &sqlx::postgres::PgRow, esc: fn(&str) -> String) -> String
 
 const SQL: &str = "SELECT image_id, subject, depicts, kind, license, author, source, page_url, status FROM bronze.image";
 
-pub async fn page(conn: &mut PgConnection, esc: fn(&str) -> String) -> Result<String> {
+/// `all`: false (the default) shows only images waiting for a decision; true shows every image.
+pub async fn page(conn: &mut PgConnection, esc: fn(&str) -> String, all: bool) -> Result<String> {
     let have: bool = sqlx::query_scalar("SELECT to_regclass('bronze.image') IS NOT NULL").fetch_one(&mut *conn).await?;
     if !have {
         return Ok(r#"<h2>Images</h2><p class="err">Migration 26 is not applied yet.</p>"#.into());
@@ -78,8 +79,9 @@ pub async fn page(conn: &mut PgConnection, esc: fn(&str) -> String) -> Result<St
         ("Approve selected", "/images-bulk/accepted".into(), "ok", ""),
         ("Reject selected", "/images-bulk/rejected".into(), "no", "Reject the selected images?"),
     ], "");
+    h += &crate::show_all_link("/images", all, waiting, rows.len(), "images");
     h += r#"<div class="gallery">"#;
-    for r in &rows {
+    for r in rows.iter().filter(|r| all || r.get::<String, _>("status") == "proposed") {
         h += &card(r, esc, true);
     }
     h += "</div></div>";
