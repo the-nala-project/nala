@@ -23,6 +23,7 @@ mod mail;
 mod photos;
 mod editorial;
 mod traffic;
+mod services;
 
 use anyhow::Result;
 use axum::Router;
@@ -116,6 +117,8 @@ async fn main() -> Result<()> {
             .route("/power", get(public_power))
             .route("/legal/{page}", get(public_legal))
             .route("/guide/{page}", get(public_guide))
+            .route("/services", get(|| async { Html(public::page("Services", &services::overview())) }))
+            .route("/services/{page}", get(services_get).post(services_post))
             .route("/robots.txt", get(|| async { ([(axum::http::header::CONTENT_TYPE, "text/plain")], site::robots()) }))
             .route("/sitemap.xml", get(public_sitemap))
             .route("/signin", get(signin_page).post(signin_post))
@@ -163,6 +166,8 @@ async fn main() -> Result<()> {
         .route("/uscg/run/{action}/{file}/{mode}", post(uscg_run))
         .route("/journal", get(journal_queue))
         .route("/traffic", get(traffic_page))
+        .route("/inquiries", get(inquiries_page))
+        .route("/inquiry/{id}/{decision}", post(inquiry_decide))
         .route("/references", get(references_page))
         .route("/references-bulk/{decision}", post(references_bulk))
         .route("/builders", get(public_builders))
@@ -335,6 +340,40 @@ async fn share_post(State(app): State<App>, Path(id): Path<String>, headers: Hea
             Ok(Html(public::page("Share", &h)).into_response())
         }
     }
+}
+async fn services_get(Path(page): Path<String>) -> Response {
+    if page == "resources" { return Html(public::page("Surveyors and insurance", &services::resources())).into_response(); }
+    match services::offer(&page, &services::InquiryForm::default(), "") {
+        Some((title, body)) => Html(public::page(title, &body)).into_response(),
+        None => (StatusCode::NOT_FOUND, Html(public::page("Not found", r#"<article class="report"><h1>Not found</h1><p><a href="/services">Services</a></p></article>"#))).into_response(),
+    }
+}
+async fn services_post(State(app): State<App>, Path(page): Path<String>, headers: HeaderMap, axum::Form(f): axum::Form<services::InquiryForm>)
+    -> Result<Response, AppError> {
+    if !journal::same_origin(&headers) { return Ok(forbidden()); }
+    let mut conn = app.pool.acquire().await?;
+    let (msg, form) = match services::save(&mut conn, &page, &f).await? {
+        Ok(()) => (r#"<p class="ok">Thank you. We've got your message and will answer by email, usually within two days.</p>"#.to_string(), services::InquiryForm::default()),
+        Err(m) => (format!(r#"<p class="err">{}</p>"#, esc(&m)), f),
+    };
+    match services::offer(&page, &form, &msg) {
+        Some((title, body)) => Ok(Html(public::page(title, &body)).into_response()),
+        None => Ok((StatusCode::NOT_FOUND, Html(public::page("Not found", "<article class=\"report\"><h1>Not found</h1></article>"))).into_response()),
+    }
+}
+async fn inquiries_page(State(app): State<App>, headers: HeaderMap) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    let body = services::console_page(&mut conn).await?;
+    drop(conn);
+    panel_or_page(&app, &headers, body).await
+}
+async fn inquiry_decide(State(app): State<App>, Path((id, decision)): Path<(i64, String)>, axum::Form(f): axum::Form<NoteForm>)
+    -> Result<Html<String>, AppError> {
+    let mut tx = app.pool.begin().await?;
+    services::decide(&mut tx, id, &decision, &f.note).await?;
+    let body = services::console_page(&mut tx).await?;
+    finish(tx, app.dry_run).await?;
+    Ok(Html(body))
 }
 async fn traffic_page(State(app): State<App>, headers: HeaderMap) -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;
@@ -635,6 +674,7 @@ document.addEventListener("htmx:beforeSwap", function (e) {{
   <a class="tab" data-tab="/members" href="/members" hx-get="/members" hx-target="#detail" hx-push-url="true">Members</a>
   <a class="tab" data-tab="/journal" href="/journal" hx-get="/journal" hx-target="#detail" hx-push-url="true">Journal</a>
   <a class="tab" data-tab="/references" href="/references" hx-get="/references" hx-target="#detail" hx-push-url="true">References</a>
+  <a class="tab" data-tab="/inquiries" href="/inquiries" hx-get="/inquiries" hx-target="#detail" hx-push-url="true">Inquiries</a>
   <a class="tab" data-tab="/traffic" href="/traffic" hx-get="/traffic" hx-target="#detail" hx-push-url="true">Traffic</a></span>
   <span class="muted">{total} waiting · <a href="" onclick="location.reload(); return false;">refresh</a></span></header>
 <main><nav id="nav"><input class="find" placeholder="Find a boat or model…" oninput="nalaFind(this.value)">{left}</nav><section id="detail">{detail}</section></main>

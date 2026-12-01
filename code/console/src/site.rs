@@ -105,6 +105,7 @@ bought something apply to that purchase.</p>"#),
 <h2>What we keep</h2><ul><li>Your email address, when you buy something or sign up, so we can deliver what you bought and send your receipt.</li>
 <li>What you bought and when, with Stripe's payment reference.</li>
 <li>If you become a member: your display name, the journal posts you send, and when you signed in.</li>
+<li>If you write to us from a services page: your email, the boat you name and your message, so we can answer you.</li>
 <li>Page views, so we know what is read: which page, when, your browser's family (Safari, Chrome...), whether it is a phone,
 and the site that sent you. Not your IP address, and no cookie.</li></ul>
 <h2>What we never keep</h2><ul><li>Card or bank details: Stripe takes the payment on its own page; we never see your card.</li>
@@ -164,6 +165,7 @@ pub async fn sitemap(conn: &mut PgConnection) -> Result<String> {
     urls.extend(LEGAL_PAGES.iter().map(|(p, _)| format!("{base}/legal/{p}")));
     urls.push(format!("{base}/sail")); urls.push(format!("{base}/power"));
     urls.extend(crate::editorial::guide_slugs().map(|g| format!("{base}/guide/{g}")));
+    urls.extend(["", "/research", "/brokers", "/owners", "/resources"].iter().map(|p| format!("{base}/services{p}")));
     for name in sqlx::query_scalar::<_, String>("SELECT design FROM gold.design_production WHERE hulls_on_file > 0")
         .fetch_all(&mut *conn).await? {
         urls.push(format!("{base}/class/{}", crate::public::slug(&name)));
