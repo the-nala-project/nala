@@ -13,19 +13,37 @@ pub fn configured() -> bool {
 
 /// Send one email (plain text and simple HTML)
 pub async fn send(to: &str, subject: &str, text: &str, html: &str) -> Result<()> {
+    send_reply_to(to, None, subject, text, html).await
+}
+
+/// The JSON body for the provider; Reply-To only when given
+fn payload(provider: &str, from: &str, to: &str, reply_to: Option<&str>, subject: &str, text: &str, html: &str) -> Option<serde_json::Value> {
+    let mut v = match provider {
+        "resend" => serde_json::json!({ "from": from, "to": [to], "subject": subject, "text": text, "html": html }),
+        "postmark" => serde_json::json!({ "From": from, "To": to, "Subject": subject, "TextBody": text, "HtmlBody": html, "MessageStream": "outbound" }),
+        _ => return None,
+    };
+    if let Some(r) = reply_to.map(str::trim).filter(|r| !r.is_empty()) {
+        if provider == "resend" { v["reply_to"] = serde_json::json!([r]); } else { v["ReplyTo"] = serde_json::json!(r); }
+    }
+    Some(v)
+}
+
+/// Send one email with an optional Reply-To (e.g. the visitor who wrote an inquiry)
+pub async fn send_reply_to(to: &str, reply_to: Option<&str>, subject: &str, text: &str, html: &str) -> Result<()> {
     let provider = std::env::var("NALA_EMAIL_PROVIDER").unwrap_or_default();
     let key = std::env::var("NALA_EMAIL_KEY").unwrap_or_default();
     let from = std::env::var("NALA_EMAIL_FROM").unwrap_or_default();
     let client = reqwest::Client::builder().timeout(std::time::Duration::from_secs(15)).build()?;
-    let resp = match provider.trim().to_lowercase().as_str() {
-        "resend" => client.post("https://api.resend.com/emails").bearer_auth(key.trim())
-            .json(&serde_json::json!({ "from": from, "to": [to], "subject": subject, "text": text, "html": html }))
-            .send().await?,
-        "postmark" => client.post("https://api.postmarkapp.com/email").header("X-Postmark-Server-Token", key.trim())
-            .header("Accept", "application/json")
-            .json(&serde_json::json!({ "From": from, "To": to, "Subject": subject, "TextBody": text, "HtmlBody": html, "MessageStream": "outbound" }))
-            .send().await?,
-        other => bail!("NALA_EMAIL_PROVIDER '{other}' is not resend or postmark"),
+    let provider = provider.trim().to_lowercase();
+    let Some(body) = payload(&provider, &from, to, reply_to, subject, text, html) else {
+        bail!("NALA_EMAIL_PROVIDER '{provider}' is not resend or postmark")
+    };
+    let resp = if provider == "resend" {
+        client.post("https://api.resend.com/emails").bearer_auth(key.trim()).json(&body).send().await?
+    } else {
+        client.post("https://api.postmarkapp.com/email").header("X-Postmark-Server-Token", key.trim())
+            .header("Accept", "application/json").json(&body).send().await?
     };
     if !resp.status().is_success() {
         let status = resp.status();
@@ -33,4 +51,18 @@ pub async fn send(to: &str, subject: &str, text: &str, html: &str) -> Result<()>
         bail!("mail service said {status}: {body}");
     }
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    #[test]
+    fn reply_to_in_payload() {
+        let r = super::payload("resend", "f", "t", Some("a@b.com"), "s", "x", "h").unwrap();
+        assert_eq!(r["reply_to"][0], "a@b.com");
+        let p = super::payload("postmark", "f", "t", Some("a@b.com"), "s", "x", "h").unwrap();
+        assert_eq!(p["ReplyTo"], "a@b.com");
+        assert!(super::payload("resend", "f", "t", None, "s", "x", "h").unwrap().get("reply_to").is_none());
+        assert!(super::payload("postmark", "f", "t", Some(" "), "s", "x", "h").unwrap().get("ReplyTo").is_none());
+        assert!(super::payload("other", "f", "t", None, "s", "x", "h").is_none());
+    }
 }

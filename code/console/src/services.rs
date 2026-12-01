@@ -97,6 +97,22 @@ in one place a buyer can trust: her pedigree, her Coast Guard record, and the re
         tabs(slug), v(&f.email), v(&f.boat), v(&f.message)))))
 }
 
+/// Where new-inquiry notices go (BJ, Dec 1 2026)
+const NOTICE_TO: &str = "nalayachtpedigree@gmail.com";
+
+/// The notice email for a saved inquiry: (subject, text, html). Reply-To is the visitor, so BJ can just hit Reply.
+fn notice(kind: &str, email: &str, boat: &str, msg: &str) -> (String, String, String) {
+    let one_line = |s: &str| s.split_whitespace().collect::<Vec<_>>().join(" ");
+    let boat = one_line(&boat.chars().take(300).collect::<String>());
+    let about = if boat.is_empty() { String::new() } else { format!(" ({})", boat.chars().take(80).collect::<String>()) };
+    let subject = format!("New {kind} inquiry from {email}{about}");
+    let text = format!("New {kind} inquiry on yachtpedigree.com\n\nFrom: {email}\nBoat: {}\n\n{msg}\n\nReply to this email to answer. Mark it answered on the console's Inquiries tab.",
+        if boat.is_empty() { "-" } else { &boat });
+    let html = format!(r#"<p>New {kind} inquiry on yachtpedigree.com</p><p>From: {}<br>Boat: {}</p><p style="white-space:pre-wrap">{}</p><p>Reply to this email to answer. Mark it answered on the console's Inquiries tab.</p>"#,
+        esc(email), if boat.is_empty() { "-".to_string() } else { esc(&boat) }, esc(msg));
+    (subject, text, html)
+}
+
 /// Save an inquiry; Err(message to show) when something needs fixing. Robots (honeypot filled) get a quiet success.
 pub async fn save(conn: &mut PgConnection, slug: &str, f: &InquiryForm) -> Result<std::result::Result<(), String>> {
     let Some(kind) = kind_of(slug) else { return Ok(Err("Unknown service.".into())) };
@@ -119,7 +135,20 @@ pub async fn save(conn: &mut PgConnection, slug: &str, f: &InquiryForm) -> Resul
     let r = sqlx::query("INSERT INTO member.inquiry (kind, email, boat, message) VALUES ($1, $2, NULLIF($3, ''), $4)")
         .bind(kind).bind(&email).bind(boat.chars().take(300).collect::<String>()).bind(msg).execute(&mut *conn).await;
     match r {
-        Ok(_) => Ok(Ok(())),
+        Ok(_) => {
+            // Notice to BJ in the background: the visitor's page never waits on, or fails because of, the mail service
+            if crate::mail::configured() {
+                let (subject, text, html) = notice(kind, &email, boat, msg);
+                tokio::spawn(async move {
+                    if let Err(e) = crate::mail::send_reply_to(NOTICE_TO, Some(&email), &subject, &text, &html).await {
+                        eprintln!("inquiry notice email failed (inquiry is saved): {e}");
+                    }
+                });
+            } else {
+                println!("inquiry saved; no notice email (NALA_EMAIL_* not set)");
+            }
+            Ok(Ok(()))
+        }
         Err(sqlx::Error::Database(e)) if e.code().as_deref() == Some("23514") => Ok(Err("Please check the form and try again.".into())),
         Err(e) => Err(e.into()),
     }
@@ -184,5 +213,16 @@ mod tests {
         assert!(super::offer("brokers", &f, "").is_some() && super::offer("owners", &f, "").is_some());
         assert!(super::offer("nope", &f, "").is_none());
         assert!(super::resources().contains("namsglobal.org"));
+    }
+
+    #[test]
+    fn notice_email() {
+        let (subj, text, html) = super::notice("research", "a@b.com", "Bermuda 40\nhull 12", "Is she <b>sound</b>?");
+        assert_eq!(subj, "New research inquiry from a@b.com (Bermuda 40 hull 12)");
+        assert!(text.contains("Is she <b>sound</b>?") && text.contains("Boat: Bermuda 40 hull 12"));
+        assert!(html.contains("&lt;b&gt;sound") && !html.contains("<b>sound"));
+        let (subj, text, _) = super::notice("owner", "a@b.com", "", "hello there");
+        assert_eq!(subj, "New owner inquiry from a@b.com");
+        assert!(text.contains("Boat: -"));
     }
 }
