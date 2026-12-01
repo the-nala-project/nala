@@ -2,17 +2,34 @@
 
 Current state only; history goes in DECISIONS.md. Loaded at session start by `~/certification_path/.claude/hooks/nala_savepoint.sh`.
 
-> **FIRST THING NEXT SESSION (BJ asked, Nov 30 16:18):** remind BJ to run `infra/envs/live/release.sh` at the Mac if he
-> hasn't, and ask him for updates (release output, anything he did since). Then the loose ends under "Open".
+> **FIRST THING NEXT SESSION:** ask BJ what "Image accepting not working" meant (his last report). Live data shows all 27
+> images accepted by curator:bj 22:59-23:00 and showing on Sabre 28, Valiant 40, Bermuda 40. Candidates: page not refreshed,
+> his own Bermuda 40 pictures (need credits.csv, then `LIVE=1 infra/envs/live/add_images.sh Bermuda_40_picts "Hinckley Bermuda 40"`),
+> or an error message (get the wording).
 
-## LIVE STATE — 2026-11-30 evening (data-load / release session)
-**Live:** https://yachtpedigree.com + www on **rg-nala-live** (infra/envs/live: up.sh, deploy_app.sh, flashback.sh, stage.sh,
-stripe_go_live.sh). DB psql-nala-live-20da7d (password auth, prevent_destroy), 41 migrations, 2,388 hulls / 225 designs.
-App image 5f7d0a1. **Stripe LIVE** ($29 dossier; no real purchase tested yet). Old rg-nala-prod: DBs stopped, jump host deallocated,
-web app/job/env deleted — delete the group only on BJ's word. Dev DB stopped (auto-restarts after 7 days).
-**Backup:** ~/nala-backups/flashback_2026-11-30_1337 (verified restore) + git tag; Azure PITR 35 d.
+## LIVE STATE — 2026-11-30 end of night
+**Live:** https://yachtpedigree.com on **rg-nala-live**, app = **Release 2.3 (87a9410, tag rel-2.3, pushed)**. DB 45 migrations,
+10,056 hulls / 382 designs / 69,380 claims / 20,712 relationships. Stripe LIVE ($29 dossier).
+**Backup:** ~/nala-backups/flashback_2026-11-30_2201 (651M, test-restored into nala_verify, counts matched, scratch DB dropped) +
+git tag flashback-2026-11-30_2201 + copy in stnalalive20da7d/backups/. Azure PITR 35 d.
+**Rollback to 2.2:** `infra/envs/live/deploy_app.sh 267e15bea052378487d7493f04aca02629b70f75`.
+**Curator console on live:** `infra/envs/live/console.sh` (127.0.0.1:3099, opens /references; runs under bash from any shell).
+**Local, not pushed (branch cleanup/rel-1.0):** ce7a488 console token fix (renew only for Entra "eyJ" passwords; a password URL
+failed after 45 min), f8c6c8a console.sh, b668600 backlog, this savepoint. Ships with the next release.
 
-**Release 2.3 (staged Nov 30 late night, tag rel-2.3 local, NOT pushed until BJ says):** (1) Sail / Power: landing has both
+**Next release (in BACKLOG.md, not started; build + stage only, no push until BJ says):** (1) faint mezzotint compass rose
+background on all pages, our own artwork; (2) draft + beam for every class, cited, draft first for sail; (3) sub-categories —
+sail: coastal cruiser, day sailer, blue water, modern classic, vintage classic; power: trawler, picnic boat, express cruiser,
+cabin cruiser, sportfisherman, adventure yacht (map the 8 existing power styles onto it); BJ sets per class in the console.
+Before it: `db/curation/replay.sh export` (curation file).
+
+**BJ's own items:** References tab (96 proposals: 79 facts, 17 links; reference:draft rows are Claude's memory: check) · B-40
+credits.csv · mail service (Resend or Postmark) + DNS + NALA_EMAIL_* in .env.live, then up.sh (sign-in stays closed until then) ·
+Hinckley/Sabre curation + duplicate designs · Hatteras power styles · Southpaw permission · delete rg-nala-prod · legal terms still
+say "sailing yachts" (his call). Perry's homepage carries a spam link (likely hacked) — BJ was told.
+Leave alone: uncommitted infra/envs/prod/* and other untracked files (not ours).
+
+**Release 2.3 (shipped Nov 30 ~22:10, tag rel-2.3):** (1) Sail / Power: landing has both
 sections (top 24 each), /sail and /power list every class (power = accepted vessel_type 'power'), header nav Sail · Power, wording
 "sailing and power yachts" (legal terms text NOT changed). (2) Readable class addresses /class/hinckley-bermuda-40 (old id links
 still work; sitemap uses them). (3) Catalog: brokers' LOA (median of broker_claimed loa_ft, n) beside the registered length, red when
