@@ -4,7 +4,11 @@
 **Next release (BJ, Nov 30 2026): Surviving builders directory.** Public "Builders" page of yards still in business (location,
 what they do today: new builds / refit / service / parts, website, the classes they built), plus a line on each class page and
 dossier ("Builder still in business: ..."). Facts on the builder's party record (active/closed, website, location, services; later:
-closed year and who holds molds/plans/records). Source list: data/builders.csv (BJ curates; first draft from builders' own sites,
+closed year and who holds molds/plans/records).
+  BJ's favorite part, so in this release, not later: **"Where did the molds and plans go?"** A builder-to-builder link (molds,
+  plans, records, brand; year) and a design-to-design link "built from the molds of" shown as a short story on the builder page,
+  the class page and the dossier. Starter list: data/builder_lineage.csv (Cape Dory -> Robinhood Marine molds; Ericson ->
+  Pacific Seacraft molds and plans after Ericson's bankruptcy, e.g. Ericson 32 -> Pacific Seacraft 32 Regatta Edition, BJ's boat). Source list: data/builders.csv (BJ curates; first draft from builders' own sites,
 read not scraped; every fact accepted by BJ). Add Brooklin Boat Yard as a builder. About a day; independent of sail/power split.
 
 Tags: **[D]** demo, **[P]** product, **[B]** both. Status: todo / doing / done / parked.
