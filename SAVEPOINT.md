@@ -2,7 +2,7 @@
 
 Current state only; history goes in DECISIONS.md. Loaded at session start by `~/certification_path/.claude/hooks/nala_savepoint.sh`.
 
-FIRST THING: Release 2.6 is LIVE (eddc7fe, 13:28 Dec 1: page views recorded, migration 46). 2.7 (84ae5a1, console lists show only exceptions) is local-only: console runs on the Mac. Next: 2.8 Traffic tab. Ask BJ what "image accepting not working" meant.
+FIRST THING: Release 2.6 is LIVE (eddc7fe, 13:28 Dec 1: page views recorded, migration 46). 2.7 (84ae5a1, console lists show only exceptions) is local-only: console runs on the Mac. 2.8 (Traffic tab) also console-only, local. Ask BJ what "image accepting not working" meant.
 > Rollback if needed: `infra/envs/live/deploy_app.sh 665af1d` (back to 2.5; migration 46 can stay).
 
 **Dec 1 so far:** small point releases only (memory: small-point-releases). BJ's designer notes (RTF) parsed: designers + 32
