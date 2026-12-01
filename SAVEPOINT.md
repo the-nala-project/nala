@@ -2,6 +2,9 @@
 
 Current state only; history goes in DECISIONS.md. Loaded at session start by `~/certification_path/.claude/hooks/nala_savepoint.sh`.
 
+> **FIRST THING NEXT SESSION (BJ asked, Nov 30 16:18):** remind BJ to run `infra/envs/live/release.sh` at the Mac if he
+> hasn't, and ask him for updates (release output, anything he did since). Then the loose ends under "Open".
+
 ## LIVE STATE — 2026-11-30 evening (data-load / release session)
 **Live:** https://yachtpedigree.com + www on **rg-nala-live** (infra/envs/live: up.sh, deploy_app.sh, flashback.sh, stage.sh,
 stripe_go_live.sh). DB psql-nala-live-20da7d (password auth, prevent_destroy), 41 migrations, 2,388 hulls / 225 designs.
@@ -16,11 +19,21 @@ weekly scrape job (scrape.tf, collector image, nala_loader) · catalog: "power +
 replay.json: B decisions (Hinckley Picnic Boat / Talaria 39-40-44-55, Sou'wester 52/70, Sabre 42 Salon Express, 38 Express).
 **Staging:** nala_stage (44 migrations + B applied + fleet run); `infra/envs/live/stage.sh` → site :8099, console :3099.
 
+**BJ said PUSH (Nov 30 16:16 ET, from his phone):** couldn't run remotely (no GitHub/Azure access from Claude; Terminal is click-only
+for computer use). One command at the Mac does all 8 steps: `infra/envs/live/release.sh` (log ~/nala-backups/release_<time>.log).
+up.sh now refuses any Terraform plan that destroys/replaces something (ALLOW_DESTROY=1 to override). release.sh/up.sh edits uncommitted.
 **Release steps (when BJ says push):** 1 git push · 2 images workflow (nala-web, nala-collector) · 3 flashback.sh · 4 terraform plan:
 0 destroy · 5 up.sh (migrations 42-44, nala_loader, scrape container + 10-day rule) · 6 on live: uscg load --replace, uscg match,
 catalog, replay import, gear, engines — **NOT uscg/canada fleet** until BJ decides the C groups (Sabre 36/39/40/41/43/45/47/48 mix
 sail and power; Burger groups) · 7 deploy_app.sh <sha> · 8 collector_image in tfvars → apply (creates the weekly job).
 After release: BJ names the A groups (power builders) in the live console.
+**Report foundations (branch next/reports, commit cd8f0e5, worktree worktrees/next-reports; NOT built or tested; rustfmt parses):**
+migration 46 (dated 20261201 so it never collides with 45 on next/images): listing sightings (+ backfill), class_hull, listing_history,
+frozen State of the Fleet editions + Class Market periods with live previews and curator-only publish functions, hidden product
+class_market_report; collector records a sighting per listing per load; public /fleet, /fleet/<year>, /market, /market/<class>,
+Survivors + On the market blocks on Class Profiles, nav + sitemap; console Reports tab with Publish buttons. Decision 78 (Nala alone).
+To test AFTER Release 2 ships: `git checkout next/reports && REFRESH=1 infra/envs/live/stage.sh` (builds, applies 46 on nala_stage),
+check :8099/fleet, /market, a class page, console :3099/reports (preview tables). First real edition: 2026, published Jan 2027.
 **Next release (branch next/images):** photos in the database (mig 45, header + gallery, add_images.sh), member photo uploads.
 
 **Open:** email service for journal sign-in (DNS by BJ) · Southpaw blocks our bot (RED_MANUAL: ask them, or IYBA feed) ·

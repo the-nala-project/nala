@@ -42,7 +42,12 @@ domains_ready() {   # Cloudflare already points yachtpedigree.com and www at thi
      && dig +short CNAME www.yachtpedigree.com | grep -q "$fq" && dig +short TXT asuid.www.yachtpedigree.com | grep -q "$vid"; then echo true; else echo false; fi; }
 terraform init -upgrade -input=false >/dev/null
 D=$(domains_ready)
-terraform apply -auto-approve -input=false -var "custom_domains_enabled=$D"
+terraform plan -out=up.tfplan -input=false -var "custom_domains_enabled=$D" >/dev/null
+DESTROY=$(terraform show -json up.tfplan | python3 -c 'import json,sys; p=json.load(sys.stdin); print(sum(1 for r in p.get("resource_changes",[]) if "delete" in r["change"]["actions"]))')
+if [ "$DESTROY" != 0 ] && [ "${ALLOW_DESTROY:-0}" != 1 ]; then
+  terraform show -no-color up.tfplan | grep -E "will be destroyed|must be replaced" || true
+  die "this plan would destroy or replace $DESTROY resource(s). Nothing was changed. (ALLOW_DESTROY=1 only if you mean it)"; fi
+terraform apply -auto-approve -input=false up.tfplan
 if [ "$D" = false ] && [ "$(domains_ready)" = true ]; then
   terraform apply -auto-approve -input=false -var "custom_domains_enabled=true"; D=true; fi
 cp terraform.tfstate "$BK/live.tfstate.$TS"; cp "$ENVF" "$BK/env.live.$TS"
