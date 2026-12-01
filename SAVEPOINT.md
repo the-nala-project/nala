@@ -2,10 +2,16 @@
 
 Current state only; history goes in DECISIONS.md. Loaded at session start by `~/certification_path/.claude/hooks/nala_savepoint.sh`.
 
-> **FIRST THING NEXT SESSION:** ask BJ what "Image accepting not working" meant (his last report). Live data shows all 27
-> images accepted by curator:bj 22:59-23:00 and showing on Sabre 28, Valiant 40, Bermuda 40. Candidates: page not refreshed,
-> his own Bermuda 40 pictures (need credits.csv, then `LIVE=1 infra/envs/live/add_images.sh Bermuda_40_picts "Hinckley Bermuda 40"`),
-> or an error message (get the wording).
+FIRST THING: Release 2.4 is LIVE (c27c630, 11:19 Dec 1). Ask BJ what "image accepting not working" meant.
+> Rollback if needed: `infra/envs/live/deploy_app.sh 87a9410` (2.3).
+
+**Dec 1 so far:** small point releases only (memory: small-point-releases). BJ's designer notes (RTF) parsed: designers + 32
+designer->design rows + 9 builders loaded on live as proposals; BJ accepted the first 7 links (builders pending on References tab).
+**Release 2.4 (c27c630, tag rel-2.4):** designer write-ups + further-reading links from code/console/editorial/ (designers.md,
+reading.csv), console token fix, console.sh opens an already-running console. Next units from BJ's notes, one release each:
+centerboard explainer, founder page (Tartan 34C + Froya stories; no owner names), B-40 vs Ocean Cruising 40 twin comparison
+(needs a derived_from/twin link in load_refs). To check before use: Hood 1,600 designs/6,000 boats, Morris Leigh/Justine sizes,
+HR "465", Swan 44 (S&S original, Frers Mk II), Tartan 34C 38'8", race-results table year/source.
 
 ## LIVE STATE — 2026-11-30 end of night
 **Live:** https://yachtpedigree.com on **rg-nala-live**, app = **Release 2.3 (87a9410, tag rel-2.3, pushed)**. DB 45 migrations,
