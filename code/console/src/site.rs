@@ -158,7 +158,7 @@ pub fn robots() -> String {
 /// Sitemap: the landing page, pricing, legal pages and every Class Profile
 pub async fn sitemap(conn: &mut PgConnection) -> Result<String> {
     let base = crate::stripe::public_url();
-    let mut urls = vec![format!("{base}/"), format!("{base}/pricing")];
+    let mut urls = vec![format!("{base}/"), format!("{base}/pricing"), format!("{base}/builders"), format!("{base}/designers")];
     urls.extend(LEGAL_PAGES.iter().map(|(p, _)| format!("{base}/legal/{p}")));
     for id in sqlx::query_scalar::<_, String>("SELECT design_id::text FROM gold.design_production WHERE hulls_on_file > 0")
         .fetch_all(&mut *conn).await? {

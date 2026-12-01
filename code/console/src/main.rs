@@ -18,6 +18,7 @@ mod catalog;
 mod images;
 mod uscg;
 mod journal;
+mod directory;
 
 use anyhow::Result;
 use axum::Router;
@@ -102,6 +103,8 @@ async fn main() -> Result<()> {
             .route("/buy/{product}", get(buy))
             .route("/stripe/webhook", axum::routing::post(stripe_webhook))
             .route("/pricing", get(public_pricing))
+            .route("/builders", get(public_builders))
+            .route("/designers", get(public_designers))
             .route("/legal/{page}", get(public_legal))
             .route("/robots.txt", get(|| async { ([(axum::http::header::CONTENT_TYPE, "text/plain")], site::robots()) }))
             .route("/sitemap.xml", get(public_sitemap))
@@ -146,6 +149,10 @@ async fn main() -> Result<()> {
         .route("/uscg", get(uscg_page))
         .route("/uscg/run/{action}/{file}/{mode}", post(uscg_run))
         .route("/journal", get(journal_queue))
+        .route("/references", get(references_page))
+        .route("/references-bulk/{decision}", post(references_bulk))
+        .route("/builders", get(public_builders))
+        .route("/designers", get(public_designers))
         .route("/journal/{id}/{decision}", post(journal_decide))
         .with_state(app);
     let listener = tokio::net::TcpListener::bind(&cli.addr).await?;
@@ -303,6 +310,51 @@ async fn public_legal(Path(page): Path<String>) -> Response {
         None => (StatusCode::NOT_FOUND, Html(public::page("Not found", r#"<article class="report"><h1>Not found</h1><p><a href="/">Home</a></p></article>"#))).into_response(),
     }
 }
+async fn public_builders(State(app): State<App>) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    Ok(Html(public::page("Builders", &(public::crumbs("") + &directory::builders(&mut conn).await?))))
+}
+
+async fn public_designers(State(app): State<App>) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    Ok(Html(public::page("Designers", &(public::crumbs("") + &directory::designers(&mut conn).await?))))
+}
+
+/// Curator: References tab (builder/designer facts from load_refs.sh)
+async fn references_page(State(app): State<App>, headers: HeaderMap) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    let body = directory::review(&mut conn).await?;
+    drop(conn);
+    panel_or_page(&app, &headers, body).await
+}
+
+/// Curator: accept / reject the ticked reference facts ("claim:12", "rel:7"), then redraw the tab
+async fn references_bulk(State(app): State<App>, Path(decision): Path<String>, axum::Form(f): axum::Form<BulkForm>) -> Result<Html<String>, AppError> {
+    let decision = check_decision(&decision)?;
+    let picks = id_list(&f.ids);
+    if picks.is_empty() {
+        return Err(AppError(anyhow::anyhow!("tick at least one fact first")));
+    }
+    let reason = if decision == "rejected" { "references: rejected with a multi-select" } else { "references: accepted with a multi-select" };
+    let mut tx = app.pool.begin().await?;
+    for p in &picks {
+        let Some((kind, id)) = p.split_once(':') else { continue };
+        let Ok(id) = id.parse::<i64>() else { continue };
+        if kind == "claim" {
+            sqlx::query("SELECT core.decide_claim($1, $2, $3, $4)").bind(id).bind(&decision).bind(CURATOR).bind(reason)
+                .execute(&mut *tx).await?;
+        } else {
+            sqlx::query("UPDATE core.relationship SET status = $2, decided_by = $3, decided_at = clock_timestamp(), decision_reason = $4
+                          WHERE rel_id = $1 AND recorded_to IS NULL")
+                .bind(id).bind(&decision).bind(CURATOR).bind(reason).execute(&mut *tx).await?;
+        }
+    }
+    let page = directory::review(&mut tx).await?;
+    finish(tx, app.dry_run).await?;
+    Ok(Html(format!(r#"<p class="ok-msg">{} facts {}{}.</p>{page}"#, picks.len(), friendly_status(&decision).to_lowercase(),
+        if app.dry_run { " (dry run: rolled back)" } else { "" })))
+}
+
 async fn public_sitemap(State(app): State<App>) -> Result<Response, AppError> {
     let mut conn = app.pool.acquire().await?;
     Ok(([(axum::http::header::CONTENT_TYPE, "application/xml")], site::sitemap(&mut conn).await?).into_response())
@@ -479,7 +531,8 @@ document.addEventListener("htmx:beforeSwap", function (e) {{
   <a class="tab" data-tab="/images" href="/images" hx-get="/images" hx-target="#detail" hx-push-url="true">Images</a>
   <a class="tab" data-tab="/uscg" href="/uscg" hx-get="/uscg" hx-target="#detail" hx-push-url="true">Registries</a>
   <a class="tab" data-tab="/members" href="/members" hx-get="/members" hx-target="#detail" hx-push-url="true">Members</a>
-  <a class="tab" data-tab="/journal" href="/journal" hx-get="/journal" hx-target="#detail" hx-push-url="true">Journal</a></span>
+  <a class="tab" data-tab="/journal" href="/journal" hx-get="/journal" hx-target="#detail" hx-push-url="true">Journal</a>
+  <a class="tab" data-tab="/references" href="/references" hx-get="/references" hx-target="#detail" hx-push-url="true">References</a></span>
   <span class="muted">{total} waiting · <a href="" onclick="location.reload(); return false;">refresh</a></span></header>
 <main><nav id="nav"><input class="find" placeholder="Find a boat or model…" oninput="nalaFind(this.value)">{left}</nav><section id="detail">{detail}</section></main>
 <script>

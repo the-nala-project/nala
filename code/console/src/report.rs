@@ -143,6 +143,11 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
         if other.len() > 1 { line += &format!("Designs on file: {}.", esc(&other.join(", "))); }
         if !line.is_empty() { h += &format!("<tr><th>{}</th><td class=\"muted\">{line}</td></tr>", esc(plabel)); }
     }
+    // the builder today and where its molds went (Builders directory, accepted facts only)
+    if let Some((d, _, _)) = designs.first() {
+        let names: Vec<String> = builders.iter().map(|b| b.1.clone()).collect();
+        h += &crate::directory::class_rows(conn, d, &names).await?;
+    }
     h += "</table>";
 
     // 2. specifications

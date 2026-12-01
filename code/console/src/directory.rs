@@ -1,0 +1,182 @@
+//! Builders and Designers directories (Claude's file; BJ, Nov 30 2026). Public pages /builders and /designers, a short
+//! "today" line for a class's builders and designers, and the curator's References tab where BJ accepts the facts that
+//! infra/envs/live/load_refs.sh proposes (yard status, location, website, services; designer -> class; who got the molds).
+//! Public pages show ACCEPTED facts only. Builder lineage is the 'acquired' link (acquirer -> yard it took from, role
+//! 'molds' / 'plans' / ...; the note holds the one-paragraph story).
+
+use anyhow::Result;
+use sqlx::{PgConnection, Row};
+
+use crate::esc;
+
+/// accepted values of one attribute of a party, joined
+const FACT: &str = "(SELECT string_agg(DISTINCT c.value_text, '; ') FROM core.claim c WHERE c.entity_id = p.entity_id AND c.attribute = $A
+                       AND c.status = 'accepted' AND c.recorded_to IS NULL)";
+
+fn fact(attr: &str) -> String { FACT.replace("$A", &format!("'{attr}'")) }
+
+/// A link to a website, shown by its host name ("perryboat.com")
+fn site(url: &str) -> String {
+    if url.is_empty() { return String::new(); }
+    let host = url.split('/').nth(2).unwrap_or(url).trim_start_matches("www.");
+    format!(r#"<a href="{}" target="_blank" rel="noopener">{}</a>"#, esc(url), esc(host))
+}
+
+/// The classes linked to a party, as public class links: built (design -built_by-> party) or designed (party -designed-> design)
+async fn classes(conn: &mut PgConnection, party: &str, designed: bool) -> Result<String> {
+    let sql = if designed {
+        "SELECT d.entity_id::text, d.label FROM core.relationship r JOIN core.entity d ON d.entity_id = r.to_entity AND d.merged_into IS NULL
+          WHERE r.from_entity = $1::uuid AND r.rel_type = 'designed' AND r.status = 'accepted' AND r.recorded_to IS NULL ORDER BY 2"
+    } else {
+        "SELECT DISTINCT d.entity_id::text, d.label FROM core.relationship r JOIN core.entity d ON d.entity_id = r.from_entity AND d.merged_into IS NULL
+          WHERE r.to_entity = $1::uuid AND r.rel_type = 'built_by' AND r.status = 'accepted' AND r.recorded_to IS NULL
+            AND d.entity_type = 'design' ORDER BY 2"
+    };
+    let rows: Vec<(String, String)> = sqlx::query_as(sql).bind(party).fetch_all(&mut *conn).await?;
+    Ok(rows.iter().map(|(id, l)| format!(r#"<a href="/class/{id}">{}</a>"#, esc(l))).collect::<Vec<_>>().join(", "))
+}
+
+/// "Where did the molds go": accepted 'acquired' links touching this yard, as sentences
+pub async fn stories(conn: &mut PgConnection, party: &str) -> Result<Vec<String>> {
+    let rows = sqlx::query("SELECT a.label, a.entity_id::text, b.label, b.entity_id::text, coalesce(r.role, ''), coalesce(r.note, ''), coalesce(r.locator, '')
+           FROM core.relationship r JOIN core.entity a ON a.entity_id = r.from_entity JOIN core.entity b ON b.entity_id = r.to_entity
+          WHERE r.rel_type = 'acquired' AND r.status = 'accepted' AND r.recorded_to IS NULL AND $1::uuid IN (r.from_entity, r.to_entity)
+          ORDER BY 1, 3").bind(party).fetch_all(&mut *conn).await?;
+    Ok(rows.iter().map(|r| {
+        let (to, to_id, from, from_id, what, story, src): (String, String, String, String, String, String, String) =
+            (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4), r.get(5), r.get(6));
+        let text = if !story.is_empty() { esc(&story) } else { format!("{} took over the {} of {}.", esc(&to), esc(&what), esc(&from)) };
+        let src = if src.is_empty() { String::new() } else { format!(r#" <small class="muted">({})</small>"#, site(&src)) };
+        format!(r##"<li>{text}{src} <small class="muted"><a href="/builders#b-{from_id}">{}</a> → <a href="/builders#b-{to_id}">{}</a></small></li>"##,
+            esc(&from), esc(&to))
+    }).collect())
+}
+
+/// Public /builders: every yard with an accepted builder role or an accepted class it built
+pub async fn builders(conn: &mut PgConnection) -> Result<String> {
+    let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
+        "SELECT * FROM (SELECT p.entity_id::text AS id, p.label, coalesce({}, '') AS status, coalesce({}, ''), coalesce({}, ''), coalesce({}, '')
+           FROM core.entity p
+          WHERE p.entity_type = 'party' AND p.merged_into IS NULL
+            AND (EXISTS (SELECT 1 FROM core.claim c WHERE c.entity_id = p.entity_id AND c.attribute = 'party_role' AND c.value_text = 'builder'
+                          AND c.status = 'accepted' AND c.recorded_to IS NULL)
+              OR EXISTS (SELECT 1 FROM core.relationship r WHERE r.to_entity = p.entity_id AND r.rel_type = 'built_by' AND r.status = 'accepted' AND r.recorded_to IS NULL))
+          ) x ORDER BY status <> 'active', label",
+        fact("party_status"), fact("location"), fact("website"), fact("service_specialty"))))
+        .fetch_all(&mut *conn).await?;
+    let mut h = String::from(r#"<article class="report"><p class="kicker">Pedigreed Yacht Guide</p><h1>The builders</h1>
+<p class="lede">The yards behind the classes: the ones still building and servicing their boats, and the ones that closed, with where their
+molds and plans went. An owner of an older boat often needs exactly this: who can still work on her, and who holds her drawings.</p>"#);
+    let (mut open, mut closed) = (String::new(), String::new());
+    for r in rows {
+        let (id, name, status, loc, web, svc): (String, String, String, String, String, String) = (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4), r.get(5));
+        let built = classes(conn, &id, false).await?;
+        let st = stories(conn, &id).await?;
+        let mut card = format!(r#"<section class="dir" id="b-{id}"><h3>{}</h3><p class="muted">{}{}</p>"#, esc(&name),
+            match status.as_str() { "active" => "Still in business", "defunct" => "Closed", _ => "Status not on file" },
+            if loc.is_empty() { String::new() } else { format!(" · {}", esc(&loc)) });
+        if !svc.is_empty() { card += &format!("<p><b>Today:</b> {}</p>", esc(&svc.replace(';', ","))); }
+        if !web.is_empty() { card += &format!("<p><b>Website:</b> {}</p>", site(&web)); }
+        if !built.is_empty() { card += &format!("<p><b>Classes on file:</b> {built}</p>"); }
+        if !st.is_empty() { card += &format!("<p><b>Where the molds and plans went</b></p><ul>{}</ul>", st.join("")); }
+        card += "</section>";
+        if status == "active" { open += &card } else { closed += &card }
+    }
+    h += DIR_CSS;
+    h += &format!("<h2>Still in business</h2>{}", if open.is_empty() { "<p class=\"muted\">None on file yet.</p>".into() } else { open });
+    if !closed.is_empty() { h += &format!("<h2>Closed, or status not on file</h2>{closed}"); }
+    h += r#"<p class="foot">Facts are cited to their sources and accepted by our curator. Corrections are welcome.</p></article>"#;
+    Ok(h)
+}
+
+/// Public /designers: every designer with an accepted role or an accepted class they designed
+pub async fn designers(conn: &mut PgConnection) -> Result<String> {
+    let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
+        "SELECT p.entity_id::text, p.label, coalesce({}, ''),
+                coalesce((SELECT c.note FROM core.claim c WHERE c.entity_id = p.entity_id AND c.attribute = 'website' AND c.status = 'accepted'
+                           AND c.recorded_to IS NULL LIMIT 1), '')
+           FROM core.entity p
+          WHERE p.entity_type = 'party' AND p.merged_into IS NULL
+            AND (EXISTS (SELECT 1 FROM core.claim c WHERE c.entity_id = p.entity_id AND c.attribute = 'party_role' AND c.value_text = 'naval_architect'
+                          AND c.status = 'accepted' AND c.recorded_to IS NULL)
+              OR EXISTS (SELECT 1 FROM core.relationship r WHERE r.from_entity = p.entity_id AND r.rel_type = 'designed' AND r.status = 'accepted' AND r.recorded_to IS NULL))
+          ORDER BY p.label", fact("website"))))
+        .fetch_all(&mut *conn).await?;
+    let mut h = String::from(r#"<article class="report"><p class="kicker">Pedigreed Yacht Guide</p><h1>The designers</h1>
+<p class="lede">The naval architects behind the classes, with the boats of theirs we keep, and where to read more about their work.</p>"#);
+    h += DIR_CSS;
+    for r in rows {
+        let (id, name, web, note): (String, String, String, String) = (r.get(0), r.get(1), r.get(2), r.get(3));
+        let designed = classes(conn, &id, true).await?;
+        h += &format!(r#"<section class="dir" id="d-{id}"><h3>{}</h3>{}{}{}</section>"#, esc(&name),
+            if note.is_empty() { String::new() } else { format!("<p>{}</p>", esc(&note)) },
+            if web.is_empty() { String::new() } else { format!("<p><b>More:</b> {}</p>", site(web.split("; ").next().unwrap_or(""))) },
+            if designed.is_empty() { String::new() } else { format!("<p><b>Classes on file:</b> {designed}</p>") });
+    }
+    h += r#"<p class="foot">Designers' write-ups and drawings belong to them; we link to them rather than copy them.</p></article>"#;
+    Ok(h)
+}
+
+const DIR_CSS: &str = r#"<style>.dir{border-top:1px solid var(--line);padding:10px 0 4px}.dir h3{margin:0 0 2px}.dir p{margin:4px 0}.dir ul{margin:4px 0 8px 18px}</style>"#;
+
+/// For a class page: each builder's status today and the molds stories, one table row each (empty when nothing accepted)
+pub async fn class_rows(conn: &mut PgConnection, design: &str, builder_names: &[String]) -> Result<String> {
+    let ids: Vec<(String, String, String, String)> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
+        "SELECT DISTINCT p.entity_id::text, p.label, coalesce({}, ''), coalesce({}, '') FROM core.entity p
+          WHERE p.entity_type = 'party' AND p.merged_into IS NULL
+            AND (p.label = ANY($2) OR p.entity_id IN (SELECT r.to_entity FROM core.relationship r WHERE r.from_entity = $1::uuid
+                   AND r.rel_type = 'built_by' AND r.status = 'accepted' AND r.recorded_to IS NULL))
+          ORDER BY 2", fact("party_status"), fact("website"))))
+        .bind(design).bind(builder_names).fetch_all(&mut *conn).await?;
+    let mut today = Vec::new();
+    let mut st = Vec::new();
+    for (id, name, status, web) in &ids {
+        match status.as_str() {
+            "active" => today.push(format!(r##"<a href="/builders#b-{id}">{}</a> is still in business{}"##, esc(name),
+                if web.is_empty() { String::new() } else { format!(" · {}", site(web.split("; ").next().unwrap_or(""))) })),
+            "defunct" => today.push(format!(r##"<a href="/builders#b-{id}">{}</a> has closed"##, esc(name))),
+            _ => {}
+        }
+        st.extend(stories(conn, id).await?);
+    }
+    let mut h = String::new();
+    if !today.is_empty() { h += &format!("<tr><th>Builder today</th><td>{}</td></tr>", today.join("<br>")); }
+    if !st.is_empty() { h += &format!("<tr><th>Molds and plans</th><td><ul style=\"margin:0 0 0 16px\">{}</ul></td></tr>", st.join("")); }
+    Ok(h)
+}
+
+/// Curator: the References tab. Proposed reference facts on builders/designers and proposed designer/builder/lineage links.
+pub async fn review(conn: &mut PgConnection) -> Result<String> {
+    let facts = sqlx::query("SELECT c.claim_id, p.label, c.attribute, c.value_text, c.asserted_by, coalesce(c.note, ''), coalesce(c.locator, '')
+           FROM core.claim c JOIN core.entity p ON p.entity_id = c.entity_id AND p.entity_type = 'party'
+          WHERE c.asserted_by LIKE 'reference:%' AND c.status = 'proposed' AND c.recorded_to IS NULL ORDER BY p.label, c.attribute")
+        .fetch_all(&mut *conn).await?;
+    let links = sqlx::query("SELECT r.rel_id, f.label, r.rel_type, t.label, coalesce(r.role, ''), r.asserted_by, coalesce(r.note, ''), coalesce(r.locator, '')
+           FROM core.relationship r JOIN core.entity f ON f.entity_id = r.from_entity JOIN core.entity t ON t.entity_id = r.to_entity
+          WHERE r.asserted_by LIKE 'reference:%' AND r.status = 'proposed' AND r.recorded_to IS NULL ORDER BY r.rel_type, f.label, t.label")
+        .fetch_all(&mut *conn).await?;
+    let mut h = format!(r#"<h2>References</h2><p class="muted">{} facts and {} links proposed from the builder and designer references
+(data/builders.csv, data/reference/, data/builder_lineage.csv; loaded with load_refs.sh). <b>reference:draft</b> rows are Claude's
+first draft from memory: check them. Accepted ones appear on the public <a href="/builders" target="_blank">Builders</a> and
+<a href="/designers" target="_blank">Designers</a> pages and on class pages.</p><div id="refs" data-scope>"#, facts.len(), links.len());
+    h += &crate::bulk_bar("refs", &[
+        ("Accept selected", "/references-bulk/accepted".into(), "ok", ""),
+        ("Reject selected", "/references-bulk/rejected".into(), "no", "Reject the selected facts?"),
+    ], "");
+    h += "<table><tr><th></th><th>Who</th><th>Fact</th><th>Value</th><th>Source</th></tr>";
+    for r in &links {
+        let (id, f, ty, t, role, by, note, loc): (i64, String, String, String, String, String, String, String) =
+            (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4), r.get(5), r.get(6), r.get(7));
+        let what = match ty.as_str() { "designed" => "designed".to_string(), "built_by" => "built by".into(),
+            "acquired" => format!("took the {role} of"), o => o.replace('_', " ") };
+        h += &format!(r#"<tr><td><input type="checkbox" class="pick" value="rel:{id}" onchange="nalaCount('#refs')"></td><td>{}</td><td>{}</td><td>{}<br><small class="muted">{}</small></td><td><small>{}{}</small></td></tr>"#,
+            esc(&f), esc(&what), esc(&t), esc(&note), esc(&by), if loc.is_empty() { String::new() } else { format!("<br>{}", site(&loc)) });
+    }
+    for r in &facts {
+        let (id, p, a, v, by, note, loc): (i64, String, String, String, String, String, String) =
+            (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4), r.get(5), r.get(6));
+        h += &format!(r#"<tr><td><input type="checkbox" class="pick" value="claim:{id}" onchange="nalaCount('#refs')"></td><td>{}</td><td>{}</td><td>{}<br><small class="muted">{}</small></td><td><small>{}{}</small></td></tr>"#,
+            esc(&p), esc(&crate::friendly(&a)), esc(&v), esc(&note), esc(&by), if loc.is_empty() { String::new() } else { format!("<br>{}", site(&loc)) });
+    }
+    Ok(h + "</table></div>")
+}

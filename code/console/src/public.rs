@@ -31,7 +31,7 @@ header.pub nav a {{ color:#e9dcc6; text-decoration:none; }} .lede {{ font-family
 nav.crumbs {{ max-width:980px; margin:14px auto 0; font-size:15px; }} nav.crumbs a {{ color:var(--accent); text-decoration:none; }}
 nav.crumbs a:hover, header.pub nav a:hover {{ text-decoration:underline; }}
 </style></head><body style="height:auto;display:block">
-<header class="pub"><h1><a href="/" class="home">Pedigreed Yacht Guide<small class="powered">Powered by Nala</small></a></h1><nav><a href="/">Home</a><a href="/#classes">Classes</a><a href="/pricing">Pricing</a><a href="/account">Account</a></nav></header>
+<header class="pub"><h1><a href="/" class="home">Pedigreed Yacht Guide<small class="powered">Powered by Nala</small></a></h1><nav><a href="/">Home</a><a href="/#classes">Classes</a><a href="/builders">Builders</a><a href="/designers">Designers</a><a href="/pricing">Pricing</a><a href="/account">Account</a></nav></header>
 <main style="display:block;padding:0 24px 40px">{}</main>{}</body></html>"#,
         esc(title), crate::CSS, crate::report::REPORT_CSS, body, crate::site::footer())
 }

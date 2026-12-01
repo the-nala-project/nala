@@ -12,6 +12,13 @@ App image 5f7d0a1. **Stripe LIVE** ($29 dossier; no real purchase tested yet). O
 web app/job/env deleted — delete the group only on BJ's word. Dev DB stopped (auto-restarts after 7 days).
 **Backup:** ~/nala-backups/flashback_2026-11-30_1337 (verified restore) + git tag; Azure PITR 35 d.
 
+**Release 2.2 (staged Nov 30 night, NOT pushed until BJ says):** Builders + Designers directories (public /builders, /designers;
+class pages link designers and show "Builder today" + "Molds and plans"; dossiers too), curator References tab (accept/reject in
+bulk), infra/envs/live/load_refs.sh (data/builders.csv, data/reference/designers.csv + designer_designs.csv, data/builder_lineage.csv
+-> PROPOSED facts; re-runs add only what is new). No migration. On nala_stage everything was accepted as a test.
+After the release: `LIVE=1 infra/envs/live/load_refs.sh`, then BJ accepts on the References tab (reference:draft rows are Claude's
+memory: check). Robots: Stephens Waring + Fontaine block bots (manual only); Hinckley Club model pages redirect (list page fine).
+
 **Release 2.1 (point, Nov 30 late, tag rel-2.1):** migration 45 (pictures stored in the DB, header + gallery on class and
 report pages), infra/envs/live/add_images.sh (BJ's rule: a file with "line" in its name is the class header; credits.csv per
 folder; uncredited pictures left out), POINT=1 release mode (no data steps), curation export now reads LIVE. Bermuda 40 pictures

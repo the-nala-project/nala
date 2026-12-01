@@ -1,3 +1,4 @@
-from_builder,to_builder,what,year,designs,source,verified
-Cape Dory Yachts,Robinhood Marine,molds,,several Cape Dory models (built on as Robinhood models),BJ,no
-Ericson Yachts,Pacific Seacraft,molds and plans (bought after Ericson's bankruptcy),,Ericson 32 -> Pacific Seacraft 32 Regatta Edition (BJ's own boat),BJ,no
+to_builder,from_builder,what,year,story,source,source_url,verified
+Robinhood Marine,Cape Dory Yachts,molds,,"When Cape Dory went out of business, Robinhood Marine took over several of its molds and kept building the boats.",BJ,,no
+Pacific Seacraft,Ericson Yachts,molds and plans,,"Pacific Seacraft bought molds and plans from bankrupt Ericson Yachts; the Pacific Seacraft 32 Regatta Edition came from an Ericson 32 mold.",BJ,,no
+Norstar Yachts,Nordic Yachts,molds,,"Norstar Yachts acquired the molds of the Perry-designed Nordic 40 and 44 and offers them as new builds.",Robert Perry's design office,http://www.perryboat.com/productionboats/productionboats.html,no

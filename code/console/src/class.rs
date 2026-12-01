@@ -48,13 +48,16 @@ pub async fn render(conn: &mut PgConnection, design: &str) -> Result<String> {
     filled.push(("Lineage", !designers.is_empty() || !builders.is_empty()));
     h += "<h2>Lineage</h2><table>";
     h += &format!("<tr><th>Designer</th><td>{}</td></tr>", if designers.is_empty() { "<em>no record on file</em>".into() }
-        else { designers.iter().map(|(_, l, s)| format!("{} {}", esc(l), badge(s))).collect::<Vec<_>>().join("<br>") });
+        else { designers.iter().map(|(id, l, s)| format!(r##"<a href="/designers#d-{id}">{}</a> {}"##, esc(l), badge(s))).collect::<Vec<_>>().join("<br>") });
     let parents = linked(conn, design, "derived_from", true).await?;
     if !parents.is_empty() {
         h += &format!("<tr><th>Derived from</th><td>{}</td></tr>", parents.iter().map(|(_, l, s)| format!("{} {}", esc(l), badge(s))).collect::<Vec<_>>().join("<br>"));
     }
-    h += &format!("<tr><th>Builder</th><td>{}</td></tr></table>", if builders.is_empty() { "<em>no record on file</em>".into() }
+    h += &format!("<tr><th>Builder</th><td>{}</td></tr>", if builders.is_empty() { "<em>no record on file</em>".into() }
         else { builders.iter().map(|(b, n)| format!("{} <small class=\"muted\">({n} hulls)</small>", esc(b))).collect::<Vec<_>>().join("<br>") });
+    let builder_names: Vec<String> = builders.iter().map(|(b, _)| b.clone()).collect();
+    h += &crate::directory::class_rows(conn, design, &builder_names).await?;
+    h += "</table>";
 
     // class specifications from the hulls (median, range, how many hulls report it)
     h += r#"<h2>Specifications across the fleet</h2><p class="muted">What the hulls on file report: the middle value, the range, and how many hulls give it. Rigs, keels and model years vary.</p><table>"#;
