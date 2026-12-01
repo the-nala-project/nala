@@ -12,6 +12,13 @@ App image 5f7d0a1. **Stripe LIVE** ($29 dossier; no real purchase tested yet). O
 web app/job/env deleted — delete the group only on BJ's word. Dev DB stopped (auto-restarts after 7 days).
 **Backup:** ~/nala-backups/flashback_2026-11-30_1337 (verified restore) + git tag; Azure PITR 35 d.
 
+**Release 2.1 (point, Nov 30 late, tag rel-2.1):** migration 45 (pictures stored in the DB, header + gallery on class and
+report pages), infra/envs/live/add_images.sh (BJ's rule: a file with "line" in its name is the class header; credits.csv per
+folder; uncredited pictures left out), POINT=1 release mode (no data steps), curation export now reads LIVE. Bermuda 40 pictures
+wait on BJ's credits.csv, then `LIVE=1 infra/envs/live/add_images.sh Bermuda_40_picts "Hinckley Bermuda 40"`.
+BJ to curate: Hinckley 32 (8) / 34 (5) mix pre-1959 wood and possible B-40s; duplicate designs (Hinckley B-40, Bermuda 40 Mk Ii/MKII/
+MKIII, Sou'wester 50 x2, Hinckley 28/29 and 48/49 pairs).
+
 **Release 2 SHIPPED Nov 30 ~19:40 ET** (commit 7a71287): migrations 42-44, journal (sign-in off until email), power boats, CMAF,
 weekly scrape job (job-scrape-nala-live, Mon 06:00 UTC). Then power_catalog_and_fleet.sh: 160 power groups named (A), Burger
 yachts kept / work boats skipped, default styles, fleet run: live now 10,056 hulls / 382 designs — the 7,668 new ones are PROPOSED.

@@ -3,6 +3,8 @@
 #   1 git push  2 build images on GitHub (web + collector)  3 flashback snapshot  4+5 up.sh (refuses any plan that
 #   destroys something; runs new migrations; logins)  6 data steps on live  7 deploy the new web image  8 weekly scraper job.
 # Deliberately NOT run: uscg/canada FLEET (waits on BJ's decision about the mixed sail/power "C" groups).
+#   POINT=1 infra/envs/live/release.sh    point release (code + migrations only): skips step 6 (data) and step 3 when a
+#                                         flashback was taken in the last 2 hours
 #   infra/envs/live/release.sh            Log: ~/nala-backups/release_<time>.log
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
@@ -20,9 +22,12 @@ RUN=$(gh run list --workflow images --branch "$BR" --limit 1 --json databaseId -
 gh run watch "$RUN" --exit-status >/dev/null || die "image build failed: gh run view $RUN --log-failed"
 echo "images built: nala-web, nala-collector, nala-pgdump :$SHA"
 
-say "3 flashback snapshot (before changing anything)"; "$HERE/flashback.sh"
+if [ "${POINT:-0}" = 1 ] && [ -n "$(find "$BK" -maxdepth 1 -name 'flashback_*' -mmin -120 2>/dev/null)" ]; then say "3 flashback: taken in the last 2 hours, skipped"
+else say "3 flashback snapshot (before changing anything)"; "$HERE/flashback.sh"; fi
 say "4+5 infrastructure + migrations (up.sh)";         "$HERE/up.sh"
 
+export DATABASE_URL; DATABASE_URL=$(admin_url nala)
+if [ "${POINT:-0}" = 1 ]; then say "6 data on live: skipped (point release)"; else
 say "6 data on live (no fleet steps)"
 SITES=(hinckleybrokerage.com www.wellingtonyachts.com www.curtisstokes.net knot10.com www.northpointyachtsales.com www.crusaderyachts.com)
 export DATABASE_URL; DATABASE_URL=$(admin_url nala)
@@ -36,6 +41,7 @@ db/curation/replay.sh import > "$BK/replay_release_1.json"; tail -c 600 "$BK/rep
 db/curation/replay.sh import > "$BK/replay_release_2.json"; tail -c 600 "$BK/replay_release_2.json"
 C gear --commit --dir $(printf 'bronze_local/%s ' "${SITES[@]}")
 C engines --commit --dir $(printf 'bronze_local/%s ' "${SITES[@]}")
+fi
 
 say "7 deploy the new web app";  "$HERE/deploy_app.sh" "$SHA"
 
