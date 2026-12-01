@@ -258,6 +258,8 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
     h += &prices(conn, hull, designs.first().map(|d| d.0.as_str()), &mut filled).await?;
     h += &gear(conn, hull, &mut filled).await?;
 
+    h += &accidents(conn, hull, &mut filled).await?;
+
     // 6. corroboration from our research rosters
     h += "<h2>Corroboration</h2>";
     let hits = rosters(&name, &design_label, &designers.iter().map(|d| d.1.clone()).collect::<Vec<_>>());
@@ -598,3 +600,32 @@ fn thousands(n: &str) -> String {
     d.as_bytes().rchunks(3).rev().map(|c| std::str::from_utf8(c).unwrap_or("")).collect::<Vec<_>>().join(",")
 }
 fn cap(s: &str) -> String { let mut c = s.chars(); c.next().map(|f| f.to_uppercase().collect::<String>() + c.as_str()).unwrap_or_default() }
+
+/// Reported accidents from the USCG Boating Accident Report Database (migration 48), matched on the boat's
+/// Coast Guard number or HIN. Only reportable accidents 2009-2023 are in it, so "none on record" is not "never happened".
+async fn accidents(conn: &mut PgConnection, hull: &str, filled: &mut Vec<(&str, bool)>) -> Result<String> {
+    let have: bool = sqlx::query_scalar("SELECT to_regclass('bronze.accident') IS NOT NULL").fetch_one(&mut *conn).await?;
+    if !have { return Ok(String::new()); }
+    let rows = sqlx::query("SELECT coalesce(to_char(accident_date, 'Mon YYYY'), year::text), coalesce(state, ''), coalesce(water, ''),
+              coalesce(events, ''), coalesce(causes, ''), coalesce(damage, ''), vessel_lost
+         FROM gold.hull_accidents($1::uuid)").bind(hull).fetch_all(&mut *conn).await?;
+    filled.push(("Reported accidents", !rows.is_empty()));
+    let note = r#"<p class="muted"><small>Source: U.S. Coast Guard Boating Accident Report Database, public release 2009-2023 (obtained under FOIA by the
+Data Liberation Project), matched on this boat's Coast Guard number or hull identification number. Only reportable accidents are in it
+(injury, damage over $2,000, or loss), and some states withhold their records: no record here does not mean no accident. Have the surveyor look.</small></p>"#;
+    if rows.is_empty() {
+        return Ok(format!("<h2>Reported accidents</h2><p>None on record for this boat, 2009-2023.</p>{note}"));
+    }
+    let mut h = format!("<h2>Reported accidents ({})</h2><table><tr><th>When</th><th>Where</th><th>What happened</th><th>Damage reported</th></tr>", rows.len());
+    for r in &rows {
+        let (when, state, water, events, causes, damage, lost): (String, String, String, String, String, String, bool) =
+            (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4), r.get(5), r.get(6));
+        let place = [water.as_str(), state.as_str()].iter().filter(|s| !s.is_empty()).cloned().collect::<Vec<_>>().join(", ");
+        let what = if causes.is_empty() { esc(&events) }
+                   else { format!(r#"{} <small class="muted">(cause: {})</small>"#, esc(&events), esc(&causes)) };
+        let dmg = if damage.is_empty() || damage.eq_ignore_ascii_case("none") { String::from("—") } else { esc(&damage) };
+        h += &format!("<tr><td>{}</td><td>{}</td><td>{what}</td><td>{dmg}{}</td></tr>", esc(&when), esc(&place),
+            if lost { " <b>(boat lost)</b>" } else { "" });
+    }
+    Ok(h + "</table>" + note)
+}
