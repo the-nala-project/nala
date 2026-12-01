@@ -1,0 +1,13 @@
+#!/bin/bash
+# BJ's curator console on LIVE (References, Images, Catalog, Journal tabs): http://127.0.0.1:3099   (Ctrl-C stops it)
+#   infra/envs/live/console.sh
+# Runs under bash whatever the Terminal's shell is (zsh cannot load lib.sh), builds the console if needed, opens the browser.
+set -euo pipefail
+. "$(dirname "$0")/lib.sh"
+cd "$ROOT"
+[ -x code/target/release/console ] || cargo build -q --release --manifest-path code/Cargo.toml -p console
+export DATABASE_URL; DATABASE_URL=$(admin_url nala)
+psql "$DATABASE_URL" -X -qAt -c "SELECT 1" >/dev/null || die "cannot reach the live database (password or network)"
+( sleep 2; open "http://127.0.0.1:3099/${1:-references}" ) &
+say "curator console on LIVE: http://127.0.0.1:3099   (Ctrl-C stops it)"
+exec code/target/release/console --addr 127.0.0.1:3099
