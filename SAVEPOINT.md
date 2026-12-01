@@ -2,8 +2,8 @@
 
 Current state only; history goes in DECISIONS.md. Loaded at session start by `~/certification_path/.claude/hooks/nala_savepoint.sh`.
 
-FIRST THING: Release 2.5 is LIVE (665af1d, 11:30 Dec 1: centerboard guide). 2.4 = c27c630. Ask BJ what "image accepting not working" meant.
-> Rollback if needed: `infra/envs/live/deploy_app.sh c27c630` (back to 2.4).
+FIRST THING: Release 2.6 is LIVE (eddc7fe, 13:28 Dec 1: page views recorded, migration 46). 2.7 (84ae5a1, console lists show only exceptions) is local-only: console runs on the Mac. Next: 2.8 Traffic tab. Ask BJ what "image accepting not working" meant.
+> Rollback if needed: `infra/envs/live/deploy_app.sh 665af1d` (back to 2.5; migration 46 can stay).
 
 **Dec 1 so far:** small point releases only (memory: small-point-releases). BJ's designer notes (RTF) parsed: designers + 32
 designer->design rows + 9 builders loaded on live as proposals; BJ accepted the first 7 links (builders pending on References tab).
