@@ -42,7 +42,9 @@ To test AFTER Release 2 ships: `git checkout next/reports && REFRESH=1 infra/env
 check :8099/fleet, /market, a class page, console :3099/reports (preview tables). First real edition: 2026, published Jan 2027.
 **Next release — TOP PRIORITY (BJ Nov 30): separate sailboats from power boats on the public site** (own sections/pages for
 Sail and Power; home page currently mixes them, power on top, and lists only 200 of 382 classes; landing wording is sail-only).
-Also: readable class URLs (/class/hinckley-bermuda-40), check "Hinckley 33" (registered length; e.g. PERIPLUS 1967 B-40 filed there).
+Also: readable class URLs (/class/hinckley-bermuda-40). Catalog rows should show the broker-listed LOA of their boats next to the
+registered (tonnage) length (BJ: broker length over Coast Guard length; overhang classics register ~20% short). DONE Nov 30: "Hinckley 33"
+bucket = Bermuda 40s: 31 hulls moved to Hinckley Bermuda 40 (now 116), group split at 1959 (1959+ = B-40). Check Hinckley 32/34 likewise.
 **Next release (branch next/images):** photos in the database (mig 45, header + gallery, add_images.sh), member photo uploads.
 
 **Open:** email service for journal sign-in (DNS by BJ) · Southpaw blocks our bot (RED_MANUAL: ask them, or IYBA feed) ·
