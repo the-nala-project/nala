@@ -56,7 +56,8 @@ for r in rows('data/builders.csv'):
         fact(r['builder'], 'service_specialty', s, by, r['website'], note)
 for r in rows('data/reference/designers.csv'):
     fact(r['designer'], 'party_role', 'naval_architect', 'reference:bj', r['website'], r['note'])
-    fact(r['designer'], 'website', r['website'], 'reference:bj', r['website'], r['note'])
+    if r['website']:
+        fact(r['designer'], 'website', r['website'], 'reference:bj', r['website'], r['note'])
 for r in rows('data/reference/designer_designs.csv'):
     host = r['source_url'].split('/')[2].replace('www.', '')
     d = f"(SELECT entity_id FROM core.entity WHERE entity_type = 'design' AND merged_into IS NULL AND lower(label) = lower({q(r['design'])}) LIMIT 1)"
