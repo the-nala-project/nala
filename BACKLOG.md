@@ -1,6 +1,11 @@
 # Backlog
 
 **TOP PRIORITY next release (BJ, Nov 30 2026):** separate sailboats from power boats on the public site (Sail and Power sections/pages).
+**Next release (BJ, Nov 30 2026): Surviving builders directory.** Public "Builders" page of yards still in business (location,
+what they do today: new builds / refit / service / parts, website, the classes they built), plus a line on each class page and
+dossier ("Builder still in business: ..."). Facts on the builder's party record (active/closed, website, location, services; later:
+closed year and who holds molds/plans/records). Source list: data/builders.csv (BJ curates; first draft from builders' own sites,
+read not scraped; every fact accepted by BJ). Add Brooklin Boat Yard as a builder. About a day; independent of sail/power split.
 
 Tags: **[D]** demo, **[P]** product, **[B]** both. Status: todo / doing / done / parked.
 
