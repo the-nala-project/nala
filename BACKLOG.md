@@ -12,7 +12,9 @@ closed year and who holds molds/plans/records).
   **Designers directory too**, same release: designer pages listing their classes. First source (BJ: "this is gold"):
   Robert Perry's site http://www.perryboat.com (Valiant 40, Tayana 37, Baba, Passport...): his design list gives design, year,
   builder, length and yard moves -> designed_by links + lineage. Facts and links only; his write-ups and drawings need his
-  permission. site_policy: RED_MANUAL until robots/terms are checked. Source list: data/builders.csv (BJ curates; first draft from builders' own sites,
+  permission. site_policy: RED_MANUAL until robots/terms are checked.
+  Second source (BJ): the Sparkman & Stephens Association archive https://sparkmanstephens.org (enthusiast site): S&S design
+  numbers, years and builders -> designed_by links (S&S designed for many builders), recorded as association-sourced. Source list: data/builders.csv (BJ curates; first draft from builders' own sites,
 read not scraped; every fact accepted by BJ). Add Brooklin Boat Yard as a builder. About a day; independent of sail/power split.
 
 Tags: **[D]** demo, **[P]** product, **[B]** both. Status: todo / doing / done / parked.
