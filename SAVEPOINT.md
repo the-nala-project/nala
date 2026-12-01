@@ -45,6 +45,9 @@ Sail and Power; home page currently mixes them, power on top, and lists only 200
 Also: readable class URLs (/class/hinckley-bermuda-40). Catalog rows should show the broker-listed LOA of their boats next to the
 registered (tonnage) length (BJ: broker length over Coast Guard length; overhang classics register ~20% short). DONE Nov 30: "Hinckley 33"
 bucket = Bermuda 40s: 31 hulls moved to Hinckley Bermuda 40 (now 116), group split at 1959 (1959+ = B-40). Check Hinckley 32/34 likewise.
+**Curation now lives on LIVE** (dev DB gone): `db/curation/replay.sh export` still points at dev — switch it to live
+(admin_url nala) and re-export after curation sessions (tonight: B, A, Burger, Hinckley 33; BJ's Sabre fixes next).
+**AUTO-REVIEW on live = core.auto_review_r1_r3 only** (never R4 / core.auto_review: it merges neighbouring designs).
 **Next release (branch next/images):** photos in the database (mig 45, header + gallery, add_images.sh), member photo uploads.
 
 **Open:** email service for journal sign-in (DNS by BJ) · Southpaw blocks our bot (RED_MANUAL: ask them, or IYBA feed) ·
