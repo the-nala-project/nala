@@ -90,7 +90,10 @@ async fn main() -> Result<()> {
         Ok(_) => println!("database connected"),
         Err(e) => eprintln!("database NOT reachable at startup (will keep retrying per request): {e}"),
     }
-    tokio::spawn(renew_token(pool.clone(), url));
+    // renew only when the password is an Entra token (dev/old prod). Live uses real passwords (nalaadmin, nala_web):
+    // swapping in a token there breaks every new connection after 45 minutes (BJ's console, Nov 30 22:33)
+    let pass = url.split("://").nth(1).and_then(|r| r.split('@').next()).and_then(|ui| ui.split_once(':')).map(|(_, p)| p).unwrap_or("");
+    if pass.starts_with("eyJ") { tokio::spawn(renew_token(pool.clone(), url)); }
     let app = App { pool, dry_run: cli.dry_run, public: cli.public };
     if cli.public {
         let router = Router::new()
