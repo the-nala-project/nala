@@ -40,6 +40,9 @@ class_market_report; collector records a sighting per listing per load; public /
 Survivors + On the market blocks on Class Profiles, nav + sitemap; console Reports tab with Publish buttons. Decision 78 (Nala alone).
 To test AFTER Release 2 ships: `git checkout next/reports && REFRESH=1 infra/envs/live/stage.sh` (builds, applies 46 on nala_stage),
 check :8099/fleet, /market, a class page, console :3099/reports (preview tables). First real edition: 2026, published Jan 2027.
+**Next release — TOP PRIORITY (BJ Nov 30): separate sailboats from power boats on the public site** (own sections/pages for
+Sail and Power; home page currently mixes them, power on top, and lists only 200 of 382 classes; landing wording is sail-only).
+Also: readable class URLs (/class/hinckley-bermuda-40), check "Hinckley 33" (registered length; e.g. PERIPLUS 1967 B-40 filed there).
 **Next release (branch next/images):** photos in the database (mig 45, header + gallery, add_images.sh), member photo uploads.
 
 **Open:** email service for journal sign-in (DNS by BJ) · Southpaw blocks our bot (RED_MANUAL: ask them, or IYBA feed) ·

@@ -1,5 +1,7 @@
 # Backlog
 
+**TOP PRIORITY next release (BJ, Nov 30 2026):** separate sailboats from power boats on the public site (Sail and Power sections/pages).
+
 Tags: **[D]** demo, **[P]** product, **[B]** both. Status: todo / doing / done / parked.
 
 ## Now (next 2 weeks)
