@@ -23,7 +23,8 @@ closed year and who holds molds/plans/records).
   Boat Yard and other Maine yards) -> designed_by links for the Maine custom boats.
   Sixth source (BJ): Fontaine Design Group https://www.fontainedesigngroup.com (Ted Fontaine, ex-Hood/Little Harbor) ->
   designed_by links; continues the Hood / Little Harbor story.
-  Seventh source (BJ): German Frers https://germanfrers.net (Swan, Hallberg-Rassy and many others) -> designed_by links. Source list: data/builders.csv (BJ curates; first draft from builders' own sites,
+  Seventh source (BJ): German Frers https://germanfrers.net (Swan, Hallberg-Rassy and many others) -> designed_by links.
+  Eighth source (BJ): Tripp Design https://trippdesign.net (Bill Tripp Jr. and III; Hinckley, Morris, Hylas, Hunt and others) -> designed_by links. Source list: data/builders.csv (BJ curates; first draft from builders' own sites,
 read not scraped; every fact accepted by BJ). Add Brooklin Boat Yard as a builder. About a day; independent of sail/power split.
 
 Tags: **[D]** demo, **[P]** product, **[B]** both. Status: todo / doing / done / parked.
