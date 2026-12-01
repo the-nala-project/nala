@@ -10,6 +10,11 @@ CREATE TABLE bronze.image_file (
 );
 COMMENT ON TABLE bronze.image_file IS 'Image bytes for pictures added by add_images.sh (migration 45); older images are files in the app image';
 
+-- BJ's own photos and pictures used with the owner's permission are allowed too (the credit line says which)
+ALTER TABLE bronze.image DROP CONSTRAINT IF EXISTS image_license_check;
+ALTER TABLE bronze.image ADD CONSTRAINT image_license_check
+  CHECK (license ~* '^(public domain|pd|cc0|cc[- ]by|own work|used with permission)');
+
 ALTER TABLE bronze.image
   ADD COLUMN role    text CHECK (role IN ('header', 'gallery')),
   ADD COLUMN sort    int NOT NULL DEFAULT 100,
