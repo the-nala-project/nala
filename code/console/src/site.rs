@@ -161,6 +161,7 @@ pub async fn sitemap(conn: &mut PgConnection) -> Result<String> {
     let mut urls = vec![format!("{base}/"), format!("{base}/pricing"), format!("{base}/builders"), format!("{base}/designers")];
     urls.extend(LEGAL_PAGES.iter().map(|(p, _)| format!("{base}/legal/{p}")));
     urls.push(format!("{base}/sail")); urls.push(format!("{base}/power"));
+    urls.extend(crate::editorial::guide_slugs().map(|g| format!("{base}/guide/{g}")));
     for name in sqlx::query_scalar::<_, String>("SELECT design FROM gold.design_production WHERE hulls_on_file > 0")
         .fetch_all(&mut *conn).await? {
         urls.push(format!("{base}/class/{}", crate::public::slug(&name)));

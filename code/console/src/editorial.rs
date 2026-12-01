@@ -5,6 +5,46 @@ use crate::esc;
 
 const BIOS: &str = include_str!("../editorial/designers.md");
 const READING: &str = include_str!("../editorial/reading.csv");
+/// Explainer pages at /guide/<slug>: (slug, text). Text: "# Title", a "classes:" line, then "## Heading" sections and paragraphs.
+const GUIDES: &[(&str, &str)] = &[("centerboards", include_str!("../editorial/centerboards.md"))];
+
+/// An explainer page as (title, HTML), or None for an unknown slug.
+pub fn guide(slug: &str) -> Option<(String, String)> {
+    let text = GUIDES.iter().find(|(s, _)| *s == slug)?.1;
+    let mut title = String::new();
+    let mut h = String::new();
+    let mut cur = String::new();
+    let flush = |cur: &mut String, h: &mut String| if !cur.is_empty() { *h += &format!("<p>{}</p>", esc(cur)); cur.clear(); };
+    for line in text.lines() {
+        let l = line.trim();
+        if let Some(t) = l.strip_prefix("## ") { flush(&mut cur, &mut h); h += &format!("<h2>{}</h2>", esc(t)); }
+        else if let Some(t) = l.strip_prefix("# ") { title = t.to_string(); }
+        else if l.starts_with("classes:") || l.starts_with("<!--") { continue; }
+        else if l.is_empty() { flush(&mut cur, &mut h); }
+        else { if !cur.is_empty() { cur.push(' '); } cur += l; }
+    }
+    flush(&mut cur, &mut h);
+    let body = format!(r#"<article class="report"><p class="kicker">Nala Guide</p><h1>{}</h1>{h}</article>"#, esc(&title));
+    Some((title, body))
+}
+
+/// The explainers a class page links to, as (slug, title): those whose "classes:" line names the class,
+/// and the centerboard guide for any class with CB, C/B or centerboard in its name.
+pub fn guides_for(class_label: &str) -> Vec<(&'static str, String)> {
+    let mut out = Vec::new();
+    for (slug, text) in GUIDES {
+        let named = text.lines().find_map(|l| l.trim().strip_prefix("classes:"))
+            .map(|l| l.split(';').any(|c| c.trim().eq_ignore_ascii_case(class_label.trim()))).unwrap_or(false);
+        if named || (*slug == "centerboards" && crate::checks::is_cb_name(class_label)) {
+            let title = text.lines().find_map(|l| l.strip_prefix("# ")).unwrap_or(slug).to_string();
+            out.push((*slug, title));
+        }
+    }
+    out
+}
+
+/// Every explainer slug, for the sitemap.
+pub fn guide_slugs() -> impl Iterator<Item = &'static str> { GUIDES.iter().map(|(s, _)| *s) }
 
 /// A designer's write-up as HTML paragraphs ("" when none). `name` is the designer's name in the data.
 pub fn bio(name: &str) -> String {
@@ -52,5 +92,16 @@ mod tests {
         assert!(super::bio("Nobody").is_empty());
         assert!(super::reading("Hinckley Bermuda 40").contains("maineboats.com"));
         assert_eq!(super::reading("Sparkman & Stephens").matches("<li>").count(), 5);
+    }
+
+    #[test]
+    fn guides() {
+        let (title, body) = super::guide("centerboards").unwrap();
+        assert!(title.starts_with("Centerboards"));
+        assert!(body.contains("<h2>The catch</h2>") && !body.contains("classes:") && !body.contains("<!--"));
+        assert!(super::guide("nope").is_none());
+        assert_eq!(super::guides_for("Hinckley Bermuda 40").len(), 1);
+        assert_eq!(super::guides_for("Hinckley Sou'wester Sloop C/B").len(), 1);
+        assert!(super::guides_for("Little Harbor 54").is_empty());
     }
 }

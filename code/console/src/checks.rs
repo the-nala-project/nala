@@ -272,7 +272,7 @@ pub fn ft_in(v: f64, approx: bool) -> String {
 }
 
 /// "Little Harbor 54 CB", "Keel/Centerboard", "C/B", "KCB" -> centerboarder
-fn is_cb_name(s: &str) -> bool {
+pub(crate) fn is_cb_name(s: &str) -> bool {
     let l = s.to_lowercase();
     l.contains("centerboard") || l.contains("centreboard") || l.contains("c/b")
         || l.split(|c: char| !c.is_ascii_alphanumeric()).any(|w| w == "cb" || w == "kcb")

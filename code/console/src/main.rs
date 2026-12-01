@@ -114,6 +114,7 @@ async fn main() -> Result<()> {
             .route("/sail", get(public_sail))
             .route("/power", get(public_power))
             .route("/legal/{page}", get(public_legal))
+            .route("/guide/{page}", get(public_guide))
             .route("/robots.txt", get(|| async { ([(axum::http::header::CONTENT_TYPE, "text/plain")], site::robots()) }))
             .route("/sitemap.xml", get(public_sitemap))
             .route("/signin", get(signin_page).post(signin_post))
@@ -352,6 +353,12 @@ async fn public_pricing(State(app): State<App>) -> Result<Html<String>, AppError
 async fn public_legal(Path(page): Path<String>) -> Response {
     match site::legal(&page) {
         Some((title, body)) => Html(public::page(title, &body)).into_response(),
+        None => (StatusCode::NOT_FOUND, Html(public::page("Not found", r#"<article class="report"><h1>Not found</h1><p><a href="/">Home</a></p></article>"#))).into_response(),
+    }
+}
+async fn public_guide(Path(page): Path<String>) -> Response {
+    match editorial::guide(&page) {
+        Some((title, body)) => Html(public::page(&title, &body)).into_response(),
         None => (StatusCode::NOT_FOUND, Html(public::page("Not found", r#"<article class="report"><h1>Not found</h1><p><a href="/">Home</a></p></article>"#))).into_response(),
     }
 }

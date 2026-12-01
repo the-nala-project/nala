@@ -58,6 +58,9 @@ pub async fn render(conn: &mut PgConnection, design: &str) -> Result<String> {
     let builder_names: Vec<String> = builders.iter().map(|(b, _)| b.clone()).collect();
     h += &crate::directory::class_rows(conn, design, &builder_names).await?;
     h += "</table>";
+    for (slug, title) in crate::editorial::guides_for(&label) {
+        h += &format!(r#"<p class="muted">Guide: <a href="/guide/{slug}">{}</a></p>"#, esc(&title));
+    }
     let read = crate::editorial::reading(&label);
     if !read.is_empty() {
         h += &format!(r#"<h2>Further reading</h2><ul>{read}</ul><p class="muted"><small>Articles belong to their publishers; we link rather than copy.</small></p>"#);
