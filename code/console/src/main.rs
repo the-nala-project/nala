@@ -139,6 +139,7 @@ async fn main() -> Result<()> {
         .route("/rel/{id}/{decision}", post(decide_rel))
         .route("/group/{id}/accept-all", post(accept_all))
         .route("/check-load", get(check_route))
+        .route("/flagged-bulk/accepted", post(flagged_bulk))
         .route("/report/{id}", get(report_page))
         .route("/class/{id}", get(class_page))
         .route("/accept-load/{by}", post(accept_load))
@@ -813,29 +814,7 @@ async fn decide_rel(
 
 async fn accept_all(State(app): State<App>, Path(id): Path<String>) -> Result<Html<String>, AppError> {
     let mut tx = app.pool.begin().await?;
-    let mut n = 0;
-    for it in items_in(&mut tx, &id).await? {
-        if it.status != "proposed" && it.status != "disputed" {
-            continue;
-        }
-        if it.kind == "claim" {
-            sqlx::query("SELECT core.decide_claim($1, 'accepted', $2, 'accepted with the whole boat')")
-                .bind(it.id)
-                .bind(CURATOR)
-                .execute(&mut *tx)
-                .await?;
-        } else {
-            sqlx::query(
-                "UPDATE core.relationship SET status = 'accepted', decided_by = $2, decided_at = clock_timestamp(),
-                        decision_reason = 'accepted with the whole boat' WHERE rel_id = $1 AND recorded_to IS NULL",
-            )
-            .bind(it.id)
-            .bind(CURATOR)
-            .execute(&mut *tx)
-            .await?;
-        }
-        n += 1;
-    }
+    let n = accept_boat(&mut tx, &id, "accepted with the whole boat").await?;
     let rows = items_in(&mut tx, &id).await?;
     finish(tx, app.dry_run).await?;
     let mut html = format!(
@@ -847,6 +826,47 @@ async fn accept_all(State(app): State<App>, Path(id): Path<String>) -> Result<Ht
     }
     html += "</table>";
     Ok(Html(html))
+}
+
+/// Accept every waiting fact and link of one boat (and its listings); returns how many
+async fn accept_boat(tx: &mut sqlx::PgConnection, id: &str, reason: &str) -> Result<i64> {
+    let mut n = 0;
+    for it in items_in(&mut *tx, id).await? {
+        if it.status != "proposed" && it.status != "disputed" {
+            continue;
+        }
+        if it.kind == "claim" {
+            sqlx::query("SELECT core.decide_claim($1, 'accepted', $2, $3)")
+                .bind(it.id).bind(CURATOR).bind(reason)
+                .execute(&mut *tx).await?;
+        } else {
+            sqlx::query(
+                "UPDATE core.relationship SET status = 'accepted', decided_by = $2, decided_at = clock_timestamp(),
+                        decision_reason = $3 WHERE rel_id = $1 AND recorded_to IS NULL",
+            )
+            .bind(it.id).bind(CURATOR).bind(reason)
+            .execute(&mut *tx).await?;
+        }
+        n += 1;
+    }
+    Ok(n)
+}
+
+/// Review queue: accept everything waiting on the ticked flagged boats (BJ Dec 1: decide from the summary, tick, commit all ticked)
+async fn flagged_bulk(State(app): State<App>, axum::Form(f): axum::Form<BulkForm>) -> Result<Html<String>, AppError> {
+    let ids: Vec<&str> = f.ids.split(',').map(str::trim).filter(|s| uuid_like(s)).collect();
+    let mut tx = app.pool.begin().await?;
+    let mut n = 0;
+    for id in &ids {
+        n += accept_boat(&mut tx, id, "accepted from the review queue (flag reviewed)").await?;
+    }
+    finish(tx, app.dry_run).await?;
+    let msg = format!(r#"<p class="ok-msg">Accepted {n} facts on {} boat{}{}.</p>"#, ids.len(), if ids.len() == 1 { "" } else { "s" }, if app.dry_run { " (dry run: rolled back)" } else { "" });
+    Ok(Html(msg + &check_load(State(app)).await?.0))
+}
+
+fn uuid_like(s: &str) -> bool {
+    s.len() == 36 && s.chars().all(|c| c.is_ascii_hexdigit() || c == '-')
 }
 
 /// Initial bulk loads that may be accepted in bulk after the consistency check (decision 50)
@@ -1116,6 +1136,15 @@ async fn check_load(State(app): State<App>) -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;
     let boats = checks::check_all(&mut conn).await?;
     let (flagged, clean): (Vec<_>, Vec<_>) = boats.iter().partition(|b| !b.flags.is_empty());
+    // Only flagged boats with something still waiting: once BJ accepts a boat it leaves the list (BJ Dec 1)
+    let waiting: std::collections::HashSet<String> = sqlx::query_scalar::<_, String>(sqlx::AssertSqlSafe(format!(
+        "{MEMBERS}
+         SELECT DISTINCT m.grp::text FROM m
+          WHERE EXISTS (SELECT 1 FROM core.claim c WHERE c.entity_id = m.member AND c.status IN ('proposed','disputed') AND c.recorded_to IS NULL)
+             OR EXISTS (SELECT 1 FROM core.relationship r WHERE r.from_entity = m.member AND r.status IN ('proposed','disputed') AND r.recorded_to IS NULL)")))
+        .fetch_all(&mut *conn).await?.into_iter().collect();
+    let settled = flagged.iter().filter(|b| !waiting.contains(&b.hull_id)).count();
+    let flagged: Vec<_> = flagged.into_iter().filter(|b| waiting.contains(&b.hull_id)).collect();
     let buttons: String = LOADERS.iter().map(|by| format!(
         r##"<button class="ok" hx-post="/accept-load/{by}" hx-target="#detail"
              hx-confirm="Accept the clean boats from {by}? Flagged boats and other sources are not touched.">Accept clean boats from {by}</button> "##)).collect();
@@ -1128,11 +1157,14 @@ async fn check_load(State(app): State<App>) -> Result<Html<String>, AppError> {
           hx-confirm="Apply the auto-review rules now? Every decision is logged as rule:initial-load-v1 and can be reversed.">Apply</button>
         <span id="auto-busy" class="htmx-indicator busy">Working… (about 15 seconds)</span></p><div id="auto-out"></div></div>"##;
     let mut html = format!(
-        r##"{auto}<h2>Consistency check: {} clean, {} flagged</h2>
+        r##"{auto}<h2>Consistency check: {} clean, {} flagged and waiting</h2>
         <p>Each boat is compared with its sister ships (same design). <b>Flagged boats are NOT bulk-accepted</b>: decide them by hand.</p>
         <p>{buttons}</p>
-        <h3>Flagged ({})</h3><table><tr><th>Boat</th><th>Why</th></tr>"##,
-        clean.len(), flagged.len(), flagged.len());
+        <h3>Flagged, waiting for you ({})</h3><p class="muted">{settled} other flagged boats are already decided and hidden. Read the reason; if it is fine, tick the boat. When you are done, <b>Accept ticked</b> accepts
+        everything waiting on those boats in one go. Open a boat only when the reason isn't enough.</p>
+        <div id="flagged" data-scope>{}<table><tr><th></th><th>Boat</th><th>Why</th></tr>"##,
+        clean.len(), flagged.len(), flagged.len(),
+        bulk_bar("flagged", &[("Accept ticked", "/flagged-bulk/accepted".into(), "ok", "")], ""));
     for b in &flagged {
         // Same boat at two brokers: keep THIS one and merge the other into it (decision 54)
         let merge: String = b.dups.iter().map(|(other, olabel)| format!(
@@ -1140,11 +1172,11 @@ async fn check_load(State(app): State<App>) -> Result<Html<String>, AppError> {
                  hx-confirm="Same boat? Keep {} and merge {} into it. Its listings and facts move here; nothing is deleted.">Keep this one, merge the other into it</button>"##,
             b.hull_id, esc(&b.label), esc(olabel))).collect();
         html += &format!(
-            r##"<tr><td><a href="#" hx-get="/group/{}" hx-target="#detail" hx-push-url="true">{}</a><small>{}</small></td><td>{}{merge}</td></tr>"##,
-            b.hull_id, esc(&b.label), esc(b.design.as_deref().unwrap_or("no design")),
+            r##"<tr><td><input type="checkbox" class="pick" value="{}"></td><td><a href="#" hx-get="/group/{}" hx-target="#detail" hx-push-url="true">{}</a><small>{}</small></td><td>{}{merge}</td></tr>"##,
+            b.hull_id, b.hull_id, esc(&b.label), esc(b.design.as_deref().unwrap_or("no design")),
             b.flags.iter().map(|f| esc(f)).collect::<Vec<_>>().join("<br>"));
     }
-    html += &format!("</table><h3>Clean ({})</h3><ul>", clean.len());
+    html += &format!("</table></div><h3>Clean ({})</h3><ul>", clean.len());
     for b in &clean {
         let adv = if b.advisories.is_empty() {
             String::new()
