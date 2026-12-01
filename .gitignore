@@ -31,3 +31,12 @@ bronze_local/*
 # Terraform plan files can contain IPs, tenant and user names: never commit them
 tfplan
 *.tfplan
+
+# Local bundles, zips and scratch files (BJ's uploads/exports; never in the repo)
+nala.env
+*.zip
+nala_bundle.txt
+code/nala_bundle.txt
+all_md__file
+all_scripts_file
+Untitled.png
