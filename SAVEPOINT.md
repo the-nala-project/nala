@@ -23,6 +23,12 @@ sail: coastal cruiser, day sailer, blue water, modern classic, vintage classic; 
 cabin cruiser, sportfisherman, adventure yacht (map the 8 existing power styles onto it); BJ sets per class in the console.
 Before it: `db/curation/replay.sh export` (curation file).
 
+**Azure cleanup (Dec 1, BJ approved):** rg-nala-dev deleted; rg-nala-prod cut down to psql-nala-prod-revived (STOPPED, kept
+for app testing: `infra/envs/live/testdb.sh start|stop|status`; Azure restarts it after 7 days), kv-nala-prod-csn8, id-web, id-backup.
+stnalaprodcsn8 (empty) still there: Azure has a pending redundancy change on it; retry
+`az storage account delete -g rg-nala-prod -n stnalaprodcsn8 --yes` in a day or so. Steady state ~$17-25/mo.
+sailboatdata.com = RED_MANUAL (blocks our bots); BJ gathers top-tier specs by hand. Releases are now small 2.x point units.
+
 **BJ's own items:** References tab (96 proposals: 79 facts, 17 links; reference:draft rows are Claude's memory: check) · B-40
 credits.csv · mail service (Resend or Postmark) + DNS + NALA_EMAIL_* in .env.live, then up.sh (sign-in stays closed until then) ·
 Hinckley/Sabre curation + duplicate designs · Hatteras power styles · Southpaw permission · delete rg-nala-prod · legal terms still
