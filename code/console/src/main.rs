@@ -161,6 +161,7 @@ async fn main() -> Result<()> {
         .route("/uscg", get(uscg_page))
         .route("/uscg/run/{action}/{file}/{mode}", post(uscg_run))
         .route("/journal", get(journal_queue))
+        .route("/traffic", get(traffic_page))
         .route("/references", get(references_page))
         .route("/references-bulk/{decision}", post(references_bulk))
         .route("/builders", get(public_builders))
@@ -333,6 +334,12 @@ async fn share_post(State(app): State<App>, Path(id): Path<String>, headers: Hea
             Ok(Html(public::page("Share", &h)).into_response())
         }
     }
+}
+async fn traffic_page(State(app): State<App>, headers: HeaderMap) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    let body = traffic::page(&mut conn).await?;
+    drop(conn);
+    panel_or_page(&app, &headers, body).await
 }
 async fn journal_queue(State(app): State<App>, headers: HeaderMap) -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;
@@ -626,7 +633,8 @@ document.addEventListener("htmx:beforeSwap", function (e) {{
   <a class="tab" data-tab="/uscg" href="/uscg" hx-get="/uscg" hx-target="#detail" hx-push-url="true">Registries</a>
   <a class="tab" data-tab="/members" href="/members" hx-get="/members" hx-target="#detail" hx-push-url="true">Members</a>
   <a class="tab" data-tab="/journal" href="/journal" hx-get="/journal" hx-target="#detail" hx-push-url="true">Journal</a>
-  <a class="tab" data-tab="/references" href="/references" hx-get="/references" hx-target="#detail" hx-push-url="true">References</a></span>
+  <a class="tab" data-tab="/references" href="/references" hx-get="/references" hx-target="#detail" hx-push-url="true">References</a>
+  <a class="tab" data-tab="/traffic" href="/traffic" hx-get="/traffic" hx-target="#detail" hx-push-url="true">Traffic</a></span>
   <span class="muted">{total} waiting · <a href="" onclick="location.reload(); return false;">refresh</a></span></header>
 <main><nav id="nav"><input class="find" placeholder="Find a boat or model…" oninput="nalaFind(this.value)">{left}</nav><section id="detail">{detail}</section></main>
 <script>
