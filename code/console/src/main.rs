@@ -8,6 +8,7 @@
 //! Try it without writing:      ... -p console -- --dry-run   (each click is rolled back)
 
 mod checks;
+mod finder;
 mod report;
 mod class;
 mod stock;
@@ -117,6 +118,7 @@ async fn main() -> Result<()> {
             .route("/buy/{product}", get(buy))
             .route("/stripe/webhook", axum::routing::post(stripe_webhook))
             .route("/pricing", get(public_pricing))
+            .route("/finder", get(public_finder))
             .route("/builders", get(public_builders))
             .route("/designers", get(public_designers))
             .route("/sail", get(public_sail))
@@ -440,6 +442,11 @@ async fn journal_decide(State(app): State<App>, Path((id, decision)): Path<(i64,
     let body = journal::queue(&mut tx).await?;
     finish(tx, app.dry_run).await?;
     Ok(Html(body))
+}
+
+async fn public_finder(State(app): State<App>, axum::extract::Query(ask): axum::extract::Query<finder::Ask>) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    Ok(Html(public::page("Classic Buyer's Guide", &finder::page(&mut conn, &ask).await?)))
 }
 
 async fn public_pricing(State(app): State<App>) -> Result<Html<String>, AppError> {

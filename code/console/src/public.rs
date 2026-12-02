@@ -28,10 +28,12 @@ header.pub nav a {{ color:#e9dcc6; text-decoration:none; }} .lede {{ font-family
 .classes a {{ display:block; padding:12px 14px; background:var(--panel); border:1px solid var(--line); border-top:3px solid var(--brass); border-radius:4px; text-decoration:none; color:var(--fg); }}
 .classes a small {{ display:block; color:var(--muted); }} .buy {{ background:var(--panel); border:1px solid var(--brass); border-radius:6px; padding:16px 18px; margin:18px 0; }}
 .buy input {{ min-width:240px; }} .locked {{ color:var(--muted); }}
+.finder fieldset {{ border:1px solid var(--line); border-radius:4px; margin:10px 0; padding:8px 12px; }} .finder legend {{ font-weight:600; }}
+.finder label {{ display:inline-block; margin:4px 14px 4px 0; }} .finder-results li {{ margin:12px 0; }} .pro {{ color:var(--fg); }} .con {{ color:#a0522d; }}
 nav.crumbs {{ max-width:980px; margin:14px auto 0; font-size:15px; }} nav.crumbs a {{ color:var(--accent); text-decoration:none; }}
 nav.crumbs a:hover, header.pub nav a:hover {{ text-decoration:underline; }}
 </style></head><body style="height:auto;display:block">
-<header class="pub"><h1><a href="/" class="home">Pedigreed Yacht Guide<small class="powered">Powered by Nala</small></a></h1><nav><a href="/">Home</a><a href="/sail">Sail</a><a href="/power">Power</a><a href="/builders">Builders</a><a href="/designers">Designers</a><a href="/services">Services</a><a href="/pricing">Pricing</a><a href="/account">Account</a></nav></header>
+<header class="pub"><h1><a href="/" class="home">Pedigreed Yacht Guide<small class="powered">Powered by Nala</small></a></h1><nav><a href="/">Home</a><a href="/sail">Sail</a><a href="/finder">Finder</a><a href="/power">Power</a><a href="/builders">Builders</a><a href="/designers">Designers</a><a href="/services">Services</a><a href="/pricing">Pricing</a><a href="/account">Account</a></nav></header>
 <main style="display:block;padding:0 24px 40px">{}</main>{}</body></html>"#,
         esc(title), crate::CSS, crate::report::REPORT_CSS, body, crate::site::footer())
 }
@@ -116,7 +118,7 @@ pub async fn class_list(conn: &mut PgConnection, kind: &str) -> Result<String> {
     let (n, list) = class_cards(conn, kind, 10_000).await?;
     let (title, other, other_t) = if kind == "power" { ("Power yachts", "/sail", "sailing yachts") } else { ("Sailing yachts", "/power", "power yachts") };
     Ok(format!(r#"<article class="report"><p class="kicker">Pedigreed Yacht Guide</p><h1>{title}</h1><p class="muted">{n} classes with hulls on file,
-most hulls first. Free Class Profiles; a full Hull Dossier on any boat is available to buy. Looking for <a href="{other}">{other_t}</a>?</p>{list}</article>"#))
+most hulls first. Free Class Profiles; a full Hull Dossier on any boat is available to buy. Not sure where to start? Try the <a href="/finder">Classic Buyer's Guide</a>. Looking for <a href="{other}">{other_t}</a>?</p>{list}</article>"#))
 }
 
 /// Hull Dossier: full when this checkout paid for this boat; otherwise a preview with the purchase box

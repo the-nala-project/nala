@@ -1,0 +1,4 @@
+design,trait,value,source
+# one row per class and trait; design = the class name exactly as on its page (e.g. Hinckley Bermuda 40)
+# traits: rig (sloop/cutter/yawl/ketch, several as "sloop,yawl"), centerboard (yes/no), draft_ft, brightwork (lots/some/little),
+#         galley (basic/real), headroom_ft, transom (counter/reverse/open)

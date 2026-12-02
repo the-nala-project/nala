@@ -1,0 +1,218 @@
+//! Classic Buyer's Guide (/finder): a short questionnaire that ranks the sailing classes for a buyer and says why
+//! (business/MEMBERSHIP.md). Works from what we hold for every class (registered length and beam, years built, hulls on
+//! file, asking prices) plus curated traits in ref.design_trait (rig, centerboard, draft, brightwork, galley, headroom,
+//! transom) where BJ has filled them. What we do not know is said, never guessed.
+
+use anyhow::Result;
+use sqlx::{PgConnection, Row};
+use std::collections::HashMap;
+
+use crate::esc;
+
+#[derive(serde::Deserialize, Default)]
+pub struct Ask {
+    #[serde(default)] pub water: String,   // thin / coastal / offshore
+    #[serde(default)] pub crew: String,    // single / couple / crew
+    #[serde(default)] pub budget: String,  // all-in USD, e.g. 150000
+    #[serde(default)] pub era: String,     // 1960 / 1970 / 1980 / 1990 / 2000
+    #[serde(default)] pub rig: String,     // sloop / cutter / yawl / ketch
+    #[serde(default)] pub varnish: String, // love / some / none
+    #[serde(default)] pub comfort: String, // sport / comfort
+}
+
+impl Ask {
+    fn answered(&self) -> bool {
+        [&self.water, &self.crew, &self.budget, &self.era, &self.rig, &self.varnish, &self.comfort].iter().any(|s| !s.is_empty())
+    }
+    fn budget(&self) -> Option<f64> {
+        let d: String = self.budget.chars().filter(|c| c.is_ascii_digit()).collect();
+        d.parse::<f64>().ok().filter(|v| *v > 0.0)
+    }
+}
+
+struct Class {
+    name: String,
+    hulls: i64,
+    first: Option<i32>,
+    last: Option<i32>,
+    loa: Option<f64>,
+    beam: Option<f64>,
+    ask: Option<f64>,
+    traits: HashMap<String, String>,
+}
+
+const SQL: &str = "SELECT g.design_id::text, g.design, g.hulls_on_file, g.first_year, g.last_year,
+       coalesce((SELECT median_len::float8 FROM ref.design_cluster c WHERE c.design_id = g.design_id AND c.median_len IS NOT NULL ORDER BY c.boats DESC LIMIT 1),
+                substring(g.design FROM '(?:^|\\s)([2-9][0-9])(?:\\s|$|[^0-9])')::float8) AS loa,
+       (SELECT median_beam::float8 FROM ref.design_cluster c WHERE c.design_id = g.design_id AND c.median_beam IS NOT NULL ORDER BY c.boats DESC LIMIT 1) AS beam,
+       (SELECT median_ask_today_usd::float8 FROM gold.design_price_trend t WHERE t.design_id = g.design_id AND t.median_ask_today_usd IS NOT NULL
+         ORDER BY t.decade DESC LIMIT 1) AS ask,
+       (SELECT jsonb_object_agg(trait, value) FROM ref.design_trait d WHERE d.design_id = g.design_id) AS traits
+  FROM gold.design_production g
+ WHERE g.hulls_on_file > 0
+   AND NOT EXISTS (SELECT 1 FROM core.claim v WHERE v.entity_id = g.design_id AND v.attribute = 'vessel_type'
+                    AND v.value_text = 'power' AND v.status = 'accepted' AND v.recorded_to IS NULL)";
+
+async fn classes(conn: &mut PgConnection) -> Result<Vec<Class>> {
+    let have: bool = sqlx::query_scalar("SELECT to_regclass('ref.design_trait') IS NOT NULL").fetch_one(&mut *conn).await?;
+    let sql = if have { SQL.to_string() } else { SQL.replace("(SELECT jsonb_object_agg(trait, value) FROM ref.design_trait d WHERE d.design_id = g.design_id)", "NULL::jsonb") };
+    let rows = sqlx::query(sqlx::AssertSqlSafe(sql)).fetch_all(&mut *conn).await?;
+    Ok(rows.into_iter().map(|r| {
+        let t: Option<serde_json::Value> = r.get(8);
+        let traits = t.and_then(|v| v.as_object().cloned()).unwrap_or_default().into_iter()
+            .map(|(k, v)| (k, v.as_str().unwrap_or_default().to_lowercase())).collect();
+        Class { name: r.get(1), hulls: r.get(2), first: r.get(3), last: r.get(4), loa: r.get(5), beam: r.get(6), ask: r.get(7), traits }
+    }).collect())
+}
+
+/// The class's rig(s): curated first, else words in the class name ("Concordia Yawl", "Sou'wester Ketch")
+fn rigs(c: &Class) -> Vec<String> {
+    if let Some(r) = c.traits.get("rig") { return r.split(',').map(|s| s.trim().to_string()).filter(|s| !s.is_empty()).collect(); }
+    let n = c.name.to_lowercase();
+    ["yawl", "ketch", "cutter", "sloop", "schooner"].iter().filter(|w| n.contains(*w)).map(|w| w.to_string()).collect()
+}
+fn centerboard(c: &Class) -> Option<bool> {
+    if let Some(v) = c.traits.get("centerboard") { return Some(v.starts_with('y')); }
+    let n = c.name.to_lowercase();
+    if n.contains("c/b") || n.contains(" cb") || n.contains("centerboard") || n.contains("centreboard") { Some(true) } else { None }
+}
+fn num(c: &Class, k: &str) -> Option<f64> { c.traits.get(k).and_then(|v| v.parse().ok()) }
+
+fn money(v: f64) -> String {
+    let k = (v / 1000.0).round() as i64;
+    if k >= 1000 { format!("${:.1}M", v / 1_000_000.0) } else { format!("${k}k") }
+}
+
+/// Score one class against the answers: (score, reasons for, reasons against, unknowns)
+fn score(c: &Class, a: &Ask) -> (i32, Vec<String>, Vec<String>, Vec<&'static str>) {
+    let (mut s, mut good, mut bad, mut unk) = (0i32, Vec::new(), Vec::new(), Vec::new());
+    let loa = c.loa;
+    let draft = num(c, "draft_ft");
+    let cb = centerboard(c);
+    match a.water.as_str() {
+        "thin" => {
+            if cb == Some(true) { s += 3; good.push("centerboard: she'll go where the keelboats can't".into()) }
+            match draft {
+                Some(d) if d <= 5.0 => { s += 3; good.push(format!("{d:.1} ft draft suits thin water")) }
+                Some(d) if d > 6.0 => { s -= 3; bad.push(format!("{d:.1} ft draft is a lot for thin water")) }
+                Some(_) => {}
+                None if cb.is_none() => unk.push("draft"),
+                None => {}
+            }
+            if let Some(l) = loa { if l > 46.0 { s -= 1; bad.push(format!("{l:.0} ft is big for gunkholing")) } }
+        }
+        "offshore" => {
+            match loa {
+                Some(l) if l >= 38.0 => { s += 2; good.push(format!("{l:.0} ft: offshore length")) }
+                Some(l) if l < 34.0 => { s -= 2; bad.push(format!("{l:.0} ft is small for open-ocean passages")) }
+                _ => {}
+            }
+            if cb == Some(true) { s -= 1; bad.push("a centerboarder: fine offshore for some, a worry for others".into()) }
+            if let (Some(l), Some(b)) = (loa, c.beam) { if b / l < 0.31 { s += 1; good.push("a narrow, sea-kindly hull form".into()) } }
+        }
+        "coastal" => if let Some(l) = loa { if (32.0..=48.0).contains(&l) { s += 1; good.push(format!("{l:.0} ft: a handy coastal cruiser")) } },
+        _ => {}
+    }
+    if let Some(l) = loa {
+        match a.crew.as_str() {
+            "single" => if l <= 40.0 { s += 2; good.push(format!("{l:.0} ft is manageable singlehanded")) } else if l > 46.0 { s -= 3; bad.push(format!("{l:.0} ft is a lot of boat for one")) },
+            "couple" => if (34.0..=47.0).contains(&l) { s += 2; good.push(format!("{l:.0} ft: right for a couple")) } else if l > 54.0 { s -= 2; bad.push(format!("{l:.0} ft wants more than two")) },
+            "crew" => if l >= 44.0 { s += 2; good.push(format!("{l:.0} ft: room for a crew")) } else if l < 36.0 { s -= 1; bad.push(format!("{l:.0} ft is snug for a full crew")) },
+            _ => {}
+        }
+    } else if !a.crew.is_empty() { unk.push("length") }
+    if let Some(b) = a.budget() {
+        match c.ask {
+            Some(p) if p <= b * 0.6 => { s += 3; good.push(format!("asking about {} today: leaves room for the first-year work", money(p))) }
+            Some(p) if p <= b => { s += 2; good.push(format!("asking about {} today: inside your budget", money(p))) }
+            Some(p) if p <= b * 1.25 => { bad.push(format!("asking about {} today: a stretch", money(p))) }
+            Some(p) => { s -= 4; bad.push(format!("asking about {} today: over budget", money(p))) }
+            None => unk.push("asking prices"),
+        }
+    }
+    if let Ok(dec) = a.era.parse::<i32>() {
+        match (c.first, c.last) {
+            (Some(f), Some(l)) if f <= dec + 9 && l >= dec => { s += 2; good.push(format!("built in the {dec}s")) }
+            (Some(f), Some(l)) => { s -= 1; bad.push(format!("built {f}–{l}, not the {dec}s")) }
+            _ => unk.push("years built"),
+        }
+    }
+    if !a.rig.is_empty() {
+        let r = rigs(c);
+        if r.iter().any(|x| x == &a.rig) { s += 3; good.push(format!("comes as a {}", a.rig)) }
+        else if !r.is_empty() { s -= 2; bad.push(format!("a {}, not a {}", r.join(" or "), a.rig)) }
+        else { unk.push("rig") }
+    }
+    if !a.varnish.is_empty() {
+        match c.traits.get("brightwork").map(String::as_str) {
+            Some(bw) => {
+                let fit = matches!((a.varnish.as_str(), bw), ("love", "lots") | ("some", "some") | ("none", "little"));
+                let clash = matches!((a.varnish.as_str(), bw), ("none", "lots") | ("love", "little"));
+                if fit { s += 2; good.push(format!("{bw} brightwork, as you like it")) } else if clash { s -= 2; bad.push(format!("{bw} brightwork")) }
+            }
+            None => unk.push("brightwork"),
+        }
+    }
+    if a.comfort == "comfort" {
+        match (c.traits.get("galley").map(String::as_str), num(c, "headroom_ft")) {
+            (Some("real"), _) => { s += 2; good.push("a real galley".into()) }
+            (_, Some(h)) if h >= 6.2 => { s += 1; good.push(format!("{h:.1} ft headroom")) }
+            (Some("basic"), _) => { s -= 1; bad.push("a basic galley".into()) }
+            (None, None) => if let Some(l) = loa { if l >= 40.0 { s += 1; good.push(format!("{l:.0} ft: room for a proper galley and head")) } else if l < 34.0 { s -= 1; bad.push(format!("{l:.0} ft: camping comforts")) } } else { unk.push("galley") },
+            _ => {}
+        }
+    }
+    // more hulls on file = more boats to choose from
+    if c.hulls >= 25 { s += 1; good.push(format!("{} hulls on file: plenty to choose from", c.hulls)) }
+    (s, good, bad, unk)
+}
+
+fn radio(name: &str, cur: &str, opts: &[(&str, &str)]) -> String {
+    opts.iter().map(|(v, l)| format!(r#"<label><input type="radio" name="{name}" value="{v}"{}> {l}</label>"#, if *v == cur { " checked" } else { "" })).collect()
+}
+
+fn form(a: &Ask) -> String {
+    format!(r#"<form class="finder" method="get" action="/finder">
+<fieldset><legend>Where do you sail?</legend>{}</fieldset>
+<fieldset><legend>Who handles the boat?</legend>{}</fieldset>
+<fieldset><legend>All-in budget to get her sailing (price plus the first year's work)</legend><label>$ <input name="budget" inputmode="numeric" size="10" placeholder="150,000" value="{}"></label></fieldset>
+<fieldset><legend>Which era speaks to you?</legend>{}</fieldset>
+<fieldset><legend>Sloop, cutter, yawl or ketch?</legend>{}</fieldset>
+<fieldset><legend>How do you feel about varnish?</legend>{}</fieldset>
+<fieldset><legend>Who sails with you, and do they need a real galley and a hot shower?</legend>{}</fieldset>
+<p><button class="ok">Find my classes</button> <a href="/finder">Start over</a></p></form>"#,
+        radio("water", &a.water, &[("thin", "Thin water (Chesapeake, Bahamas, Florida Bay)"), ("coastal", "Coastal: day hops and weekends"), ("offshore", "Offshore: Bermuda and beyond")]),
+        radio("crew", &a.crew, &[("single", "Me, alone"), ("couple", "A couple"), ("crew", "A crew of friends")]),
+        esc(&a.budget),
+        radio("era", &a.era, &[("", "Any"), ("1960", "1960s"), ("1970", "1970s"), ("1980", "1980s"), ("1990", "1990s"), ("2000", "2000s")]),
+        radio("rig", &a.rig, &[("", "Don't care"), ("sloop", "Sloop"), ("cutter", "Cutter"), ("yawl", "Yawl"), ("ketch", "Ketch")]),
+        radio("varnish", &a.varnish, &[("", "Don't care"), ("love", "I love it: it's therapy"), ("some", "Some is fine"), ("none", "None, thank you")]),
+        radio("comfort", &a.comfort, &[("", "Don't care"), ("sport", "Good sports: they'll rough it"), ("comfort", "They need comfort")]),
+    )
+}
+
+pub async fn page(conn: &mut PgConnection, a: &Ask) -> Result<String> {
+    let mut h = String::from(r#"<article class="report finder-page"><p class="kicker">Classic Buyer's Guide</p><h1>Which classic is right for you?</h1>
+<p class="muted">Seven plain questions. We rank the sailing classes on file and say why: each answer for or against her, and what we don't know yet.
+Then open the Class Profile, and buy the Hull Dossier on the boat you're serious about.</p>"#);
+    h += &form(a);
+    if a.answered() {
+        let mut all: Vec<(i32, Class, Vec<String>, Vec<String>, Vec<&'static str>)> = classes(conn).await?.into_iter()
+            .map(|c| { let (s, g, b, u) = score(&c, a); (s, c, g, b, u) }).collect();
+        all.sort_by(|x, y| y.0.cmp(&x.0).then(y.1.hulls.cmp(&x.1.hulls)));
+        h += r#"<h2>Your classes</h2><ol class="finder-results">"#;
+        for (s, c, good, bad, unk) in all.iter().take(12) {
+            let years = match (c.first, c.last) { (Some(f), Some(l)) if f != l => format!("{f}–{l}"), (Some(f), _) => f.to_string(), _ => String::new() };
+            let facts = [c.loa.map(|l| format!("{l:.0} ft")), (!years.is_empty()).then_some(years), Some(format!("{} hull{} on file", c.hulls, if c.hulls == 1 { "" } else { "s" })),
+                         c.ask.map(|p| format!("asking about {} today", money(p)))].into_iter().flatten().collect::<Vec<_>>().join(" · ");
+            h += &format!(r#"<li><a href="/class/{}"><b>{}</b></a> <small class="muted">{facts} · fit {s}</small>"#, crate::public::slug(&c.name), esc(&c.name));
+            if !good.is_empty() { h += &format!(r#"<div class="pro">✓ {}</div>"#, esc(&good.join("; "))) }
+            if !bad.is_empty() { h += &format!(r#"<div class="con">✗ {}</div>"#, esc(&bad.join("; "))) }
+            if !unk.is_empty() { h += &format!(r#"<div class="muted"><small>Not on file yet: {}</small></div>"#, unk.join(", ")) }
+            h += "</li>";
+        }
+        h += r#"</ol><p class="muted"><small>Asking prices are medians of listings we have seen, in today's dollars; length is the registered length.
+A rank is a starting point for your own homework, not advice: have every boat surveyed.</small></p>"#;
+    }
+    Ok(h + "</article>")
+}
