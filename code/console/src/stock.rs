@@ -29,7 +29,8 @@ pub fn banner(key: &str, kind: &str, esc: fn(&str) -> String) -> String {
     if arts.is_empty() { return String::new(); }
     let n = key.bytes().fold(0usize, |h, b| h.wrapping_mul(31).wrapping_add(b as usize));
     let a = &arts[n % arts.len()];
-    format!(r#"<figure class="banner"><img src="/stock/{}" alt="{}"><figcaption>{} · {} · <a href="{}" target="_blank" rel="noopener">{}</a></figcaption></figure>"#,
+    let cls = if key == "landing" { "banner hero" } else { "banner" };   // the home page keeps its cropped strip (BJ likes it)
+    format!(r#"<figure class="{cls}"><img src="/stock/{}" alt="{}"><figcaption>{} · {} · <a href="{}" target="_blank" rel="noopener">{}</a></figcaption></figure>"#,
         esc(&a.file), esc(&a.title), esc(&a.title), esc(&a.author), esc(&a.source), esc(&a.licence))
 }
 
@@ -81,7 +82,7 @@ pub async fn gallery(conn: &mut sqlx::PgConnection, design_ids: &[String], heade
         .bind(design_ids).bind(header).fetch_all(&mut *conn).await?;
     if rows.is_empty() { return Ok(String::new()); }
     let mut h = String::from(r#"<style>.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:10px 0 18px}
-.gallery figure{margin:0}.gallery img{width:100%;height:130px;object-fit:cover;border-radius:4px;border:1px solid var(--line)}
+.gallery figure{margin:0}.gallery img{width:100%;height:170px;object-fit:contain;background:var(--chip);border-radius:4px;border:1px solid var(--line)}
 .gallery figcaption{font-size:12px;color:var(--muted);line-height:1.3;margin-top:3px}</style><div class="gallery">"#);
     for r in rows {
         let (id, cap, author, lic): (i64, String, String, String) = (r.get(0), r.get(1), r.get(2), r.get(3));
