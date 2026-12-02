@@ -40,6 +40,11 @@ LIVE: f896e0b. Nothing goes live without BJ's word.
   results first; KISMET merged; 5 "Morris" work boats and RICLAUMAR off their classes (BJ's list); no links to the unopened market report;
   Pricing lists only what is on sale; Builders/Designers mark classes with no boats. BJ to check: Morris / Robinhood / Shannon status,
   Nautor 39/43/50, Sabre 28-34 on Builders, 5 more hulls sharing an official number, BJ's own $29 purchase. Then Brad, Captain Q, announce.
+- MODE (BJ Dec 2): "let the traps soak a while and see what we haul up": go easy on changes. Before that: BJ's $29 purchase, then his notes to
+  Brad and BoatFools / Captain Q (drafts in chat, BJ sends), announce as a founding edition. Tests of demand: purchase works; Brad or Captain Q
+  uses a dossier twice unasked; ten strangers pay. WAITING ON BJ: "merge the five" (MOONLIGHT, ENCORE, SIROCCO, MALAMOK, L'EQUIPE: same official
+  number, two brokers; L'EQUIPE to Little Harbor 53). Release of 2205944 started 18:08 Dec 2; check it finished, then restart 3099 (build ready
+  in code/target/chk/release/console).
 - Parked (BACKLOG): doesyourboatfloat.com, private aircraft.
 - RELEASED (7a196ee, checked): demo fixes (review for Brad / Captain Q; migration 78, on staging, tested): AIS beam/draft out of class figures and
   behind the class figure on dossiers; draft shown board up + deepest; class figures say where they come from; SEA TURTLE -> Talaria 40;
