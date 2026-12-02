@@ -171,6 +171,13 @@ boats it rests on; under {MIN_N} boats we say "too few to say". Not a valuation 
     Ok(h)
 }
 
+/// Before the product has a Stripe price
+pub fn coming_soon(label: &str) -> String {
+    format!(r#"<article class="report"><p class="kicker">Class Market Report</p><h1>{}</h1>
+<p>What these boats ask now, by build decade and over time; how fast they move; the classes buyers weigh against her; and supply against the
+documented survivors. Every figure with its n.</p><p class="muted"><b>Coming soon.</b> The free summary is on the Class Profile.</p></article>"#, esc(label))
+}
+
 /// The buy box for a class (one class, yours to keep)
 pub fn buy_box(design: &str, label: &str) -> String {
     format!(r#"<article class="report"><p class="kicker">Class Market Report</p><h1>{}</h1>

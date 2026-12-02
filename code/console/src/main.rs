@@ -526,7 +526,12 @@ async fn public_market(State(app): State<App>, Path(key): Path<String>, axum::ex
         Some(true) => market::report(&mut conn, &id, &label, cs).await?,
         Some(false) => format!(r#"<article class="report"><h1>Payment received</h1><p>Stripe is confirming your payment. This page will show the
             report in a moment: <a href="/market/{id}?cs={}">refresh</a>.</p></article>"#, esc(cs.unwrap_or_default())),
-        None => market::buy_box(&id, &label),
+        None => {
+            // no Stripe price yet (BJ sets it): say "coming soon" rather than a checkout that cannot complete
+            let priced: bool = sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM member.product WHERE product = 'market_1' AND active AND stripe_price_id IS NOT NULL)")
+                .fetch_one(&mut *conn).await?;
+            if priced { market::buy_box(&id, &label) } else { market::coming_soon(&label) }
+        }
     };
     Ok(Html(public::page("Class Market Report", &(public::crumbs("") + &body))))
 }
