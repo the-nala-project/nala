@@ -37,6 +37,7 @@ impl Ask {
 }
 
 struct Class {
+    id: String,
     name: String,
     hulls: i64,
     first: Option<i32>,
@@ -69,7 +70,7 @@ async fn classes(conn: &mut PgConnection, kind: &str) -> Result<Vec<Class>> {
         let t: Option<serde_json::Value> = r.get(8);
         let traits = t.and_then(|v| v.as_object().cloned()).unwrap_or_default().into_iter()
             .map(|(k, v)| (k, v.as_str().unwrap_or_default().to_lowercase())).collect();
-        Class { name: r.get(1), hulls: r.get(2), first: r.get(3), last: r.get(4), loa: r.get(5), beam: r.get(6), ask: r.get(7), traits }
+        Class { id: r.get(0), name: r.get(1), hulls: r.get(2), first: r.get(3), last: r.get(4), loa: r.get(5), beam: r.get(6), ask: r.get(7), traits }
     }).collect())
 }
 
@@ -323,4 +324,33 @@ Then open the Class Profile, and buy the Hull Dossier on the boat you're serious
 A rank is a starting point for your own homework, not advice: have every boat surveyed.</small></p>"#;
     }
     Ok(h + "</article>")
+}
+
+/// "Similar classes" on a Class Profile (BJ Dec 2, after xplor's "similar yachts"): the same kind (sail or power), within about
+/// 4 ft of her length and built in overlapping years, closest first, other yards before her own builder's other models
+pub async fn similar(conn: &mut PgConnection, design: &str) -> Result<String> {
+    let power: bool = sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM core.claim v WHERE v.entity_id = $1::uuid AND v.attribute = 'vessel_type'
+          AND v.value_text = 'power' AND v.status = 'accepted' AND v.recorded_to IS NULL)").bind(design).fetch_one(&mut *conn).await?;
+    let all = classes(conn, if power { "power" } else { "sail" }).await?;
+    let Some(me) = all.iter().find(|c| c.id == design) else { return Ok(String::new()) };
+    let (Some(len), Some(f0), Some(l0)) = (me.loa, me.first, me.last) else { return Ok(String::new()) };
+    let word = |n: &str| n.split_whitespace().next().unwrap_or("").to_lowercase();
+    let mut near: Vec<(f64, &Class)> = all.iter()
+        .filter(|c| c.id != me.id && c.hulls >= 2)
+        .filter_map(|c| {
+            let (l, f, z) = (c.loa?, c.first?, c.last?);
+            if (l - len).abs() > 4.0 || f > l0 + 5 || z < f0 - 5 { return None; }
+            let same_yard = word(&c.name) == word(&me.name);
+            Some(((l - len).abs() + if same_yard { 3.0 } else { 0.0 }, c))
+        }).collect();
+    near.sort_by(|a, b| a.0.partial_cmp(&b.0).unwrap_or(std::cmp::Ordering::Equal).then(b.1.hulls.cmp(&a.1.hulls)));
+    if near.is_empty() { return Ok(String::new()); }
+    let items: Vec<String> = near.iter().take(6).map(|(_, c)| {
+        let years = match (c.first, c.last) { (Some(f), Some(l)) if f != l => format!("{f}–{l}"), (Some(f), _) => f.to_string(), _ => String::new() };
+        format!(r#"<li><a href="/class/{}">{}</a> <small class="muted">{} ft · {years} · {} on file{}</small></li>"#, crate::public::slug(&c.name), esc(&c.name),
+            c.loa.map(|l| format!("{l:.0}")).unwrap_or_default(), c.hulls, c.ask.map(|p| format!(" · asking about {}", money(p))).unwrap_or_default())
+    }).collect();
+    Ok(format!(r#"<section class="report"><h2>Similar classes</h2><p class="muted">The same size and era, from other yards first: worth a look if you like her.</p><ul>{}</ul>
+<p><small><a href="/finder{}">Rank every {} class for you in the Buyer's Guide</a></small></p></section>"#,
+        items.join(""), if power { "?kind=power" } else { "" }, if power { "power" } else { "sailing" }))
 }

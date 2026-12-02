@@ -358,3 +358,10 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
   it since migration 5 (`hull_completed_by`); the dossier now shows "Hull molded by / Finished by" (cf7d7a7). No data yet. Known
   cases to record as found: Little Harbor (Taiwan-molded hulls, US finish), Hinckley 38 (Hughes Boat Works hulls, per Wikipedia),
   Shaman 88 (molded elsewhere 1997, finished by Derecktor). Add a class-level note when a whole class was built this way.
+- ASK NALA (BJ Dec 2, from xplor.io's "Ask Pilot"): an "ask about this boat / class" chat on the Class Profile and the dossier,
+  answering ONLY from our own facts (cited, "not on file" when we don't know; never owners' identities). Needs the Claude API
+  (running cost per question: decide free vs paid perk, e.g. included with a dossier, a few free questions a day for members).
+  Persona and icon (BJ): Nala the AI as a friendly Caribbean woman in a classic nautical outfit (navy-and-white, captain's
+  cap), an illustrated avatar in the site's look; professional and warm, not a cartoon pin-up. Art to be made or commissioned
+  (see research/art_candidates.html for the art pipeline); BJ approves the final image.
+- SIMILAR CLASSES on the Class Profile: built Dec 2 (same kind, within ~4 ft, overlapping years, other yards first).
