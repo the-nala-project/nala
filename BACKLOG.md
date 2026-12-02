@@ -321,3 +321,12 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
     and power under one builder: "Sabre 42 Salon Express", "Sabre 38 Express" (and likely 43, 45, 47, 48, 53) are power;
     "Sabre 42" and "Sabre 38" may hold both. Split by sail/power, add Sabreline as its own power line. Sources:
     https://www.sabreyachts.com/  https://www.sabreyachts.com/about-us  https://www.sabreyachts.com/owners/heritage-models
+    Sabre history BJ pasted Dec 2 (for the builder page and class story): Roger Hewson founded it 1970 in Maine (Sabre Scout 26
+    first, then the Sabre 28, 580+ built); sail 28-42 ft through the 70s-80s. Power began 1989 with the Sabreline 36 "Fast
+    Trawler". 1990-91 luxury tax + recession; Daniel Zilkha bought it 1991; mid-90s bought North End Marine (North End Composites,
+    Rockland ME). Early 2000s: 42 Hardtop Express, then Salon Express models; launched sister brand Back Cove Yachts (also
+    Downeast power: add Back Cove as a power builder). Sources: https://dimillosyachtsales.com/blog/a-brief-history-of-sabre-and-back-cove-yachts/
+    https://bluewateryachtsales.com/news/sabres-storied-50-year-history-and-unwavering-success/  https://goodoldboat.com/behind-the-sabre/
+    https://downeast.com/arts-leisure/full-speed-ahead-sabre-yachts/  https://sandyhookyachts.com/sabre/
+    Videos (for "featured on video"): https://www.youtube.com/watch?v=LQuv9S8C8PY (Charlie & Roger Hewson)
+    https://www.youtube.com/watch?v=zIsmfRLsSfo (Bentley Collins)  https://www.youtube.com/watch?v=sk-R9O8pC-o (Kevin Burns)
