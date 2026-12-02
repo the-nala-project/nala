@@ -9,6 +9,12 @@ link; free preview teaser line; map opens on live ONLY with a paid dossier's ?cs
 5.0 RELEASED Dec 2 2026 00:50 (5e1c987, POINT=1: code + migrations 52-61; rollback: infra/envs/live/deploy_app.sh 70260ac).
    Live race results loaded (BJ's 'push it all out'): 27 results, 32 proposals, 9 boats await the Races tab.
    Market Report shows 'Coming soon' until market_1 has a Stripe price. Next: BJ's UX testing on live, then polish.
+   Dec 2 later, on STAGING only (e379e87, not pushed): more races. Marion-Bermuda 2005-2023 (marionbermuda.com archive; type-less
+   years joined to that year's entry list, tools/race_join.py), and from YachtScoring's public results feed (tools/race_ys.py)
+   Annapolis-Newport 2017-2025, Block Island Race Week 2017-2025, NYYC Annual Regatta 2011-2024. Files in bronze_local/races
+   (marion.csv, yachtscoring.csv). Migration 62 fixes the matcher (Valiant 40 had matched Lyman-Morse 40). Staging: 47 results,
+   56 proposals, 18 boats. Not found/used: Annapolis-Bermuda (no published table), Charleston Race Week (sportboats),
+   Opera House Cup (site blocks downloads; wooden boats). To ship: release (migration 62 + teaser) then LIVE=1 load both CSVs.
 5.0 IN PROGRESS (BJ Dec 2: "last innovation cycle until everything is slick"; build all, then polish, then ONE major release).
 Committed locally, staging-tested, NOT pushed; migrations 52-61 applied on STAGING only. stage.sh now runs with
 NALA_VOYAGES=1 NALA_MARKET=1 NALA_ESTIMATOR=1. Built:
