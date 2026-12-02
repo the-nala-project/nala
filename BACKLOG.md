@@ -169,6 +169,9 @@ Tags: **[D]** demo, **[P]** product, **[B]** both. Status: todo / doing / done /
   the B40 brochure covers already on the Bermuda 40 page, Swan 48 Snow Wolf 2011 as the art for every Swan class).
   Best sources: photographers who license work, class associations, owners (credit per picture; add_images.sh per class,
   code/console/static/stock/credits.csv for general art, use "banner:<word>" for a builder family).
+- TODO (BJ Dec 1 2026): designer portraits on the designer pages: a picture of each designer, ideally at the helm of one
+  of their own yachts, sized to sit beside the write-up (not a banner). Licensed or permitted pictures only, credited like
+  the rest (yacht clubs, class associations, families, Mystic Seaport / museum archives); none on file yet.
 
 ## 4.0 #1: "Where in the world was / is my boat" world map (BJ Dec 1 2026)
 Who sees it and what it costs: decided AFTER we know each feed's effort, quality and quantity.
