@@ -67,6 +67,15 @@ pub async fn class_banner(conn: &mut sqlx::PgConnection, design_ids: &[String], 
                 esc(&subj), esc(&what), esc(&author), gallery(conn, design_ids, id, esc).await?));
         }
     }
+    // no picture of the class itself: art for its family when we have some (credits.csv use "banner:<word>", e.g. banner:swan)
+    if !design_ids.is_empty() {
+        let labels: Vec<String> = sqlx::query_scalar("SELECT lower(label) FROM core.entity WHERE entity_id::text = ANY($1)")
+            .bind(design_ids).fetch_all(&mut *conn).await?;
+        if let Some(a) = list().into_iter().find(|a| a.use_.strip_prefix("banner:").is_some_and(|w| labels.iter().any(|l| l.contains(w)))) {
+            return Ok(format!(r#"<figure class="banner"><img src="/stock/{}" alt="{}"><figcaption>{} · {} · <a href="{}" target="_blank" rel="noopener">{}</a></figcaption></figure>"#,
+                esc(&a.file), esc(&a.title), esc(&a.title), esc(&a.author), esc(&a.source), esc(&a.licence)));
+        }
+    }
     Ok(banner(key, "banner", esc))
 }
 

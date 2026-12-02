@@ -161,3 +161,11 @@ Tags: **[D]** demo, **[P]** product, **[B]** both. Status: todo / doing / done /
   the fleet map delayed and rounded. Never shown with owner identity (we hold none anyway).
 - Suggested first step (cheap): MMSI as a member-entered fact for their own boat, plus NOAA history ("where she has cruised")
   in the dossier. Real-time paid feed only once there is traffic to justify the cost.
+
+## Artwork of the right era (BJ Dec 1 2026)
+- TODO (BJ sourcing): replace the old wooden-boat paintings/photos on every page but the home page (Colonia 1895 stays) with
+  1960s-2000s fiberglass classics: Hinckleys, Swans, Morrises, Ted Hood / Little Harbor boats smashing through big waves in
+  regattas, and moored in tropic and polar anchorages. Commons had little worth using (research/art_candidates.html; kept:
+  the B40 brochure covers already on the Bermuda 40 page, Swan 48 Snow Wolf 2011 as the art for every Swan class).
+  Best sources: photographers who license work, class associations, owners (credit per picture; add_images.sh per class,
+  code/console/static/stock/credits.csv for general art, use "banner:<word>" for a builder family).
