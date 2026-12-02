@@ -16,6 +16,9 @@ link; free preview teaser line; map opens on live ONLY with a paid dossier's ?cs
    56 proposals, 18 boats. Not found/used: Annapolis-Bermuda (no published table), Charleston Race Week (sportboats),
    Opera House Cup (site blocks downloads; wooden boats). SHIPPED Dec 2 01:08 (7a27736, migration 62) and loaded on live:
    39 results, 48 proposals, 16 boats await BJ on the Races tab.
+   Dec 2 after the release: power-polish research filed in BACKLOG "POWER BOATS GET SOME LOVE" (no code): Bertram, Hatteras,
+   Little Harbor WhisperJet, Lyman-Morse (power lines + current designs), Sabre/Sabreline (+ Back Cove). Our Sabre, Little Harbor
+   and Lyman-Morse classes mix sail and power: split them in the polish. Waiting on BJ's UX testing on live before any polish.
 5.0 IN PROGRESS (BJ Dec 2: "last innovation cycle until everything is slick"; build all, then polish, then ONE major release).
 Committed locally, staging-tested, NOT pushed; migrations 52-61 applied on STAGING only. stage.sh now runs with
 NALA_VOYAGES=1 NALA_MARKET=1 NALA_ESTIMATOR=1. Built:
