@@ -5,6 +5,7 @@ use crate::esc;
 
 const BIOS: &str = include_str!("../editorial/designers.md");
 const READING: &str = include_str!("../editorial/reading.csv");
+const CLASS_NOTES: &str = include_str!("../editorial/class_notes.md");
 /// Explainer pages at /guide/<slug>: (slug, text). Text: "# Title", a "classes:" line, then "## Heading" sections and paragraphs.
 const GUIDES: &[(&str, &str)] = &[
     ("centerboards", include_str!("../editorial/centerboards.md")),
@@ -74,6 +75,45 @@ pub fn bio(name: &str) -> String {
     paras.iter().map(|p| format!("<p>{}</p>", esc(p))).collect()
 }
 
+/// BJ's curator's notes on a class as HTML ("" when none): paragraphs, "### " sub-headings and "| a | b |" tables
+/// (first row the header). `label` is the class name as shown on the site.
+pub fn class_note(label: &str) -> String {
+    let mut on = false;
+    let mut h = String::new();
+    let mut cur = String::new();
+    let mut rows: Vec<Vec<String>> = Vec::new();
+    fn flush(cur: &mut String, rows: &mut Vec<Vec<String>>, h: &mut String) {
+        if !cur.is_empty() { *h += &format!("<p>{}</p>", esc(cur)); cur.clear(); }
+        if !rows.is_empty() {
+            *h += r#"<table class="note">"#;
+            for (i, r) in rows.iter().enumerate() {
+                let t = if i == 0 { "th" } else { "td" };
+                *h += &format!("<tr>{}</tr>", r.iter().map(|c| format!("<{t}>{}</{t}>", esc(c))).collect::<String>());
+            }
+            *h += "</table>";
+            rows.clear();
+        }
+    }
+    for line in CLASS_NOTES.lines() {
+        let l = line.trim();
+        if let Some(name) = l.strip_prefix("## ") {
+            if on { break; }
+            on = name.trim().eq_ignore_ascii_case(label.trim());
+            continue;
+        }
+        if !on { continue; }
+        if let Some(t) = l.strip_prefix("### ") { flush(&mut cur, &mut rows, &mut h); h += &format!("<h3>{}</h3>", esc(t)); }
+        else if l.starts_with('|') {
+            if !cur.is_empty() { flush(&mut cur, &mut rows, &mut h); }
+            rows.push(l.trim_matches('|').split('|').map(|c| c.trim().to_string()).collect());
+        }
+        else if l.is_empty() || l.starts_with('#') { flush(&mut cur, &mut rows, &mut h); }
+        else { if !rows.is_empty() { flush(&mut cur, &mut rows, &mut h); } if !cur.is_empty() { cur.push(' '); } cur += l; }
+    }
+    flush(&mut cur, &mut rows, &mut h);
+    h
+}
+
 /// Further-reading links for a class or designer, as list items ("" when none).
 pub fn reading(key: &str) -> String {
     let mut r = csv::Reader::from_reader(READING.as_bytes());
@@ -97,6 +137,15 @@ mod tests {
         assert!(super::bio("Nobody").is_empty());
         assert!(super::reading("Hinckley Bermuda 40").contains("maineboats.com"));
         assert_eq!(super::reading("Sparkman & Stephens").matches("<li>").count(), 5);
+    }
+
+    #[test]
+    fn class_notes() {
+        let b = super::class_note("Bertram 35");
+        assert!(b.contains("<h3>Engines, speed and range</h3>") && b.contains("<th>Engines</th>") && b.matches("<tr>").count() == 5);
+        assert!(!b.contains("Sou&#39;wester") && !b.contains("|"));
+        assert!(super::class_note("Morris M42").contains("<h3>Three versions</h3>"));
+        assert!(super::class_note("Nobody").is_empty());
     }
 
     #[test]

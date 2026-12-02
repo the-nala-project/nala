@@ -80,6 +80,10 @@ pub async fn render(conn: &mut PgConnection, design: &str) -> Result<String> {
     for (slug, title) in crate::editorial::guides_for(&label) {
         h += &format!(r#"<p class="muted">Guide: <a href="/guide/{slug}">{}</a></p>"#, esc(&title));
     }
+    let note = crate::editorial::class_note(&label);
+    if !note.is_empty() {
+        h += &format!(r#"<h2>Curator's notes</h2>{note}<p class="muted"><small>From the curator's research notes; sources to follow.</small></p>"#);
+    }
     let read = crate::editorial::reading(&label);
     if !read.is_empty() {
         h += &format!(r#"<h2>Further reading</h2><ul>{read}</ul><p class="muted"><small>Articles belong to their publishers; we link rather than copy.</small></p>"#);

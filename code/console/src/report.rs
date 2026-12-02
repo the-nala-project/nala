@@ -620,6 +620,7 @@ body { background:var(--bg); } section, nav { background:transparent; } .report 
 .report h2 { font-size:30px; margin-top:40px; border-bottom:1px solid var(--brass); padding-bottom:6px; }
 .report th { width:34%; } .report table th { text-transform:none; letter-spacing:.02em; font-size:14px; color:var(--muted); border-bottom:0; font-weight:600; }
 .report table tr:first-child th { border-bottom:1px solid var(--brass); }
+.report table.note th { width:auto; } .report table.note td:last-child { min-width:14em; }
 .v { font-size:11px; padding:1px 8px; border-radius:3px; background:var(--chip); margin-left:6px; letter-spacing:.06em; text-transform:uppercase; }
 .v.ok { color:var(--ok); } .v.no { color:var(--no); } .muted { color:var(--muted); } .warn { color:var(--no); } tr.me td { font-weight:700; background:var(--chip); }
 .meter { margin:14px 0 4px; } .meter .bar { height:6px; background:var(--line); overflow:hidden; max-width:520px; }
