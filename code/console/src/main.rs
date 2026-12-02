@@ -25,6 +25,7 @@ mod editorial;
 mod traffic;
 mod services;
 mod myboat;
+mod ais;
 
 use anyhow::Result;
 use axum::Router;
@@ -172,6 +173,8 @@ async fn main() -> Result<()> {
         .route("/inquiry/{id}/{decision}", post(inquiry_decide))
         .route("/references", get(references_page))
         .route("/references-bulk/{decision}", post(references_bulk))
+        .route("/ais", get(ais_page))
+        .route("/ais-bulk/{decision}", post(ais_bulk))
         .route("/builders", get(public_builders))
         .route("/designers", get(public_designers))
         .route("/journal/{id}/{decision}", post(journal_decide))
@@ -492,6 +495,30 @@ async fn references_bulk(State(app): State<App>, Path(decision): Path<String>, a
         if app.dry_run { " (dry run: rolled back)" } else { "" })))
 }
 
+/// Curator: AIS tab (MMSI / beam / draft proposed by load_ais.sh)
+async fn ais_page(State(app): State<App>, headers: HeaderMap) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    let body = ais::review(&mut conn).await?;
+    drop(conn);
+    panel_or_page(&app, &headers, body).await
+}
+async fn ais_bulk(State(app): State<App>, Path(decision): Path<String>, axum::Form(f): axum::Form<BulkForm>) -> Result<Html<String>, AppError> {
+    let decision = check_decision(&decision)?;
+    let picks = id_list(&f.ids);
+    if picks.is_empty() { return Err(AppError(anyhow::anyhow!("tick at least one fact first"))); }
+    let reason = if decision == "rejected" { "ais: rejected with a multi-select" } else { "ais: accepted with a multi-select" };
+    let mut tx = app.pool.begin().await?;
+    for p in &picks {
+        let Some(("claim", id)) = p.split_once(':') else { continue };
+        let Ok(id) = id.parse::<i64>() else { continue };
+        sqlx::query("SELECT core.decide_claim($1, $2, $3, $4)").bind(id).bind(&decision).bind(CURATOR).bind(reason).execute(&mut *tx).await?;
+    }
+    let page = ais::review(&mut tx).await?;
+    finish(tx, app.dry_run).await?;
+    Ok(Html(format!(r#"<p class="ok-msg">{} facts {}{}.</p>{page}"#, picks.len(), friendly_status(&decision).to_lowercase(),
+        if app.dry_run { " (dry run: rolled back)" } else { "" })))
+}
+
 async fn public_sitemap(State(app): State<App>) -> Result<Response, AppError> {
     let mut conn = app.pool.acquire().await?;
     Ok(([(axum::http::header::CONTENT_TYPE, "application/xml")], site::sitemap(&mut conn).await?).into_response())
@@ -704,6 +731,7 @@ document.addEventListener("htmx:beforeSwap", function (e) {{
   <a class="tab" data-tab="/members" href="/members" hx-get="/members" hx-target="#detail" hx-push-url="true">Members</a>
   <a class="tab" data-tab="/journal" href="/journal" hx-get="/journal" hx-target="#detail" hx-push-url="true">Journal</a>
   <a class="tab" data-tab="/references" href="/references" hx-get="/references" hx-target="#detail" hx-push-url="true">References</a>
+  <a class="tab" data-tab="/ais" href="/ais" hx-get="/ais" hx-target="#detail" hx-push-url="true">AIS</a>
   <a class="tab" data-tab="/inquiries" href="/inquiries" hx-get="/inquiries" hx-target="#detail" hx-push-url="true">Inquiries</a>
   <a class="tab" data-tab="/traffic" href="/traffic" hx-get="/traffic" hx-target="#detail" hx-push-url="true">Traffic</a></span>
   <span class="muted">{total} waiting · <a href="" onclick="location.reload(); return false;">refresh</a></span></header>

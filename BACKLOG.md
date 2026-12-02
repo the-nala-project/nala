@@ -143,6 +143,13 @@ Tags: **[D]** demo, **[P]** product, **[B]** both. Status: todo / doing / done /
   position) and a huge source for this app: integrate them. The MMSI shows on the boat's page. Owner identity stays private:
   never name the owner, never owner + position together. Step 1 (owner enters MMSI) = a8bdd9a/79f4e06. Next: bulk NOAA
   vessel list matched to our hulls (name + length + call sign) as proposals BJ accepts; then her track/last position on the page.
+- TODO (BJ Dec 1 2026): run the AIS collection on a SCHEDULE (like the weekly scraper job) so new boats and new positions keep
+  coming in as NOAA publishes days. Positions are not static: keep a history table, one row per boat per sampled position
+  (e.g. one per boat per hour, or first/last per day) -> bronze.ais_position (mmsi, at, lat, lon, sog), separate from the
+  one-row-per-boat bronze.ais_vessel (migration 50). Feeds "where she has cruised" tracks and her last-seen spot.
+- IDEA (BJ Dec 1 2026): "Where has my boat been?" = PROVENANCE. Owner identifies his boat (/dossier/<hull>/mine + MMSI), Nala
+  draws a map of every AIS check-in with lat/long + date. NOAA covers US waters only (2009-2024, public domain); "all over the
+  globe" needs a global source (AISHub if we feed a receiver; Spire/Datalastic paid). Start with the NOAA history.
 - Member tool: find one hull's position by name / USCG number / HIN / hailing port. Fleet map: "where are all the B-40s now", anonymous.
 - The catch: AIS is keyed by MMSI, and we hold no MMSIs (USCG documentation doesn't carry them; US recreational MMSIs come from
   BoatUS/Sea Tow/America's Boating Club and aren't published in bulk). Matching on the AIS name + length is guesswork.

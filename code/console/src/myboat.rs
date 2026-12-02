@@ -116,11 +116,12 @@ pub async fn account_section(conn: &mut PgConnection, m: &Member) -> Result<Stri
 /// Under a boat's dossier: her MMSI (public, from her owner; the owner is not named) and the owner invitation
 pub async fn dossier_section(conn: &mut PgConnection, hull: &str) -> Result<String> {
     if hull.len() != 36 || !hull.bytes().all(|b| b.is_ascii_hexdigit() || b == b'-') { return Ok(String::new()); }
-    let mmsi: Vec<String> = sqlx::query_scalar("SELECT DISTINCT mmsi FROM member.owned_boat
-                                                 WHERE hull_id::text = $1 AND ended_at IS NULL AND mmsi IS NOT NULL ORDER BY 1")
+    let mmsi: Vec<String> = sqlx::query_scalar("SELECT mmsi FROM member.owned_boat WHERE hull_id::text = $1 AND ended_at IS NULL AND mmsi IS NOT NULL
+                                                UNION SELECT value_text FROM core.claim WHERE entity_id::text = $1 AND attribute = 'mmsi'
+                                                   AND status = 'accepted' AND recorded_to IS NULL ORDER BY 1")
         .bind(hull).fetch_all(&mut *conn).await?;
     let shown = if mmsi.is_empty() { String::new() } else {
-        format!(r#"<p><b>MMSI</b> {} <small class="muted">(AIS radio identity, given by her owner)</small></p>"#,
+        format!(r#"<p><b>MMSI</b> {} <small class="muted">(her AIS radio identity)</small></p>"#,
             mmsi.iter().map(|s| esc(s)).collect::<Vec<_>>().join(", "))
     };
     Ok(format!(r#"<section class="report">{shown}<p class="muted">Is this your boat? <a href="/dossier/{hull}/mine">Tell us</a>
