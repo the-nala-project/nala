@@ -318,7 +318,11 @@ pub async fn fleet(commit: bool) -> Result<()> {
         .fetch_all(&mut *tx).await?;
     let mut by_vessel: BTreeMap<String, Vec<&sqlx::postgres::PgRow>> = BTreeMap::new();
     for r in &rows {
-        by_vessel.entry(r.get("registry_id")).or_default().push(r);
+        // the same model twice is one candidate, not a choice (BJ Dec 2, BELLATRIX: "Valiant 40 or Valiant 40"); nearest comes first
+        let cands = by_vessel.entry(r.get("registry_id")).or_default();
+        if !cands.iter().any(|c| c.get::<String, _>("design") == r.get::<String, _>("design")) {
+            cands.push(r);
+        }
     }
     let ids: Vec<String> = sqlx::query_scalar("SELECT gen_random_uuid()::text FROM generate_series(1, $1)")
         .bind(by_vessel.len() as i32).fetch_all(&mut *tx).await?;

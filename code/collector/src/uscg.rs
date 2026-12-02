@@ -508,7 +508,13 @@ pub async fn fleet(commit: bool) -> Result<()> {
     // group candidate designs per vessel
     let mut by_vessel: BTreeMap<String, Vec<sqlx::postgres::PgRow>> = BTreeMap::new();
     for r in rows {
-        by_vessel.entry(r.get::<String, _>(0)).or_default().push(r);
+        // the same model twice is one candidate, not a choice (BJ Dec 2); keep the row nearest in size
+        let cands = by_vessel.entry(r.get::<String, _>(0)).or_default();
+        match cands.iter().position(|c| c.get::<String, _>(10) == r.get::<String, _>(10)) {
+            Some(i) if r.get::<f64, _>(13) < cands[i].get::<f64, _>(13) => cands[i] = r,
+            Some(_) => {}
+            None => cands.push(r),
+        }
     }
     // New hull ids in one round trip (fresh hulls hold nothing yet, so no "already there" checks are needed)
     let ids: Vec<String> = sqlx::query_scalar("SELECT gen_random_uuid()::text FROM generate_series(1, $1)")

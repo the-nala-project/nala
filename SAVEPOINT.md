@@ -10,6 +10,10 @@ Console on 3099 rebuilt and restarted on 42954c9.
 - cf18b5b (console only, on 3099 since ~15:20, NOT in the live app; nothing there changes for the public): left list re-reads itself after
   every decision; Back loads fresh; broker brand / design name alone no longer listed (BJ: they may differ). Facts stay proposed.
   Shown to BJ still: design name not the class's own (Sou'wester 51 called 52). Test left one staging fact accepted (BRICK HOUSE).
+- WAITING TO RELEASE: duplicate model links (BJ, BELLATRIX): fleet loaders (Canada, USCG) keep one row per model; console list ignores a
+  rejected copy of an accepted link; migration 77 gives BELLATRIX Valiant 42 (2000 on), LIL' GRASSHOPPER Valiant 40. On staging, tested;
+  NOT on live; 3099 still the old build. Scraper already skipped same value + same source. Seen, not applied: some VAL42 hulls sit
+  under Valiant 40 (2000 on) (up to 8 there). Why R4 rejected both copies: not found.
 - WAITING TO RELEASE (5505c87, not pushed, code only, tests pass): /guide/rigs (BJ: sloop / cutter / solent / slutter, cat, ketch / yawl,
   schooner "by New England tradition"), linked from Shannon 28 and classes naming a rig. BJ is looking up the Dutch schooner
   connection; add it when sent. BJ is curating on 3099 (cf18b5b build); leave it running. Shannon S8a: BJ says not an issue.

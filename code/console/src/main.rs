@@ -783,7 +783,11 @@ async fn nav_list(app: &App, all: bool) -> Result<(String, i64)> {
          pr AS (SELECT m.grp,
                        count(*) FILTER (WHERE r.status IN ('proposed','disputed')) AS n,
                        count(*) FILTER (WHERE r.status = 'rejected' AND r.decided_by LIKE 'rule:%'
-                                          AND (cur.t IS NULL OR r.decided_at > cur.t)) AS rej
+                                          AND (cur.t IS NULL OR r.decided_at > cur.t)
+                                          -- a rejected copy of a link that was accepted is no exception (BJ Dec 2)
+                                          AND NOT EXISTS (SELECT 1 FROM core.relationship k WHERE k.from_entity = r.from_entity
+                                                AND k.to_entity = r.to_entity AND k.rel_type = r.rel_type
+                                                AND k.status = 'accepted' AND k.recorded_to IS NULL)) AS rej
                   FROM core.relationship r JOIN m ON m.member = r.from_entity LEFT JOIN cur ON cur.grp = m.grp
                  WHERE r.recorded_to IS NULL
                    AND (r.status IN ('proposed','disputed') OR (r.status = 'rejected' AND r.decided_by LIKE 'rule:%'))
