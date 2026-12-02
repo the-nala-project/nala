@@ -53,7 +53,7 @@ LIVE: 6fd2119 (checked). Tags pushed: soak-2026-12-02b = 6fd2119, soak-2026-12-0
 - 1796720 (by yard, then length, everywhere) is LIVE. Final backup: ~/nala-backups/full_2026-12-02b.
 - WAITING (frozen; BJ's word): migration 82, anonymous price points (BJ's class_uploads/morriss_prices.rtf: 16 prices, 2 new: M42 2007 $555k,
   M36 2008 $350k; the rest already on file) and the class median counts each boat once a year, not each listing. On staging; rehearsed on live,
-  rolled back. No code. Found: "Morris 45" IS a real model (a 2007 was listed); Linda 1987 $69k twice (GB IV, Plowshares: same boat? BJ).
+  rolled back. No code. Found: "Morris 45" IS a real model (a 2007 was listed); GB IV and Plowshares (1987 Lindas, $69k) are two boats; class Morris 28 Linda merged into Morris Linda on live and staging (BJ, by hand).
 - Parked (BACKLOG): doesyourboatfloat.com, private aircraft.
 - RELEASED (7a196ee, checked): demo fixes (review for Brad / Captain Q; migration 78, on staging, tested): AIS beam/draft out of class figures and
   behind the class figure on dossiers; draft shown board up + deepest; class figures say where they come from; SEA TURTLE -> Talaria 40;
