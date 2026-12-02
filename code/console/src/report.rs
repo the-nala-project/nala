@@ -183,12 +183,17 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
     let mut from_class = 0;
     for (attr, title, unit) in SPECS {
         if attr == "draft_min_ft" && !f.contains_key(attr) && !class_spec.contains_key(attr) { continue; }
+        // a power boat has no ballast or sail plan
+        if matches!(attr, "ballast_lb" | "sail_area_sqft") && !f.contains_key(attr)
+            && class_spec.get("vessel_type").map(|v| v.1 == "power").unwrap_or(false) { continue; }
         if !f.contains_key(attr) {
             if let Some((n, t, l)) = class_spec.get(attr) {
                 let shown = match (unit, n) { ("ft", Some(v)) => crate::checks::ft_in(*v, false), (_, Some(v)) => format!("{} {unit}", thousands(&format!("{:.0}", v.round()))), _ => esc(t) };
                 let host = l.split('/').nth(2).unwrap_or(l).trim_start_matches("www.");
                 h += &format!(r#"<tr><th>{title}</th><td>{shown} <small class="muted">class figure{}</small></td></tr>"#,
-                    if l.is_empty() { String::new() } else { format!(r#", <a href="{}" target="_blank" rel="noopener">{}</a>"#, esc(l), esc(host)) });
+                    if l.is_empty() { String::new() }
+                    else if l.starts_with("http") { format!(r#", <a href="{}" target="_blank" rel="noopener">{}</a>"#, esc(l), esc(host)) }
+                    else { format!(": {}", esc(l)) });   // computed from our own records (infra/envs/live/class_figures.sh)
                 from_class += 1;
                 continue;
             }
