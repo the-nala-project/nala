@@ -345,5 +345,12 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
     Foundation. Sources: https://derecktor.com/history/ https://en.wikipedia.org/wiki/Derecktor_Shipyards
     https://derecktor.com/derecktor-built-vessels/ https://shipbuildinghistory.njscuba.net/us-yacht-large/derecktor/
     https://issuu.com/derecktorshipyards/docs/derecktor_book_final
+    Derecktor notable sail builds (BJ Dec 2; for the story and a roster to match hulls by name + year + length):
+      Brunonian 30 Gulfstream sloop 1949; Adios 30 Gulfstream (S&S) 1954 -> Plover; Kaikoura 42 yawl 1955; Antilles 46 ketch 1957
+      (built for Percy Chubb); Revonoc 43 yawl 1957; Carina 38 FRP ketch 1959 -> Windrose; Salmagal III 47 yawl 1961; Figaro IV
+      51 yawl 1962; Palawan 58 sloop 1965 -> Palawan III; Cruzan 65 motorsailer 1967 -> Amorosa; Salty Tiger 47 yawl 1969;
+      Exact 69 motorsailer 1970 -> Rhapsody; Valiant 12-Metre 1971 (AC); Equation 61 racing yawl 1971 -> Pandion (lengthened
+      to 68); Mariner 12-Metre 1974 (AC); Ondine 80 maxi ketch 1974; Boomerang 81 IOR maxi 1983; Unfurled 71 performance
+      cruising sloop 1985; Stars & Stripes '85/'86 12-Metre; Altair 96 S&S aluminum cruising sloop 1996.
     Builders page has no "story" paragraph yet (only molds/plans links): add one per builder (Derecktor, Sabre, Bertram,
     Hatteras, Little Harbor, Lyman-Morse histories are all in these notes).
