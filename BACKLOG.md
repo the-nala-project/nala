@@ -299,6 +299,9 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
   table with evidence; per class the share of hulls on each block (upgrade and buying patterns -> Market Report, estimator).
   USE THE B-52 ANALOGY in the copy (BJ): e.g. the Systems section intro, the Market Report, a landing-page line: "Like a B-52,
   a well-kept classic keeps flying: the airframe stays, the engines and avionics get refit in blocks. We date every block."
+- THE HULL TRUTH (BJ Dec 2 2026: "powerboat forum we should put in"): https://www.thehulltruth.com/ , the big power-boat owners'
+  forum. Put it in as a further-reading / community link on the power side (Power page, power Class Profiles, Buyer's Guide power)
+  like the sail associations. Any use of its threads as a source needs the site-policy check first; never owner names.
 - MORE LINKS FROM BJ (Dec 2 2026, during the B-52 release; not read yet): Viking Yachts https://www.vikingyachts.com/Index.asp
   (US power builder, New Gretna NJ: a power builder page + classes?); Puffin https://www.puffin.nl/ (Dutch; ask BJ what it is
   for: builder, classes, or the story); video https://www.youtube.com/watch?v=zIsmfRLsSfo (Bentley Collins on Sabre: already in
