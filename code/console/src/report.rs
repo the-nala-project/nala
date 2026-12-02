@@ -236,6 +236,8 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
 
     // 2c. engines and their hours (migration 43; BJ: hours are a big factor in a power boat's value)
     h += &engines(conn, hull, f.contains_key("rig")).await?;   // a sailboat's single engine is its auxiliary
+    // 2d. systems and block upgrades (migration 67, "the B-52 idea")
+    h += &systems(conn, hull, f.get("year_built").map(|y| y.text.clone()), &mut filled).await?;
 
     // 3. computed
     // her own figure, else the class figure (BJ Dec 2: the same for the whole class; curated exceptions are rare)
@@ -624,6 +626,56 @@ body { background:var(--bg); } section, nav { background:transparent; } .report 
 .meter p b { color:var(--fg); }
 .foot { margin-top:40px; padding-top:12px; border-top:1px solid var(--line); font-size:13px; color:var(--muted); }
 "#;
+
+/// The B-52 line (BJ Dec 2 2026), used wherever system blocks are shown
+pub(crate) const B52: &str = "Like a B-52, a well-kept classic keeps flying: the airframe stays, the engines and avionics get refit in blocks. We date every block.";
+
+/// Systems and block upgrades (migration 67): per system the latest dated block and the evidence behind it
+async fn systems(conn: &mut PgConnection, hull: &str, built: Option<String>, filled: &mut Vec<(&str, bool)>) -> Result<String> {
+    let has: bool = sqlx::query_scalar("SELECT to_regprocedure('gold.hull_system_evidence(uuid)') IS NOT NULL").fetch_one(&mut *conn).await?;
+    if !has { return Ok(String::new()); }
+    let systems: Vec<(String, String)> = sqlx::query_as("SELECT system, label FROM ref.hull_system ORDER BY sort").fetch_all(&mut *conn).await?;
+    let rows = sqlx::query(
+        "SELECT system, year, basis, kind, detail, mention, status, url, to_char(seen_on, 'Mon YYYY'), first_sold FROM gold.hull_system_evidence($1::uuid)")
+        .bind(hull).fetch_all(&mut *conn).await?;
+    filled.push(("Systems", rows.iter().any(|r| r.get::<String, _>(3) != "original")));
+    let airframe = built.map(|y| format!(" The airframe: her hull, built {}.", esc(&y))).unwrap_or_default();
+    let mut h = format!(r#"<h2>Systems and refits</h2><p class="muted">{B52}{airframe} Each system shows the latest year a source dates it,
+        and how we know.</p><table><tr><th>System</th><th>Last dated</th><th>How we know</th></tr>"#);
+    for (sys, label) in &systems {
+        let ev: Vec<_> = rows.iter().filter(|r| r.get::<String, _>(0) == *sys).collect();
+        let Some(top) = ev.first() else {
+            h += &format!(r#"<tr><th>{}</th><td>—</td><td class="muted">Nothing dated on file.</td></tr>"#, esc(label));
+            continue;
+        };
+        let (y, kind): (i32, String) = (top.get(1), top.get(3));
+        let when = match kind.as_str() {
+            "or_later" => format!("<b>{y}</b> or later"),
+            "original" => format!("<b>{y}</b> <small class=\"muted\">may be as built</small>"),
+            _ => format!("<b>{y}</b>"),
+        };
+        let mut how = Vec::new();
+        for r in ev.iter().take(3) {
+            let (yy, basis, detail, mention, st): (i32, String, Option<String>, Option<String>, String) = (r.get(1), r.get(2), r.get(4), r.get(5), r.get(6));
+            let detail = detail.unwrap_or_default();
+            let what = match basis.as_str() {
+                "era" => format!("{} named in a listing: sold from {}", esc(&detail), r.get::<Option<i32>, _>(9).unwrap_or(yy)),
+                "engine" => format!("Engine records: {} {yy}", esc(&detail)),
+                _ => format!("The listing says {yy} ({})", esc(&detail)),
+            };
+            let link = r.get::<Option<String>, _>(7).map(|u| format!(r#" <a href="{}" target="_blank" rel="noopener">source</a>"#, esc(&u))).unwrap_or_default();
+            let seen = r.get::<Option<String>, _>(8).map(|d| format!(" · seen {}", esc(&d))).unwrap_or_default();
+            how.push(format!(r#"{what} {}{link}<br><small class="muted">{}{seen}</small>"#, badge(&st), esc(&mention.unwrap_or_default())));
+        }
+        if ev.len() > 3 { how.push(format!(r#"<small class="muted">and {} more</small>"#, ev.len() - 3)); }
+        h += &format!("<tr><th>{}</th><td>{when}</td><td>{}</td></tr>", esc(label), how.join("<br>"));
+    }
+    h += "</table>";
+    if rows.iter().any(|r| r.get::<String, _>(2) == "era") {
+        h += r#"<p class="muted"><small>"Or later": the gear named was first sold that year, so it was fitted then or after. Listing claims stand until a surveyor or owner confirms them.</small></p>"#;
+    }
+    Ok(h)
+}
 
 /// Engines fitted to the boat now: maker, model, power, fuel, year and the latest hours reading with its date
 async fn engines(conn: &mut PgConnection, hull: &str, sail: bool) -> Result<String> {

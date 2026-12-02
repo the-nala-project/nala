@@ -18,6 +18,7 @@ mod canada;
 mod catalog;
 mod images;
 mod gear;
+mod systems;
 mod engines;
 
 use anyhow::Result;
@@ -72,6 +73,13 @@ enum Cmd {
     },
     /// Equipment reader (N8): makers named on saved listing pages become PROPOSED `gear` facts. Dry run unless --commit
     Gear {
+        /// Saved-page folders to read (one or more)
+        #[arg(long, num_args = 1.., default_value = "bronze_local/hinckleybrokerage.com")] dir: Vec<String>,
+        #[arg(long)] commit: bool,
+    },
+    /// Systems and block upgrades (migration 67, "the B-52 idea"): system refit years from saved listing pages become
+    /// PROPOSED `system_refresh` facts (tech-era gear and stated years). Dry run unless --commit
+    Systems {
         /// Saved-page folders to read (one or more)
         #[arg(long, num_args = 1.., default_value = "bronze_local/hinckleybrokerage.com")] dir: Vec<String>,
         #[arg(long)] commit: bool,
@@ -154,6 +162,9 @@ async fn main() -> Result<()> {
     if let Cmd::Gear { dir, commit } = &cli.cmd {
         return gear::run(dir, *commit).await;
     }
+    if let Cmd::Systems { dir, commit } = &cli.cmd {
+        return systems::run(dir, *commit).await;
+    }
     if let Cmd::Engines { dir, commit } = &cli.cmd {
         return engines::run(dir, *commit).await;
     }
@@ -177,7 +188,7 @@ async fn main() -> Result<()> {
     let policies = policy::load(&cli.policy)?;
     let scope_rules = scope::load(&cli.scope)?;
     match cli.cmd {
-        Cmd::Parse { .. } | Cmd::Load { .. } | Cmd::Uscg { .. } | Cmd::Canada { .. } | Cmd::Catalog { .. } | Cmd::Images { .. } | Cmd::Gear { .. } | Cmd::Engines { .. } => unreachable!(),
+        Cmd::Parse { .. } | Cmd::Load { .. } | Cmd::Uscg { .. } | Cmd::Canada { .. } | Cmd::Catalog { .. } | Cmd::Images { .. } | Cmd::Gear { .. } | Cmd::Systems { .. } | Cmd::Engines { .. } => unreachable!(),
         Cmd::List { site, filter, sitemap } => {
             let p = policy::check(&policies, &site)?;
             eprintln!("policy OK: {} ({}, checked {})", p.firm, p.verdict, p.checked_on);

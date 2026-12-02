@@ -2,6 +2,15 @@
 
 Current state only; history goes in DECISIONS.md. Loaded at session start by `~/certification_path/.claude/hooks/nala_savepoint.sh`.
 
+B-52 SYSTEMS (Dec 2 2026, committed locally, NOT pushed; migration 67 on STAGING only): ref.hull_system + ref.tech_era (56
+gear patterns -> system + first-sold year; Claude's curation, BJ to check), gold.hull_system_evidence/hull_systems/
+class_system_blocks; loader `collector systems --dir ...` (tech-era gear + years stated next to refit words; also chained in
+infra/docker/scrape.sh); dossier "Systems and refits" (B-52 intro) after Engines; Class Profile "Systems and refits across
+the class"; dossier_sections "Refit and yard history" now fills. Staging loaded: ~1,240 dates on ~145 hulls (claims are
+append-only: earlier test runs were retired as superseded). NEXT: one more staging reload for the last reader tweak (generator
+"(new 2020 – 495 hours)"), BJ looks at http://127.0.0.1:3098/report/04fc09a7-1f2b-415e-876a-37573823ca33 (curator console on
+staging: scratchpad up3098.sh) and a class page; then listing diffs; live = migration 67 + collector systems on all
+bronze_local dirs, on BJ's word. New BACKLOG items from BJ: engine hours honesty check, Columbia curated list, Camper & Nicholsons.
 FIRST THING: 3.x is CLOSED; next is 4.0 #1, the "Where in the world was/is my boat" world map (BACKLOG section "4.0 #1": feeds first, then who sees it and what it costs; THE LOOK = sailboat icons dropping in oldest-first, click for date/place/source; pre-AIS sources listed). Full flashback Dec 1 21:37: ~/nala-backups/flashback_2026-12-01_2137 (1.1G, non-secret copy in stnalalive20da7d/backups/). Live = Release 3.7 (70260ac). OPEN: (a) AIS: BJ accepted all 828 MMSI + 757 beam + 18 draft Dec 1; FCC ship licenses loaded on LIVE Dec 1 22:13 (2,751 MMSI proposals, 175 DIFFER from accepted AIS name matches): BJ reviews the AIS tab (restart console first: f038c68 makes bulk accept/reject one DB call per batch, ~2 s per 300, with a ⛵ Working… note; tab renamed Membership / Products); cleanup still owed: beam/draft facts from wrong AIS name+length matches; 52-day NOAA position sample LOADED on STAGING (migration 51 on staging and live, positions loaded on staging only; 454,838 rows, 806 of our boats); 4.0 #1b map page built: infra/envs/live/stage.sh -> http://localhost:8099/voyages (NALA_VOYAGES=1; off on live). Note stage.sh's console also uses port 3099, so stop the live console first; (b) BJ accepts Walt Schulz / Stadel / Shannon links on the References tab (check Shannon 36 = power Voyager 36?); (c) BJ sourcing class-specific boat pictures. ("Image accepting not working" was a typo; BJ: not an issue.)
 Release 3.6 is LIVE (61e905c, 23:19 Dec 1): "Where she has been" in the PAID dossier (decision 78): season x region table + map
 link; free preview teaser line; map opens on live ONLY with a paid dossier's ?cs= (unpaid = 404; /voyages list staging-only).

@@ -40,7 +40,7 @@ for ENTRY in $SITES; do
   [ -n "${STORAGE_DIR:-}" ] || TOKEN=$(token)   # a fresh token per site (long runs)
   for F in "$DIR"/*; do put "$F" "incoming/$RUN/$HOST/$(basename "$F")" || { log "upload failed: $F"; FAILED=$((FAILED + 1)); continue 2; }; done
   log "in Azure: incoming/$RUN/$HOST/"
-  if collector load --dir "$DIR" --commit && collector gear --dir "$DIR" --commit && collector engines --dir "$DIR" --commit; then
+  if collector load --dir "$DIR" --commit && collector gear --dir "$DIR" --commit && collector systems --dir "$DIR" --commit && collector engines --dir "$DIR" --commit; then
     for F in "$DIR"/*; do
       B=$(basename "$F"); put "$F" "loaded/$RUN/$HOST/$B" && del "incoming/$RUN/$HOST/$B"
     done

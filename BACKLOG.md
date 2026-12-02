@@ -299,6 +299,19 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
   table with evidence; per class the share of hulls on each block (upgrade and buying patterns -> Market Report, estimator).
   USE THE B-52 ANALOGY in the copy (BJ): e.g. the Systems section intro, the Market Report, a landing-page line: "Like a B-52,
   a well-kept classic keeps flying: the airframe stays, the engines and avionics get refit in blocks. We date every block."
+- ENGINE HOURS HONESTY CHECK (BJ Dec 2 2026, next to the B-52 systems work): old-school diesels ran ~10,000 hours before
+  overhaul (smoky, leaky, still chugging); today's common-rail, intercooled, electronic engines don't last like that. A common
+  trick: the hour meter "became disabled" and the listing says "hours per tachometer" ("like used-car dealers spinning
+  odometers back with an electric drill"). Build: flag listings that say hours per tach / tach or hour meter replaced / meter
+  not working; compare engine_hours readings across a hull's listings over time (hours that go DOWN = red flag in the paid
+  dossier); hours per year since the engine's year vs the class norm; old mechanical vs common-rail expected life in the copy.
+- CAMPER & NICHOLSONS (BJ Dec 2 2026): "not American but has to be part of the story"; also a builder (add as a builder,
+  Nicholson sailboat classes). Sources: https://www.boatinternational.com/boat-presents/camper-and-nicholsons-history
+  https://camperandnicholsons.com/the-brand  https://www.sailboat-cruising.com/Nicholson-Sailboats.html  (not read yet)
+- CURATED LISTS: COLUMBIA FIRST (BJ Dec 2 2026, mid B-52 build): "Columbia needs to be on a heavily curated list, this and the
+  50 to start". Source BJ sent: https://www.wardyachtsales.com/post/the-definitive-top-ten-go-anywhere-bluewater-cruising-monohull-sailboats-from-40-to-50-feet
+  (Ward Yacht Sales top ten go-anywhere bluewater monohulls 40-50 ft). Read it, then ask BJ what "this and the 50" means
+  (the Columbia 50, Bill Tripp 1965?) and what the curated list is (a page of hand-picked classes?). Not read yet.
 - POWER BOATS GET SOME LOVE (BJ Dec 2): populate the power side and make it equivalent to the sailboats ("blow boats"):
   same depth of classes and hulls, class pictures, Class Profiles, finder (a power version of the Buyer's Guide: range, speed,
   Downeast vs express vs trawler), market report, State of the Fleet power table, restoration jobs that fit power (repower,

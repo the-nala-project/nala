@@ -175,6 +175,39 @@ pub async fn render(conn: &mut PgConnection, design: &str) -> Result<String> {
         }
     }
 
+    // Systems and block upgrades (migration 67, "the B-52 idea"): for each system, when the hulls' latest dated refit falls
+    let has_blocks: bool = sqlx::query_scalar("SELECT to_regprocedure('gold.class_system_blocks(uuid)') IS NOT NULL").fetch_one(&mut *conn).await?;
+    if has_blocks {
+        let listed: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
+            "SELECT count(DISTINCT r.to_entity) FROM core.relationship r WHERE r.rel_type = 'listing_of' AND r.recorded_to IS NULL
+               AND r.status <> 'rejected' AND r.to_entity IN ({HULLS})")))
+            .bind(design).fetch_one(&mut *conn).await?;
+        let rows = sqlx::query("SELECT label, block, hulls FROM gold.class_system_blocks($1::uuid)").bind(design).fetch_all(&mut *conn).await?;
+        filled.push(("Systems and refits", !rows.is_empty()));
+        h += &format!(r#"<h2>Systems and refits across the class</h2><p class="muted">{}</p>"#, crate::report::B52);
+        if rows.is_empty() || listed == 0 {
+            h += r#"<p class="muted">No refits of this class's systems are dated yet.</p>"#;
+        } else {
+            const BLOCKS: [&str; 4] = ["before 2000", "2000s", "2010s", "2020s"];
+            h += &format!(r#"<p class="muted">From the {listed} hull{} of this class with a listing on file: the decade of each system's latest dated refit.
+                Broker-claimed; hulls with nothing dated are not counted.</p><table><tr><th>System</th>{}</tr>"#,
+                if listed == 1 { "" } else { "s" }, BLOCKS.iter().map(|b| format!("<th>{b}</th>")).collect::<String>());
+            let mut labels: Vec<String> = Vec::new();
+            for r in &rows { let l: String = r.get(0); if !labels.contains(&l) { labels.push(l); } }
+            for l in &labels {
+                h += &format!("<tr><td><b>{}</b></td>", esc(l));
+                for b in BLOCKS {
+                    let n: i32 = rows.iter().find(|r| r.get::<String, _>(0) == *l && r.get::<String, _>(1) == b).map(|r| r.get(2)).unwrap_or(0);
+                    let pct = (100 * n as i64) / listed.max(1);
+                    h += &if n == 0 { "<td class=\"muted\">—</td>".to_string() }
+                         else { format!(r#"<td>{n} <div class="share"><span style="width:{pct}%"></span></div></td>"#) };
+                }
+                h += "</tr>";
+            }
+            h += "</table>";
+        }
+    }
+
     // the hulls, each linking to its dossier
     let hulls = sqlx::query(sqlx::AssertSqlSafe(format!("SELECT e.entity_id::text, coalesce((SELECT c.value_text FROM core.claim c WHERE c.entity_id = e.entity_id AND c.attribute = 'name'
                   AND c.recorded_to IS NULL AND c.status <> 'rejected' ORDER BY c.status = 'accepted' DESC LIMIT 1), '(name not on file)'),
