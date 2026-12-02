@@ -2,6 +2,11 @@
 
 Current state only; history goes in DECISIONS.md. Loaded at session start by `~/certification_path/.claude/hooks/nala_savepoint.sh`.
 
+RELEASED Dec 2 10:08 (d7e0533, POINT=1, migrations 68-69): ENGINE HOURS CHECK + CLASSIC/MODERN SPLIT LIVE. On live after the
+release: gold.split_modern(2000,'rule:1999-split') = 118 classes split (2,404 hulls to "(2000 on)" twins), 87 marked modern,
+274 public classes; engine re-read: 80 engines with hours, 9 hour-meter warnings. Live smoke: home/sail/power/fleet/builders/
+finder 200 with no twins listed; Picnic Boat 106 hulls. Backup before the split: ~/nala-backups/nala_2026-12-02_1008.dump.
+Rollback app: infra/envs/live/deploy_app.sh cf88cf2 (migrations can stay; the split is undone by retiring its links).
 CLASSIC/MODERN SPLIT (Dec 2, BJ: "ALL boats, same or similar name, same builder: through 1999 = the class, 2000 on = the
 modern version"; committed locally, NOT released; migration 69 + split run on STAGING only): gold.split_modern(2000,
 'rule:1999-split') made 118 "<class> (2000 on)" twins (2,404 hulls moved; Picnic Boat 106 classic / 339 moved) and marked 87
