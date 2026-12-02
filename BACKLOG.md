@@ -172,6 +172,11 @@ Tags: **[D]** demo, **[P]** product, **[B]** both. Status: todo / doing / done /
 - TODO (BJ Dec 1 2026): designer portraits on the designer pages: a picture of each designer, ideally at the helm of one
   of their own yachts, sized to sit beside the write-up (not a banner). Licensed or permitted pictures only, credited like
   the rest (yacht clubs, class associations, families, Mystic Seaport / museum archives); none on file yet.
+- TODO (BJ Dec 1 2026): builder pages get the same treatment: a picture of the yard or founder, and the builder's LOGO when
+  they have one. CLASS SAIL EMBLEMS: many classes carry a crest on the mainsail that marks the class (e.g. Swan, Hinckley,
+  Bermuda 40); show it on the class page beside the name. Racing boats carry sail/registration numbers instead: a cited
+  sail number is a hull fact (helps match race results to hulls). Logos and emblems are trademarks: show them only to
+  identify the builder/class (nominative use), never as our branding; prefer the builder's or class association's permission.
 
 ## 4.0 #1: "Where in the world was / is my boat" world map (BJ Dec 1 2026)
 Who sees it and what it costs: decided AFTER we know each feed's effort, quality and quantity.
