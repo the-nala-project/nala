@@ -269,3 +269,10 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
 ## "Thinking about it" animation (BJ Dec 1 2026)
 - PUBLIC site: any wait a customer can feel (search, the world map, checkout, report building) shows a small, cute animation, such as a sailboat heeling over the waves or a power boat bouncing along, instead of a frozen page. One shared CSS/SVG piece, no library; respects reduced motion.
 - CONSOLE (curator only, low priority): a plain "Working…" note on bulk buttons. An 828-row accept took ~2 minutes with no feedback. Also speed up bulk decide_claim (one set-based call, not one round trip per fact).
+
+## "Featured on video" links in the dossier (BJ Dec 1 2026)
+- A hull's dossier lists videos that toured THAT boat, e.g. "Seen on Yacht Hunters, EP7" under her sources. No library, no embed by default: a plain link that opens YouTube (the creator keeps the view and the ad money).
+- Stored as a claim/source on the hull (video URL, channel, episode, date), curator-accepted; matched by the boat's name, year and class, never by guesswork.
+- Rules: link to the video only. Never show the owner next to it, and never copy the seller's or broker's contact details from the video description. No payment either way, so it's a reference, not an ad.
+- First candidates: Captain Q's Yacht Hunters Hinckley episodes. EP7 is a 1970 B-40 world cruiser (maybe SCOOCH), EP31 a 1965 41-foot Hinckley (maybe SKIMMER, 1966 B-40), and EP68 a Sou'wester 50 yawl (GRACE 1976 or the unnamed 1982 hull). Confirm each by the transom name before linking.
+- Outreach: BJ offers Captain Q (semi-retired, now a guest on BoatFools Sailing) links from the boats he profiled; ask for his feedback first, partnership later.
