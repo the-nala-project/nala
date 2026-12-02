@@ -38,7 +38,7 @@ pub fn guide(slug: &str) -> Option<(String, String)> {
 
 /// The explainers a class page links to, as (slug, title): those whose "classes:" line names the class,
 /// every FOR_EVERY_CLASS guide, the centerboard guide for any class with CB, C/B or centerboard in its name,
-/// and the rig guide for any class with a single-masted rig in its name.
+/// and the rig guide for any class with a rig in its name.
 pub fn guides_for(class_label: &str) -> Vec<(&'static str, String)> {
     let mut out = Vec::new();
     for (slug, text) in GUIDES {
@@ -52,9 +52,9 @@ pub fn guides_for(class_label: &str) -> Vec<(&'static str, String)> {
     out
 }
 
-/// The class name says sloop, cutter, solent or slutter
+/// The class name says which rig she carries
 fn is_rig_name(s: &str) -> bool {
-    s.to_lowercase().split(|c: char| !c.is_alphanumeric()).any(|w| ["sloop", "cutter", "solent", "slutter"].contains(&w))
+    s.to_lowercase().split(|c: char| !c.is_alphanumeric()).any(|w| ["sloop", "cutter", "solent", "slutter", "ketch", "yawl", "schooner"].contains(&w))
 }
 
 /// Every explainer slug, for the sitemap.
@@ -174,6 +174,7 @@ mod tests {
         assert_eq!(super::guides_for("Hinckley Bermuda 40").len(), 2);
         assert_eq!(super::guides_for("Hinckley Sou'wester Sloop C/B").len(), 3);
         assert_eq!(super::guides_for("Shannon 28").len(), 2);
+        assert!(super::guides_for("Shannon 51 Aegan Center Cockpit Ketch").iter().any(|g| g.0 == "rigs"));
         assert!(super::guide("rigs").unwrap().1.contains("yankee"));
         let lh: Vec<_> = super::guides_for("Little Harbor 54").into_iter().map(|g| g.0).collect();
         assert_eq!(lh, ["insurance"]);
