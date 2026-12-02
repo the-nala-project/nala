@@ -5,7 +5,7 @@ Current state only; history goes in DECISIONS.md. Loaded at session start by `~/
 NEXT (Dec 2, 14:30): GOAL = ready to show Brad Rodgers (Newport yacht salesman, BJ knows) and Captain Q (Yacht Hunters, BACKLOG).
 Order agreed: 1 class names, 2 wrong boat facts, 3 about 10 showcase dossiers, 4 pictures, 5 one real $29 purchase by BJ, 6 Captain Q
 video links, 7 Swan hulls, 8 phone polish (B-40 page 401 px wide at 375), 9 blank 404s / no link-preview image, 10 legal checklist.
-LIVE: 425f669. Nothing goes live without BJ's word.
+LIVE: 7a196ee. Nothing goes live without BJ's word.
 - cf18b5b (console only, on 3099 since ~15:20, NOT in the live app; nothing there changes for the public): left list re-reads itself after
   every decision; Back loads fresh; broker brand / design name alone no longer listed (BJ: they may differ). Facts stay proposed.
   Shown to BJ still: design name not the class's own (Sou'wester 51 called 52). Test left one staging fact accepted (BRICK HOUSE).
@@ -20,11 +20,14 @@ LIVE: 425f669. Nothing goes live without BJ's word.
   Group "Nala Curators", member BJ; BJ asked for the link on being asked if sign-in worked. Forged sign-in refused (401). release.sh
   step 7b updates its image. Add a curator: curators.sh add <email> <name>. Names map: ~/.nala_curators. Auto-review and USCG runs
   stay on the Mac; members/traffic/inquiries only for curator:bj. Later: own subdomain, second factor, hide the Mac-only buttons.
-- WAITING TO RELEASE: console Add / correct (code/console/src/entry.rs): new designer/yard, class, hull; edit facts, links, names; duplicates
-  and odd values flagged, nothing deleted. Dry-run tested on staging. After the release: rebuild 3099 and BJ reruns curators.sh (new grant on
+- RELEASED (7a196ee; 3099 on this build, background bgf0fbkug): console Add / correct (code/console/src/entry.rs): new designer/yard, class, hull; edit facts, links, names; duplicates
+  and odd values flagged, nothing deleted. Dry-run tested on staging. BJ still to rerun curators.sh (new grant on
   bronze.source). BJ will enter Hoek himself; Ron Holland and Dykstra Naval Architects are already on file. A class with no hulls is not on /sail.
+- Outreach drafts in chat (BJ sends): Brad (finder link), BoatFools contact form (BJ's SKITHBLATHNIR, Pacific Seacraft 32, Salem; Captain Q's
+  Hinckley 51). Point them to the B-40 page. Seen: class pages about 1 s cached (class_id reads gold.design_production: easy win), first build up
+  to 10 s; KISMET 1992 twice on Sou'wester 51; Sou'wester 51 still shows 3 Credit pending photos; Hinckley 38 has no designer and a 1940s boat.
 - Parked (BACKLOG): doesyourboatfloat.com, private aircraft.
-- WAITING TO RELEASE: demo fixes (review for Brad / Captain Q; migration 78, on staging, tested): AIS beam/draft out of class figures and
+- RELEASED (7a196ee, checked): demo fixes (review for Brad / Captain Q; migration 78, on staging, tested): AIS beam/draft out of class figures and
   behind the class figure on dossiers; draft shown board up + deepest; class figures say where they come from; SEA TURTLE -> Talaria 40;
   Sou'wester 42 pending photos back to proposed; class pages kept 10 min (pagecache.rs), showcase ones built at start; page title = class name.
   Review items 6-11 not done: 100% survival wording, few-price medians, phone width (class 460, fleet 872), blank 404 / dossier 500 / favicon /
