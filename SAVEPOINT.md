@@ -5,7 +5,7 @@ Current state only; history goes in DECISIONS.md. Loaded at session start by `~/
 NEXT (Dec 2, 14:30): GOAL = ready to show Brad Rodgers (Newport yacht salesman, BJ knows) and Captain Q (Yacht Hunters, BACKLOG).
 Order agreed: 1 class names, 2 wrong boat facts, 3 about 10 showcase dossiers, 4 pictures, 5 one real $29 purchase by BJ, 6 Captain Q
 video links, 7 Swan hulls, 8 phone polish (B-40 page 401 px wide at 375), 9 blank 404s / no link-preview image, 10 legal checklist.
-LIVE: 283edd1. Nothing goes live without BJ's word.
+LIVE: 425f669. Nothing goes live without BJ's word.
 - cf18b5b (console only, on 3099 since ~15:20, NOT in the live app; nothing there changes for the public): left list re-reads itself after
   every decision; Back loads fresh; broker brand / design name alone no longer listed (BJ: they may differ). Facts stay proposed.
   Shown to BJ still: design name not the class's own (Sou'wester 51 called 52). Test left one staging fact accepted (BRICK HOUSE).
@@ -13,11 +13,11 @@ LIVE: 283edd1. Nothing goes live without BJ's word.
   ignores a rejected copy of an accepted link); migration 77 (BELLATRIX Valiant 42 (2000 on), LIL' GRASSHOPPER Valiant 40).
   3099 runs this build; leave it running. Dutch schooner connection: BJ will send. Seen, not applied: VAL42 hulls under Valiant 40
   (2000 on); Nordhavn 46 (?) shows under Sail. Why R4 rejected both copies: not found.
-- WAITING TO RELEASE (875163a, not pushed, code only, tested on staging): motor sailors under Sail (/sail/motor-sailors, old address
+- RELEASED (425f669): motor sailors under Sail (/sail/motor-sailors, old address
   forwards), trawlers under Power (/power/trawlers, power_style = trawler); no tab of their own. Placement only, data unchanged (BJ).
-- WAITING TO RELEASE: CURATORS WEB APP (BJ: "bump that up"): code/console/src/curators.rs (--curators / NALA_CURATORS=1), footer link
+- RELEASED code only (425f669): CURATORS WEB APP (BJ: "bump that up"): code/console/src/curators.rs (--curators / NALA_CURATORS=1), footer link
   (NALA_CURATORS_URL), infra/envs/live/curators.sh + curator_grants.sql. Tested locally on staging. NOTHING created in Azure yet.
-  Order: release, BJ runs curators.sh (group, sign-in, app), BJ signs in, curators_url in terraform.tfvars, up.sh. Later: own subdomain,
+  Next: BJ runs curators.sh (group, sign-in, app), BJ signs in, curators_url in terraform.tfvars, up.sh. Later: own subdomain,
   second factor. Auto-review, USCG runs stay on the Mac; members/traffic/inquiries only for curator:bj.
 - 74 (cb2b5c8): Classic Motor Sailors, 6 classes, no hulls yet. Cape Dory 300 MS: 7 registry boats HIN CPDEE, linked to no class
   (29.9 ft: fine on size, Cape Dory floor is 25 ft; no exception needed).
