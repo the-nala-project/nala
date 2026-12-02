@@ -42,10 +42,11 @@ LIVE: 2205944 (tag soak-2026-12-02, pushed). CODE FROZEN the night of Dec 2 (BJ)
   Nautor 39/43/50, Sabre 28-34 on Builders, 5 more hulls sharing an official number, BJ's own $29 purchase. Then Brad, Captain Q, announce.
 - MODE (BJ Dec 2): "let the traps soak a while and see what we haul up": go easy on changes. Before that: BJ's $29 purchase, then his notes to
   Brad and BoatFools / Captain Q (drafts in chat, BJ sends), announce as a founding edition. Tests of demand: purchase works; Brad or Captain Q
-  uses a dossier twice unasked; ten strangers pay. WAITING ON BJ: "merge the five" (MOONLIGHT, ENCORE, SIROCCO, MALAMOK, L'EQUIPE: same official
-  number, two brokers; L'EQUIPE to Little Harbor 53). 3099 restarted on 2205944. Full backup in ~/nala-backups/full_2026-12-02.
+  uses a dossier twice unasked; ten strangers pay. DONE on live only, by hand (BJ "merge the five"): MOONLIGHT, ENCORE, SIROCCO, MALAMOK,
+  L'EQUIPE (Little Harbor 53; rig ketch proposed); script ~/nala-backups/merge_the_five_2026-12-02.sql. Staging not done (lacks one pair).
+  3099 restarted on 2205944. Full backup in ~/nala-backups/full_2026-12-02.
 - ANNOUNCING: first post is the Tampa Bay Morris group BJ belongs to (draft in chat; BJ posts). So first after the freeze: Morris tidy-up
-  (ENCORE M42 listed twice, "Morris 45" name, Morris Yachts status) if BJ says. Free MMSI dossier and $29 purchase not yet tried by BJ.
+  ("Morris 45" name, Morris Yachts status) if BJ says. Free MMSI dossier and $29 purchase not yet tried by BJ.
 - Parked (BACKLOG): doesyourboatfloat.com, private aircraft.
 - RELEASED (7a196ee, checked): demo fixes (review for Brad / Captain Q; migration 78, on staging, tested): AIS beam/draft out of class figures and
   behind the class figure on dossiers; draft shown board up + deepest; class figures say where they come from; SEA TURTLE -> Talaria 40;
