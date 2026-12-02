@@ -139,6 +139,12 @@ Tags: **[D]** demo, **[P]** product, **[B]** both. Status: todo / doing / done /
 - **Production-boat history reports, separate brand (BJ Dec 1): CONDITIONAL.** Only if the classic accident record proves itself (people buy dossiers for it, brokers take it up). Then: the same accident + registry + listing history for ordinary production boats, under its own brand and site, kept apart from the Pedigreed Yacht Guide. First step: check who already sells boat history reports (add to business/COMPETITORS.md), since this market likely has players. Don't use "Carfax" in the name or ads (trademark).
 
 ## "Where is she?" AIS positions (BJ Dec 1 2026 idea; needs design decisions)
+- NEAR FUTURE (BJ Dec 2; when the budget allows): our own receive-only AIS station feeding AISHub. Hardware ~$100-200 (dAISy
+  USB receiver ~$70-100, or Raspberry Pi + RTL-SDR ~$40 running AIS-catcher, plus a marine VHF antenna ~$60-150). Receive-only
+  needs no FCC license (a transmitting "base station" does). Range ~15-25 nm from a shore rooftop, 40+ nm from a height.
+  In exchange for our feed AISHub gives the combined raw feed of all its contributors by API: legitimate live positions
+  for our boats, beyond the 52-day NOAA sample, into "Where she has been". (MarineTraffic/VesselFinder feeder perks are
+  website accounts, not loadable data: still never scraped.)
 - DECIDED (BJ Dec 1 2026, PRIORITY): MMSI and AIS data are public (broadcast openly; AIS sites show name, call sign, MMSI,
   position) and a huge source for this app: integrate them. The MMSI shows on the boat's page. Owner identity stays private:
   never name the owner, never owner + position together. Step 1 (owner enters MMSI) = a8bdd9a/79f4e06. Next: bulk NOAA
