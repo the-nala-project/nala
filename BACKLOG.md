@@ -225,6 +225,12 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
 - 4.0 #1b+ (Dec 1 2026): bigger map (78% of the screen, Maritimes-to-Caribbean default view), question form: region (Caribbean,
   Virgins, Bahamas, Florida, Gulf, East Coast, New England, Maritimes, Great Lakes, West Coast, Hawaii) and/or From-To dates, e.g.
   "Where in the Caribbean has she been, Jun 2024 to Sep 2025?"; /voyages?region= lists boats seen there. Coverage footnote on page.
+- BUYER'S CHECK (BJ Dec 1 2026 scenario): a classic for sale in Maine, listing says "winter stored, New England waters only";
+  one click shows her all over the Caribbean last winter. Product: "Check the listing" on a boat page: the seller's claims
+  (stored winters, home waters, never chartered, low use) set against her AIS stops by season, each finding cited.
+  Wording: SEEN somewhere is strong evidence; NOT seen proves little (out of receiver range, AIS off, days not loaded).
+  DECISION FOR BJ: this is a BUYER running a query on someone else's boat, unlike the owner-paid "my boat" query in PRODUCT
+  SHAPE. AIS is public (BJ), the owner is never named; decide whether buyers may run it and at what price.
 - CHARTER SIGNAL (BJ Dec 1 2026): a boat that lived in charter is worth less. Pattern: many weeks based at a charter hub (BVI
   Tortola/Road Town, St Thomas, St Martin, Abacos, Exumas), out and back every 3-10 days, season after season. Score it per boat
   from bronze.ais_position; show it in the paid dossier as a cited finding ("based at Road Town, Dec-Apr 2023, 14 round trips"),
