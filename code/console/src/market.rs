@@ -64,8 +64,10 @@ pub async fn teaser(conn: &mut PgConnection, design: &str, slug: &str) -> Result
     let l = listed(conn, design).await?;
     if l.is_empty() { return Ok(String::new()) }
     let mut v: Vec<f64> = l.iter().map(|x| x.today).collect();
-    Ok(format!(r#"<div class="buy"><p><b>Class Market Report</b> · {} listed, asking {}. The full report: asking prices by build decade and over time,
-how fast they move, comparable classes and supply against survivors. <a href="/market/{slug}">See the report</a></p></div>"#, l.len(), med(&mut v)))
+    // no link until the report itself is open (it led to a "coming soon" page)
+    let more = if enabled() { format!(r#" The full report: asking prices by build decade and over time, how fast they move, comparable classes and supply
+against survivors. <a href="/market/{slug}">See the report</a>"#) } else { String::new() };
+    Ok(format!(r#"<div class="buy"><p><b>Class market</b> · {} listed, asking {}.{more}</p></div>"#, l.len(), med(&mut v)))
 }
 
 async fn comparables(conn: &mut PgConnection, design: &str) -> Result<Vec<(String, i64, Option<f64>, i64)>> {

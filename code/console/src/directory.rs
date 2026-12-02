@@ -25,6 +25,21 @@ fn site(url: &str) -> String {
 /// The classes linked to a party, as public class links: built (design -built_by-> party) or designed (party -designed-> design)
 async fn classes(conn: &mut PgConnection, party: &str, designed: bool) -> Result<String> { built_of_kind(conn, party, designed, None).await }
 
+/// Links to classes; those we hold no boats for yet are named after the others and say so
+async fn class_links(conn: &mut PgConnection, rows: &[(String, String)]) -> Result<String> {
+    let ids: Vec<String> = rows.iter().map(|r| r.0.clone()).collect();
+    let with: std::collections::HashSet<String> = sqlx::query_scalar("SELECT DISTINCT r.to_entity::text FROM core.relationship r JOIN core.entity e ON e.entity_id = r.from_entity AND e.merged_into IS NULL
+          WHERE r.rel_type = 'instance_of_design' AND r.recorded_to IS NULL AND r.status <> 'rejected' AND r.to_entity::text = ANY($1)").bind(&ids).fetch_all(&mut *conn).await?.into_iter().collect();
+    let link = |l: &str| format!(r#"<a href="/class/{}">{}</a>"#, crate::public::slug(l), esc(l));
+    let have: Vec<String> = rows.iter().filter(|r| with.contains(&r.0)).map(|r| link(&r.1)).collect();
+    let none: Vec<String> = rows.iter().filter(|r| !with.contains(&r.0)).map(|r| link(&r.1)).collect();
+    Ok(match (have.is_empty(), none.is_empty()) {
+        (_, true) => have.join(", "),
+        (true, false) => format!(r#"{} <small class="muted">(no boats on file yet)</small>"#, none.join(", ")),
+        _ => format!(r#"{}. <small class="muted">No boats on file yet: {}</small>"#, have.join(", "), none.join(", ")),
+    })
+}
+
 /// The same, built classes only of one kind ("sail" or "power": power = an accepted vessel_type 'power' on the class)
 async fn built_of_kind(conn: &mut PgConnection, party: &str, designed: bool, kind: Option<&str>) -> Result<String> {
     if let (false, Some(k)) = (designed, kind) {
@@ -35,7 +50,7 @@ async fn built_of_kind(conn: &mut PgConnection, party: &str, designed: bool, kin
                AND (EXISTS (SELECT 1 FROM core.claim v WHERE v.entity_id = d.entity_id AND v.attribute = 'vessel_type' AND v.value_text = 'power'
                              AND v.status = 'accepted' AND v.recorded_to IS NULL)) = ($2 = 'power')
              ORDER BY 2").bind(party).bind(k).fetch_all(&mut *conn).await?;
-        return Ok(rows.iter().map(|(_, l)| format!(r#"<a href="/class/{}">{}</a>"#, crate::public::slug(l), esc(l))).collect::<Vec<_>>().join(", "));
+        return Ok(class_links(conn, &rows).await?);
     }
     let sql = if designed {
         "SELECT d.entity_id::text, d.label FROM core.relationship r JOIN core.entity d ON d.entity_id = r.to_entity AND d.merged_into IS NULL
@@ -47,7 +62,7 @@ async fn built_of_kind(conn: &mut PgConnection, party: &str, designed: bool, kin
             AND d.entity_type = 'design' AND NOT gold.is_modern(d.entity_id) ORDER BY 2"
     };
     let rows: Vec<(String, String)> = sqlx::query_as(sql).bind(party).fetch_all(&mut *conn).await?;
-    Ok(rows.iter().map(|(_, l)| format!(r#"<a href="/class/{}">{}</a>"#, crate::public::slug(l), esc(l))).collect::<Vec<_>>().join(", "))
+    Ok(class_links(conn, &rows).await?)
 }
 
 /// "Where did the molds go": accepted 'acquired' links touching this yard, as sentences

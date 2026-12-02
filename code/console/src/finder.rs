@@ -263,6 +263,22 @@ fn score(c: &Class, a: &Ask) -> (i32, Vec<String>, Vec<String>, Vec<&'static str
     (s, good, bad, unk)
 }
 
+/// The answers in a few words, above the results
+fn asked(a: &Ask) -> String {
+    let word = |k: &str, v: &str| -> String { match (k, v) {
+        ("water", "thin") => "thin water", ("water", "coastal") => "coastal", ("water", "offshore") => "offshore",
+        ("crew", "single") => "singlehanded", ("crew", "couple") => "a couple", ("crew", "crew") => "a crew",
+        ("varnish", "love") => "loves varnish", ("varnish", "some") => "some varnish", ("varnish", "none") => "no varnish",
+        ("comfort", "comfort") => "real comfort below", ("comfort", "sport") => "good sports",
+        ("speed", "slow") => "slow and far", ("speed", "cruise") => "a good clip", ("speed", "fast") => "fast",
+        _ => return esc(v) }.to_string() };
+    let mut out: Vec<String> = [("water", &a.water), ("crew", &a.crew), ("rig", &a.rig), ("varnish", &a.varnish), ("comfort", &a.comfort), ("speed", &a.speed), ("style", &a.style)]
+        .iter().filter(|(_, v)| !v.is_empty()).map(|(k, v)| word(k, v)).collect();
+    if !a.era.is_empty() { out.push(format!("{}s", esc(&a.era))) }
+    if !a.budget.trim().is_empty() { out.push(format!("up to ${}", esc(a.budget.trim().trim_start_matches('$')))) }
+    out.join(", ")
+}
+
 fn radio(name: &str, cur: &str, opts: &[(&str, &str)]) -> String {
     opts.iter().map(|(v, l)| format!(r#"<label><input type="radio" name="{name}" value="{v}"{}> {l}</label>"#, if *v == cur { " checked" } else { "" })).collect()
 }
@@ -313,12 +329,13 @@ pub async fn page(conn: &mut PgConnection, a: &Ask) -> Result<String> {
     let mut h = format!(r#"<article class="report finder-page"><p class="kicker">Classic Buyer's Guide</p><p class="tabs">{tabs}</p><h1>Which classic is right for you?</h1>
 <p class="muted">Seven plain questions. We rank the {} classes on file and say why: each answer for or against her, and what we don't know yet.
 Then open the Class Profile, and buy the Hull Dossier on the boat you're serious about.</p>"#, if power { "power" } else { "sailing" });
-    h += &if power { form_power(a) } else { form(a) };
-    if a.answered() {
+    let questions = if power { form_power(a) } else { form(a) };
+    if !a.answered() { return Ok(h + &questions + "</article>") }
+    {
         let mut all: Vec<(i32, Class, Vec<String>, Vec<String>, Vec<&'static str>)> = classes(conn, if power { "power" } else { "sail" }).await?.iter().cloned()
             .map(|c| { let (s, g, b, u) = if power { score_power(&c, a) } else { score(&c, a) }; (s, c, g, b, u) }).collect();
         all.sort_by(|x, y| y.0.cmp(&x.0).then(y.1.hulls.cmp(&x.1.hulls)));
-        h += r#"<h2>Your classes</h2><ol class="finder-results">"#;
+        h += &format!(r##"<p><b>You asked for:</b> {} · <a href="#questions">change your answers</a></p><h2>Your classes</h2><ol class="finder-results">"##, asked(a));
         for (s, c, good, bad, unk) in all.iter().take(12) {
             let years = match (c.first, c.last) { (Some(f), Some(l)) if f != l => format!("{f}–{l}"), (Some(f), _) => f.to_string(), _ => String::new() };
             let facts = [c.loa.map(|l| format!("{l:.0} ft")), (!years.is_empty()).then_some(years), Some(format!("{} hull{} on file", c.hulls, if c.hulls == 1 { "" } else { "s" })),
@@ -332,7 +349,8 @@ Then open the Class Profile, and buy the Hull Dossier on the boat you're serious
         h += r#"</ol><p class="muted"><small>Asking prices are medians of listings we have seen, in today's dollars; length is the registered length.
 A rank is a starting point for your own homework, not advice: have every boat surveyed.</small></p>"#;
     }
-    Ok(h + "</article>")
+    // answered: the classes come first (a texted link must show its answer), the questions below to change them
+    Ok(h + r#"<h2 id="questions">Change your answers</h2>"# + &questions + "</article>")
 }
 
 /// "Similar classes" on a Class Profile (BJ Dec 2, after xplor's "similar yachts"): the same kind (sail or power), within about

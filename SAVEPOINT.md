@@ -36,6 +36,10 @@ LIVE: f896e0b. Nothing goes live without BJ's word.
   Left alone: WANDERER (HIN HRH59), PELAGIAL; KISMET 1992 twice on the 51; no designer on the 49. Cluster "Hinckley 49 ft" unlinked (mixed sizes).
   Staging's record of migration 80 was cleared and rerun twice while it was fixed; the first, slow version is what moved staging's boats.
 - Captain Q's EP68 boat: a 1976 Sou'wester 50 (GRACE, PARTITA, MALAGUENA or REDWING); transom name needed; video not linked.
+- WAITING TO RELEASE: 8e17e59 + before-announcing fixes (migration 81, on staging, tested): no "Credit pending" in public; finder shows
+  results first; KISMET merged; 5 "Morris" work boats and RICLAUMAR off their classes (BJ's list); no links to the unopened market report;
+  Pricing lists only what is on sale; Builders/Designers mark classes with no boats. BJ to check: Morris / Robinhood / Shannon status,
+  Nautor 39/43/50, Sabre 28-34 on Builders, 5 more hulls sharing an official number, BJ's own $29 purchase. Then Brad, Captain Q, announce.
 - Parked (BACKLOG): doesyourboatfloat.com, private aircraft.
 - RELEASED (7a196ee, checked): demo fixes (review for Brad / Captain Q; migration 78, on staging, tested): AIS beam/draft out of class figures and
   behind the class figure on dossiers; draft shown board up + deepest; class figures say where they come from; SEA TURTLE -> Talaria 40;

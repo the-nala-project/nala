@@ -47,6 +47,7 @@ pub async fn pricing(conn: &mut PgConnection) -> Result<String> {
         .bind(PUBLIC_PRODUCTS.iter().map(|s| s.to_string()).collect::<Vec<String>>()).fetch_all(&mut *conn).await? {
         let (code, title, price_id): (String, String, Option<String>) = (r.get(0), r.get(1), r.get(2));
         let price = match &price_id { Some(p) => stripe_price(p).await, None => None };
+        if price_id.is_none() { continue }   // not on sale yet: not on the page
         let (price, how) = match (price_id.is_some(), price) {
             (true, Some(p)) => (p, "Choose a boat from any Class Profile, then buy its dossier from the boat's page."),
             (true, None) => ("Price shown at checkout".to_string(), "Choose a boat from any Class Profile, then buy its dossier from the boat's page."),
@@ -58,10 +59,10 @@ pub async fn pricing(conn: &mut PgConnection) -> Result<String> {
         } else { "" };
         h += &format!(r#"<a href="/#classes"><b>{}</b><small>{}</small><small>{}{}</small></a>"#, esc(&title), esc(&price), esc(how), esc(what));
     }
-    h += r#"</div><h2>Coming with member sign-in</h2><ul>
+    h += r#"</div><h2>Planned, not on sale yet</h2><ul>
 <li><b>Hull Dossier 3-pack</b>: three dossiers, used when you choose.</li>
 <li><b>Owner membership</b>: for owners of a boat on file. Everything on your class, including maintenance and yard figures, and a private log for your own boat.</li>
-<li><b>Tracking</b>: follow a class, designer or builder; hear about new listings and sales.</li></ul>
+<li><b>More tracking</b>: you can already watch a class or a boat, free, when signed in; designers and builders later.</li></ul>
 <p class="muted">Payments are handled by Stripe; Nala never sees or stores your card. See the <a href="/legal/refunds">refund policy</a>.</p></article>"#;
     Ok(h)
 }
