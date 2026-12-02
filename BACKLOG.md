@@ -299,6 +299,10 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
   table with evidence; per class the share of hulls on each block (upgrade and buying patterns -> Market Report, estimator).
   USE THE B-52 ANALOGY in the copy (BJ): e.g. the Systems section intro, the Market Report, a landing-page line: "Like a B-52,
   a well-kept classic keeps flying: the airframe stays, the engines and avionics get refit in blocks. We date every block."
+- MORE LINKS FROM BJ (Dec 2 2026, during the B-52 release; not read yet): Viking Yachts https://www.vikingyachts.com/Index.asp
+  (US power builder, New Gretna NJ: a power builder page + classes?); Puffin https://www.puffin.nl/ (Dutch; ask BJ what it is
+  for: builder, classes, or the story); video https://www.youtube.com/watch?v=zIsmfRLsSfo (Bentley Collins on Sabre: already in
+  the Sabre notes for "featured on video").
 - OUTSIDE REVIEW (Grok, pasted by BJ Dec 2 2026), polish to-do from it:
   1. MOBILE NAV truncates mid-word ("Builc"): needs a menu button or a scrolling nav. Most visible issue: do first.
   2. Long class pages with "no record on file" sections: fold the sparse ones / move them lower; sticky mini table of

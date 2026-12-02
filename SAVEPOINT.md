@@ -2,6 +2,11 @@
 
 Current state only; history goes in DECISIONS.md. Loaded at session start by `~/certification_path/.claude/hooks/nala_savepoint.sh`.
 
+RELEASED Dec 2 03:15 (7dc4871, POINT=1, migration 67): B-52 SYSTEMS LIVE + mobile nav fix. Live loaded with
+`collector systems --commit` (6 listing dirs): 1,265 system dates. Live smoke: Class Profile block shares + dossier preview
+"Refit and yard history" OK; / /pricing /healthz 200. Rollback: infra/envs/live/deploy_app.sh 015e83f (migration 67 can stay).
+Backup ~/nala-backups/nala_2026-12-02_0312.dump. OPEN: BJ picks the owner reward for "Is this your boat? add her MMSI"
+(myboat.rs dossier_section); listing diffs once re-scrapes give two dated listings per hull.
 B-52 SYSTEMS (Dec 2 2026, committed locally 101e799..HEAD, NOT pushed; migration 67 on STAGING only): ref.hull_system +
 ref.tech_era (56 gear patterns -> system + first-sold year; Claude's curation, BJ to check), gold.hull_system_evidence/
 hull_systems/class_system_blocks; loader `collector systems --dir ...` (tech-era gear + years stated next to refit words or
