@@ -238,6 +238,12 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
   history: stored in Maine every winter since 2015") — the report is a selling tool, so honest sellers become customers;
   (3) a short free teaser on every boat page (stops count, regions seen, years) to sell the full report; (4) what goes in
   it: AIS seasons, charter signal, USCG casualties/accidents, ownership-change count (never names), surveys if shared.
+- PROVENANCE CHECK (BJ Dec 1 2026): casualty + location history matter most when a boat is SOLD ON PROVENANCE ("one family
+  since new", "Bermuda Race veteran", "always Maine"). The buyer's dossier sets each provenance claim against the record:
+  USCG casualties (bronze.accident: groundings, dismastings, fires, sinkings, damage $), AIS seasons and regions, race results,
+  documentation history (name/hailing-port changes, owner-change count, no names). Each line: claim / what the record shows /
+  source. Live today (Dec 1): 9,738 hulls with an official number, 125 with a USCG casualty record, 3,404 with an accepted
+  MMSI, 55 with both.
 - CHARTER SIGNAL (BJ Dec 1 2026): a boat that lived in charter is worth less. Pattern: many weeks based at a charter hub (BVI
   Tortola/Road Town, St Thomas, St Martin, Abacos, Exumas), out and back every 3-10 days, season after season. Score it per boat
   from bronze.ais_position; show it in the paid dossier as a cited finding ("based at Road Town, Dec-Apr 2023, 14 round trips"),
