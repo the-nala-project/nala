@@ -30,7 +30,7 @@ A number were finished inside in ash: very blonde, light and European-looking fo
 | Length overall | 42.75 ft (13.03 m) |
 | Waterline | 31.25 ft (9.53 m) |
 | Beam | 12.50 ft (3.81 m) |
-| Draft | 7.00 ft max (fin keel) |
+| Draft | 7.00 ft (fin keel); centerboard boats are listed at 5.0 ft and, board down, about 9.1 ft |
 | Displacement | 24,000 lb (10,886 kg) |
 | Ballast | 8,500 lb lead (3,856 kg) |
 | Sail area | 817 sq ft (75.9 m²) |

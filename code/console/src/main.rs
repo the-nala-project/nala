@@ -8,6 +8,7 @@
 //! Try it without writing:      ... -p console -- --dry-run   (each click is rolled back)
 
 mod curators;
+mod pagecache;
 mod checks;
 mod finder;
 mod fleet;
@@ -125,6 +126,7 @@ async fn main() -> Result<()> {
         println!("digest: {members} members watching, {sent} emails sent{}", if cli.dry_run { " (dry run: none sent)" } else { "" });
         return Ok(());
     }
+    let pool_for_warm = pool.clone();
     let app = App { pool, dry_run: cli.dry_run, public: cli.public };
     if cli.public {
         let router = Router::new()
@@ -171,6 +173,7 @@ async fn main() -> Result<()> {
             .layer(axum::middleware::from_fn_with_state(app.clone(), traffic::record))
             .with_state(app);
         let listener = tokio::net::TcpListener::bind(&cli.addr).await?;
+        tokio::spawn(warm(pool_for_warm));
         println!("Nala public site on {} (public mode: read-only pages + payments)", cli.addr);
         axum::serve(listener, router).await?;
         return Ok(());
@@ -264,16 +267,47 @@ async fn public_class(State(app): State<App>, Path(key): Path<String>, headers: 
     };
     let member = journal::current(&mut conn, &headers).await?;
     let journal = journal::class_section(&mut conn, &id, member.as_ref()).await?;
-    let market = market::teaser(&mut conn, &id, &key).await?;
-    let survivors = fleet::class_block(&mut conn, &id).await?;
     let watching = match &member { Some(m) => Some(watch::is_watching(&mut conn, &m.id, &id).await?), None => None };
-    let survivors = watch::button(&id, &format!("/class/{key}"), watching, "class") + &survivors;
-    let survivors = survivors + &races::class_line(&mut conn, &id).await?;
-    let market = market + &finder::similar(&mut conn, &id).await?;
-    let mut profile = class::render(&mut conn, &id).await?;
-    let emblem = images::mark(&mut conn, &id, "emblem", "class sail emblem", 72).await?;
+    let parts = match pagecache::get(&id) {
+        pagecache::Found::Fresh(p) => p,
+        pagecache::Found::Old(p) => {
+            if pagecache::claim(&id) {
+                let (pool, id) = (app.pool.clone(), id.clone());
+                tokio::spawn(async move {
+                    if let Ok(mut c) = pool.acquire().await {
+                        match class_parts(&mut c, &id).await { Ok(n) => { pagecache::put(&id, n); } Err(e) => eprintln!("class page {id}: {e:#}") }
+                    }
+                    pagecache::done(&id);
+                });
+            }
+            p
+        }
+        pagecache::Found::None => pagecache::put(&id, class_parts(&mut conn, &id).await?),
+    };
+    let button = watch::button(&id, &format!("/class/{key}"), watching, "class");
+    Ok(Html(public::page(&parts.title, &(public::crumbs("") + &parts.profile + &button + &parts.after + &parts.market + &journal))))
+}
+
+/// After a start, build the pages people are most often shown, one at a time, so the first visitor does not wait
+async fn warm(pool: PgPool) {
+    for key in ["hinckley-bermuda-40", "hinckley-sou-wester-42", "hinckley-sou-wester-51", "morris-m42", "sabre-38", "shannon-28", "hinckley-picnic-boat",
+                "hinckley-talaria-40", "hatteras-53", "bertram-35"] {
+        let Ok(mut c) = pool.acquire().await else { return };
+        let Ok(Some(id)) = public::class_id(&mut c, key).await else { continue };
+        if !matches!(pagecache::get(&id), pagecache::Found::None) { continue }
+        match class_parts(&mut c, &id).await { Ok(p) => { pagecache::put(&id, p); } Err(e) => eprintln!("warming {key}: {e:#}") }
+    }
+}
+
+/// What every visitor sees alike on a class page (kept by pagecache)
+async fn class_parts(conn: &mut sqlx::PgConnection, id: &str) -> Result<pagecache::Parts> {
+    let label: String = sqlx::query_scalar("SELECT label FROM core.entity WHERE entity_id = $1::uuid").bind(id).fetch_one(&mut *conn).await?;
+    let mut profile = class::render(conn, id).await?;
+    let emblem = images::mark(conn, id, "emblem", "class sail emblem", 72).await?;
     if !emblem.is_empty() { if let Some(i) = profile.find("</h1>") { profile.insert_str(i, &format!(r#" <span class="emblem">{emblem}</span>"#)); } }
-    Ok(Html(public::page("Class Profile", &(public::crumbs("") + &profile + &survivors + &market + &journal))))
+    let after = fleet::class_block(conn, id).await? + &races::class_line(conn, id).await?;
+    let market = market::teaser(conn, id, &public::slug(&label)).await? + &finder::similar(conn, id).await?;
+    Ok(pagecache::Parts { title: label, profile, after, market })
 }
 
 #[derive(serde::Deserialize)]

@@ -101,12 +101,28 @@ The first edition is published in January 2027. Below, a preview counted today; 
 /// The "Survivors" block on a Class Profile
 pub async fn class_block(conn: &mut PgConnection, design: &str) -> Result<String> {
     let ed: Option<i32> = sqlx::query_scalar("SELECT max(edition) FROM gold.fleet_edition").fetch_one(&mut *conn).await?;
+    if ed.is_none() {
+        // the live census counts every class (about a second); one class needs only its own hulls
+        let (on, alive, dormant, lost): (i64, i64, i64, i64) = sqlx::query_as(
+            "SELECT count(*), count(*) FILTER (WHERE s.survival IN ('Active','Stored')), count(*) FILTER (WHERE s.survival = 'Dormant'), count(*) FILTER (WHERE s.survival = 'Lost')
+               FROM (SELECT DISTINCT r.from_entity AS hull FROM core.relationship r JOIN core.entity e ON e.entity_id = r.from_entity AND e.merged_into IS NULL
+                      WHERE r.to_entity = $1::uuid AND r.rel_type = 'instance_of_design' AND r.recorded_to IS NULL AND r.status <> 'rejected'
+                        AND NOT EXISTS (SELECT 1 FROM core.claim a WHERE a.entity_id = r.from_entity AND a.attribute = 'admission_status'
+                                         AND a.value_text = 'rejected' AND a.status = 'accepted' AND a.recorded_to IS NULL)) h
+               LEFT JOIN gold.hull_survival s ON s.hull_id = h.hull").bind(design).fetch_one(&mut *conn).await?;
+        if on == 0 { return Ok(String::new()) }
+        return Ok(block(on, alive, dormant, lost, on - alive - dormant - lost, None));
+    }
     let q = format!("SELECT on_file, active + stored, dormant, lost, unknown FROM {} WHERE design_id = $1::uuid{}",
         if ed.is_some() { "gold.fleet_census" } else { "gold.fleet_census_live" }, if ed.is_some() { " AND edition = $2" } else { " AND $2::int IS NULL" });
     let r = sqlx::query(sqlx::AssertSqlSafe(q)).bind(design).bind(ed).fetch_optional(&mut *conn).await?;
     let Some(r) = r else { return Ok(String::new()) };
     let (on, alive, dormant, lost, unknown): (i32, i32, i32, i32, i32) = (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4));
-    Ok(format!(r#"<div class="buy"><p><b>Survivors</b> · {alive} of {on} hulls on file heard from in the last ten years; {dormant} dormant, {lost} documented lost,
+    Ok(block(on as i64, alive as i64, dormant as i64, lost as i64, unknown as i64, ed))
+}
+
+fn block(on: i64, alive: i64, dormant: i64, lost: i64, unknown: i64, ed: Option<i32>) -> String {
+    format!(r#"<div class="buy"><p><b>Survivors</b> · {alive} of {on} hulls on file heard from in the last ten years; {dormant} dormant, {lost} documented lost,
 {unknown} not yet traced. <a href="/fleet{}">State of the Fleet{}</a></p></div>"#,
-        ed.map(|y| format!("/{y}")).unwrap_or_default(), ed.map(|y| format!(", {y} edition")).unwrap_or_else(|| ": preview".into())))
+        ed.map(|y| format!("/{y}")).unwrap_or_default(), ed.map(|y| format!(", {y} edition")).unwrap_or_else(|| ": preview".into()))
 }

@@ -20,7 +20,12 @@ LIVE: 425f669. Nothing goes live without BJ's word.
   Group "Nala Curators", member BJ; BJ asked for the link on being asked if sign-in worked. Forged sign-in refused (401). release.sh
   step 7b updates its image. Add a curator: curators.sh add <email> <name>. Names map: ~/.nala_curators. Auto-review and USCG runs
   stay on the Mac; members/traffic/inquiries only for curator:bj. Later: own subdomain, second factor, hide the Mac-only buttons.
-- Parked (BACKLOG): doesyourboatfloat.com, private aircraft. NOTHING waiting to release.
+- Parked (BACKLOG): doesyourboatfloat.com, private aircraft.
+- WAITING TO RELEASE: demo fixes (review for Brad / Captain Q; migration 78, on staging, tested): AIS beam/draft out of class figures and
+  behind the class figure on dossiers; draft shown board up + deepest; class figures say where they come from; SEA TURTLE -> Talaria 40;
+  Sou'wester 42 pending photos back to proposed; class pages kept 10 min (pagecache.rs), showcase ones built at start; page title = class name.
+  Review items 6-11 not done: 100% survival wording, few-price medians, phone width (class 460, fleet 872), blank 404 / dossier 500 / favicon /
+  link preview, Ta Shing + Morris 45 names, "Accepted" captions, Pricing text, Swan 0 hulls; power classes thin. Brad's link: /finder?water=offshore&crew=couple&budget=250000...
 - 74 (cb2b5c8): Classic Motor Sailors, 6 classes, no hulls yet. Cape Dory 300 MS: 7 registry boats HIN CPDEE, linked to no class
   (29.9 ft: fine on size, Cape Dory floor is 25 ft; no exception needed).
 - 75: Sabre 39 -> Sabre 38; 155 AIS beams >25% off registered breadth retired. Names were builder + rounded registry length.

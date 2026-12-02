@@ -36,6 +36,7 @@ impl Ask {
     }
 }
 
+#[derive(Clone)]
 struct Class {
     id: String,
     name: String,
@@ -61,7 +62,16 @@ const SQL: &str = "SELECT g.design_id::text, g.design, g.hulls_on_file, g.first_
  WHERE g.hulls_on_file > 0
    AND gold.design_kind(g.design_id) = $1";
 
-async fn classes(conn: &mut PgConnection, kind: &str) -> Result<Vec<Class>> {
+/// Every class of a kind with its figures: the whole catalog, so it is kept for 15 minutes
+async fn classes(conn: &mut PgConnection, kind: &str) -> Result<std::sync::Arc<Vec<Class>>> {
+    type Kept = HashMap<String, (std::time::Instant, std::sync::Arc<Vec<Class>>)>;
+    static KEPT: std::sync::LazyLock<std::sync::Mutex<Kept>> = std::sync::LazyLock::new(Default::default);
+    if let Some((t, v)) = KEPT.lock().expect("kept").get(kind) { if t.elapsed().as_secs() < 900 { return Ok(v.clone()) } }
+    let v = std::sync::Arc::new(read_classes(conn, kind).await?);
+    KEPT.lock().expect("kept").insert(kind.into(), (std::time::Instant::now(), v.clone()));
+    Ok(v)
+}
+async fn read_classes(conn: &mut PgConnection, kind: &str) -> Result<Vec<Class>> {
     let have: bool = sqlx::query_scalar("SELECT to_regclass('ref.design_trait') IS NOT NULL").fetch_one(&mut *conn).await?;
     let sql = if have { SQL.to_string() } else { SQL.replace("(SELECT jsonb_object_agg(trait, value) FROM ref.design_trait d WHERE d.design_id = g.design_id)", "NULL::jsonb") };
     let rows = sqlx::query(sqlx::AssertSqlSafe(sql)).bind(kind).fetch_all(&mut *conn).await?;
@@ -305,7 +315,7 @@ pub async fn page(conn: &mut PgConnection, a: &Ask) -> Result<String> {
 Then open the Class Profile, and buy the Hull Dossier on the boat you're serious about.</p>"#, if power { "power" } else { "sailing" });
     h += &if power { form_power(a) } else { form(a) };
     if a.answered() {
-        let mut all: Vec<(i32, Class, Vec<String>, Vec<String>, Vec<&'static str>)> = classes(conn, if power { "power" } else { "sail" }).await?.into_iter()
+        let mut all: Vec<(i32, Class, Vec<String>, Vec<String>, Vec<&'static str>)> = classes(conn, if power { "power" } else { "sail" }).await?.iter().cloned()
             .map(|c| { let (s, g, b, u) = if power { score_power(&c, a) } else { score(&c, a) }; (s, c, g, b, u) }).collect();
         all.sort_by(|x, y| y.0.cmp(&x.0).then(y.1.hulls.cmp(&x.1.hulls)));
         h += r#"<h2>Your classes</h2><ol class="finder-results">"#;

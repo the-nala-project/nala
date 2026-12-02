@@ -22,15 +22,17 @@ struct Fact {
     status: String,
     url: Option<String>,
     note: Option<String>,
+    /// from her AIS set: a beam or draft typed in, to the whole metre
+    ais: bool,
 }
 
 /// Best current value per attribute: accepted beats proposed; rejected and retired values are ignored
 async fn facts(conn: &mut PgConnection, entity: &str) -> Result<BTreeMap<String, Fact>> {
     let rows = sqlx::query(
-        "SELECT c.attribute, c.value_text, c.value_num::float8, c.status, s.url, c.note
+        "SELECT c.attribute, c.value_text, c.value_num::float8, c.status, s.url, c.note, c.asserted_by LIKE 'ais:%'
            FROM core.claim c LEFT JOIN bronze.source s ON s.source_id = c.source_id
           WHERE c.entity_id = $1::uuid AND c.recorded_to IS NULL AND c.status IN ('accepted','proposed','disputed')
-          ORDER BY c.attribute, (c.status = 'accepted') DESC, c.recorded_from DESC",
+          ORDER BY c.attribute, (c.attribute IN ('beam_ft','draft_max_ft') AND c.asserted_by LIKE 'ais:%'), (c.status = 'accepted') DESC, c.recorded_from DESC",
     )
     .bind(entity)
     .fetch_all(&mut *conn)
@@ -44,6 +46,7 @@ async fn facts(conn: &mut PgConnection, entity: &str) -> Result<BTreeMap<String,
             status: r.get(3),
             url: r.get(4),
             note: r.get(5),
+            ais: r.get(6),
         });
     }
     Ok(out)
@@ -105,7 +108,7 @@ const SPECS: [(&str, &str, &str); 10] = [
 pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
     let label: String = sqlx::query("SELECT label FROM core.entity WHERE entity_id = $1::uuid AND entity_type = 'hull'")
         .bind(hull).fetch_one(&mut *conn).await?.get(0);
-    let f = facts(conn, hull).await?;
+    let mut f = facts(conn, hull).await?;
     let name = f.get("name").map(|x| x.text.clone()).unwrap_or_else(|| "(name not on file)".into());
 
     // lineage
@@ -180,6 +183,13 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
             .bind(d).fetch_all(&mut *conn).await?.into_iter().map(|(a, n, t, l)| (a, (n, t, l))).collect(),
         None => Default::default(),
     };
+    // AIS beam and draft are whole metres: the class figure is better, and without one they are marked (BJ Dec 2)
+    for a in ["beam_ft", "draft_max_ft"] {
+        if f.get(a).is_some_and(|x| x.ais) {
+            if class_spec.contains_key(a) { f.remove(a); }
+            else if let Some(x) = f.get_mut(a) { x.note = Some("from her AIS set, rounded to whole metres".into()); }
+        }
+    }
     let mut from_class = 0;
     for (attr, title, unit) in SPECS {
         if attr == "draft_min_ft" && !f.contains_key(attr) && !class_spec.contains_key(attr) { continue; }
