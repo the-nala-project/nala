@@ -170,6 +170,7 @@ async fn main() -> Result<()> {
             .route("/account/name", post(account_name))
             .route("/class/{id}/share", get(share_page).post(share_post))
             .route("/class/{id}/photo", get(photo_page).post(photo_post).layer(axum::extract::DefaultBodyLimit::max(photos::MAX_BYTES + 64 * 1024)))
+            .fallback(|| async { (StatusCode::NOT_FOUND, Html(public::missing())) })
             .layer(axum::middleware::from_fn_with_state(app.clone(), traffic::record))
             .with_state(app);
         let listener = tokio::net::TcpListener::bind(&cli.addr).await?;
@@ -260,10 +261,10 @@ async fn public_landing(State(app): State<App>) -> Result<Html<String>, AppError
     Ok(Html(public::page("Heirloom sailing and power yachts", &public::landing(&mut conn).await?)))
 }
 
-async fn public_class(State(app): State<App>, Path(key): Path<String>, headers: HeaderMap) -> Result<Html<String>, AppError> {
+async fn public_class(State(app): State<App>, Path(key): Path<String>, headers: HeaderMap) -> Result<Response, AppError> {
     let mut conn = app.pool.acquire().await?;
     let Some(id) = public::class_id(&mut conn, &key).await? else {
-        return Ok(Html(public::page("Class not found", r#"<article class="report"><h1>Class not found</h1><p><a href="/#classes">See all classes</a></p></article>"#)));
+        return Ok((StatusCode::NOT_FOUND, Html(public::missing())).into_response());
     };
     let member = journal::current(&mut conn, &headers).await?;
     let journal = journal::class_section(&mut conn, &id, member.as_ref()).await?;
@@ -285,7 +286,7 @@ async fn public_class(State(app): State<App>, Path(key): Path<String>, headers: 
         pagecache::Found::None => pagecache::put(&id, class_parts(&mut conn, &id).await?),
     };
     let button = watch::button(&id, &format!("/class/{key}"), watching, "class");
-    Ok(Html(public::page(&parts.title, &(public::crumbs("") + &parts.profile + &button + &parts.after + &parts.market + &journal))))
+    Ok(Html(public::page(&parts.title, &(public::crumbs("") + &parts.profile + &button + &parts.after + &parts.market + &journal))).into_response())
 }
 
 /// After a start, build the pages people are most often shown, one at a time, so the first visitor does not wait
@@ -313,16 +314,24 @@ async fn class_parts(conn: &mut sqlx::PgConnection, id: &str) -> Result<pagecach
 #[derive(serde::Deserialize)]
 struct PaidLink { cs: Option<String> }
 
+/// "SKIMMER" from the dossier's heading, for the browser tab and a texted link
+fn dossier_title(body: &str) -> String {
+    body.split("<h1>").nth(1).and_then(|t| t.split("</h1>").next()).filter(|t| t.len() < 80 && !t.contains('<'))
+        .map(|t| format!("{} · Hull Dossier", t.replace("&amp;", "&").replace("&#39;", "'"))).unwrap_or_else(|| "Hull Dossier".into())
+}
+
 async fn public_dossier(State(app): State<App>, Path(id): Path<String>, axum::extract::Query(q): axum::extract::Query<PaidLink>, headers: HeaderMap)
-    -> Result<Html<String>, AppError> {
+    -> Result<Response, AppError> {
     let mut conn = app.pool.acquire().await?;
+    let real: bool = sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM core.entity WHERE entity_id::text = lower($1) AND entity_type = 'hull')").bind(&id).fetch_one(&mut *conn).await?;
+    if !real { return Ok((StatusCode::NOT_FOUND, Html(public::missing())).into_response()) }
     let member = journal::current(&mut conn, &headers).await?;
     let body = public::dossier(&mut conn, &id, q.cs.as_deref(), member.as_ref().map(|m| m.id.as_str())).await?;
     let watching = match &member { Some(m) => Some(watch::is_watching(&mut conn, &m.id, &id).await?), None => None };
     let journal = videos::dossier_block(&mut conn, &id).await? + &watch::button(&id, &format!("/dossier/{id}"), watching, "boat")
         + &journal::boat_teaser(&mut conn, &body).await?;
-    Ok(Html(public::page("Hull Dossier", &(public::crumbs(&body) + &body + &journal + &myboat::dossier_section(&mut conn, &id).await?
-        + &voyages::dossier_link(&mut conn, &id).await?))))
+    Ok(Html(public::page(&dossier_title(&body), &(public::crumbs(&body) + &body + &journal + &myboat::dossier_section(&mut conn, &id).await?
+        + &voyages::dossier_link(&mut conn, &id).await?))).into_response())
 }
 /// 4.0 #1b world map of a boat's AIS stops; only when NALA_VOYAGES=1 (staging) until BJ sets who sees it and the price
 async fn voyages_page(State(app): State<App>, Path(id): Path<String>, axum::extract::Query(ask): axum::extract::Query<voyages::Ask>) -> Result<Response, AppError> {

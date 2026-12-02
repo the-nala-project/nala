@@ -16,11 +16,21 @@ use sqlx::{PgConnection, Row};
 
 use crate::esc;
 
+/// Not found, in the site's own look
+pub fn missing() -> String {
+    page("Not found", r#"<article class="report"><h1>Not found</h1><p>That page isn't here. Try the <a href="/sail">sailing classes</a>,
+<a href="/power">power classes</a> or the <a href="/finder">Buyer's Guide</a>.</p></article>"#)
+}
+
 /// A full public page: the same mahogany look, a slim public header, no curator tabs
 pub fn page(title: &str, body: &str) -> String {
     format!(r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="Pedigreed Yacht Guide: the sourced pedigree of classic American and heirloom sailing and power yachts, class by class and hull by hull.">
-<title>{} · Pedigreed Yacht Guide</title><style>{}{}
+<title>{} · Pedigreed Yacht Guide</title>
+<meta property="og:type" content="website"><meta property="og:site_name" content="Pedigreed Yacht Guide"><meta property="og:title" content="{}">
+<meta property="og:description" content="The sourced pedigree of classic American and heirloom yachts, class by class and hull by hull.">
+<meta property="og:image" content="{}/stock/navahoe-emerald-1897-johnston.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%233a1c12'/%3E%3Cpath d='M15 4v19H6zM17 8v15h8zM5 25h22l-3 4H8z' fill='%23c9a46b'/%3E%3C/svg%3E"><style>{}{}
 header.pub h1 a.home {{ display:flex; flex-direction:column; line-height:1.05; }} .powered {{ font-family:var(--sans); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--brass); font-weight:600; margin-top:3px; }}
 header.pub {{ display:flex; align-items:center; gap:24px; padding:14px 28px; }} header.pub nav {{ background:none; border:0; padding:0; display:flex; gap:18px; }}
 header.pub nav a {{ color:#e9dcc6; text-decoration:none; }} .lede {{ font-family:var(--serif); font-size:21px; line-height:1.5; max-width:760px; }}
@@ -34,11 +44,11 @@ nav.crumbs {{ max-width:980px; margin:14px auto 0; font-size:15px; }} nav.crumbs
 nav.crumbs a:hover, header.pub nav a:hover {{ text-decoration:underline; }}
 header.pub nav {{ overflow:visible; max-height:none; min-height:0; flex-wrap:wrap; }}
 @media (max-width: 760px) {{ header.pub {{ flex-wrap:wrap; gap:8px; padding:12px 16px; }} header.pub nav {{ width:100%; gap:4px 16px; font-size:15px; }}
-  header.pub nav a {{ padding:4px 0; }} main {{ padding:0 16px 32px !important; }} }}
+  header.pub nav a {{ padding:4px 0; }} .report table {{ display:block; max-width:100%; overflow-x:auto; }} .report h1 {{ font-size:38px; overflow-wrap:anywhere; }} main {{ padding:0 16px 32px !important; }} }}
 </style></head><body style="height:auto;display:block">
 <header class="pub"><h1><a href="/" class="home">Pedigreed Yacht Guide<small class="powered">Powered by Nala</small></a></h1><nav><a href="/">Home</a><a href="/sail">Sail</a><a href="/finder">Finder</a><a href="/fleet">Fleet</a><a href="/power">Power</a><a href="/builders">Builders</a><a href="/designers">Designers</a><a href="/services">Services</a><a href="/pricing">Pricing</a><a href="/account">Account</a></nav></header>
 <main style="display:block;padding:0 24px 40px">{}</main>{}</body></html>"#,
-        esc(title), crate::CSS, crate::report::REPORT_CSS, body, crate::site::footer())
+        esc(title), esc(title), crate::stripe::public_url().trim_end_matches('/'), crate::CSS, crate::report::REPORT_CSS, body, crate::site::footer())
 }
 
 /// "← All classes" trail above a page; on a boat page it also links the boat's class (the first class link in the page)
