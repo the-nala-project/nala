@@ -12,6 +12,7 @@ mod finder;
 mod fleet;
 mod market;
 mod provenance;
+mod watch;
 mod report;
 mod class;
 mod stock;
@@ -54,6 +55,9 @@ struct Cli {
     /// Public web mode (Nala 1.0): read-only public pages + payments, listens on 0.0.0.0:$PORT. Also NALA_PUBLIC=1
     #[arg(long)]
     public: bool,
+    /// Send the weekly watchlist digests and exit (with --dry-run: print them, send nothing)
+    #[arg(long)]
+    digest: bool,
 }
 
 #[derive(Clone)]
@@ -104,6 +108,12 @@ async fn main() -> Result<()> {
     // swapping in a token there breaks every new connection after 45 minutes (BJ's console, Nov 30 22:33)
     let pass = url.split("://").nth(1).and_then(|r| r.split('@').next()).and_then(|ui| ui.split_once(':')).map(|(_, p)| p).unwrap_or("");
     if pass.starts_with("eyJ") { tokio::spawn(renew_token(pool.clone(), url)); }
+    if cli.digest {
+        let mut conn = pool.acquire().await?;
+        let (members, sent) = watch::send_digests(&mut conn, cli.dry_run).await?;
+        println!("digest: {members} members watching, {sent} emails sent{}", if cli.dry_run { " (dry run: none sent)" } else { "" });
+        return Ok(());
+    }
     let app = App { pool, dry_run: cli.dry_run, public: cli.public };
     if cli.public {
         let router = Router::new()
@@ -122,6 +132,7 @@ async fn main() -> Result<()> {
             .route("/stripe/webhook", axum::routing::post(stripe_webhook))
             .route("/pricing", get(public_pricing))
             .route("/finder", get(public_finder))
+            .route("/watch/{id}", post(watch_post))
             .route("/fleet", get(public_fleet))
             .route("/fleet/{year}", get(public_fleet_year))
             .route("/market/{key}", get(public_market))
@@ -230,17 +241,21 @@ async fn public_class(State(app): State<App>, Path(key): Path<String>, headers: 
     let journal = journal::class_section(&mut conn, &id, member.as_ref()).await?;
     let market = market::teaser(&mut conn, &id, &key).await?;
     let survivors = fleet::class_block(&mut conn, &id).await?;
+    let watching = match &member { Some(m) => Some(watch::is_watching(&mut conn, &m.id, &id).await?), None => None };
+    let survivors = watch::button(&id, &format!("/class/{key}"), watching, "class") + &survivors;
     Ok(Html(public::page("Class Profile", &(public::crumbs("") + &class::render(&mut conn, &id).await? + &survivors + &market + &journal))))
 }
 
 #[derive(serde::Deserialize)]
 struct PaidLink { cs: Option<String> }
 
-async fn public_dossier(State(app): State<App>, Path(id): Path<String>, axum::extract::Query(q): axum::extract::Query<PaidLink>)
+async fn public_dossier(State(app): State<App>, Path(id): Path<String>, axum::extract::Query(q): axum::extract::Query<PaidLink>, headers: HeaderMap)
     -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;
     let body = public::dossier(&mut conn, &id, q.cs.as_deref()).await?;
-    let journal = journal::boat_teaser(&mut conn, &body).await?;
+    let member = journal::current(&mut conn, &headers).await?;
+    let watching = match &member { Some(m) => Some(watch::is_watching(&mut conn, &m.id, &id).await?), None => None };
+    let journal = watch::button(&id, &format!("/dossier/{id}"), watching, "boat") + &journal::boat_teaser(&mut conn, &body).await?;
     Ok(Html(public::page("Hull Dossier", &(public::crumbs(&body) + &body + &journal + &myboat::dossier_section(&mut conn, &id).await?
         + &voyages::dossier_link(&mut conn, &id).await?))))
 }
@@ -331,6 +346,19 @@ async fn account_page(State(app): State<App>, headers: HeaderMap) -> Result<Resp
         None => see_other("/signin?next=/account", None),
     })
 }
+#[derive(serde::Deserialize)]
+struct BackForm { #[serde(default)] back: String }
+
+/// Watch or unwatch a class or a boat, then back to where the member was
+async fn watch_post(State(app): State<App>, Path(id): Path<String>, headers: HeaderMap, axum::Form(f): axum::Form<BackForm>) -> Result<Response, AppError> {
+    if !journal::same_origin(&headers) { return Ok(forbidden()); }
+    let back = if f.back.starts_with('/') && !f.back.starts_with("//") && f.back.len() < 200 { f.back } else { "/account".into() };
+    let mut conn = app.pool.acquire().await?;
+    let Some(m) = journal::current(&mut conn, &headers).await? else { return Ok(see_other(&format!("/signin?next={back}"), None)) };
+    if id.len() == 36 && id.bytes().all(|b| b.is_ascii_hexdigit() || b == b'-') { watch::toggle(&mut conn, &m.id, &id).await?; }
+    Ok(see_other(&back, None))
+}
+
 async fn account_name(State(app): State<App>, headers: HeaderMap, axum::Form(f): axum::Form<NameForm>) -> Result<Response, AppError> {
     if !journal::same_origin(&headers) { return Ok(forbidden()); }
     let mut conn = app.pool.acquire().await?;
