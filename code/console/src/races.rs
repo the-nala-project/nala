@@ -42,15 +42,12 @@ pub async fn teaser(conn: &mut PgConnection, hull: &str) -> Result<String> {
     let years: Vec<(String, i32)> = sqlx::query_as("SELECT r.race, r.year FROM gold.hull_race h JOIN bronze.race_result r USING (result_id)
                                                      WHERE h.hull_id = $1::uuid AND h.status = 'accepted' ORDER BY r.year").bind(hull).fetch_all(&mut *conn).await?;
     if years.is_empty() { return Ok(String::new()) }
-    // "raced to Bermuda 2000, 2004; to Halifax 2015, 2017"
-    let mut parts: Vec<String> = Vec::new();
-    for (key, to) in [("Bermuda", "Bermuda"), ("Halifax", "Halifax")] {
-        let ys: Vec<String> = years.iter().filter(|y| y.0.contains(key)).map(|y| y.1.to_string()).collect();
-        if !ys.is_empty() { parts.push(format!("to {to} {}", ys.join(", "))) }
-    }
-    let other = years.iter().filter(|y| !y.0.contains("Bermuda") && !y.0.contains("Halifax")).count();
-    if other > 0 { parts.push(format!("{other} other race{}", if other == 1 { "" } else { "s" })) }
-    Ok(format!(r#"<p class="locked"><b>Race history:</b> raced {}. Places and divisions are in the dossier.</p>"#, parts.join("; ")))
+    // "Newport Bermuda Race 2000, 2004; Marblehead to Halifax Ocean Race 2015, 2017"
+    let mut order: Vec<String> = Vec::new();
+    for y in &years { if !order.contains(&y.0) { order.push(y.0.clone()) } }
+    let parts: Vec<String> = order.iter().map(|race| format!("{} {}", esc(race),
+        years.iter().filter(|y| &y.0 == race).map(|y| y.1.to_string()).collect::<Vec<_>>().join(", "))).collect();
+    Ok(format!(r#"<p class="locked"><b>Race history:</b> {}. Places and divisions are in the dossier.</p>"#, parts.join("; ")))
 }
 
 /// The class line: how many of her class have raced
@@ -60,7 +57,8 @@ pub async fn class_line(conn: &mut PgConnection, design: &str) -> Result<String>
           JOIN core.relationship r ON r.from_entity = h.hull_id AND r.rel_type = 'instance_of_design' AND r.recorded_to IS NULL AND r.status <> 'rejected'
          WHERE r.to_entity = $1::uuid AND h.status = 'accepted'").bind(design).fetch_one(&mut *conn).await?;
     if boats == 0 { return Ok(String::new()) }
-    Ok(format!(r#"<p><b>Racing pedigree</b> · {boats} of her class on file have raced offshore, {starts} starts on record (Newport Bermuda and Marblehead to Halifax race results).</p>"#))
+    Ok(format!(r#"<p><b>Racing pedigree</b> · {boats} of her class on file {} raced, {starts} start{} on record (published results of the major East Coast ocean races and regattas).</p>"#,
+        if boats == 1 { "has" } else { "have" }, if starts == 1 { "" } else { "s" }))
 }
 
 /// Console: proposals to decide

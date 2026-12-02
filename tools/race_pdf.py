@@ -10,9 +10,11 @@ next three) that fits her class: the same length number and a matching builder/m
 place, finished. Skippers, owners, clubs and crews (people) are never written. Every row is still only a PROPOSAL: BJ
 accepts matches on the console's Races tab.
 """
-import csv, re, sys
+import csv, os, re, sys
 
-RACE = "Newport Bermuda Race"
+# RACE and SRC (the publisher) come from the environment for races other than the Newport Bermuda Race
+RACE = os.environ.get("RACE", "Newport Bermuda Race")
+SRC = os.environ.get("SRC", "bermudarace.com results")
 skel = lambda w: (w[:1] + re.sub(r"[AEIOU]", "", w[1:])).upper()          # Swan -> SWN, Bermuda -> BRMD
 STOP = {"THE", "OF", "AND", "SEA", "SEAS", "WIND", "STAR", "BLUE", "LADY", "SPIRIT", "MAGIC", "DREAM", "FREEDOM", "LIBERTY"}
 
@@ -46,7 +48,7 @@ def main():
     rows, seen = [], set()
     for arg in sys.argv[3:]:
         year, path = arg.split("=", 1)
-        src = f"bermudarace.com results, {path.rsplit('/', 1)[-1].replace('.txt', '.pdf')}"
+        src = f"{SRC}, {os.environ.get('SRCFILE') or path.rsplit('/', 1)[-1].replace('.txt', '.pdf')}"
         lines = open(path, encoding="utf-8", errors="replace").read().splitlines()
         division = None
         for i, line in enumerate(lines):
