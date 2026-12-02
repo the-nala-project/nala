@@ -46,13 +46,14 @@ pub fn crumbs(body: &str) -> String {
 pub async fn landing(conn: &mut PgConnection) -> Result<String> {
     let mut h = String::from(r#"<article class="report"><p class="kicker">Pedigreed Yacht Guide · Powered by Nala</p><h1>What's left of a great tradition</h1>"#);
     h += &crate::stock::banner("landing", "banner", esc);
-    h += r#"<p class="lede">For half a century after the Second World War, American yards built the best yachts in the world. Then, in 1990,
-Congress passed a 10% luxury tax on new boats over $100,000. It took effect on New Year's Day 1991, just as a recession began, and the
+    h += r#"<p class="lede">For nearly half a century after the Second World War, American yards built the best yachts in the world. Pioneers
+like the Hinckley yard and the Pearson brothers led the way into fiberglass yacht construction, and the yards came through the oil
+crisis of the 1970s that sent resin costs spiraling. Then, in 1990, Congress passed a 10% luxury tax on new boats over $100,000. It took effect on New Year's Day 1991, just as a recession began, and the
 buyers it aimed at simply stopped buying. Builders who had always built many boats to a price had nothing to fall back on; many were
 sold, went bankrupt or closed before the tax on boats was repealed in 1993.</p>
 <p class="lede">The yards that came through were the ones that had never built to a price. Hinckley, in Southwest Harbor, Maine, built
 to a standard rather than a number, and its Bermuda 40, drawn by Bill Tripp Jr. and launched around 1959, put a varnished mahogany
-yacht inside a fibreglass hull and stayed in production for three decades.</p>
+yacht inside a fiberglass hull and stayed in production for three decades.</p>
 <p class="lede">Those boats are still out there, with the Swans, the Morrises, the Spirits and the other heirloom classes. Nala keeps their
 pedigree: every surviving hull we can find, its designer and builder, where it has sailed and what it is worth, each fact with its source.
 These yachts are what is left of that tradition. Each one has a story.</p>
