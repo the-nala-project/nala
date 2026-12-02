@@ -185,3 +185,8 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
   * Owner / former-owner voyage logs: member enters ports + dates (give-to-get), photos with place and date; blogs.
   * Ham/SSB position-report archives (YOTREPS, Winlink/ShipTrak) for 1990s-2000s blue-water cruisers.
 - Each point carries its source and a confidence, like every other claim; owners never named next to a position.
+- THE LOOK (BJ Dec 1 2026), part of the paid dossier: "Where in the world has she been?" opens a world map; little sailboat icons
+  drop in one by one, oldest first, about 1 second apart; click one for the date, place (nearest port / anchorage, rounded
+  lat/long) and source. Build: Leaflet + free tiles. Raw AIS is thousands of points, so first boil them down to port
+  visits / anchorages (one icon per stay, with arrival-departure dates), speed up when there are many, Skip and Replay
+  buttons, a faint line joining stops; pre-AIS points (races, listings, home ports) use a different icon.
