@@ -19,7 +19,8 @@ link; free preview teaser line; map opens on live ONLY with a paid dossier's ?cs
    Dec 2 after the release: power-polish research filed in BACKLOG "POWER BOATS GET SOME LOVE" (no code): Bertram, Hatteras,
    Little Harbor WhisperJet, Lyman-Morse (power lines + current designs), Sabre/Sabreline (+ Back Cove). Our Sabre, Little Harbor
    and Lyman-Morse classes mix sail and power: split them in the polish. Waiting on BJ's UX testing on live before any polish.
-   POWER POLISH STARTED Dec 2 (BJ: "start on power polish while I qa"), STAGING ONLY, committed, NOT pushed (76a0061..bc4fc8e):
+   RELEASED Dec 2 01:55 (8038a12; migrations 63-64; class specs loaded on live: 32 figures, 4 classes; live smoke 200s).
+   POWER POLISH STARTED Dec 2 (BJ: "start on power polish while I qa"), now LIVE (76a0061..bc4fc8e):
    staging re-copied from live first. Migration 63 moves power hulls off sail classes by HIN (Sabreline 36/Express/Sedan/47,
    Sabre 34/40/48/52/54 Expresses, Picnic Boats out of Hinckley 38, Little Harbor WhisperJet 36/38/40; 159 -> 171 power classes).
    Migration 64 Derecktor Shipyards builder. Builders page Sail/Power tabs; Buyer's Guide power version (/finder?kind=power);
