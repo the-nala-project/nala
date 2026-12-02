@@ -477,18 +477,7 @@ async fn references_bulk(State(app): State<App>, Path(decision): Path<String>, a
     }
     let reason = if decision == "rejected" { "references: rejected with a multi-select" } else { "references: accepted with a multi-select" };
     let mut tx = app.pool.begin().await?;
-    for p in &picks {
-        let Some((kind, id)) = p.split_once(':') else { continue };
-        let Ok(id) = id.parse::<i64>() else { continue };
-        if kind == "claim" {
-            sqlx::query("SELECT core.decide_claim($1, $2, $3, $4)").bind(id).bind(&decision).bind(CURATOR).bind(reason)
-                .execute(&mut *tx).await?;
-        } else {
-            sqlx::query("UPDATE core.relationship SET status = $2, decided_by = $3, decided_at = clock_timestamp(), decision_reason = $4
-                          WHERE rel_id = $1 AND recorded_to IS NULL")
-                .bind(id).bind(&decision).bind(CURATOR).bind(reason).execute(&mut *tx).await?;
-        }
-    }
+    decide_many(&mut tx, &picks, &decision, reason).await?;
     let page = directory::review(&mut tx).await?;
     finish(tx, app.dry_run).await?;
     Ok(Html(format!(r#"<p class="ok-msg">{} facts {}{}.</p>{page}"#, picks.len(), friendly_status(&decision).to_lowercase(),
@@ -508,11 +497,7 @@ async fn ais_bulk(State(app): State<App>, Path(decision): Path<String>, axum::Fo
     if picks.is_empty() { return Err(AppError(anyhow::anyhow!("tick at least one fact first"))); }
     let reason = if decision == "rejected" { "ais: rejected with a multi-select" } else { "ais: accepted with a multi-select" };
     let mut tx = app.pool.begin().await?;
-    for p in &picks {
-        let Some(("claim", id)) = p.split_once(':') else { continue };
-        let Ok(id) = id.parse::<i64>() else { continue };
-        sqlx::query("SELECT core.decide_claim($1, $2, $3, $4)").bind(id).bind(&decision).bind(CURATOR).bind(reason).execute(&mut *tx).await?;
-    }
+    decide_many(&mut tx, &picks, &decision, reason).await?;
     let page = ais::review(&mut tx).await?;
     finish(tx, app.dry_run).await?;
     Ok(Html(format!(r#"<p class="ok-msg">{} facts {}{}.</p>{page}"#, picks.len(), friendly_status(&decision).to_lowercase(),
@@ -776,17 +761,36 @@ document.addEventListener("htmx:afterSwap", function (e) {{
 
 /// The action bar for a multi-select list. `scope` is the id of the element holding the rows;
 /// each button is (label, url, css class, confirm text). Extra form values go in `extra` (JSON fields, no braces).
+/// Accept / reject many ticked facts ("claim:12", "rel:7") in ONE round trip each for claims and relationships
+/// (one call per fact took ~2 minutes for 800 facts to Azure). Accepting still goes through core.decide_claim.
+async fn decide_many(tx: &mut sqlx::PgConnection, picks: &[String], decision: &str, reason: &str) -> anyhow::Result<()> {
+    let ids = |want: &str| -> Vec<i64> { picks.iter().filter_map(|p| p.split_once(':'))
+        .filter(|(k, _)| *k == want).filter_map(|(_, id)| id.parse().ok()).collect() };
+    let (claims, rels) = (ids("claim"), ids("rel"));
+    if !claims.is_empty() {
+        sqlx::query("SELECT core.decide_claim(id, $2, $3, $4) FROM unnest($1::bigint[]) WITH ORDINALITY AS t(id, n) ORDER BY n")
+            .bind(&claims).bind(decision).bind(CURATOR).bind(reason).execute(&mut *tx).await?;
+    }
+    if !rels.is_empty() {
+        sqlx::query("UPDATE core.relationship SET status = $2, decided_by = $3, decided_at = clock_timestamp(), decision_reason = $4
+                      WHERE rel_id = ANY($1) AND recorded_to IS NULL")
+            .bind(&rels).bind(decision).bind(CURATOR).bind(reason).execute(&mut *tx).await?;
+    }
+    Ok(())
+}
+
 pub fn bulk_bar(scope: &str, buttons: &[(&str, String, &str, &str)], extra: &str) -> String {
     let mut h = format!(
         r##"<div class="bulkbar"><label><input type="checkbox" onclick="nalaAll(this, '#{scope}')"> Select all</label>
         <span class="muted"><b class="selcount">0</b> selected</span>"##);
     for (label, url, class, _confirm) in buttons {
         // data-bulk: the page script asks "<label>: N rows. Go ahead?" before anything is sent
+        // while it runs: buttons greyed out and a bobbing boat with "Working…" (BJ: big accepts gave no feedback)
         h += &format!(
             r##" <button class="{class}" hx-post="{url}" hx-target="#detail" hx-vals='js:{{ids: nalaPicked("#{scope}"){extra}}}'
-                 hx-confirm="bulk" data-bulk="#{scope}">{label}</button>"##);
+                 hx-confirm="bulk" data-bulk="#{scope}" hx-indicator="#{scope}-busy" hx-disabled-elt="this">{label}</button>"##);
     }
-    h + "</div>"
+    h + &format!(r#" <span id="{scope}-busy" class="htmx-indicator busy-boat"><span class="boat">⛵</span> Working… saving your choices, big batches take a minute. Don't click again.</span></div>"#)
 }
 
 /// Fact names as people say them
@@ -1106,18 +1110,7 @@ async fn facts_bulk(State(app): State<App>, Path(decision): Path<String>, axum::
     }
     let reason = if decision == "rejected" { "rejected with a multi-select" } else { "accepted with a multi-select" };
     let mut tx = app.pool.begin().await?;
-    for p in &picks {
-        let Some((kind, id)) = p.split_once(':') else { continue };
-        let Ok(id) = id.parse::<i64>() else { continue };
-        if kind == "claim" {
-            sqlx::query("SELECT core.decide_claim($1, $2, $3, $4)").bind(id).bind(&decision).bind(CURATOR).bind(reason)
-                .execute(&mut *tx).await?;
-        } else {
-            sqlx::query("UPDATE core.relationship SET status = $2, decided_by = $3, decided_at = clock_timestamp(), decision_reason = $4
-                          WHERE rel_id = $1 AND recorded_to IS NULL")
-                .bind(id).bind(&decision).bind(CURATOR).bind(reason).execute(&mut *tx).await?;
-        }
-    }
+    decide_many(&mut tx, &picks, &decision, reason).await?;
     finish(tx, app.dry_run).await?;
     match f.group {
         Some(g) => {
@@ -1601,6 +1594,10 @@ td.act { white-space:nowrap; }
 .card-box { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin:12px 0; box-shadow:var(--shadow); }
 a.btn { display:inline-block; font-size:14px; padding:7px 14px; border-radius:8px; border:1px solid var(--accent); text-decoration:none; }
 ol.steps li { margin:6px 0; } .htmx-indicator { display:none; } .htmx-request.htmx-indicator { display:block; }
+.busy-boat.htmx-request { display:inline-block; font-weight:600; color:var(--accent, #0a5); margin-left:10px; }
+.busy-boat .boat { display:inline-block; animation: bob 1.2s ease-in-out infinite; }
+@keyframes bob { 0%,100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-3px) rotate(6deg); } }
+@media (prefers-reduced-motion: reduce) { .busy-boat .boat { animation: none; } }
 .busy { font-weight:600; color:var(--accent); }
 .gallery { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:14px; margin:10px 0; }
 figure.img { margin:0; background:var(--panel); border:1px solid var(--line); border-radius:12px; overflow:hidden; box-shadow:var(--shadow); }
