@@ -291,3 +291,8 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
   Sources BJ sent Dec 2 (builder histories for Bertram and Hatteras, for the power builder pages and class notes):
     https://bertram.com/  https://caminoalmare.com/bertram-yachts-history/  https://www.yachtbuyer.com/en-us/bertram/heritage
     https://www.hatterasyachts.com/our-story.html  https://privatenewport.com/the-hatteras-yacht-a-step-back-in-time/
+  Little Harbor WhisperJet (BJ Dec 2): Ted Hood's waterjet Downeast express line, 1990s on (Hinckley built them after the 1999
+    acquisition): WhisperJet 36, 38, 40, 44, 55; drafts about 20-26 in. Live has NO WhisperJet classes: Little Harbor 36/38/40
+    (4/21/7 hulls) may mix the sailboats with WhisperJets, so split them by power/sail. Sources: https://sailwiki.com/designer/ted-hood/
+    https://en.wikipedia.org/wiki/Ted_Hood  https://soundingsonline.com/boats/little-harbor-whisperjet-38/
+    https://www.hmy.com/yachting/powerboat-guide/little-harbor/40-whisperjet-1996-2003

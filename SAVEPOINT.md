@@ -14,7 +14,8 @@ link; free preview teaser line; map opens on live ONLY with a paid dossier's ?cs
    Annapolis-Newport 2017-2025, Block Island Race Week 2017-2025, NYYC Annual Regatta 2011-2024. Files in bronze_local/races
    (marion.csv, yachtscoring.csv). Migration 62 fixes the matcher (Valiant 40 had matched Lyman-Morse 40). Staging: 47 results,
    56 proposals, 18 boats. Not found/used: Annapolis-Bermuda (no published table), Charleston Race Week (sportboats),
-   Opera House Cup (site blocks downloads; wooden boats). To ship: release (migration 62 + teaser) then LIVE=1 load both CSVs.
+   Opera House Cup (site blocks downloads; wooden boats). SHIPPED Dec 2 01:08 (7a27736, migration 62) and loaded on live:
+   39 results, 48 proposals, 16 boats await BJ on the Races tab.
 5.0 IN PROGRESS (BJ Dec 2: "last innovation cycle until everything is slick"; build all, then polish, then ONE major release).
 Committed locally, staging-tested, NOT pushed; migrations 52-61 applied on STAGING only. stage.sh now runs with
 NALA_VOYAGES=1 NALA_MARKET=1 NALA_ESTIMATOR=1. Built:
