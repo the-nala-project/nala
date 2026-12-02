@@ -418,3 +418,9 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
   catalog, like Egg Harbor and Cape Dory today; or decline with a note). Show the member "Suggested by you: now on file" when
   added, and count votes when several members ask for the same one (a demand signal for what to add next). Reuse the inquiry
   form/notice-email plumbing.
+- CURATORS TAB (BJ Dec 2, not a top priority): a discreet "Curators" link on the home page opens the curator console from the main app,
+  password protected, for members of a curator security group only (BJ the first member). Today the console is local only, the public
+  app never mounts its screens, and its web database login cannot curate. Proposed shape: a separate container app on its own
+  subdomain (curators.yachtpedigree.com), Microsoft Entra sign-in with MFA restricted to the group, its own database role;
+  CURATOR ("curator:bj", fixed in main.rs) becomes the signed-in person, so every decision records who made it. Loaders and
+  one-click batch jobs stay local. Link hidden or plain to the public: BJ to choose.
