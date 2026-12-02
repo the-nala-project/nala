@@ -19,7 +19,7 @@ pub fn enabled() -> bool { std::env::var("NALA_VOYAGES").as_deref() == Ok("1") }
 /// The home page uses the classic yawl instead (public::sloop).
 const BOAT: &str = r#"<span class="vy-icon" style="color:var(--brass);display:inline-block;vertical-align:-4px"><svg viewBox="0 0 32 28" width="22" height="19" aria-hidden="true" fill="currentColor"><path d="M15 2v19h1V2z"/><path d="M14 4 4.5 20H14z"/><path d="M17 6.5 25 20h-8z"/><path d="M2 22h28l-3.2 4.2H5.6z"/></svg></span>"#;
 
-const SOURCE: &str = "NOAA / BOEM Marine Cadastre AIS (US receivers)";
+pub const SOURCE: &str = "NOAA / BOEM Marine Cadastre AIS (US receivers)";
 
 /// Regions to ask about: key, label, south, north, west, east (degrees). Boxes overlap a little at the edges.
 pub const REGIONS: &[(&str, &str, f64, f64, f64, f64)] = &[
@@ -254,7 +254,7 @@ pub async fn dossier_link(conn: &mut PgConnection, hull: &str) -> Result<String>
 }
 
 /// Her AIS days, grouped by season and region (for the dossier and the teaser)
-async fn seasons(conn: &mut PgConnection, hull: &str) -> Result<Vec<(String, Vec<(String, i64)>)>> {
+pub async fn seasons(conn: &mut PgConnection, hull: &str) -> Result<Vec<(String, Vec<(String, i64)>)>> {
     let mmsi: Vec<String> = sqlx::query_scalar(MMSI_SQL).bind(hull).fetch_all(&mut *conn).await?;
     if mmsi.is_empty() { return Ok(vec![]); }
     let have: bool = sqlx::query_scalar("SELECT to_regclass('bronze.ais_position') IS NOT NULL").fetch_one(&mut *conn).await?;
@@ -300,4 +300,53 @@ pub async fn dossier_section(conn: &mut PgConnection, hull: &str, cs: Option<&st
     }
     Ok(h + &format!(r#"</table><p class="muted small">Source: {SOURCE}, sample days. Seen somewhere is a record; not seen proves little (out of
 receiver range, AIS off, or days not yet loaded). Winter = November to April.</p></section>"#))
+}
+
+/// Charter hubs (BACKLOG "CHARTER SIGNAL"): (name, south, north, west, east)
+const HUBS: &[(&str, f64, f64, f64, f64)] = &[
+    ("Tortola / Road Town (BVI)", 18.36, 18.50, -64.80, -64.52),
+    ("St Thomas (USVI)", 18.28, 18.38, -65.05, -64.82),
+    ("St Martin", 17.98, 18.13, -63.20, -62.95),
+    ("Marsh Harbour, Abacos", 26.45, 26.62, -77.15, -76.95),
+    ("Nassau (Bahamas)", 24.98, 25.10, -77.45, -77.25),
+];
+
+/// The charter pattern, per season: many nights based at a charter hub with out-and-back trips of 3 to 10 days.
+/// Returns one cited finding per season that shows it (empty = no pattern in the days we hold).
+pub async fn charter_findings(conn: &mut PgConnection, hull: &str) -> Result<Vec<String>> {
+    let have: bool = sqlx::query_scalar("SELECT to_regclass('bronze.ais_position') IS NOT NULL").fetch_one(&mut *conn).await?;
+    if !have { return Ok(vec![]) }
+    let (_, st, _) = stops(conn, hull, &Ask::default()).await?;
+    let hub = |s: &Stop| HUBS.iter().find(|h| s.lat >= h.1 && s.lat <= h.2 && s.lon >= h.3 && s.lon <= h.4).map(|h| h.0);
+    // season -> hub -> (nights, trips)
+    let mut by: std::collections::BTreeMap<(i32, String), std::collections::HashMap<&str, (i64, i64)>> = Default::default();
+    for (i, s) in st.iter().enumerate() {
+        let Some(h) = hub(s) else { continue };
+        let e = by.entry(season(&s.from)).or_default().entry(h).or_insert((0, 0));
+        e.0 += s.days;
+        // an out-and-back: she leaves this hub and is back at the same hub 3 to 10 days later
+        if let Some(j) = st[i + 1..].iter().position(|x| hub(x) == Some(h)) {
+            let back = &st[i + 1 + j];
+            if j >= 1 {
+                let gap = day_n(&back.from) - day_n(&s.to);
+                if (3..=10).contains(&gap) { e.1 += 1; }
+            }
+        }
+    }
+    let mut out = Vec::new();
+    for ((_, label), hubs) in by {
+        for (h, (nights, trips)) in hubs {
+            if nights >= 14 && trips >= 3 {
+                out.push(format!("Based at {h}, {label}: {nights} nights there and {trips} out-and-back trips of 3 to 10 days, the pattern of a charter boat."));
+            }
+        }
+    }
+    Ok(out)
+}
+
+/// days since 1970 for a yyyy-mm-dd string (civil calendar, no time zones)
+fn day_n(d: &str) -> i64 {
+    let (y, m, dd): (i64, i64, i64) = (d[..4].parse().unwrap_or(1970), d[5..7].parse().unwrap_or(1), d[8..10].parse().unwrap_or(1));
+    let (y, m) = if m <= 2 { (y - 1, m + 12) } else { (y, m) };
+    365 * y + y / 4 - y / 100 + y / 400 + (153 * (m - 3) + 2) / 5 + dd - 719469
 }

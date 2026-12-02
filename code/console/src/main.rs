@@ -11,6 +11,7 @@ mod checks;
 mod finder;
 mod fleet;
 mod market;
+mod provenance;
 mod report;
 mod class;
 mod stock;
