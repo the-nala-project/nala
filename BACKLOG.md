@@ -365,3 +365,14 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
   cap), an illustrated avatar in the site's look; professional and warm, not a cartoon pin-up. Art to be made or commissioned
   (see research/art_candidates.html for the art pipeline); BJ approves the final image.
 - SIMILAR CLASSES on the Class Profile: built Dec 2 (same kind, within ~4 ft, overlapping years, other yards first).
+- CHARTER WEAR FLAG (BJ Dec 2): vintage Swans and Hylas long based in the Caribbean are often ex-bareboat charter ("chartered
+  by rich a-holes and trashed"); Hylas lean captained charter. Sharpen the dossier's charter signal: Caribbean home port /
+  AIS seasons there + charter listings -> "ask for her charter history and a thorough survey". Hylas stays in (BJ debated:
+  Taiwan, not the Maine-craftsman angle; many, big, nice): maybe a "Taiwan offshore cruisers" group on the Builders page.
+- EGG HARBOR (BJ Dec 2): staging done (migration 65 + infra/envs/live/egg_harbor.sh: 19 classes 35-60 ft, +743 hulls; 30-34 ft
+  groups are under the size rule). Story/videos: https://www.youtube.com/watch?v=LxZHi148UbA (Rise and Fall, Forgotten
+  Outboards) https://www.youtube.com/watch?v=aourq1jLIis (closed with a full order book, Telltale Boats).
+- CAPE DORY + ROBINHOOD (BJ Dec 2): staging done for the sail groups (migration 66, 25 ft floor; Cape Dory 25/26/27/30/31/33/36/45,
+  Robinhood 33/36, +439 hulls). BJ TO DECIDE: Cape Dory 28 group (172 boats: CD 28 sail + 28 Flybridge trawler from 1984,
+  split by HIN/year?), 40 and 42 groups (power trawlers/Explorer? or sail?). Molds -> Robinhood (sail), Newport Shipyards (power)
+  in data/builder_lineage.csv (accept on the References tab). Source: https://en.wikipedia.org/wiki/Cape_Dory_Yachts
