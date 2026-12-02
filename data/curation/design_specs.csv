@@ -11,3 +11,26 @@ Hinckley Bermuda 40,displacement_lb,19000,https://en.wikipedia.org/wiki/Bermuda_
 Hinckley Bermuda 40,ballast_lb,6500,https://en.wikipedia.org/wiki/Bermuda_40
 Hinckley Bermuda 40,sail_area_sqft,648,https://en.wikipedia.org/wiki/Bermuda_40
 Hinckley Bermuda 40,hull_material,Fiberglass,https://en.wikipedia.org/wiki/Bermuda_40
+Shannon 38,loa_ft,37.75,https://en.wikipedia.org/wiki/Shannon_38
+Shannon 38,lwl_ft,29.16,https://en.wikipedia.org/wiki/Shannon_38
+Shannon 38,beam_ft,11.5,https://en.wikipedia.org/wiki/Shannon_38
+Shannon 38,draft_max_ft,5.0,https://en.wikipedia.org/wiki/Shannon_38
+Shannon 38,displacement_lb,18500,https://en.wikipedia.org/wiki/Shannon_38
+Shannon 38,sail_area_sqft,728,https://en.wikipedia.org/wiki/Shannon_38
+Shannon 38,hull_material,Fiberglass,https://en.wikipedia.org/wiki/Shannon_38
+Hinckley 38,loa_ft,37.5,https://en.wikipedia.org/wiki/Hinckley_38
+Hinckley 38,lwl_ft,27.5,https://en.wikipedia.org/wiki/Hinckley_38
+Hinckley 38,beam_ft,10.5,https://en.wikipedia.org/wiki/Hinckley_38
+Hinckley 38,draft_max_ft,5.67,https://en.wikipedia.org/wiki/Hinckley_38
+Hinckley 38,displacement_lb,13920,https://en.wikipedia.org/wiki/Hinckley_38
+Hinckley 38,ballast_lb,6000,https://en.wikipedia.org/wiki/Hinckley_38
+Hinckley 38,sail_area_sqft,618,https://en.wikipedia.org/wiki/Hinckley_38
+Hinckley 38,hull_material,Fiberglass,https://en.wikipedia.org/wiki/Hinckley_38
+Hinckley Sou'wester 51,loa_ft,51.16,https://en.wikipedia.org/wiki/Sou'wester_51
+Hinckley Sou'wester 51,lwl_ft,37.5,https://en.wikipedia.org/wiki/Sou'wester_51
+Hinckley Sou'wester 51,beam_ft,14.08,https://en.wikipedia.org/wiki/Sou'wester_51
+Hinckley Sou'wester 51,draft_max_ft,11.08,https://en.wikipedia.org/wiki/Sou'wester_51
+Hinckley Sou'wester 51,displacement_lb,44000,https://en.wikipedia.org/wiki/Sou'wester_51
+Hinckley Sou'wester 51,ballast_lb,15040,https://en.wikipedia.org/wiki/Sou'wester_51
+Hinckley Sou'wester 51,sail_area_sqft,1240,https://en.wikipedia.org/wiki/Sou'wester_51
+Hinckley Sou'wester 51,hull_material,Fiberglass,https://en.wikipedia.org/wiki/Sou'wester_51
