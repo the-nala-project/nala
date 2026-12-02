@@ -1,4 +1,6 @@
-//! Classic Buyer's Guide (/finder): a short questionnaire that ranks the sailing classes for a buyer and says why
+//! Classic Buyer's Guide (/finder): a short questionnaire that ranks the sailing classes for a buyer and says why.
+//! /finder?kind=power is the power version (BJ Dec 2): where you run, how fast, which style, from the power facts on the class
+//! (power_style, hull_form, drive_type, cruise_speed_kn, range_nm) where we hold them
 //! (business/MEMBERSHIP.md). Works from what we hold for every class (registered length and beam, years built, hulls on
 //! file, asking prices) plus curated traits in ref.design_trait (rig, centerboard, draft, brightwork, galley, headroom,
 //! transom) where BJ has filled them. What we do not know is said, never guessed.
@@ -18,12 +20,16 @@ pub struct Ask {
     #[serde(default)] pub rig: String,     // sloop / cutter / yawl / ketch
     #[serde(default)] pub varnish: String, // love / some / none
     #[serde(default)] pub comfort: String, // sport / comfort
+    #[serde(default)] pub kind: String,    // "" or sail / power
+    #[serde(default)] pub speed: String,   // power: slow / cruise / fast
+    #[serde(default)] pub style: String,   // power: downeast / express / trawler / sportfisherman / motor yacht / sedan
 }
 
 impl Ask {
     fn answered(&self) -> bool {
-        [&self.water, &self.crew, &self.budget, &self.era, &self.rig, &self.varnish, &self.comfort].iter().any(|s| !s.is_empty())
+        [&self.water, &self.crew, &self.budget, &self.era, &self.rig, &self.varnish, &self.comfort, &self.speed, &self.style].iter().any(|s| !s.is_empty())
     }
+    fn power(&self) -> bool { self.kind == "power" }
     fn budget(&self) -> Option<f64> {
         let d: String = self.budget.chars().filter(|c| c.is_ascii_digit()).collect();
         d.parse::<f64>().ok().filter(|v| *v > 0.0)
@@ -47,16 +53,18 @@ const SQL: &str = "SELECT g.design_id::text, g.design, g.hulls_on_file, g.first_
        (SELECT median_beam::float8 FROM ref.design_cluster c WHERE c.design_id = g.design_id AND c.median_beam IS NOT NULL ORDER BY c.boats DESC LIMIT 1) AS beam,
        (SELECT median_ask_today_usd::float8 FROM gold.design_price_trend t WHERE t.design_id = g.design_id AND t.median_ask_today_usd IS NOT NULL
          ORDER BY t.decade DESC LIMIT 1) AS ask,
-       (SELECT jsonb_object_agg(trait, value) FROM ref.design_trait d WHERE d.design_id = g.design_id) AS traits
+       coalesce((SELECT jsonb_object_agg(trait, value) FROM ref.design_trait d WHERE d.design_id = g.design_id), '{}'::jsonb)
+         || coalesce((SELECT jsonb_object_agg(c.attribute, c.value_text) FROM core.claim c WHERE c.entity_id = g.design_id AND c.status = 'accepted'
+                       AND c.recorded_to IS NULL AND c.attribute IN ('power_style','hull_form','drive_type','cruise_speed_kn','max_speed_kn','range_nm')), '{}'::jsonb) AS traits
   FROM gold.design_production g
  WHERE g.hulls_on_file > 0
-   AND NOT EXISTS (SELECT 1 FROM core.claim v WHERE v.entity_id = g.design_id AND v.attribute = 'vessel_type'
-                    AND v.value_text = 'power' AND v.status = 'accepted' AND v.recorded_to IS NULL)";
+   AND (EXISTS (SELECT 1 FROM core.claim v WHERE v.entity_id = g.design_id AND v.attribute = 'vessel_type'
+                 AND v.value_text = 'power' AND v.status = 'accepted' AND v.recorded_to IS NULL)) = ($1 = 'power')";
 
-async fn classes(conn: &mut PgConnection) -> Result<Vec<Class>> {
+async fn classes(conn: &mut PgConnection, kind: &str) -> Result<Vec<Class>> {
     let have: bool = sqlx::query_scalar("SELECT to_regclass('ref.design_trait') IS NOT NULL").fetch_one(&mut *conn).await?;
     let sql = if have { SQL.to_string() } else { SQL.replace("(SELECT jsonb_object_agg(trait, value) FROM ref.design_trait d WHERE d.design_id = g.design_id)", "NULL::jsonb") };
-    let rows = sqlx::query(sqlx::AssertSqlSafe(sql)).fetch_all(&mut *conn).await?;
+    let rows = sqlx::query(sqlx::AssertSqlSafe(sql)).bind(kind).fetch_all(&mut *conn).await?;
     Ok(rows.into_iter().map(|r| {
         let t: Option<serde_json::Value> = r.get(8);
         let traits = t.and_then(|v| v.as_object().cloned()).unwrap_or_default().into_iter()
@@ -81,6 +89,110 @@ fn num(c: &Class, k: &str) -> Option<f64> { c.traits.get(k).and_then(|v| v.parse
 fn money(v: f64) -> String {
     let k = (v / 1000.0).round() as i64;
     if k >= 1000 { format!("${:.1}M", v / 1_000_000.0) } else { format!("${k}k") }
+}
+
+/// Power: score one class against the answers (same shape as the sail score)
+fn score_power(c: &Class, a: &Ask) -> (i32, Vec<String>, Vec<String>, Vec<&'static str>) {
+    let (mut s, mut good, mut bad, mut unk) = (0i32, Vec::new(), Vec::new(), Vec::new());
+    let loa = c.loa;
+    let style = c.traits.get("power_style").cloned();
+    let form = c.traits.get("hull_form").cloned();
+    let jet = c.traits.get("drive_type").map(|d| d == "jet").unwrap_or(false);
+    let cruise = num(c, "cruise_speed_kn");
+    let range = num(c, "range_nm");
+    match a.water.as_str() {
+        "thin" => {
+            if jet { s += 3; good.push("waterjets: no running gear below her, so thin water is no worry".into()) }
+            match num(c, "draft_ft") {
+                Some(d) if d <= 3.0 => { s += 3; good.push(format!("{d:.1} ft draft suits thin water")) }
+                Some(d) if d > 4.5 => { s -= 2; bad.push(format!("{d:.1} ft draft is a lot for thin water")) }
+                Some(_) => {}
+                None if !jet => unk.push("draft"),
+                None => {}
+            }
+            if style.as_deref() == Some("sportfisherman") { s -= 1; bad.push("a sportfisherman draws and wants open water".into()) }
+        }
+        "offshore" => {
+            match loa {
+                Some(l) if l >= 42.0 => { s += 2; good.push(format!("{l:.0} ft: offshore length")) }
+                Some(l) if l < 34.0 => { s -= 2; bad.push(format!("{l:.0} ft is small for open water")) }
+                _ => {}
+            }
+            match range { Some(r) if r >= 300.0 => { s += 2; good.push(format!("about {r:.0} nm range")) } Some(r) if r < 200.0 => { s -= 1; bad.push(format!("about {r:.0} nm range")) } Some(_) => {} None => unk.push("range") }
+            if matches!(style.as_deref(), Some("sportfisherman" | "trawler" | "motor yacht")) { s += 1; good.push(format!("a {}: built for open water", style.as_deref().unwrap_or(""))) }
+        }
+        "coastal" => if let Some(l) = loa { if (30.0..=50.0).contains(&l) { s += 1; good.push(format!("{l:.0} ft: a handy coastal boat")) } },
+        _ => {}
+    }
+    match a.speed.as_str() {
+        "slow" => match (style.as_deref(), form.as_deref()) {
+            (Some("trawler"), _) | (_, Some("displacement")) => { s += 3; good.push("a displacement or trawler hull: easy on fuel at 7-10 kn".into()) }
+            (_, Some("semi-displacement")) => { s += 1; good.push("semi-displacement: happy slow, can hurry".into()) }
+            (Some("sportfisherman" | "express"), _) => { s -= 2; bad.push(format!("a {} wants to run fast", style.as_deref().unwrap_or(""))) }
+            (None, None) => unk.push("hull form"),
+            _ => {}
+        },
+        "fast" => match (cruise, style.as_deref(), form.as_deref()) {
+            (Some(k), _, _) if k >= 25.0 => { s += 3; good.push(format!("cruises about {k:.0} kn")) }
+            (Some(k), _, _) if k < 15.0 => { s -= 3; bad.push(format!("cruises about {k:.0} kn")) }
+            (_, Some("trawler"), _) | (_, _, Some("displacement")) => { s -= 3; bad.push("a trawler hull: 7-10 kn".into()) }
+            (_, Some("express" | "sportfisherman" | "downeast"), _) | (_, _, Some("planing")) => { s += 2; good.push("a planing hull: 25 kn and up".into()) }
+            _ => unk.push("cruising speed"),
+        },
+        "cruise" => match (style.as_deref(), form.as_deref()) {
+            (Some("downeast" | "express" | "sedan"), _) | (_, Some("semi-displacement")) => { s += 2; good.push("a sea-kindly hull that cruises in the high teens to mid-20s".into()) }
+            (None, None) => unk.push("hull form"),
+            _ => {}
+        },
+        _ => {}
+    }
+    if !a.style.is_empty() {
+        match style.as_deref() {
+            Some(st) if st == a.style => { s += 3; good.push(format!("a {st}")) }
+            Some(st) => { s -= 2; bad.push(format!("a {st}, not a {}", a.style)) }
+            None => unk.push("style"),
+        }
+    }
+    if let Some(l) = loa {
+        match a.crew.as_str() {
+            "single" => if l <= 42.0 { s += 2; good.push(format!("{l:.0} ft is manageable alone")) } else if l > 50.0 { s -= 3; bad.push(format!("{l:.0} ft is a lot of boat for one")) },
+            "couple" => if (32.0..=52.0).contains(&l) { s += 2; good.push(format!("{l:.0} ft: right for a couple")) } else if l > 60.0 { s -= 2; bad.push(format!("{l:.0} ft wants a captain or crew")) },
+            "crew" => if l >= 46.0 { s += 2; good.push(format!("{l:.0} ft: room for a crowd")) } else if l < 36.0 { s -= 1; bad.push(format!("{l:.0} ft is snug for a crowd")) },
+            _ => {}
+        }
+    } else if !a.crew.is_empty() { unk.push("length") }
+    common(c, a, &mut s, &mut good, &mut bad, &mut unk);
+    (s, good, bad, unk)
+}
+
+/// Budget, era, comfort and hulls on file: the same for sail and power
+fn common(c: &Class, a: &Ask, s: &mut i32, good: &mut Vec<String>, bad: &mut Vec<String>, unk: &mut Vec<&'static str>) {
+    if let Some(b) = a.budget() {
+        match c.ask {
+            Some(p) if p <= b * 0.6 => { *s += 3; good.push(format!("asking about {} today: leaves room for the first-year work", money(p))) }
+            Some(p) if p <= b => { *s += 2; good.push(format!("asking about {} today: inside your budget", money(p))) }
+            Some(p) if p <= b * 1.25 => { bad.push(format!("asking about {} today: a stretch", money(p))) }
+            Some(p) => { *s -= 4; bad.push(format!("asking about {} today: over budget", money(p))) }
+            None => unk.push("asking prices"),
+        }
+    }
+    if let Ok(dec) = a.era.parse::<i32>() {
+        match (c.first, c.last) {
+            (Some(f), Some(l)) if f <= dec + 9 && l >= dec => { *s += 2; good.push(format!("built in the {dec}s")) }
+            (Some(f), Some(l)) => { *s -= 1; bad.push(format!("built {f}–{l}, not the {dec}s")) }
+            _ => unk.push("years built"),
+        }
+    }
+    if a.comfort == "comfort" {
+        match (c.traits.get("galley").map(String::as_str), num(c, "headroom_ft")) {
+            (Some("real"), _) => { *s += 2; good.push("a real galley".into()) }
+            (_, Some(h)) if h >= 6.2 => { *s += 1; good.push(format!("{h:.1} ft headroom")) }
+            (Some("basic"), _) => { *s -= 1; bad.push("a basic galley".into()) }
+            (None, None) => if let Some(l) = c.loa { if l >= 40.0 { *s += 1; good.push(format!("{l:.0} ft: room for a proper galley and head")) } else if l < 34.0 { *s -= 1; bad.push(format!("{l:.0} ft: camping comforts")) } } else { unk.push("galley") },
+            _ => {}
+        }
+    }
+    if c.hulls >= 25 { *s += 1; good.push(format!("{} hulls on file: plenty to choose from", c.hulls)) }
 }
 
 /// Score one class against the answers: (score, reasons for, reasons against, unknowns)
@@ -121,22 +233,6 @@ fn score(c: &Class, a: &Ask) -> (i32, Vec<String>, Vec<String>, Vec<&'static str
             _ => {}
         }
     } else if !a.crew.is_empty() { unk.push("length") }
-    if let Some(b) = a.budget() {
-        match c.ask {
-            Some(p) if p <= b * 0.6 => { s += 3; good.push(format!("asking about {} today: leaves room for the first-year work", money(p))) }
-            Some(p) if p <= b => { s += 2; good.push(format!("asking about {} today: inside your budget", money(p))) }
-            Some(p) if p <= b * 1.25 => { bad.push(format!("asking about {} today: a stretch", money(p))) }
-            Some(p) => { s -= 4; bad.push(format!("asking about {} today: over budget", money(p))) }
-            None => unk.push("asking prices"),
-        }
-    }
-    if let Ok(dec) = a.era.parse::<i32>() {
-        match (c.first, c.last) {
-            (Some(f), Some(l)) if f <= dec + 9 && l >= dec => { s += 2; good.push(format!("built in the {dec}s")) }
-            (Some(f), Some(l)) => { s -= 1; bad.push(format!("built {f}–{l}, not the {dec}s")) }
-            _ => unk.push("years built"),
-        }
-    }
     if !a.rig.is_empty() {
         let r = rigs(c);
         if r.iter().any(|x| x == &a.rig) { s += 3; good.push(format!("comes as a {}", a.rig)) }
@@ -153,22 +249,32 @@ fn score(c: &Class, a: &Ask) -> (i32, Vec<String>, Vec<String>, Vec<&'static str
             None => unk.push("brightwork"),
         }
     }
-    if a.comfort == "comfort" {
-        match (c.traits.get("galley").map(String::as_str), num(c, "headroom_ft")) {
-            (Some("real"), _) => { s += 2; good.push("a real galley".into()) }
-            (_, Some(h)) if h >= 6.2 => { s += 1; good.push(format!("{h:.1} ft headroom")) }
-            (Some("basic"), _) => { s -= 1; bad.push("a basic galley".into()) }
-            (None, None) => if let Some(l) = loa { if l >= 40.0 { s += 1; good.push(format!("{l:.0} ft: room for a proper galley and head")) } else if l < 34.0 { s -= 1; bad.push(format!("{l:.0} ft: camping comforts")) } } else { unk.push("galley") },
-            _ => {}
-        }
-    }
-    // more hulls on file = more boats to choose from
-    if c.hulls >= 25 { s += 1; good.push(format!("{} hulls on file: plenty to choose from", c.hulls)) }
+    common(c, a, &mut s, &mut good, &mut bad, &mut unk);
     (s, good, bad, unk)
 }
 
 fn radio(name: &str, cur: &str, opts: &[(&str, &str)]) -> String {
     opts.iter().map(|(v, l)| format!(r#"<label><input type="radio" name="{name}" value="{v}"{}> {l}</label>"#, if *v == cur { " checked" } else { "" })).collect()
+}
+
+fn form_power(a: &Ask) -> String {
+    format!(r#"<form class="finder" method="get" action="/finder"><input type="hidden" name="kind" value="power">
+<fieldset><legend>Where do you run?</legend>{}</fieldset>
+<fieldset><legend>How fast do you want to go?</legend>{}</fieldset>
+<fieldset><legend>Which kind of boat?</legend>{}</fieldset>
+<fieldset><legend>Who runs the boat?</legend>{}</fieldset>
+<fieldset><legend>All-in budget (price plus the first year's work)</legend><label>$ <input name="budget" inputmode="numeric" size="10" placeholder="250,000" value="{}"></label></fieldset>
+<fieldset><legend>Which era speaks to you?</legend>{}</fieldset>
+<fieldset><legend>Do your guests need a real galley and a hot shower?</legend>{}</fieldset>
+<p><button class="ok">Find my classes</button> <a href="/finder?kind=power">Start over</a></p></form>"#,
+        radio("water", &a.water, &[("thin", "Thin water (Chesapeake, Bahamas, coastal Florida waters)"), ("coastal", "Coastal: day trips and weekends"), ("offshore", "Offshore: the canyons, Bermuda, the Bahamas crossing")]),
+        radio("speed", &a.speed, &[("", "Don't care"), ("slow", "Slow and far: 7-10 kn, easy on fuel"), ("cruise", "A good clip: high teens to mid-20s"), ("fast", "Fast: 25 kn and up")]),
+        radio("style", &a.style, &[("", "Any"), ("downeast", "Downeast"), ("express", "Express"), ("trawler", "Trawler"), ("sportfisherman", "Sportfisherman"), ("motor yacht", "Motor yacht"), ("sedan", "Sedan / flybridge")]),
+        radio("crew", &a.crew, &[("single", "Me, alone"), ("couple", "A couple"), ("crew", "Family and friends")]),
+        esc(&a.budget),
+        radio("era", &a.era, &[("", "Any"), ("1960", "1960s"), ("1970", "1970s"), ("1980", "1980s"), ("1990", "1990s"), ("2000", "2000s")]),
+        radio("comfort", &a.comfort, &[("", "Don't care"), ("sport", "They'll rough it"), ("comfort", "They need comfort")]),
+    )
 }
 
 fn form(a: &Ask) -> String {
@@ -192,13 +298,15 @@ fn form(a: &Ask) -> String {
 }
 
 pub async fn page(conn: &mut PgConnection, a: &Ask) -> Result<String> {
-    let mut h = String::from(r#"<article class="report finder-page"><p class="kicker">Classic Buyer's Guide</p><h1>Which classic is right for you?</h1>
-<p class="muted">Seven plain questions. We rank the sailing classes on file and say why: each answer for or against her, and what we don't know yet.
-Then open the Class Profile, and buy the Hull Dossier on the boat you're serious about.</p>"#);
-    h += &form(a);
+    let power = a.power();
+    let tabs = if power { r#"<a href="/finder">Sail</a> · <b>Power</b>"# } else { r#"<b>Sail</b> · <a href="/finder?kind=power">Power</a>"# };
+    let mut h = format!(r#"<article class="report finder-page"><p class="kicker">Classic Buyer's Guide</p><p class="tabs">{tabs}</p><h1>Which classic is right for you?</h1>
+<p class="muted">Seven plain questions. We rank the {} classes on file and say why: each answer for or against her, and what we don't know yet.
+Then open the Class Profile, and buy the Hull Dossier on the boat you're serious about.</p>"#, if power { "power" } else { "sailing" });
+    h += &if power { form_power(a) } else { form(a) };
     if a.answered() {
-        let mut all: Vec<(i32, Class, Vec<String>, Vec<String>, Vec<&'static str>)> = classes(conn).await?.into_iter()
-            .map(|c| { let (s, g, b, u) = score(&c, a); (s, c, g, b, u) }).collect();
+        let mut all: Vec<(i32, Class, Vec<String>, Vec<String>, Vec<&'static str>)> = classes(conn, if power { "power" } else { "sail" }).await?.into_iter()
+            .map(|c| { let (s, g, b, u) = if power { score_power(&c, a) } else { score(&c, a) }; (s, c, g, b, u) }).collect();
         all.sort_by(|x, y| y.0.cmp(&x.0).then(y.1.hulls.cmp(&x.1.hulls)));
         h += r#"<h2>Your classes</h2><ol class="finder-results">"#;
         for (s, c, good, bad, unk) in all.iter().take(12) {
