@@ -5,13 +5,13 @@ Current state only; history goes in DECISIONS.md. Loaded at session start by `~/
 NEXT (Dec 2, 14:30): GOAL = ready to show Brad Rodgers (Newport yacht salesman, BJ knows) and Captain Q (Yacht Hunters, BACKLOG).
 Order agreed: 1 class names, 2 wrong boat facts, 3 about 10 showcase dossiers, 4 pictures, 5 one real $29 purchase by BJ, 6 Captain Q
 video links, 7 Swan hulls, 8 phone polish (B-40 page 401 px wide at 375), 9 blank 404s / no link-preview image, 10 legal checklist.
-Live = c117729, untouched. NOT RELEASED, on staging: migrations 74-76, code below. Nothing goes live without BJ's word.
-DO NOT restart the live console on 3099 until migration 74 is on live (nala-next's report: the new build needs it).
+RELEASED Dec 2 14:27: 42954c9 live (migrations 74-76, Hatteras and Swan links); checked. Nothing else waiting. Nothing goes live without BJ's word.
+Console on 3099 rebuilt and restarted on 42954c9.
 - 74 (cb2b5c8): Classic Motor Sailors, 6 classes, no hulls yet. Cape Dory 300 MS: 7 registry boats HIN CPDEE, linked to no class
   (29.9 ft: needs BJ's under-35 exception).
 - 75: Sabre 39 -> Sabre 38; 155 AIS beams >25% off registered breadth retired. Names were builder + rounded registry length.
 - 76: Sabre per BJ's guide: 362 (was 363), 386, 426, Spirit, Sabreline 43 power, the 1983 38 Express hull -> 38.
-  To check: 1 boat the merge touched has no accepted class; whether Sabreline 43 really lists on /sail.
+  Checked: Sabreline 43 is power, not on /sail. Curtis Stokes 1994 boat (2787479) was only a suggestion; accepted as Sabre 362 (BJ), live and staging.
   PROPOSED, not applied: Sabre 45 -> 452 (to 2003) / 456 (2010-12); 47 -> Sabreline 47 (to 2000) / 48 Salon Express (2011-13);
   53 -> 52 Salon Express; 38 Mk I/II. BJ's rule: over 45 ft and not 3 digits = power (word it 45.5 so 45.2 ft sail is safe).
 - HIN REPORT (tools/hin_report.sh [db], read-only; research/hin/report.html + csv): 581 boats in 2+ classes (Hatteras 65+66: 91),
