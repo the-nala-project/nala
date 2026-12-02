@@ -10,7 +10,9 @@ Console on 3099 rebuilt and restarted on 42954c9.
 - cf18b5b (console only, on 3099 since ~15:20, NOT in the live app; nothing there changes for the public): left list re-reads itself after
   every decision; Back loads fresh; broker brand / design name alone no longer listed (BJ: they may differ). Facts stay proposed.
   Shown to BJ still: design name not the class's own (Sou'wester 51 called 52). Test left one staging fact accepted (BRICK HOUSE).
-- WAITING TO RELEASE: /guide/rigs (BJ's sloop / cutter / solent / slutter note), linked from Shannon 28 and classes naming a rig. Code only.
+- WAITING TO RELEASE (5505c87, not pushed, code only, tests pass): /guide/rigs (BJ: sloop / cutter / solent / slutter, cat, ketch / yawl,
+  schooner "by New England tradition"), linked from Shannon 28 and classes naming a rig. BJ is looking up the Dutch schooner
+  connection; add it when sent. BJ is curating on 3099 (cf18b5b build); leave it running. Shannon S8a: BJ says not an issue.
 - 74 (cb2b5c8): Classic Motor Sailors, 6 classes, no hulls yet. Cape Dory 300 MS: 7 registry boats HIN CPDEE, linked to no class
   (29.9 ft: fine on size, Cape Dory floor is 25 ft; no exception needed).
 - 75: Sabre 39 -> Sabre 38; 155 AIS beams >25% off registered breadth retired. Names were builder + rounded registry length.
