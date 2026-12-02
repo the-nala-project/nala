@@ -9,6 +9,7 @@
 
 mod checks;
 mod finder;
+mod fleet;
 mod market;
 mod report;
 mod class;
@@ -120,6 +121,8 @@ async fn main() -> Result<()> {
             .route("/stripe/webhook", axum::routing::post(stripe_webhook))
             .route("/pricing", get(public_pricing))
             .route("/finder", get(public_finder))
+            .route("/fleet", get(public_fleet))
+            .route("/fleet/{year}", get(public_fleet_year))
             .route("/market/{key}", get(public_market))
             .route("/builders", get(public_builders))
             .route("/designers", get(public_designers))
@@ -225,7 +228,8 @@ async fn public_class(State(app): State<App>, Path(key): Path<String>, headers: 
     let member = journal::current(&mut conn, &headers).await?;
     let journal = journal::class_section(&mut conn, &id, member.as_ref()).await?;
     let market = market::teaser(&mut conn, &id, &key).await?;
-    Ok(Html(public::page("Class Profile", &(public::crumbs("") + &class::render(&mut conn, &id).await? + &market + &journal))))
+    let survivors = fleet::class_block(&mut conn, &id).await?;
+    Ok(Html(public::page("Class Profile", &(public::crumbs("") + &class::render(&mut conn, &id).await? + &survivors + &market + &journal))))
 }
 
 #[derive(serde::Deserialize)]
@@ -467,6 +471,19 @@ async fn public_market(State(app): State<App>, Path(key): Path<String>, axum::ex
         None => market::buy_box(&id, &label),
     };
     Ok(Html(public::page("Class Market Report", &(public::crumbs("") + &body))))
+}
+
+async fn public_fleet(State(app): State<App>) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    Ok(Html(public::page("State of the Fleet", &fleet::page(&mut conn, None).await?.unwrap_or_default())))
+}
+async fn public_fleet_year(State(app): State<App>, Path(year): Path<String>) -> Result<Response, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    match year.parse::<i32>().ok() {
+        Some(y) => if let Some(h) = fleet::page(&mut conn, Some(y)).await? { return Ok(Html(public::page("State of the Fleet", &h)).into_response()) },
+        None => {}
+    }
+    Ok((StatusCode::NOT_FOUND, Html(public::page("Not found", r#"<article class="report"><h1>No such edition</h1><p><a href="/fleet">State of the Fleet</a></p></article>"#))).into_response())
 }
 
 async fn public_finder(State(app): State<App>, axum::extract::Query(ask): axum::extract::Query<finder::Ask>) -> Result<Html<String>, AppError> {
