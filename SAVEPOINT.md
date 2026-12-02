@@ -9,6 +9,9 @@ write-ups in editorial/builders.md; pictures via add_images.sh with license "Cre
 flag, don't block). Swans: 37 classic classes have no hulls yet (not on /sail until hulls land); Nautor motorsailers (39/43/50)
 left out; third swan44.rtfd photo held (looks like a later Frers Swan). Backlog top: Grok polish list, Camper & Nicholsons,
 Columbia list, Viking/Puffin, The Hull Truth link, listing diffs. Live console 127.0.0.1:3099.
+RELEASED Dec 2 11:21 (c117729, POINT=1, code only): CONSOLE REJECTED LIST. A boat leaves the console home's rule-rejected list
+once BJ has decided anything on it after the rule rejection (fb2a202). BJ's local console on 3099 rebuilt and restarted.
+
 RELEASED Dec 2 11:02 (452bc10, POINT=1, migrations 70-73): CLASS NOTES + SWAN LINE. Curator's notes on Bertram 35, Sou'wester
 42/51, Morris M42, Swan 44; 9 class pictures loaded to live (credit pending); Nautor Swan 44 (BJ's non-Hinckley poster child)
 and the classic Swan line: 37 Nautor's Swan classes 35-70 ft first built to 1999 (S&S, Ron Holland, Frers) from Wikipedia;
