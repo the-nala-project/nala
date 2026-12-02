@@ -12,6 +12,7 @@ mod finder;
 mod fleet;
 mod market;
 mod provenance;
+mod estimate;
 mod watch;
 mod report;
 mod class;
@@ -133,6 +134,7 @@ async fn main() -> Result<()> {
             .route("/pricing", get(public_pricing))
             .route("/finder", get(public_finder))
             .route("/watch/{id}", post(watch_post))
+            .route("/costs/share", get(costs_page).post(costs_post))
             .route("/fleet", get(public_fleet))
             .route("/fleet/{year}", get(public_fleet_year))
             .route("/market/{key}", get(public_market))
@@ -346,6 +348,22 @@ async fn account_page(State(app): State<App>, headers: HeaderMap) -> Result<Resp
         None => see_other("/signin?next=/account", None),
     })
 }
+async fn costs_page(State(app): State<App>, headers: HeaderMap) -> Result<Response, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    if journal::current(&mut conn, &headers).await?.is_none() { return Ok(see_other("/signin?next=/costs/share", None)) }
+    Ok(Html(public::page("Restoration costs", &estimate::share_form(&mut conn, "").await?)).into_response())
+}
+async fn costs_post(State(app): State<App>, headers: HeaderMap, axum::Form(f): axum::Form<estimate::Share>) -> Result<Response, AppError> {
+    if !journal::same_origin(&headers) { return Ok(forbidden()); }
+    let mut conn = app.pool.acquire().await?;
+    let Some(m) = journal::current(&mut conn, &headers).await? else { return Ok(see_other("/signin?next=/costs/share", None)) };
+    let msg = match estimate::share_save(&mut conn, &m.id, &f).await? {
+        Ok(()) => r#"<p class="ok-msg">Thank you: recorded anonymously. Add another below.</p>"#.to_string(),
+        Err(e) => format!(r#"<p class="err">{}</p>"#, esc(e)),
+    };
+    Ok(Html(public::page("Restoration costs", &estimate::share_form(&mut conn, &msg).await?)).into_response())
+}
+
 #[derive(serde::Deserialize)]
 struct BackForm { #[serde(default)] back: String }
 

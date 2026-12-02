@@ -130,7 +130,7 @@ pub async fn dossier(conn: &mut PgConnection, hull: &str, checkout: Option<&str>
                 // "Where she has been" goes in before the closing of the dossier article
                 let at = full.rfind("</article>").unwrap_or(full.len());
                 return Ok(format!("{}{}{}{}", &full[..at], crate::voyages::dossier_section(conn, hull, Some(cs)).await?,
-                    crate::provenance::section(conn, hull).await?, &full[at..]));
+                    crate::provenance::section(conn, hull).await? + &crate::estimate::section(conn, hull).await?, &full[at..]));
             }
             Some(false) => return Ok(format!(r#"<article class="report"><h1>Payment received</h1><p>Stripe is confirming your payment. This page
                 will show the full dossier in a moment: <a href="/dossier/{hull}?cs={}">refresh</a>.</p></article>"#, esc(cs))),
