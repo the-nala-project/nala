@@ -139,6 +139,10 @@ Tags: **[D]** demo, **[P]** product, **[B]** both. Status: todo / doing / done /
 - **Production-boat history reports, separate brand (BJ Dec 1): CONDITIONAL.** Only if the classic accident record proves itself (people buy dossiers for it, brokers take it up). Then: the same accident + registry + listing history for ordinary production boats, under its own brand and site, kept apart from the Pedigreed Yacht Guide. First step: check who already sells boat history reports (add to business/COMPETITORS.md), since this market likely has players. Don't use "Carfax" in the name or ads (trademark).
 
 ## "Where is she?" AIS positions (BJ Dec 1 2026 idea; needs design decisions)
+- DECIDED (BJ Dec 1 2026, PRIORITY): MMSI and AIS data are public (broadcast openly; AIS sites show name, call sign, MMSI,
+  position) and a huge source for this app: integrate them. The MMSI shows on the boat's page. Owner identity stays private:
+  never name the owner, never owner + position together. Step 1 (owner enters MMSI) = a8bdd9a/79f4e06. Next: bulk NOAA
+  vessel list matched to our hulls (name + length + call sign) as proposals BJ accepts; then her track/last position on the page.
 - Member tool: find one hull's position by name / USCG number / HIN / hailing port. Fleet map: "where are all the B-40s now", anonymous.
 - The catch: AIS is keyed by MMSI, and we hold no MMSIs (USCG documentation doesn't carry them; US recreational MMSIs come from
   BoatUS/Sea Tow/America's Boating Club and aren't published in bulk). Matching on the AIS name + length is guesswork.
