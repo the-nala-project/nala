@@ -169,3 +169,19 @@ Tags: **[D]** demo, **[P]** product, **[B]** both. Status: todo / doing / done /
   the B40 brochure covers already on the Bermuda 40 page, Swan 48 Snow Wolf 2011 as the art for every Swan class).
   Best sources: photographers who license work, class associations, owners (credit per picture; add_images.sh per class,
   code/console/static/stock/credits.csv for general art, use "banner:<word>" for a builder family).
+
+## 4.0 #1: "Where in the world was / is my boat" world map (BJ Dec 1 2026)
+Who sees it and what it costs: decided AFTER we know each feed's effort, quality and quantity.
+- AIS (positions): NOAA Marine Cadastre, US waters, 2009-2024 public domain, ~390 MB/day; global needs AISHub (feed a
+  receiver) or paid Spire / Datalastic / MarineTraffic API. Yachts mostly carry AIS only since ~2010 (class B got cheap);
+  before that AIS was commercial-only (from 2002-2004). Store positions sampled (bronze.ais_position), scheduled pulls.
+- PRE-AIS voyages of the older girls (dated places, not tracks): plot as dots with dates, joined by dashed great-circle lines:
+  * USCG documentation snapshots: hailing port per year (we hold snapshots) -> "home port history".
+  * Broker listings we already scrape: location + date of each listing over the years.
+  * Ocean race entry lists and results: Newport-Bermuda (since 1906), Fastnet, Sydney-Hobart, Transpac, Marblehead-Halifax,
+    ARC rally fleets; by yacht name + sail number. Race tracker archives (YB Tracking) since ~2010.
+  * Cruising club records: CCA Blue Water Medal and other awards, Seven Seas Cruising Assn. commodores' bulletins, OCC.
+  * Lloyd's Register of American Yachts (annual, owner + home port; old volumes public domain on archive.org/HathiTrust).
+  * Owner / former-owner voyage logs: member enters ports + dates (give-to-get), photos with place and date; blogs.
+  * Ham/SSB position-report archives (YOTREPS, Winlink/ShipTrak) for 1990s-2000s blue-water cruisers.
+- Each point carries its source and a confidence, like every other claim; owners never named next to a position.
