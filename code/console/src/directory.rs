@@ -23,7 +23,19 @@ fn site(url: &str) -> String {
 }
 
 /// The classes linked to a party, as public class links: built (design -built_by-> party) or designed (party -designed-> design)
-async fn classes(conn: &mut PgConnection, party: &str, designed: bool) -> Result<String> {
+async fn classes(conn: &mut PgConnection, party: &str, designed: bool) -> Result<String> { built_of_kind(conn, party, designed, None).await }
+
+/// The same, built classes only of one kind ("sail" or "power": power = an accepted vessel_type 'power' on the class)
+async fn built_of_kind(conn: &mut PgConnection, party: &str, designed: bool, kind: Option<&str>) -> Result<String> {
+    if let (false, Some(k)) = (designed, kind) {
+        let rows: Vec<(String, String)> = sqlx::query_as("SELECT DISTINCT d.entity_id::text, d.label FROM core.relationship r
+              JOIN core.entity d ON d.entity_id = r.from_entity AND d.merged_into IS NULL
+             WHERE r.to_entity = $1::uuid AND r.rel_type = 'built_by' AND r.status = 'accepted' AND r.recorded_to IS NULL AND d.entity_type = 'design'
+               AND (EXISTS (SELECT 1 FROM core.claim v WHERE v.entity_id = d.entity_id AND v.attribute = 'vessel_type' AND v.value_text = 'power'
+                             AND v.status = 'accepted' AND v.recorded_to IS NULL)) = ($2 = 'power')
+             ORDER BY 2").bind(party).bind(k).fetch_all(&mut *conn).await?;
+        return Ok(rows.iter().map(|(_, l)| format!(r#"<a href="/class/{}">{}</a>"#, crate::public::slug(l), esc(l))).collect::<Vec<_>>().join(", "));
+    }
     let sql = if designed {
         "SELECT d.entity_id::text, d.label FROM core.relationship r JOIN core.entity d ON d.entity_id = r.to_entity AND d.merged_into IS NULL
           WHERE r.from_entity = $1::uuid AND r.rel_type = 'designed' AND r.status = 'accepted' AND r.recorded_to IS NULL ORDER BY 2"
@@ -52,8 +64,11 @@ pub async fn stories(conn: &mut PgConnection, party: &str) -> Result<Vec<String>
     }).collect())
 }
 
-/// Public /builders: every yard with an accepted builder role or an accepted class it built
-pub async fn builders(conn: &mut PgConnection) -> Result<String> {
+/// Public /builders?kind=sail|power: every yard with an accepted builder role or an accepted class it built, on a Sail or a
+/// Power tab (BJ Dec 2: sorted by sail and power, but many yards build both). A yard that builds both is on each tab with only
+/// that tab's classes; a yard with no class on file goes on Power when it is a power-only builder (ref.power_builder), else Sail.
+pub async fn builders(conn: &mut PgConnection, kind: &str) -> Result<String> {
+    let kind = if kind == "power" { "power" } else { "sail" };
     let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
         "SELECT * FROM (SELECT p.entity_id::text AS id, p.label, coalesce({}, '') AS status, coalesce({}, ''), coalesce({}, ''), coalesce({}, '')
            FROM core.entity p
@@ -70,7 +85,13 @@ molds and plans went. An owner of an older boat often needs exactly this: who ca
     let (mut open, mut closed) = (String::new(), String::new());
     for r in rows {
         let (id, name, status, loc, web, svc): (String, String, String, String, String, String) = (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4), r.get(5));
-        let built = classes(conn, &id, false).await?;
+        let built = built_of_kind(conn, &id, false, Some(kind)).await?;
+        if built.is_empty() {
+            let any = classes(conn, &id, false).await?;
+            let power_only: bool = sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM ref.power_builder b WHERE $1 ILIKE b.spelling::text || '%')")
+                .bind(&name).fetch_one(&mut *conn).await?;
+            if !any.is_empty() || power_only != (kind == "power") { continue; }
+        }
         let st = stories(conn, &id).await?;
         let logo = crate::images::mark(conn, &id, "logo", &name, 90).await?;
         let mut card = format!(r#"<section class="dir" id="b-{id}">{logo}<h3>{}</h3><p class="muted">{}{}</p>"#, esc(&name),
@@ -84,6 +105,8 @@ molds and plans went. An owner of an older boat often needs exactly this: who ca
         if status == "active" { open += &card } else { closed += &card }
     }
     h += DIR_CSS;
+    h += &format!(r#"<p class="tabs">{}</p>"#, [("sail", "Sail builders"), ("power", "Power builders")].iter().map(|(k, t)|
+        if *k == kind { format!("<b>{t}</b>") } else { format!(r#"<a href="/builders?kind={k}">{t}</a>"#) }).collect::<Vec<_>>().join(" · "));
     h += &format!("<h2>Still in business</h2>{}", if open.is_empty() { "<p class=\"muted\">None on file yet.</p>".into() } else { open });
     if !closed.is_empty() { h += &format!("<h2>Closed, or status not on file</h2>{closed}"); }
     h += r#"<p class="foot">Facts are cited to their sources and accepted by our curator. Corrections are welcome.</p></article>"#;

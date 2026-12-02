@@ -580,9 +580,9 @@ async fn public_power(State(app): State<App>) -> Result<Html<String>, AppError> 
     Ok(Html(public::page("Power yachts", &public::class_list(&mut conn, "power").await?)))
 }
 
-async fn public_builders(State(app): State<App>) -> Result<Html<String>, AppError> {
+async fn public_builders(State(app): State<App>, axum::extract::Query(q): axum::extract::Query<KindQ>) -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;
-    Ok(Html(public::page("Builders", &(public::crumbs("") + &directory::builders(&mut conn).await?))))
+    Ok(Html(public::page("Builders", &(public::crumbs("") + &directory::builders(&mut conn, q.kind.as_deref().unwrap_or("sail")).await?))))
 }
 
 async fn public_designers(State(app): State<App>) -> Result<Html<String>, AppError> {
