@@ -296,3 +296,9 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
     (4/21/7 hulls) may mix the sailboats with WhisperJets, so split them by power/sail. Sources: https://sailwiki.com/designer/ted-hood/
     https://en.wikipedia.org/wiki/Ted_Hood  https://soundingsonline.com/boats/little-harbor-whisperjet-38/
     https://www.hmy.com/yachting/powerboat-guide/little-harbor/40-whisperjet-1996-2003
+    More from BJ (for the class story): hull grew from Ray Hunt's deep-V Black Watch 30, stretched to 33-55 ft, with a convex
+    planing surface aft and reworked chines (less slap at rest); Hamilton waterjets + twin Yanmar/Cummins diesels, 25-30 kn cruise,
+    ~20 in draft (38, 40), no exposed running gear; bow thruster + joystick (forerunner of Hinckley's JetStick). Little Harbor
+    Marine, Portsmouth RI; the Hinckley owners bought it March 1999; Hinckley built the 38 and 40 into the early 2000s, and the
+    line shaped the Picnic Boat era. Sources: https://www.trawlerforum.com/threads/36-little-harbor-whisper-jet.15507/
+    https://sailboatdata.com/designer/hood-ted/  https://www.wellingtonyachts.com/little-harbor-whisper-jet-38-for-sale/
