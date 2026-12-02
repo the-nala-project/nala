@@ -89,12 +89,13 @@ it falls between the <b>waterline length (LWL)</b> and the LOA. A Hinckley Bermu
 33 ft. Small daysailers often measure under 5 net tons and are not federally documented, so they are not in the registry at all.</div></details>"#
 }
 
-const SPECS: [(&str, &str, &str); 9] = [
+const SPECS: [(&str, &str, &str); 10] = [
     ("year_built", "Year built", ""),
     ("loa_ft", "Length overall", "ft"),
     ("lwl_ft", "Waterline length", "ft"),
     ("beam_ft", "Beam", "ft"),
     ("draft_max_ft", "Draft", "ft"),
+    ("draft_min_ft", "Draft, board up or shoal", "ft"),
     ("displacement_lb", "Displacement", "lb"),
     ("ballast_lb", "Ballast", "lb"),
     ("sail_area_sqft", "Sail area", "sq ft"),
@@ -164,7 +165,27 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
 
     // 2. specifications
     h += "<h2>Specifications</h2><table>";
+    // the class's published figures (data/curation/design_specs.csv): shown, marked, when she has no record of her own (BJ Dec 2:
+    // beam and draft are what marinas ask)
+    let class_spec: std::collections::HashMap<String, (Option<f64>, String, String)> = match designs.first() {
+        Some((d, _, _)) => sqlx::query_as::<_, (String, Option<f64>, String, String)>("SELECT attribute, value_num::float8, value_text, coalesce(locator, '')
+              FROM core.claim WHERE entity_id = $1::uuid AND status = 'accepted' AND recorded_to IS NULL")
+            .bind(d).fetch_all(&mut *conn).await?.into_iter().map(|(a, n, t, l)| (a, (n, t, l))).collect(),
+        None => Default::default(),
+    };
+    let mut from_class = 0;
     for (attr, title, unit) in SPECS {
+        if attr == "draft_min_ft" && !f.contains_key(attr) && !class_spec.contains_key(attr) { continue; }
+        if !f.contains_key(attr) {
+            if let Some((n, t, l)) = class_spec.get(attr) {
+                let shown = match (unit, n) { ("ft", Some(v)) => crate::checks::ft_in(*v, false), (_, Some(v)) => format!("{} {unit}", thousands(&format!("{:.0}", v.round()))), _ => esc(t) };
+                let host = l.split('/').nth(2).unwrap_or(l).trim_start_matches("www.");
+                h += &format!(r#"<tr><th>{title}</th><td>{shown} <small class="muted">class figure{}</small></td></tr>"#,
+                    if l.is_empty() { String::new() } else { format!(r#", <a href="{}" target="_blank" rel="noopener">{}</a>"#, esc(l), esc(host)) });
+                from_class += 1;
+                continue;
+            }
+        }
         match f.get(attr) {
             Some(x) => {
                 let approx = x.note.as_deref().map(|n| n.starts_with("ambiguous")).unwrap_or(false);
@@ -195,7 +216,8 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
         }
     }
     h += "</table>";
-    filled.push(("Specifications", SPECS.iter().filter(|(a, _, _)| f.contains_key(*a)).count() >= 5));
+    if from_class > 0 { h += r#"<p class="muted"><small>A class figure is the published figure for every boat of her class; hers may differ after a refit.</small></p>"#; }
+    filled.push(("Specifications", SPECS.iter().filter(|(a, _, _)| f.contains_key(*a)).count() + from_class >= 5));
 
     // 2b. status (N2) and registry
     h += &status(conn, hull, &f, &mut filled).await?;

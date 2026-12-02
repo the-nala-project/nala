@@ -1,0 +1,13 @@
+design,attribute,value,source
+# one row per class and spec, from a published spec sheet (cite it). These are the CLASS figures: a hull's own record wins in her dossier.
+# attributes: loa_ft, lwl_ft, beam_ft, draft_min_ft (board up / shoal), draft_max_ft, displacement_lb, ballast_lb, sail_area_sqft, hull_material
+# design = the class name exactly as on its page. Load: infra/envs/live/load_design_specs.sh (staging), LIVE=1 ... (live, on BJ's word)
+Hinckley Bermuda 40,loa_ft,40.75,https://en.wikipedia.org/wiki/Bermuda_40
+Hinckley Bermuda 40,lwl_ft,27.83,https://en.wikipedia.org/wiki/Bermuda_40
+Hinckley Bermuda 40,beam_ft,11.75,https://en.wikipedia.org/wiki/Bermuda_40
+Hinckley Bermuda 40,draft_min_ft,4.3,https://en.wikipedia.org/wiki/Bermuda_40
+Hinckley Bermuda 40,draft_max_ft,8.6,https://en.wikipedia.org/wiki/Bermuda_40
+Hinckley Bermuda 40,displacement_lb,19000,https://en.wikipedia.org/wiki/Bermuda_40
+Hinckley Bermuda 40,ballast_lb,6500,https://en.wikipedia.org/wiki/Bermuda_40
+Hinckley Bermuda 40,sail_area_sqft,648,https://en.wikipedia.org/wiki/Bermuda_40
+Hinckley Bermuda 40,hull_material,Fiberglass,https://en.wikipedia.org/wiki/Bermuda_40
