@@ -302,3 +302,9 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
     Marine, Portsmouth RI; the Hinckley owners bought it March 1999; Hinckley built the 38 and 40 into the early 2000s, and the
     line shaped the Picnic Boat era. Sources: https://www.trawlerforum.com/threads/36-little-harbor-whisper-jet.15507/
     https://sailboatdata.com/designer/hood-ted/  https://www.wellingtonyachts.com/little-harbor-whisper-jet-38-for-sale/
+  Lyman-Morse power (BJ Dec 2; Thomaston, Maine; cold-molded wood-composite hulls, Downeast/express): Hood series with C.W. Hood
+    Yacht Design (35 LM, 42 LM, 46 LM, 57 LM; ~30+ kn), Monhegan 30 (jet), 38, 42; Hunt 54 Express Jet; LM46; Blackwatch 45
+    (hybrid concept); LM Workboats = commercial aluminum (leave out). Check ref.power_builder and split Lyman-Morse classes
+    sail/power (our "Lyman-Morse 40" Mischief is a sailboat). Sources: https://www.lymanmorse.com/designs/
+    https://www.lymanmorse.com/semi-customs/  https://www.lymanmorse.com/brokerage/power-yachts/
+    https://powerandmotoryacht.com/video-index/hood-42-lm-walkthrough/
