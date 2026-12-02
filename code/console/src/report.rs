@@ -142,7 +142,14 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
         else { v.iter().map(|(_, l, s)| format!("{} {}", esc(l), badge(s))).collect::<Vec<_>>().join("<br>") }
     };
     h += &format!("<tr><th>Designer</th><td>{}</td></tr>", people(&designers));
-    h += &format!("<tr><th>Builder</th><td>{}</td></tr>", people(&builders));
+    // hull molded at one yard, decks and interior finished at another (BJ Dec 2: "arcane, but we might run into it")
+    let finishers = linked(conn, hull, "hull_completed_by", true).await?;
+    if finishers.is_empty() {
+        h += &format!("<tr><th>Builder</th><td>{}</td></tr>", people(&builders));
+    } else {
+        h += &format!(r#"<tr><th>Hull molded by</th><td>{}</td></tr><tr><th>Finished by</th><td>{} <small class="muted">deck, interior and fit-out</small></td></tr>"#,
+            people(&builders), people(&finishers));
+    }
     for (pid, plabel, _) in designers.iter().chain(builders.iter()) {
         let aliases: Vec<String> = sqlx::query_scalar(
             "SELECT alias::text FROM ref.name_alias WHERE $1 = ANY (canonical) AND alias::text <> $1 AND status = 'confirmed' ORDER BY 1")
