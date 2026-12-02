@@ -19,7 +19,7 @@ Console on 3099 rebuilt and restarted on 42954c9.
   53 -> 52 Salon Express; 38 Mk I/II. BJ's rule: over 45 ft and not 3 digits = power (word it 45.5 so 45.2 ft sail is safe).
 - 35 ft rule as on live: Morris, Shannon, Hinckley any length (Morris rule); Spirit any; Cape Dory, Robinhood 25; Alerion 29; Swan 35;
   center consoles 40; rest 35. No single-model exceptions (Sabre 34 dropped).
-  ASKED BJ, not answered: merge "Shannon 28 Cutter" (DOVE 1979, Curtis Stokes 2839960, in review; 0 accepted) into Shannon 28 (34).
+  DONE on live Dec 2 (BJ): "Shannon 28 Cutter" merged into Shannon 28; DOVE 1979 moved with it. Not done on staging.
   Other likely strays, not checked: Shannon 51 Aegan CC Ketch / Aegean 51, Morris Frances / Frances 26, Morris 28 Linda / Linda.
 - HIN REPORT (tools/hin_report.sh [db], read-only; research/hin/report.html + csv): 581 boats in 2+ classes (Hatteras 65+66: 91),
   112 filed against their code, 2,673 of 5,811 un-numbered boats inferred (98% on hidden-HIN test). Viking class names ~1 ft
