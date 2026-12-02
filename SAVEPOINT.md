@@ -5,7 +5,7 @@ Current state only; history goes in DECISIONS.md. Loaded at session start by `~/
 NEXT (Dec 2, 14:30): GOAL = ready to show Brad Rodgers (Newport yacht salesman, BJ knows) and Captain Q (Yacht Hunters, BACKLOG).
 Order agreed: 1 class names, 2 wrong boat facts, 3 about 10 showcase dossiers, 4 pictures, 5 one real $29 purchase by BJ, 6 Captain Q
 video links, 7 Swan hulls, 8 phone polish (B-40 page 401 px wide at 375), 9 blank 404s / no link-preview image, 10 legal checklist.
-LIVE: 4c05d49. Nothing goes live without BJ's word.
+LIVE: f896e0b. Nothing goes live without BJ's word.
 - cf18b5b (console only, on 3099 since ~15:20, NOT in the live app; nothing there changes for the public): left list re-reads itself after
   every decision; Back loads fresh; broker brand / design name alone no longer listed (BJ: they may differ). Facts stay proposed.
   Shown to BJ still: design name not the class's own (Sou'wester 51 called 52). Test left one staging fact accepted (BRICK HOUSE).
@@ -20,7 +20,7 @@ LIVE: 4c05d49. Nothing goes live without BJ's word.
   Group "Nala Curators", member BJ; BJ asked for the link on being asked if sign-in worked. Forged sign-in refused (401). release.sh
   step 7b updates its image. Add a curator: curators.sh add <email> <name>. Names map: ~/.nala_curators. Auto-review and USCG runs
   stay on the Mac; members/traffic/inquiries only for curator:bj. Later: own subdomain, second factor, hide the Mac-only buttons.
-- RELEASED (7a196ee; 3099 on this build, restarted on 4c05d49): console Add / correct (code/console/src/entry.rs): new designer/yard, class, hull; edit facts, links, names; duplicates
+- RELEASED (7a196ee; 3099 on this build, restarted on f896e0b): console Add / correct (code/console/src/entry.rs): new designer/yard, class, hull; edit facts, links, names; duplicates
   and odd values flagged, nothing deleted. Dry-run tested on staging. BJ still to rerun curators.sh (new grant on
   bronze.source). BJ will enter Hoek himself; Ron Holland and Dykstra Naval Architects are already on file. A class with no hulls is not on /sail.
 - Outreach drafts in chat (BJ sends): Brad (finder link), BoatFools contact form (BJ's SKITHBLATHNIR, Pacific Seacraft 32, Salem; Captain Q's
@@ -30,7 +30,7 @@ LIVE: 4c05d49. Nothing goes live without BJ's word.
   console dossier shows races. CURATION ITEM FOR BJ (not sure; leave pending): which ACTAEA raced, USCG 526341 (Philadelphia, hull 1280) or
   527915 (St Augustine)? 9 results, sail 3815, on the Races tab as proposed for both; neither counts until BJ picks. Don't nag.
 - BJ on accuracy: can't cripple the process for minutia, but must be accurate: doubtful items go pending, unpublished, and work goes on.
-- WAITING TO RELEASE: Hinckley split (migration 80, on staging, full run timed 2 s): Hinckley 48 (5 boats, Tripp), 49 (13), Sou'wester 50 (two
+- RELEASED (f896e0b): Hinckley split (migration 80): Hinckley 48 (5 boats, Tripp), 49 (13), Sou'wester 50 (two
   spellings merged, 16 boats added, 17 named + one unnamed 1982 listing still proposed), 51 +KIVA +AVATAR. Class page shows both drafts
   with no hull figure too. BJ'S CURATION ITEMS (rule-rejected, off the pages, don't nag): GRACE 1970, GRACE O'MALLEY, RANSOM, ALCHEMIST.
   Left alone: WANDERER (HIN HRH59), PELAGIAL; KISMET 1992 twice on the 51; no designer on the 49. Cluster "Hinckley 49 ft" unlinked (mixed sizes).
