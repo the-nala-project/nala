@@ -312,7 +312,8 @@ The design's own published figure is shown beside it, with its source.</p><table
     }
     h += "</table>";
 
-    for later in ["Design brief", "Race history", "Naval architect profile"] { filled.push((later, false)); }
+    filled.push(("Race history", crate::races::class_has(conn, design).await?));
+    for later in ["Design brief", "Naval architect profile"] { filled.push((later, false)); }
     let missing: Vec<&str> = filled.iter().filter(|(_, ok)| !ok).map(|(n, _)| *n).collect();
     h += &format!(r#"<h2>Not on file yet</h2><p class="muted">{}. Nala shows these only when a source documents them.</p>"#, esc(&missing.join(" · ")));
 

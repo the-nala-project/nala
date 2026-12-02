@@ -50,15 +50,33 @@ pub async fn teaser(conn: &mut PgConnection, hull: &str) -> Result<String> {
     Ok(format!(r#"<p class="locked"><b>Race history:</b> {}. Places and divisions are in the dossier.</p>"#, parts.join("; ")))
 }
 
-/// The class line: how many of her class have raced
+/// Has any boat of this class an accepted result?
+pub async fn class_has(conn: &mut PgConnection, design: &str) -> Result<bool> {
+    if !have(conn).await? { return Ok(false) }
+    Ok(sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM gold.hull_race h JOIN core.relationship r ON r.from_entity = h.hull_id AND r.rel_type = 'instance_of_design'
+          AND r.recorded_to IS NULL AND r.status <> 'rejected' WHERE r.to_entity = $1::uuid AND h.status = 'accepted')").bind(design).fetch_one(&mut *conn).await?)
+}
+
+/// The class's races: which boats, which races and years (free); places and divisions are in each boat's dossier
 pub async fn class_line(conn: &mut PgConnection, design: &str) -> Result<String> {
     if !have(conn).await? { return Ok(String::new()) }
-    let (boats, starts): (i64, i64) = sqlx::query_as("SELECT count(DISTINCT h.hull_id), count(*) FROM gold.hull_race h
-          JOIN core.relationship r ON r.from_entity = h.hull_id AND r.rel_type = 'instance_of_design' AND r.recorded_to IS NULL AND r.status <> 'rejected'
-         WHERE r.to_entity = $1::uuid AND h.status = 'accepted'").bind(design).fetch_one(&mut *conn).await?;
-    if boats == 0 { return Ok(String::new()) }
-    Ok(format!(r#"<p><b>Racing pedigree</b> · {boats} of her class on file {} raced, {starts} start{} on record (published results of the major East Coast ocean races and regattas).</p>"#,
-        if boats == 1 { "has" } else { "have" }, if starts == 1 { "" } else { "s" }))
+    let rows: Vec<(String, String, String, i32)> = sqlx::query_as("SELECT h.hull_id::text,
+              coalesce((SELECT c.value_text FROM core.claim c WHERE c.entity_id = h.hull_id AND c.attribute = 'name' AND c.recorded_to IS NULL AND c.status <> 'rejected'
+                         ORDER BY c.status = 'accepted' DESC LIMIT 1), e.label), x.race, x.year
+         FROM gold.hull_race h JOIN bronze.race_result x USING (result_id) JOIN core.entity e ON e.entity_id = h.hull_id AND e.merged_into IS NULL
+        WHERE h.status = 'accepted' AND EXISTS (SELECT 1 FROM core.relationship r WHERE r.from_entity = h.hull_id AND r.to_entity = $1::uuid
+               AND r.rel_type = 'instance_of_design' AND r.recorded_to IS NULL AND r.status <> 'rejected')
+        ORDER BY 2, 1, 3, 4").bind(design).fetch_all(&mut *conn).await?;
+    if rows.is_empty() { return Ok(String::new()) }
+    let mut lines: Vec<(String, String, String, Vec<String>)> = Vec::new();
+    for (id, name, race, year) in &rows {
+        match lines.last_mut() { Some(l) if l.0 == *id && l.2 == *race => l.3.push(year.to_string()), _ => lines.push((id.clone(), name.clone(), race.clone(), vec![year.to_string()])) }
+    }
+    let boats = rows.iter().map(|r| &r.0).collect::<std::collections::BTreeSet<_>>().len();
+    let body: String = lines.iter().map(|(id, name, race, years)| format!(r#"<tr><td><a href="/report/{id}">{}</a></td><td>{}</td><td>{}</td></tr>"#, esc(name), esc(race), years.join(", "))).collect();
+    Ok(format!(r#"<section class="report"><h2>Racing</h2><p class="muted">{boats} boat{} of the class, {} start{} on record, from published results of East Coast ocean races and
+regattas. Not a complete record. Places and divisions are in each boat's dossier.</p><table><tr><th>Boat</th><th>Race</th><th>Years</th></tr>{body}</table></section>"#,
+        if boats == 1 { "" } else { "s" }, rows.len(), if rows.len() == 1 { "" } else { "s" }))
 }
 
 /// Console: proposals to decide
@@ -78,11 +96,26 @@ Accept only when the year fits her build year and the design is right.</p><table
 <button class="no" hx-post="/race/{hull}/{rid}/rejected" hx-target="closest tr" hx-swap="outerHTML">Reject</button></td></tr>"#,
             esc(&label), esc(&race), esc(&yacht), esc(&design), esc(&sail), esc(&src));
     }
+    h += "</table>";
+    let done = sqlx::query("SELECT h.hull_id::text, r.result_id, e.label, r.race, r.year, r.division, r.place_div, r.place_all, r.finished FROM gold.hull_race h
+                              JOIN bronze.race_result r USING (result_id) JOIN core.entity e ON e.entity_id = h.hull_id WHERE h.status = 'accepted' ORDER BY e.label, r.year LIMIT 1000")
+        .fetch_all(&mut *conn).await?;
+    h += "<h3>Accepted</h3><table><tr><th>Our hull</th><th>Race</th><th>Result</th><th></th></tr>";
+    for r in done {
+        let (hull, rid, label, race, year): (String, i64, String, String, i32) = (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4));
+        h += &format!(r#"<tr><td><a href="/report/{hull}">{}</a></td><td>{} {year}</td><td>{}</td><td class="act"><button hx-post="/race/{hull}/{rid}/proposed" hx-target="closest tr" hx-swap="outerHTML">Undo</button></td></tr>"#,
+            esc(&label), esc(&race), place(r.get(6), r.get(7), &r.get(5), r.get(8)));
+    }
     Ok(h + "</table>")
 }
 
 pub async fn decide(conn: &mut PgConnection, hull: &str, result: i64, decision: &str) -> Result<String> {
-    let d = if decision == "accepted" { "accepted" } else { "rejected" };
+    let d = match decision { "accepted" => "accepted", "proposed" => "proposed", _ => "rejected" };
+    if d == "accepted" {
+        let other: Option<String> = sqlx::query_scalar("SELECT e.label FROM gold.hull_race h JOIN core.entity e ON e.entity_id = h.hull_id WHERE h.result_id = $2 AND h.status = 'accepted' AND h.hull_id <> $1::uuid")
+            .bind(hull).bind(result).fetch_optional(&mut *conn).await?;
+        if let Some(o) = other { return Ok(format!(r#"<tr><td colspan="4" class="warn">Not accepted: this result already belongs to {}. Undo that one first.</td></tr>"#, esc(&o))) }
+    }
     sqlx::query("UPDATE gold.hull_race SET status = $3, decided_at = now() WHERE hull_id = $1::uuid AND result_id = $2").bind(hull).bind(result).bind(d).execute(&mut *conn).await?;
-    Ok(format!(r#"<tr class="{d}"><td colspan="4">{d}</td></tr>"#))
+    Ok(format!(r#"<tr class="{d}"><td colspan="4">{}</td></tr>"#, if d == "proposed" { "back to review" } else { d }))
 }

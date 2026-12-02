@@ -26,6 +26,10 @@ LIVE: 7a196ee. Nothing goes live without BJ's word.
 - Outreach drafts in chat (BJ sends): Brad (finder link), BoatFools contact form (BJ's SKITHBLATHNIR, Pacific Seacraft 32, Salem; Captain Q's
   Hinckley 51). Point them to the B-40 page. Seen: class pages about 1 s cached (class_id reads gold.design_production: easy win), first build up
   to 10 s; KISMET 1992 twice on Sou'wester 51; Sou'wester 51 still shows 3 Credit pending photos; Hinckley 38 has no designer and a 1940s boat.
+- WAITING TO RELEASE: races (migration 79, on staging, tested): class page race table, one boat per result, Races tab lists accepted with Undo,
+  console dossier shows races. CURATION ITEM FOR BJ (not sure; leave pending): which ACTAEA raced, USCG 526341 (Philadelphia, hull 1280) or
+  527915 (St Augustine)? 9 results, sail 3815, on the Races tab as proposed for both; neither counts until BJ picks. Don't nag.
+- BJ on accuracy: can't cripple the process for minutia, but must be accurate: doubtful items go pending, unpublished, and work goes on.
 - Parked (BACKLOG): doesyourboatfloat.com, private aircraft.
 - RELEASED (7a196ee, checked): demo fixes (review for Brad / Captain Q; migration 78, on staging, tested): AIS beam/draft out of class figures and
   behind the class figure on dossiers; draft shown board up + deepest; class figures say where they come from; SEA TURTLE -> Talaria 40;

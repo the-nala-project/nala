@@ -1247,7 +1247,7 @@ const LOADERS: [&str; 9] = ["extractor:hinckley-v1", "extractor:wellington-v1", 
 /// Pedigree Report: a full page for one boat (decision 44 demo)
 async fn report_page(State(app): State<App>, Path(id): Path<String>) -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;
-    let body = report::render(&mut conn, &id).await?;
+    let body = report::render(&mut conn, &id).await? + &races::dossier_section(&mut conn, &id).await?;
     Ok(Html(format!(
         r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Pedigree report</title><style>{CSS}{}</style></head><body><main style="display:block;padding:0 24px 40px">{body}</main></body></html>"#,
