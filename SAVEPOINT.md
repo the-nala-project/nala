@@ -30,8 +30,12 @@ LIVE: 4c05d49. Nothing goes live without BJ's word.
   console dossier shows races. CURATION ITEM FOR BJ (not sure; leave pending): which ACTAEA raced, USCG 526341 (Philadelphia, hull 1280) or
   527915 (St Augustine)? 9 results, sail 3815, on the Races tab as proposed for both; neither counts until BJ picks. Don't nag.
 - BJ on accuracy: can't cripple the process for minutia, but must be accurate: doubtful items go pending, unpublished, and work goes on.
-- Captain Q's Hinckley: Yacht Hunters EP68, 1976 Sou'wester 50 (GRACE or FIESTA, not confirmed; video not linked). Seen, not applied: class split
-  Hinckley 49 (22 boats, mostly 48.4 ft) / 50 Sou'wester / 50 Souwester; propose a split to BJ from builder hull numbers.
+- WAITING TO RELEASE: Hinckley split (migration 80, on staging, full run timed 2 s): Hinckley 48 (5 boats, Tripp), 49 (13), Sou'wester 50 (two
+  spellings merged, 16 boats added, 17 named + one unnamed 1982 listing still proposed), 51 +KIVA +AVATAR. Class page shows both drafts
+  with no hull figure too. BJ'S CURATION ITEMS (rule-rejected, off the pages, don't nag): GRACE 1970, GRACE O'MALLEY, RANSOM, ALCHEMIST.
+  Left alone: WANDERER (HIN HRH59), PELAGIAL; KISMET 1992 twice on the 51; no designer on the 49. Cluster "Hinckley 49 ft" unlinked (mixed sizes).
+  Staging's record of migration 80 was cleared and rerun twice while it was fixed; the first, slow version is what moved staging's boats.
+- Captain Q's EP68 boat: a 1976 Sou'wester 50 (GRACE, PARTITA, MALAGUENA or REDWING); transom name needed; video not linked.
 - Parked (BACKLOG): doesyourboatfloat.com, private aircraft.
 - RELEASED (7a196ee, checked): demo fixes (review for Brad / Captain Q; migration 78, on staging, tested): AIS beam/draft out of class figures and
   behind the class figure on dossiers; draft shown board up + deepest; class figures say where they come from; SEA TURTLE -> Talaria 40;

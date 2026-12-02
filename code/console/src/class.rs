@@ -144,13 +144,6 @@ The design's own published figure is shown beside it, with its source.</p><table
               ORDER BY c.recorded_from DESC LIMIT 1")
             .bind(design).bind(attr).fetch_optional(&mut *conn).await?;
         let own_txt = own.as_ref().map(|(v, src)| format!(r#" <small class="muted">· {} ({})</small>"#, show(*v), esc(src))).unwrap_or_default();
-        if n == 0 {
-            match &own {
-                Some((v, src)) => { specs += 1; h += &format!(r#"<tr><th>{title}</th><td>{} <small class="muted">({}); no hull's own record gives it</small></td></tr>"#, show(*v), esc(src)); }
-                None => h += &format!(r#"<tr><th>{title}</th><td class="muted">no record on file</td></tr>"#),
-            }
-            continue;
-        }
         // two drafts: the centerboard (or shoal) figure beside the deep one
         if attr == "draft_max_ft" {
             let up: Option<f64> = sqlx::query_scalar("SELECT c.value_num::float8 FROM core.claim c WHERE c.entity_id = $1::uuid AND c.attribute = 'draft_min_ft'
@@ -158,10 +151,17 @@ The design's own published figure is shown beside it, with its source.</p><table
                 .bind(design).fetch_optional(&mut *conn).await?;
             if let (Some(up), Some((down, src))) = (up, &own) {
                 specs += 1;
-                h += &format!(r#"<tr><th>Draft</th><td>{} board up or shoal, {} at most <small class="muted">({}) · {n} hull{} on file report {} to {}</small></td></tr>"#,
-                    show(up), show(*down), esc(src), if n == 1 { "" } else { "s" }, show(r.get(2)), show(r.get(3)));
+                h += &format!(r#"<tr><th>Draft</th><td>{} board up or shoal, {} at most <small class="muted">({}) {}</small></td></tr>"#, show(up), show(*down), esc(src),
+                    if n == 0 { String::new() } else { format!(" · {n} hull{} on file report {} to {}", if n == 1 { "" } else { "s" }, show(r.get(2)), show(r.get(3))) });
                 continue;
             }
+        }
+        if n == 0 {
+            match &own {
+                Some((v, src)) => { specs += 1; h += &format!(r#"<tr><th>{title}</th><td>{} <small class="muted">({}); no hull's own record gives it</small></td></tr>"#, show(*v), esc(src)); }
+                None => h += &format!(r#"<tr><th>{title}</th><td class="muted">no record on file</td></tr>"#),
+            }
+            continue;
         }
         specs += 1;
         let (mid, lo, hi): (f64, f64, f64) = (r.get(1), r.get(2), r.get(3));
