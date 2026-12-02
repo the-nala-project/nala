@@ -10,6 +10,7 @@
 mod curators;
 mod pagecache;
 mod entry;
+mod pictures;
 mod checks;
 mod finder;
 mod fleet;
@@ -210,6 +211,11 @@ async fn main() -> Result<()> {
         .route("/races", get(races_page))
         .route("/videos", get(videos_page))
         .route("/videos/add", post(videos_add))
+        .route("/pictures", get(pictures_page))
+        .route("/pictures/open", get(pictures_open))
+        .route("/pictures/{design}", get(pictures_class))
+        .route("/pictures/{design}/upload", post(pictures_upload).layer(axum::extract::DefaultBodyLimit::max(pictures::MAX_BYTES + 64 * 1024)))
+        .route("/pictures/image/{id}/{action}", post(pictures_act))
         .route("/entry", get(entry_page))
         .route("/entry/find", get(entry_find))
         .route("/entry/new/{kind}", post(entry_new))
@@ -963,6 +969,7 @@ document.addEventListener("htmx:beforeSwap", function (e) {{
   <a class="tab" data-tab="/references" href="/references" hx-get="/references" hx-target="#detail" hx-push-url="true">References</a>
   <a class="tab" data-tab="/ais" href="/ais" hx-get="/ais" hx-target="#detail" hx-push-url="true">AIS</a>
   <a class="tab" data-tab="/races" href="/races" hx-get="/races" hx-target="#detail" hx-push-url="true">Races</a>
+  <a class="tab" data-tab="/pictures" href="/pictures" hx-get="/pictures" hx-target="#detail" hx-push-url="true">Pictures</a>
   <a class="tab" data-tab="/entry" href="/entry" hx-get="/entry" hx-target="#detail" hx-push-url="true">Add / correct</a>
   <a class="tab" data-tab="/videos" href="/videos" hx-get="/videos" hx-target="#detail" hx-push-url="true">Videos</a>
   <a class="tab" data-tab="/inquiries" href="/inquiries" hx-get="/inquiries" hx-target="#detail" hx-push-url="true">Inquiries</a>
@@ -1488,6 +1495,47 @@ async fn races_page(State(app): State<App>, headers: HeaderMap) -> Result<Html<S
 fn entry_problem(e: &anyhow::Error) -> Response {
     ([("HX-Retarget", "#entry-err"), ("HX-Reswap", "innerHTML show:window:top")],
      Html(format!(r#"<p class="err">Not saved: {}</p>"#, esc(&e.to_string())))).into_response()
+}
+async fn pictures_page(State(app): State<App>, headers: HeaderMap) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    let body = pictures::home(&mut conn).await?;
+    drop(conn);
+    panel_or_page(&app, &headers, body).await
+}
+#[derive(serde::Deserialize)]
+struct PicClass { #[serde(default)] class: String }
+async fn pictures_open(State(app): State<App>, headers: HeaderMap, axum::extract::Query(q): axum::extract::Query<PicClass>) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    let body = pictures::find(&mut conn, &q.class).await?;
+    drop(conn);
+    panel_or_page(&app, &headers, body).await
+}
+async fn pictures_class(State(app): State<App>, Path(design): Path<String>, headers: HeaderMap) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    let body = pictures::page(&mut conn, &design, "").await?;
+    drop(conn);
+    panel_or_page(&app, &headers, body).await
+}
+async fn pictures_upload(State(app): State<App>, Path(design): Path<String>, mut form: axum::extract::Multipart) -> Result<Response, AppError> {
+    let (mut f, mut bytes) = (entry::Form::new(), Vec::new());
+    let refuse = |m: String| (StatusCode::UNPROCESSABLE_ENTITY, m).into_response();
+    loop {
+        let field = match form.next_field().await { Ok(Some(x)) => x, Ok(None) => break, Err(_) => return Ok(refuse("That picture is too big (8 MB at most).".into())) };
+        let name = field.name().unwrap_or("").to_string();
+        if name == "photo" { match field.bytes().await { Ok(b) => bytes = b.to_vec(), Err(_) => return Ok(refuse("That picture is too big (8 MB at most).".into())) } }
+        else { f.insert(name, field.text().await.unwrap_or_default()); }
+    }
+    let mut tx = app.pool.begin().await?;
+    if let Err(e) = pictures::upload(&mut tx, &design, &f, &bytes).await { return Ok(refuse(format!("Not saved: {e}"))) }
+    finish(tx, app.dry_run).await?;
+    Ok("saved".into_response())
+}
+async fn pictures_act(State(app): State<App>, Path((id, action)): Path<(i64, String)>, axum::Form(f): axum::Form<entry::Form>) -> Result<Response, AppError> {
+    let mut tx = app.pool.begin().await?;
+    let h = match pictures::act(&mut tx, id, &action, &f).await { Ok(h) => h, Err(e) => return Ok(([("HX-Retarget", "#pic-err"), ("HX-Reswap", "innerHTML show:window:top")],
+        Html(format!(r#"<p class="err">Not saved: {}</p>"#, esc(&e.to_string())))).into_response()) };
+    finish(tx, app.dry_run).await?;
+    Ok(Html(h).into_response())
 }
 async fn entry_page(State(app): State<App>, headers: HeaderMap) -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;

@@ -47,6 +47,10 @@ LIVE: 2205944 (tag soak-2026-12-02, pushed). CODE FROZEN the night of Dec 2 (BJ)
   3099 restarted on 2205944. Full backup in ~/nala-backups/full_2026-12-02.
 - ANNOUNCING: first post is the Tampa Bay Morris group BJ belongs to (draft in chat; BJ posts). So first after the freeze: Morris tidy-up
   ("Morris 45" name, Morris Yachts status) if BJ says. Free MMSI dossier and $29 purchase not yet tried by BJ.
+- WAITING TO RELEASE: picture framing (no cropped art strips on class/dossier pages; gallery shows whole pictures, larger; modern classes show
+  build years; M42 no longer links to itself) and the console PICTURES tab (code/console/src/pictures.rs: add, crop, rotate, trim, replace,
+  main picture, order, hide, credit). Tested on staging. After release: restart 3099; BJ reruns curators.sh (grants: bronze.source, image_file).
+- 1796720 (by yard, then length, everywhere) releasing from 18:28 Dec 2 (BJ unfroze for it).
 - Parked (BACKLOG): doesyourboatfloat.com, private aircraft.
 - RELEASED (7a196ee, checked): demo fixes (review for Brad / Captain Q; migration 78, on staging, tested): AIS beam/draft out of class figures and
   behind the class figure on dossiers; draft shown board up + deepest; class figures say where they come from; SEA TURTLE -> Talaria 40;

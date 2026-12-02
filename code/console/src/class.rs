@@ -63,7 +63,8 @@ pub async fn render(conn: &mut PgConnection, design: &str) -> Result<String> {
     let modern = has_era && sqlx::query_scalar::<_, bool>("SELECT gold.is_modern($1::uuid)").bind(design).fetch_one(&mut *conn).await?;
     let base = label.trim_end_matches(" (2000 on)").to_string();
     let twin_label = if modern { base.clone() } else { format!("{base} (2000 on)") };
-    let twin: Option<i64> = if has_era { sqlx::query_scalar(
+    // a modern class with no "(2000 on)" in its name (the M42) has no twin: it must not be linked to itself
+    let twin: Option<i64> = if has_era && twin_label != label { sqlx::query_scalar(
         "SELECT count(r.*) FROM core.entity d JOIN core.relationship r ON r.to_entity = d.entity_id AND r.rel_type = 'instance_of_design'
            AND r.recorded_to IS NULL AND r.status <> 'rejected'
           WHERE d.entity_type = 'design' AND d.merged_into IS NULL AND d.label = $1 GROUP BY d.entity_id ORDER BY 1 DESC LIMIT 1")
@@ -186,7 +187,6 @@ The design's own published figure is shown beside it, with its source.</p><table
     filled.push(("Known survivors", surv.iter().any(|(s, _)| s != "Unknown")));
     let known_n: i64 = surv.iter().filter(|(s, _)| matches!(s.as_str(), "Active" | "Dormant" | "Stored")).map(|(_, n)| n).sum();
     let known: i64 = surv.iter().filter(|(s, _)| matches!(s.as_str(), "Active" | "Dormant" | "Stored")).map(|(_, n)| n).sum();
-    h += &crate::stock::strip("skipper-crew-foredeck.jpg", esc);
     h += &format!("<h2>Known survivors <small class=\"muted\">({})</small></h2><p><b>{known} known survivors</b>: ", crate::report::SURVIVOR_SCOPE);
     h += &surv.iter().map(|(s, n)| format!("<b>{n}</b> {}", esc(s))).collect::<Vec<_>>().join(" · ");
     h += r#"<br><small class="muted">Active = a record within 10 years (registry, listing). A boat is never counted lost without a documented loss. Our records come from US and Canadian registries and East Coast brokers, so boats elsewhere may survive without a record here.</small></p>"#;
@@ -324,8 +324,7 @@ The design's own published figure is shown beside it, with its source.</p><table
     let pct = (100 * done).checked_div(filled.len()).unwrap_or(0);
     h = h.replacen("@@METER@@", &format!(r#"<div class="meter"><div class="bar"><span style="width:{pct}%"></span></div>
         <p><b>{pct}% complete</b> · {done} of {} sections · {sources} sources · {} hulls</p></div>"#, filled.len(), hulls.len()), 1);
-    let years: (Option<i32>, Option<i32>) = sqlx::query_as("SELECT first_year, last_year FROM gold.design_production WHERE design_id = $1::uuid")
-        .bind(design).fetch_optional(&mut *conn).await?.unwrap_or((None, None));
+    let years = crate::report::build_years(conn, design).await?;
     let latest_ask: Option<(i32, f64, i64)> = sqlx::query_as(
         "SELECT decade, median_ask_nominal::float8, price_points FROM gold.design_price_trend WHERE design_id = $1::uuid ORDER BY decade DESC LIMIT 1")
         .bind(design).fetch_optional(&mut *conn).await?;

@@ -358,7 +358,6 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
     filled.push(("Races and regattas", raced));
     for later in ["Ownership turnover", "Refit and yard history"] { filled.push((later, false)); }
     let missing: Vec<&str> = filled.iter().filter(|(_, ok)| !ok).map(|(n, _)| *n).collect();
-    h += &crate::stock::strip("trimming-sail.jpg", esc);
     h += &format!(r#"<h2>Not on file yet</h2><p class="muted">{} · previous names · survey. Nala shows these only when a source documents them.</p>"#,
         esc(&missing.join(" · ")));
     h = h.replacen("@@METER@@", &meter(conn, hull, &filled).await?, 1);
@@ -476,13 +475,27 @@ async fn status(conn: &mut PgConnection, hull: &str, f: &BTreeMap<String, Fact>,
 }
 
 /// N1 production: hulls of this design on file, by decade, and where this one sits
+/// The build year of each accepted hull of a class (None = not on file)
+async fn hull_years(conn: &mut PgConnection, design: &str) -> Result<Vec<Option<i32>>> {
+    Ok(sqlx::query_scalar("SELECT (SELECT c.value_num::int FROM core.claim c WHERE c.entity_id = r.from_entity AND c.attribute = 'year_built' AND c.status = 'accepted' AND c.recorded_to IS NULL LIMIT 1)
+          FROM core.relationship r JOIN core.entity e ON e.entity_id = r.from_entity AND e.merged_into IS NULL
+         WHERE r.to_entity = $1::uuid AND r.rel_type = 'instance_of_design' AND r.status = 'accepted' AND r.recorded_to IS NULL
+           AND NOT EXISTS (SELECT 1 FROM core.claim a WHERE a.entity_id = r.from_entity AND a.attribute = 'admission_status' AND a.value_text = 'rejected'
+                            AND a.status = 'accepted' AND a.recorded_to IS NULL)").bind(design).fetch_all(&mut *conn).await?)
+}
+pub(crate) async fn build_years(conn: &mut PgConnection, design: &str) -> Result<(Option<i32>, Option<i32>)> {
+    let y = hull_years(conn, design).await?;
+    Ok((y.iter().flatten().min().copied(), y.iter().flatten().max().copied()))
+}
+
 pub(crate) async fn production(conn: &mut PgConnection, design: &str, year: Option<f64>) -> Result<String> {
-    let Some(r) = sqlx::query("SELECT hulls_on_file, first_year, last_year FROM gold.design_production WHERE design_id = $1::uuid")
-        .bind(design).fetch_optional(&mut *conn).await? else { return Ok(String::new()) };
-    let (n, first, last): (i64, Option<i32>, Option<i32>) = (r.get(0), r.get(1), r.get(2));
-    let by: BTreeMap<String, i64> = sqlx::query_as::<_, (String, i64)>(
-        "SELECT d.key, d.value::text::bigint FROM gold.design_production p, jsonb_each(p.by_decade) d WHERE p.design_id = $1::uuid")
-        .bind(design).fetch_all(&mut *conn).await?.into_iter().collect();
+    // counted from the hulls themselves: gold.design_production leaves out the classes built 2000 on
+    let years = hull_years(conn, design).await?;
+    if years.is_empty() { return Ok(String::new()) }
+    let n = years.len() as i64;
+    let (first, last) = (years.iter().flatten().min().copied(), years.iter().flatten().max().copied());
+    let mut by: BTreeMap<String, i64> = BTreeMap::new();
+    for y in &years { *by.entry(y.map(|y| format!("{}s", y / 10 * 10)).unwrap_or("unknown".into())).or_default() += 1; }
     let mine = year.map(|y| format!("{}s", (y as i32) / 10 * 10));
     let unknown = by.get("unknown").map(|u| format!(" · {u} with no year on file")).unwrap_or_default();
     Ok(format!(r#"<p><b>Hulls on file by decade:</b> {n} hulls, {}–{}{unknown} <small class="muted">(hulls Nala holds records for, not the builder's total{})</small></p>{}"#,

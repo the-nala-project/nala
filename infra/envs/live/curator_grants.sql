@@ -12,6 +12,7 @@ GRANT USAGE ON SCHEMA core, ref, bronze, gold, member TO nala_curator;
 GRANT SELECT ON ALL TABLES IN SCHEMA core, ref, bronze, gold, member TO nala_curator;
 GRANT INSERT, UPDATE ON ALL TABLES IN SCHEMA core, ref TO nala_curator;
 GRANT INSERT, UPDATE ON bronze.image TO nala_curator;
+GRANT INSERT ON bronze.image_file TO nala_curator;   -- Pictures tab (pictures.rs)
 GRANT INSERT ON bronze.source TO nala_curator;   -- the source of a hand entry (entry.rs)
 GRANT DELETE ON ref.power_exclusion TO nala_curator;
 GRANT UPDATE ON ALL TABLES IN SCHEMA member TO nala_curator;   -- journal notes and inquiries: decided, never deleted

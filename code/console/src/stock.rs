@@ -94,8 +94,8 @@ pub async fn gallery(conn: &mut sqlx::PgConnection, design_ids: &[String], heade
           WHERE status = 'accepted' AND depicts <> 'emblem' AND design_id::text = ANY($1) AND image_id <> $2 ORDER BY {order}image_id LIMIT 12")))
         .bind(design_ids).bind(header).fetch_all(&mut *conn).await?;
     if rows.is_empty() { return Ok(String::new()); }
-    let mut h = String::from(r#"<style>.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:10px 0 18px}
-.gallery figure{margin:0}.gallery img{width:100%;height:170px;object-fit:contain;background:var(--chip);border-radius:4px;border:1px solid var(--line)}
+    let mut h = String::from(r#"<style>.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(280px,100%),1fr));gap:16px;margin:14px 0 18px;align-items:start}
+.gallery figure{margin:0}.gallery img{width:100%;height:auto;display:block;border-radius:4px}
 .gallery figcaption{font-size:12px;color:var(--muted);line-height:1.3;margin-top:3px}</style><div class="gallery">"#);
     for r in rows {
         let (id, cap, author, lic): (i64, String, String, String) = (r.get(0), r.get(1), r.get(2), r.get(3));
