@@ -24,6 +24,7 @@ mod photos;
 mod editorial;
 mod traffic;
 mod services;
+mod myboat;
 
 use anyhow::Result;
 use axum::Router;
@@ -104,6 +105,7 @@ async fn main() -> Result<()> {
             .route("/healthz", get(|| async { "ok" }))
             .route("/class/{id}", get(public_class))
             .route("/dossier/{id}", get(public_dossier))
+            .route("/dossier/{id}/mine", get(mine_page).post(mine_post))
             .route("/report/{id}", get(public_dossier))
             .route("/thanks", get(|| async { Html(public::page("Thank you", &public::thanks())) }))
             .route("/img/{id}", get(image_file))
@@ -223,7 +225,31 @@ async fn public_dossier(State(app): State<App>, Path(id): Path<String>, axum::ex
     let mut conn = app.pool.acquire().await?;
     let body = public::dossier(&mut conn, &id, q.cs.as_deref()).await?;
     let journal = journal::boat_teaser(&mut conn, &body).await?;
-    Ok(Html(public::page("Hull Dossier", &(public::crumbs(&body) + &body + &journal))))
+    Ok(Html(public::page("Hull Dossier", &(public::crumbs(&body) + &body + &journal + &myboat::dossier_link(&id)))))
+}
+async fn mine_page(State(app): State<App>, Path(id): Path<String>, headers: HeaderMap) -> Result<Response, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    let Some(m) = journal::current(&mut conn, &headers).await? else { return Ok(see_other(&format!("/signin?next=/dossier/{id}/mine"), None)) };
+    Ok(match myboat::form(&mut conn, &id, &m, None, "").await? {
+        Some(h) => Html(public::page("My boat", &h)).into_response(),
+        None => (StatusCode::NOT_FOUND, Html(public::page("Not found", r#"<article class="report"><h1>Boat not found</h1></article>"#))).into_response(),
+    })
+}
+async fn mine_post(State(app): State<App>, Path(id): Path<String>, headers: HeaderMap, axum::Form(f): axum::Form<myboat::MineForm>)
+    -> Result<Response, AppError> {
+    if !journal::same_origin(&headers) { return Ok(forbidden()); }
+    let mut conn = app.pool.acquire().await?;
+    let Some(m) = journal::current(&mut conn, &headers).await? else { return Ok(see_other(&format!("/signin?next=/dossier/{id}/mine"), None)) };
+    Ok(match myboat::save(&mut conn, &id, &m, &f).await? {
+        None => see_other("/account", None),
+        Some(e) => {
+            let msg = format!("<p class=\"err\">{}</p>", esc(&e));
+            match myboat::form(&mut conn, &id, &m, Some(&f), &msg).await? {
+                Some(h) => Html(public::page("My boat", &h)).into_response(),
+                None => (StatusCode::NOT_FOUND, Html(public::page("Not found", r#"<article class="report"><h1>Boat not found</h1></article>"#))).into_response(),
+            }
+        }
+    })
 }
 
 // ---------- members and the class journal (journal.rs) ----------

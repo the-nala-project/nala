@@ -178,6 +178,7 @@ pub async fn account(conn: &mut PgConnection, m: &Member, msg: &str) -> Result<S
         }
         h += "</table>";
     }
+    h += &crate::myboat::account_section(conn, m).await?;
     h += r#"<p><a href="/signout">Sign out</a></p>"#;
     Ok(article(&h))
 }
