@@ -308,3 +308,8 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
     sail/power (our "Lyman-Morse 40" Mischief is a sailboat). Sources: https://www.lymanmorse.com/designs/
     https://www.lymanmorse.com/semi-customs/  https://www.lymanmorse.com/brokerage/power-yachts/
     https://powerandmotoryacht.com/video-index/hood-42-lm-walkthrough/
+    Their designs page (https://www.lymanmorse.com/boat-building/designs/, read Dec 2) lists NEW designs: power = Hood 42 LM
+    (flybridge, hull #1 building), Hood 57 LM (express, launched Oct 2020, Volvo IPS), Hood 35 LM (dayboat), Blackwatch 45
+    (hybrid-electric displacement); SAIL = LM46 Performance Cruiser, Ladd 110 Sloop. All 2020s: new builds, not classics, so they
+    belong on the builder page as "building now", not as classes with hulls. Designers they build for: S&S, C. Raymond Hunt,
+    Stephens Waring.
