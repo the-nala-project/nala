@@ -26,6 +26,7 @@ mod traffic;
 mod services;
 mod myboat;
 mod ais;
+mod voyages;
 
 use anyhow::Result;
 use axum::Router;
@@ -107,6 +108,8 @@ async fn main() -> Result<()> {
             .route("/class/{id}", get(public_class))
             .route("/dossier/{id}", get(public_dossier))
             .route("/dossier/{id}/mine", get(mine_page).post(mine_post))
+            .route("/dossier/{id}/voyages", get(voyages_page))
+            .route("/voyages", get(voyages_index))
             .route("/report/{id}", get(public_dossier))
             .route("/thanks", get(|| async { Html(public::page("Thank you", &public::thanks())) }))
             .route("/img/{id}", get(image_file))
@@ -228,7 +231,20 @@ async fn public_dossier(State(app): State<App>, Path(id): Path<String>, axum::ex
     let mut conn = app.pool.acquire().await?;
     let body = public::dossier(&mut conn, &id, q.cs.as_deref()).await?;
     let journal = journal::boat_teaser(&mut conn, &body).await?;
-    Ok(Html(public::page("Hull Dossier", &(public::crumbs(&body) + &body + &journal + &myboat::dossier_section(&mut conn, &id).await?))))
+    Ok(Html(public::page("Hull Dossier", &(public::crumbs(&body) + &body + &journal + &myboat::dossier_section(&mut conn, &id).await?
+        + &voyages::dossier_link(&mut conn, &id).await?))))
+}
+/// 4.0 #1b world map of a boat's AIS stops; only when NALA_VOYAGES=1 (staging) until BJ sets who sees it and the price
+async fn voyages_page(State(app): State<App>, Path(id): Path<String>) -> Result<Response, AppError> {
+    let missing = || (StatusCode::NOT_FOUND, Html(public::page("Not found", r#"<article class="report"><h1>Page not found</h1></article>"#))).into_response();
+    if !voyages::enabled() { return Ok(missing()); }
+    let mut conn = app.pool.acquire().await?;
+    Ok(match voyages::page(&mut conn, &id).await? { Some(h) => Html(public::page("Where has she been", &h)).into_response(), None => missing() })
+}
+async fn voyages_index(State(app): State<App>) -> Result<Response, AppError> {
+    if !voyages::enabled() { return Ok((StatusCode::NOT_FOUND, Html(public::page("Not found", r#"<article class="report"><h1>Page not found</h1></article>"#))).into_response()); }
+    let mut conn = app.pool.acquire().await?;
+    Ok(Html(public::page("Boats with AIS history", &voyages::index(&mut conn).await?)).into_response())
 }
 async fn mine_page(State(app): State<App>, Path(id): Path<String>, headers: HeaderMap) -> Result<Response, AppError> {
     let mut conn = app.pool.acquire().await?;

@@ -211,6 +211,12 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
 - PLAN: 4.0 #1a positions sample (bronze.ais_position, one row per boat per day: first/last fix + where she spent the night),
   2024 one day a week (52 days, ~20 GB streamed) -> measure stops per boat; 4.0 #1b the map page on staging for one hull;
   4.0 #1c class-page teaser; then full backfill + scheduled pulls; pre-AIS sources after.
+- 4.0 #1b DONE on staging (Dec 1 2026): /dossier/<hull>/voyages (sailboats drop in oldest first, Skip/Replay, faint dashed line,
+  click = dates + rounded lat/long + source) and /voyages (boats with history, most places first); only when NALA_VOYAGES=1
+  (stage.sh sets it; live does not). Next: name each stop by nearest port/anchorage (needs a port list), paywall/owner gate, teaser.
+- MIA HULLS (BJ Dec 1 2026): USCG NVDC Abstract of Title records (marine surveyors / title searches) can show liens or salvage
+  claims tied to past casualties -> a lead for hulls we have lost track of. Paid per abstract from NVDC; check cost and whether a
+  bulk route exists before any use. Owner names on an abstract stay private.
 - Each point carries its source and a confidence, like every other claim; owners never named next to a position.
 - THE LOOK (BJ Dec 1 2026), part of the paid dossier: "Where in the world has she been?" opens a world map; little sailboat icons
   drop in one by one, oldest first, about 1 second apart; click one for the date, place (nearest port / anchorage, rounded

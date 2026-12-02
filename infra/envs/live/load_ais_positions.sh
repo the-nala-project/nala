@@ -15,7 +15,7 @@ BEGIN;
 SET LOCAL timezone = 'UTC';   -- NOAA times are UTC
 CREATE TEMP TABLE p (LIKE bronze.ais_position) ON COMMIT DROP;
 \copy p (mmsi, day, fixes, first_at, first_lat, first_lon, last_at, last_lat, last_lon, night_lat, night_lon, max_sog, ours) FROM '$f' WITH (FORMAT csv)
-INSERT INTO bronze.ais_position SELECT * FROM p
+INSERT INTO bronze.ais_position SELECT * FROM p WHERE mmsi ~ '^[0-9]{9}$'   -- some sets broadcast junk MMSIs
 ON CONFLICT (mmsi, day) DO UPDATE SET fixes = EXCLUDED.fixes, first_at = EXCLUDED.first_at, first_lat = EXCLUDED.first_lat,
   first_lon = EXCLUDED.first_lon, last_at = EXCLUDED.last_at, last_lat = EXCLUDED.last_lat, last_lon = EXCLUDED.last_lon,
   night_lat = EXCLUDED.night_lat, night_lon = EXCLUDED.night_lon, max_sog = EXCLUDED.max_sog, ours = EXCLUDED.ours;

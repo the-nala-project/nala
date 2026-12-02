@@ -21,7 +21,7 @@ grep -E '^(GRANT|ALTER DEFAULT)' "$HERE/app_grants.sql" | sed 's/DATABASE nala /
 cargo build -q --release --manifest-path code/Cargo.toml -p console
 WEB_URL="postgres://nala_web:$(python3 -c 'import sys,urllib.parse;print(urllib.parse.quote(sys.argv[1],safe=""))' "$DB_APP_PASSWORD")@$H:5432/nala_stage?sslmode=require"
 trap 'kill $(jobs -p) 2>/dev/null' EXIT
-NALA_PUBLIC=1 PORT=8099 NALA_PUBLIC_URL=http://localhost:8099 NALA_SIGNIN_SHOW_LINK=1 DATABASE_URL="$WEB_URL" code/target/release/console --public &
+NALA_VOYAGES=1 NALA_PUBLIC=1 PORT=8099 NALA_PUBLIC_URL=http://localhost:8099 NALA_SIGNIN_SHOW_LINK=1 DATABASE_URL="$WEB_URL" code/target/release/console --public &
 DATABASE_URL="$(admin_url nala_stage)" code/target/release/console --addr 127.0.0.1:3099 &
 sleep 3
 say "STAGING running: public site http://localhost:8099   curator console http://127.0.0.1:3099   (Ctrl-C stops)"
