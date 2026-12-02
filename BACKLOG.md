@@ -424,3 +424,5 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
   subdomain (curators.yachtpedigree.com), Microsoft Entra sign-in with MFA restricted to the group, its own database role;
   CURATOR ("curator:bj", fixed in main.rs) becomes the signed-in person, so every decision records who made it. Loaders and
   one-click batch jobs stay local. Link hidden or plain to the public: BJ to choose.
+- PARKED IDEA (BJ Dec 2): mass-market sister site, "doesyourboatfloat.com", a Carfax for production boats (Catalina, Hunter, Beneteau,
+  Jeanneau ...). BJ not sure he wants to go there, least of all in power. Domain not checked.
