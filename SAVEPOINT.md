@@ -2,6 +2,14 @@
 
 Current state only; history goes in DECISIONS.md. Loaded at session start by `~/certification_path/.claude/hooks/nala_savepoint.sh`.
 
+ENGINE HOURS CHECK (Dec 2, 891fba2, committed locally, NOT released; migration 68 on STAGING only): hour-meter warnings
+(no meter / meter not the engine's / per tach / meter replaced / hours since rebuild) as 'engine_hours_note' facts from
+`collector engines`; gold.hull_hours_flags adds "hours went down"; dossier "Engine hours: read with care" under Engines.
+Hours reader fixed (1000 read as 100) + new phrasings: staging 79 engines with hours (was 8), 9 warnings. Live after release:
+retire old collector:engines 'engine_hours' proposals, then `collector engines --commit` on the 6 listing dirs ($TMPDIR eng.sh
+pattern with DB=nala). PENDING BJ: scope of the 1999 classic/modern split (memory classic-1999-split): on staging it would
+set aside power 1,766 newer hulls in 66 mixed classes + 44 modern-only classes (1,058 hulls); sail 407 in 43 mixed + 52
+modern-only (186). E.g. Picnic Boat 106 classic / 339 newer, Viking 66 4/70, Grand Banks 48 2/61.
 RELEASED Dec 2 09:08 (cf88cf2, POINT=1): owners who add her MMSI get her full Hull Dossier free (BJ); one free dossier per
 member, not for an MMSI on file for another boat; signed-in members open unlocked dossiers (member.entitlement). Live invite
 checked. Rollback: infra/envs/live/deploy_app.sh 7dc4871. Not checked: the voyages map link for reward-unlocked owners on live.
