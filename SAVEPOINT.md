@@ -2,11 +2,18 @@
 
 Current state only; history goes in DECISIONS.md. Loaded at session start by `~/certification_path/.claude/hooks/nala_savepoint.sh`.
 
-NEXT (Dec 2 10:30): BJ is gathering class notes as RTF/RTFD in class_uploads/ (one per class: class name first, text,
-"Sources:" links, each picture with a credit line; a file named *_header* is the class header: add_images.sh knows it). Read
-them (textutil), load pictures to staging, specs as class facts, story text; then the split re-run if new classes/hulls
-(gold.split_modern). Live is d0a40b8; console on live at 127.0.0.1:3099. Backlog top: Grok polish list, Camper & Nicholsons,
-Columbia list, Viking/Puffin, The Hull Truth link, listing diffs (needs repeat scrapes).
+NEXT (Dec 2 11:05): fb2a202 (committed, NOT released): console home drops a boat from the rule-rejected list once BJ has
+decided anything on it since (staging: 21 of 80 cleared). Release on BJ's word. Class notes: BJ keeps adding RTF/RTFD to
+class_uploads/; text goes in code/console/editorial/class_notes.md ("## <class label>", "### ", "| a | b |" tables), builder
+write-ups in editorial/builders.md; pictures via add_images.sh with license "Credit pending" when BJ says (migration 70; BJ:
+flag, don't block). Swans: 37 classic classes have no hulls yet (not on /sail until hulls land); Nautor motorsailers (39/43/50)
+left out; third swan44.rtfd photo held (looks like a later Frers Swan). Backlog top: Grok polish list, Camper & Nicholsons,
+Columbia list, Viking/Puffin, The Hull Truth link, listing diffs. Live console 127.0.0.1:3099.
+RELEASED Dec 2 11:02 (452bc10, POINT=1, migrations 70-73): CLASS NOTES + SWAN LINE. Curator's notes on Bertram 35, Sou'wester
+42/51, Morris M42, Swan 44; 9 class pictures loaded to live (credit pending); Nautor Swan 44 (BJ's non-Hinckley poster child)
+and the classic Swan line: 37 Nautor's Swan classes 35-70 ft first built to 1999 (S&S, Ron Holland, Frers) from Wikipedia;
+BJ's Swan write-up on /builders and every Swan class; class spec tables show the design's own published figure + source;
+Swan 80/98/100 RS/112 not admitted. Backup ~/nala-backups/nala_2026-12-02_1101.dump. Rollback app: deploy_app.sh d0a40b8.
 RELEASED Dec 2 10:22 (d0a40b8, POINT=1, code only): "Post-millennial classics that carry on the tradition" (BJ): the 2000-on
 classes shown as their own sub-groups at the foot of /sail (95) and /power (110); classic and "(2000 on)" class pages link each
 other; dossiers stay for sale (BJ: "I don't want to lose that data and the customers"). Kept out of classic figures (Finder,
