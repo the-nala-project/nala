@@ -190,3 +190,7 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
   lat/long) and source. Build: Leaflet + free tiles. Raw AIS is thousands of points, so first boil them down to port
   visits / anchorages (one icon per stay, with arrival-departure dates), speed up when there are many, Skip and Replay
   buttons, a faint line joining stops; pre-AIS points (races, listings, home ports) use a different icon.
+- TEASER (BJ Dec 1 2026) to sell it, on the class page: "Want to see where your boat has been? Here is a random one from your
+  class" -> the same animated map for a random sister ship, anonymous except for the design: no name, hull number, MMSI or
+  owner. Keep it from identifying her: history only (nothing from the last 12 months), positions rounded to the nearest
+  port/anchorage, her most frequent stop (home mooring) dropped, and only boats with enough stops to look good.
