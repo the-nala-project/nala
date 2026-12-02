@@ -31,6 +31,7 @@ async fn built_of_kind(conn: &mut PgConnection, party: &str, designed: bool, kin
         let rows: Vec<(String, String)> = sqlx::query_as("SELECT DISTINCT d.entity_id::text, d.label FROM core.relationship r
               JOIN core.entity d ON d.entity_id = r.from_entity AND d.merged_into IS NULL
              WHERE r.to_entity = $1::uuid AND r.rel_type = 'built_by' AND r.status = 'accepted' AND r.recorded_to IS NULL AND d.entity_type = 'design'
+               AND NOT gold.is_modern(d.entity_id)   -- modern versions (2000 on) are set aside for now (migration 69)
                AND (EXISTS (SELECT 1 FROM core.claim v WHERE v.entity_id = d.entity_id AND v.attribute = 'vessel_type' AND v.value_text = 'power'
                              AND v.status = 'accepted' AND v.recorded_to IS NULL)) = ($2 = 'power')
              ORDER BY 2").bind(party).bind(k).fetch_all(&mut *conn).await?;
@@ -38,11 +39,12 @@ async fn built_of_kind(conn: &mut PgConnection, party: &str, designed: bool, kin
     }
     let sql = if designed {
         "SELECT d.entity_id::text, d.label FROM core.relationship r JOIN core.entity d ON d.entity_id = r.to_entity AND d.merged_into IS NULL
-          WHERE r.from_entity = $1::uuid AND r.rel_type = 'designed' AND r.status = 'accepted' AND r.recorded_to IS NULL ORDER BY 2"
+          WHERE r.from_entity = $1::uuid AND r.rel_type = 'designed' AND r.status = 'accepted' AND r.recorded_to IS NULL
+            AND NOT gold.is_modern(d.entity_id) ORDER BY 2"
     } else {
         "SELECT DISTINCT d.entity_id::text, d.label FROM core.relationship r JOIN core.entity d ON d.entity_id = r.from_entity AND d.merged_into IS NULL
           WHERE r.to_entity = $1::uuid AND r.rel_type = 'built_by' AND r.status = 'accepted' AND r.recorded_to IS NULL
-            AND d.entity_type = 'design' ORDER BY 2"
+            AND d.entity_type = 'design' AND NOT gold.is_modern(d.entity_id) ORDER BY 2"
     };
     let rows: Vec<(String, String)> = sqlx::query_as(sql).bind(party).fetch_all(&mut *conn).await?;
     Ok(rows.iter().map(|(_, l)| format!(r#"<a href="/class/{}">{}</a>"#, crate::public::slug(l), esc(l))).collect::<Vec<_>>().join(", "))
