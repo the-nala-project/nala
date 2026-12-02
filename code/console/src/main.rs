@@ -237,8 +237,10 @@ async fn public_dossier(State(app): State<App>, Path(id): Path<String>, axum::ex
 /// 4.0 #1b world map of a boat's AIS stops; only when NALA_VOYAGES=1 (staging) until BJ sets who sees it and the price
 async fn voyages_page(State(app): State<App>, Path(id): Path<String>, axum::extract::Query(ask): axum::extract::Query<voyages::Ask>) -> Result<Response, AppError> {
     let missing = || (StatusCode::NOT_FOUND, Html(public::page("Not found", r#"<article class="report"><h1>Page not found</h1></article>"#))).into_response();
-    if !voyages::enabled() { return Ok(missing()); }
     let mut conn = app.pool.acquire().await?;
+    // staging (NALA_VOYAGES=1) is open for testing; on live the map comes with a bought dossier on HER (decision 78)
+    let paid = !ask.cs.is_empty() && crate::stripe::paid_for(&mut conn, &id, &ask.cs).await? == Some(true);
+    if !voyages::enabled() && !paid { return Ok(missing()); }
     Ok(match voyages::page(&mut conn, &id, &ask).await? { Some(h) => Html(public::page("Where has she been", &h)).into_response(), None => missing() })
 }
 async fn voyages_index(State(app): State<App>, axum::extract::Query(ask): axum::extract::Query<voyages::Ask>) -> Result<Response, AppError> {

@@ -37,6 +37,34 @@ pub struct Ask {
     #[serde(default)] pub from: String,
     #[serde(default)] pub to: String,
     #[serde(default)] pub region: String,
+    /// the Stripe checkout that bought her dossier (the proof of payment, like /dossier/<hull>?cs=)
+    #[serde(default)] pub cs: String,
+}
+
+impl Ask {
+    /// "&cs=..." to carry the proof of payment on every link of the map page
+    fn pass(&self) -> String {
+        if !self.cs.is_empty() && self.cs.len() < 200 && self.cs.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_') { format!("&amp;cs={}", self.cs) } else { String::new() }
+    }
+}
+
+/// The name of the place a night spot is in (most specific region first); None = somewhere else
+fn region_of(lat: f64, lon: f64) -> Option<&'static str> {
+    for key in ["virgins", "bahamas", "florida", "gulf", "southeast", "newengland", "maritimes", "lakes", "westcoast", "hawaii", "caribbean"] {
+        let r = REGIONS.iter().find(|r| r.0 == key)?;
+        if lat >= r.2 && lat <= r.3 && lon >= r.4 && lon <= r.5 { return Some(r.1); }
+    }
+    None
+}
+
+/// "Winter 2023-24" (Nov-Apr) or "Summer 2024" (May-Oct) for a yyyy-mm-dd day
+fn season(day: &str) -> (i32, String) {
+    let (y, m): (i32, u32) = (day[..4].parse().unwrap_or(0), day[5..7].parse().unwrap_or(1));
+    match m {
+        5..=10 => (y * 2 + 1, format!("Summer {y}")),
+        11 | 12 => (y * 2 + 2, format!("Winter {y}-{:02}", (y + 1) % 100)),
+        _ => (y * 2, format!("Winter {}-{:02}", y - 1, y % 100)),
+    }
 }
 
 fn date_ok(s: &str) -> bool { s.len() == 10 && s.bytes().enumerate().all(|(i, b)| if i == 4 || i == 7 { b == b'-' } else { b.is_ascii_digit() }) }
@@ -90,9 +118,10 @@ fn form(hull: &str, ask: &Ask, held: &Option<(String, String)>) -> String {
 <label>Where <select name="region">{opts}</select></label>
 <label>From <input type="date" name="from" value="{}" min="{lo}" max="{hi}"></label>
 <label>To <input type="date" name="to" value="{}" min="{lo}" max="{hi}"></label>
-<button>Show</button> <a href="/dossier/{hull}/voyages">All her history</a>
-<a href="/dossier/{hull}/voyages?region=caribbean&amp;from=2024-06-01&amp;to=2025-09-30">Caribbean, Jun 2024 to Sep 2025</a></form>"#,
-        esc(&ask.from), esc(&ask.to))
+{hidden}<button>Show</button> <a href="/dossier/{hull}/voyages?x=1{pass}">All her history</a>
+<a href="/dossier/{hull}/voyages?region=caribbean&amp;from=2024-06-01&amp;to=2025-09-30{pass}">Caribbean, Jun 2024 to Sep 2025</a></form>"#,
+        esc(&ask.from), esc(&ask.to), pass = ask.pass(),
+        hidden = if ask.pass().is_empty() { String::new() } else { format!(r#"<input type="hidden" name="cs" value="{}">"#, esc(&ask.cs)) })
 }
 
 /// The map page; None when there is no such boat
@@ -142,7 +171,7 @@ Bahamas and the edge of the Maritimes. We cannot yet follow her round the world:
 ocean need satellite AIS, which comes later. <span class="muted">History so far is a sample, one day a week in Jan–Jun 2023 and Jul–Dec 2024;
 NOAA has not published 2025 yet.</span></p>
 <p class="muted small">Source: {SOURCE}; MMSI {}. Positions rounded to about half a nautical mile.</p>
-<p><a href="/dossier/{hull}">← Back to her page</a> · <a href="/voyages">Other boats</a></p></article>
+<p><a href="/dossier/{hull}{back}">← Back to her dossier</a>{others}</p></article>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>#vy-map{{height:78vh;min-height:520px;width:min(1500px,calc(100vw - 32px));margin:8px auto;border:1px solid var(--line);border-radius:6px}}
@@ -179,7 +208,9 @@ function start(){{
 function skip(){{ clearInterval(timer); while(i<pts.length) add(pts[i++],false); now.textContent=''; }}
 document.getElementById('vy-skip').onclick=skip; document.getElementById('vy-replay').onclick=start;
 start();
-}})();</script>"#, esc(&mmsi.join(", ")));
+}})();</script>"#, esc(&mmsi.join(", ")),
+        back = if ask.pass().is_empty() { String::new() } else { format!("?cs={}", esc(&ask.cs)) },
+        others = if enabled() { r#" · <a href="/voyages">Other boats</a>"# } else { "" });
     Ok(Some(h))
 }
 
@@ -216,4 +247,53 @@ pub async fn dossier_link(conn: &mut PgConnection, hull: &str) -> Result<String>
         .bind(hull).fetch_one(&mut *conn).await?;
     Ok(if has { format!(r#"<section class="report"><p>⛵ <a href="/dossier/{hull}/voyages"><b>Where in the world has she been?</b></a> Her stops on a map, from AIS.</p></section>"#) }
        else { String::new() })
+}
+
+/// Her AIS days, grouped by season and region (for the dossier and the teaser)
+async fn seasons(conn: &mut PgConnection, hull: &str) -> Result<Vec<(String, Vec<(String, i64)>)>> {
+    let mmsi: Vec<String> = sqlx::query_scalar(MMSI_SQL).bind(hull).fetch_all(&mut *conn).await?;
+    if mmsi.is_empty() { return Ok(vec![]); }
+    let have: bool = sqlx::query_scalar("SELECT to_regclass('bronze.ais_position') IS NOT NULL").fetch_one(&mut *conn).await?;
+    if !have { return Ok(vec![]); }
+    let rows: Vec<(String, f64, f64)> = sqlx::query_as("SELECT day::text, night_lat::float8, night_lon::float8 FROM bronze.ais_position
+        WHERE mmsi = ANY($1) AND night_lat IS NOT NULL ORDER BY day").bind(&mmsi).fetch_all(&mut *conn).await?;
+    let mut out: Vec<(i32, String, Vec<(String, i64)>)> = Vec::new();
+    for (day, lat, lon) in rows {
+        let (k, label) = season(&day);
+        if out.last().map(|s| s.0) != Some(k) { out.push((k, label, vec![])); }
+        let regs = &mut out.last_mut().unwrap().2;
+        let name = region_of(lat, lon).unwrap_or("other waters (offshore or outside these regions)").to_string();
+        match regs.iter_mut().find(|r| r.0 == name) { Some(r) => r.1 += 1, None => regs.push((name, 1)) }
+    }
+    Ok(out.into_iter().map(|(_, l, r)| (l, r)).collect())
+}
+
+/// Free, on the dossier preview: how much AIS history she has, nothing of where or when (that is in the dossier)
+pub async fn teaser(conn: &mut PgConnection, hull: &str) -> Result<String> {
+    let s = seasons(conn, hull).await?;
+    if s.is_empty() { return Ok(String::new()); }
+    let days: i64 = s.iter().flat_map(|x| x.1.iter().map(|r| r.1)).sum();
+    let mut regions: Vec<&str> = s.iter().flat_map(|x| x.1.iter().map(|r| r.0.as_str())).collect();
+    regions.sort(); regions.dedup();
+    Ok(format!(r#"<p class="locked"><b>⛵ Where she has been:</b> AIS saw her on {days} days in {} season{}, in {} region{}. The map of her stops,
+season by season, is in the dossier.</p>"#, s.len(), if s.len() == 1 { "" } else { "s" }, regions.len(), if regions.len() == 1 { "" } else { "s" }))
+}
+
+/// In the paid dossier: her seasons and regions, and the map (the link carries the proof of payment)
+pub async fn dossier_section(conn: &mut PgConnection, hull: &str, cs: Option<&str>) -> Result<String> {
+    let s = seasons(conn, hull).await?;
+    let mut h = String::from(r#"<section class="report"><h2>Where she has been</h2>"#);
+    if s.is_empty() {
+        h += r#"<p class="muted">No AIS history for her yet (we may not know her MMSI, or she has not been near a US receiver on the days we hold).</p></section>"#;
+        return Ok(h);
+    }
+    let ask = Ask { cs: cs.unwrap_or_default().to_string(), ..Default::default() };
+    h += &format!(r#"<p>⛵ <a href="/dossier/{hull}/voyages?x=1{}"><b>Open the map</b></a>: her stops, oldest first; ask where she was in a region or between two dates.</p>
+<table><tr><th>Season</th><th>Where AIS saw her (nights)</th></tr>"#, ask.pass());
+    for (label, regs) in &s {
+        h += &format!("<tr><td>{}</td><td>{}</td></tr>", esc(label),
+            regs.iter().map(|(r, n)| format!("{} ({n})", esc(r))).collect::<Vec<_>>().join(", "));
+    }
+    Ok(h + &format!(r#"</table><p class="muted small">Source: {SOURCE}, sample days. Seen somewhere is a record; not seen proves little (out of
+receiver range, AIS off, or days not yet loaded). Winter = November to April.</p></section>"#))
 }
