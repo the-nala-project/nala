@@ -6,6 +6,9 @@ FIRST THING: 3.x is CLOSED; next is 4.0 #1, the "Where in the world was/is my bo
 Release 3.6 is LIVE (61e905c, 23:19 Dec 1): "Where she has been" in the PAID dossier (decision 78): season x region table + map
 link; free preview teaser line; map opens on live ONLY with a paid dossier's ?cs= (unpaid = 404; /voyages list staging-only).
 52-day AIS sample LOADED on live (454,838 rows, 806 of our boats). Staging test purchase: http://localhost:8099/dossier/1b327eb2-e122-4db4-af60-0b6857a2478a?cs=cs_test_stagingmap
+5.0 RELEASED Dec 2 2026 00:50 (5e1c987, POINT=1: code + migrations 52-61; rollback: infra/envs/live/deploy_app.sh 70260ac).
+   Live race results loaded (BJ's 'push it all out'): 27 results, 32 proposals, 9 boats await the Races tab.
+   Market Report shows 'Coming soon' until market_1 has a Stripe price. Next: BJ's UX testing on live, then polish.
 5.0 IN PROGRESS (BJ Dec 2: "last innovation cycle until everything is slick"; build all, then polish, then ONE major release).
 Committed locally, staging-tested, NOT pushed; migrations 52-61 applied on STAGING only. stage.sh now runs with
 NALA_VOYAGES=1 NALA_MARKET=1 NALA_ESTIMATOR=1. Built:
