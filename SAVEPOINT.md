@@ -15,6 +15,10 @@ LIVE: 283edd1. Nothing goes live without BJ's word.
   (2000 on); Nordhavn 46 (?) shows under Sail. Why R4 rejected both copies: not found.
 - WAITING TO RELEASE (875163a, not pushed, code only, tested on staging): motor sailors under Sail (/sail/motor-sailors, old address
   forwards), trawlers under Power (/power/trawlers, power_style = trawler); no tab of their own. Placement only, data unchanged (BJ).
+- WAITING TO RELEASE: CURATORS WEB APP (BJ: "bump that up"): code/console/src/curators.rs (--curators / NALA_CURATORS=1), footer link
+  (NALA_CURATORS_URL), infra/envs/live/curators.sh + curator_grants.sql. Tested locally on staging. NOTHING created in Azure yet.
+  Order: release, BJ runs curators.sh (group, sign-in, app), BJ signs in, curators_url in terraform.tfvars, up.sh. Later: own subdomain,
+  second factor. Auto-review, USCG runs stay on the Mac; members/traffic/inquiries only for curator:bj.
 - 74 (cb2b5c8): Classic Motor Sailors, 6 classes, no hulls yet. Cape Dory 300 MS: 7 registry boats HIN CPDEE, linked to no class
   (29.9 ft: fine on size, Cape Dory floor is 25 ft; no exception needed).
 - 75: Sabre 39 -> Sabre 38; 155 AIS beams >25% off registered breadth retired. Names were builder + rounded registry length.

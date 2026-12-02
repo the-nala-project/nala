@@ -45,6 +45,9 @@ fi
 
 say "7 deploy the new web app";  "$HERE/deploy_app.sh" "$SHA"
 
+if az containerapp show -n ca-curators-nala-live -g "$(out resource_group)" -o none 2>/dev/null; then
+  say "7b curators app"; az containerapp update -n ca-curators-nala-live -g "$(out resource_group)" --image "ghcr.io/the-nala-project/nala-web:$SHA" -o none; fi
+
 say "8 weekly scraper job"
 if grep -q '^collector_image' "$HERE/terraform.tfvars"; then
   sed -i '' "s|^collector_image .*|collector_image = \"ghcr.io/the-nala-project/nala-collector:$SHA\"|" "$HERE/terraform.tfvars"

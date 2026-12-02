@@ -214,6 +214,14 @@ resource "azurerm_container_app" "web" {
           value = env.value
         }
       }
+      # the discreet Curators link in the footer (curators.sh prints the address)
+      dynamic "env" {
+        for_each = var.curators_url != "" ? { url = var.curators_url } : {}
+        content {
+          name  = "NALA_CURATORS_URL"
+          value = env.value
+        }
+      }
       dynamic "env" {
         for_each = var.stripe_live ? { live = "1" } : {}
         content {

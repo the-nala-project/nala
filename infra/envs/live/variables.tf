@@ -76,3 +76,8 @@ variable "email_from" {
   type    = string
   default = ""
 }
+
+variable "curators_url" {
+  type    = string
+  default = ""
+}

@@ -7,6 +7,7 @@
 //! Run (from ~/nala-project):  db/with_dev_db.sh cargo run -q --manifest-path code/Cargo.toml -p console
 //! Try it without writing:      ... -p console -- --dry-run   (each click is rolled back)
 
+mod curators;
 mod checks;
 mod finder;
 mod fleet;
@@ -46,7 +47,6 @@ use clap::Parser;
 use sqlx::Row;
 use sqlx::postgres::{PgPool, PgPoolOptions};
 
-const CURATOR: &str = "curator:bj";
 
 #[derive(Parser)]
 struct Cli {
@@ -58,6 +58,9 @@ struct Cli {
     /// Public web mode (Nala 1.0): read-only public pages + payments, listens on 0.0.0.0:$PORT. Also NALA_PUBLIC=1
     #[arg(long)]
     public: bool,
+    /// Curator console on the web (curators.rs): signed-in members of the curators group only, 0.0.0.0:$PORT. Also NALA_CURATORS=1
+    #[arg(long)]
+    curators: bool,
     /// Send the weekly watchlist digests and exit (with --dry-run: print them, send nothing)
     #[arg(long)]
     digest: bool,
@@ -75,7 +78,12 @@ struct App {
 async fn main() -> Result<()> {
     let mut cli = Cli::parse();
     cli.public |= std::env::var("NALA_PUBLIC").as_deref() == Ok("1");
-    if cli.public {
+    cli.curators |= std::env::var("NALA_CURATORS").as_deref() == Ok("1");
+    anyhow::ensure!(!(cli.public && cli.curators), "public and curators are two separate apps");
+    let gate = if cli.curators { Some(curators::Gate::from_env()?) } else { None };
+    if cli.curators {
+        cli.addr = format!("0.0.0.0:{}", std::env::var("PORT").unwrap_or_else(|_| "8080".into()));
+    } else if cli.public {
         // the public site: every address, the port the host gives us; curator screens are never mounted
         cli.addr = format!("0.0.0.0:{}", std::env::var("PORT").unwrap_or_else(|_| "8080".into()));
         cli.dry_run = false;
@@ -167,7 +175,7 @@ async fn main() -> Result<()> {
         axum::serve(listener, router).await?;
         return Ok(());
     }
-    let router = Router::new()
+    let mut router = Router::new()
         .route("/", get(home))
         .route("/nav", get(nav_route))
         .route("/group/{id}", get(group_route))
@@ -179,14 +187,11 @@ async fn main() -> Result<()> {
         .route("/report/{id}", get(report_page))
         .route("/class/{id}", get(class_page))
         .route("/accept-load/{by}", post(accept_load))
-        .route("/auto-review/{mode}", post(auto_review))
         .route("/merge/{dup}/{into}", post(merge))
         .route("/images", get(images_page))
         .route("/img/{id}", get(image_file))
         .route("/stock/{name}", get(stock_file))
         .route("/members", get(members_page))
-        .route("/buy/{product}", get(buy))
-        .route("/stripe/webhook", axum::routing::post(stripe_webhook))
         .route("/images-bulk/{decision}", post(images_bulk))
         .route("/catalog", get(catalog_page))
         .route("/catalog/{id}/{decision}", post(catalog_decide))
@@ -196,7 +201,6 @@ async fn main() -> Result<()> {
         .route("/power/add", post(power_add))
         .route("/power/remove", post(power_remove))
         .route("/uscg", get(uscg_page))
-        .route("/uscg/run/{action}/{file}/{mode}", post(uscg_run))
         .route("/journal", get(journal_queue))
         .route("/races", get(races_page))
         .route("/videos", get(videos_page))
@@ -211,8 +215,17 @@ async fn main() -> Result<()> {
         .route("/ais-bulk/{decision}", post(ais_bulk))
         .route("/builders", get(public_builders))
         .route("/designers", get(public_designers))
-        .route("/journal/{id}/{decision}", post(journal_decide))
-        .with_state(app);
+        .route("/journal/{id}/{decision}", post(journal_decide));
+    // loaders and one-click batch jobs stay on BJ's Mac
+    if gate.is_none() {
+        router = router
+            .route("/auto-review/{mode}", post(auto_review))
+            .route("/uscg/run/{action}/{file}/{mode}", post(uscg_run))
+            .route("/buy/{product}", get(buy))
+            .route("/stripe/webhook", axum::routing::post(stripe_webhook));
+    }
+    let mut router = router.with_state(app);
+    if let Some(g) = gate { router = router.fallback(|| async { (StatusCode::NOT_FOUND, Html("<p>Not available here: loads and batch jobs run on BJ's Mac.</p>")) }).layer(axum::middleware::from_fn_with_state(g, curators::guard)); }
     let listener = tokio::net::TcpListener::bind(&cli.addr).await?;
     println!(
         "Curator console: http://{}{}",
@@ -510,7 +523,7 @@ async fn journal_queue(State(app): State<App>, headers: HeaderMap) -> Result<Htm
 async fn journal_decide(State(app): State<App>, Path((id, decision)): Path<(i64, String)>, axum::Form(f): axum::Form<NoteForm>)
     -> Result<Html<String>, AppError> {
     let mut tx = app.pool.begin().await?;
-    journal::decide(&mut tx, id, &decision, &f.note, CURATOR).await?;
+    journal::decide(&mut tx, id, &decision, &f.note, &curators::who()).await?;
     let body = journal::queue(&mut tx).await?;
     finish(tx, app.dry_run).await?;
     Ok(Html(body))
@@ -781,9 +794,9 @@ async fn nav_list(app: &App, all: bool) -> Result<(String, i64)> {
                  WHERE c.status IN ('proposed','disputed') AND c.recorded_to IS NULL GROUP BY m.grp),
          -- cur: when BJ last decided anything on the boat (Dec 2: a boat he has been through leaves the list)
          cur AS (SELECT m.grp, max(x.decided_at) AS t
-                   FROM (SELECT entity_id AS e, decided_at FROM core.claim WHERE decided_by = 'curator:bj' AND decided_at IS NOT NULL
+                   FROM (SELECT entity_id AS e, decided_at FROM core.claim WHERE decided_by LIKE 'curator:%' AND decided_at IS NOT NULL
                          UNION ALL
-                         SELECT from_entity, decided_at FROM core.relationship WHERE decided_by = 'curator:bj' AND decided_at IS NOT NULL) x
+                         SELECT from_entity, decided_at FROM core.relationship WHERE decided_by LIKE 'curator:%' AND decided_at IS NOT NULL) x
                    JOIN m ON m.member = x.e GROUP BY m.grp),
          -- rej: links the loader rejected by rule (not BJ) since BJ last looked: exceptions for him to look at by hand
          pr AS (SELECT m.grp,
@@ -864,7 +877,7 @@ async fn home_page_with(app: &App, detail: Option<String>, all: bool) -> Result<
 <title>Nala curator</title>
 <!-- Back button: always a fresh page, never a saved copy that still shows finished items -->
 <meta name="htmx-config" content='{{"historyCacheSize":0,"refreshOnHistoryMiss":true}}'>
-<script src="https://unpkg.com/htmx.org@1.9.12"></script>
+<script src="https://unpkg.com/htmx.org@1.9.12" integrity="sha384-ujb1lZYygJmzgSwoxRggbCHcjc0rB2XoQrxeTUQyRjrOnlCoYta87iKBWq3EsdM2" crossorigin="anonymous"></script>
 <script>
 // Multi-select: tick rows (input.pick), the bar sends their ids in one request
 function nalaPicked(scope) {{ return [...document.querySelectorAll(scope + " input.pick:checked")].map(c => c.value).join(","); }}
@@ -974,12 +987,12 @@ async fn decide_many(tx: &mut sqlx::PgConnection, picks: &[String], decision: &s
     let (claims, rels) = (ids("claim"), ids("rel"));
     if !claims.is_empty() {
         sqlx::query("SELECT core.decide_claim(id, $2, $3, $4) FROM unnest($1::bigint[]) WITH ORDINALITY AS t(id, n) ORDER BY n")
-            .bind(&claims).bind(decision).bind(CURATOR).bind(reason).execute(&mut *tx).await?;
+            .bind(&claims).bind(decision).bind(curators::who()).bind(reason).execute(&mut *tx).await?;
     }
     if !rels.is_empty() {
         sqlx::query("UPDATE core.relationship SET status = $2, decided_by = $3, decided_at = clock_timestamp(), decision_reason = $4
                       WHERE rel_id = ANY($1) AND recorded_to IS NULL")
-            .bind(&rels).bind(decision).bind(CURATOR).bind(reason).execute(&mut *tx).await?;
+            .bind(&rels).bind(decision).bind(curators::who()).bind(reason).execute(&mut *tx).await?;
     }
     Ok(())
 }
@@ -1087,7 +1100,7 @@ async fn decide_claim(
     sqlx::query("SELECT core.decide_claim($1, $2, $3, $4)")
         .bind(id)
         .bind(&decision)
-        .bind(CURATOR)
+        .bind(curators::who())
         .bind(reason)
         .execute(&mut *tx)
         .await?;
@@ -1110,7 +1123,7 @@ async fn decide_rel(
     )
     .bind(id)
     .bind(&decision)
-    .bind(CURATOR)
+    .bind(curators::who())
     .bind(reason)
     .execute(&mut *tx)
     .await?;
@@ -1144,14 +1157,14 @@ async fn accept_boat(tx: &mut sqlx::PgConnection, id: &str, reason: &str) -> Res
         }
         if it.kind == "claim" {
             sqlx::query("SELECT core.decide_claim($1, 'accepted', $2, $3)")
-                .bind(it.id).bind(CURATOR).bind(reason)
+                .bind(it.id).bind(curators::who()).bind(reason)
                 .execute(&mut *tx).await?;
         } else {
             sqlx::query(
                 "UPDATE core.relationship SET status = 'accepted', decided_by = $2, decided_at = clock_timestamp(),
                         decision_reason = $3 WHERE rel_id = $1 AND recorded_to IS NULL",
             )
-            .bind(it.id).bind(CURATOR).bind(reason)
+            .bind(it.id).bind(curators::who()).bind(reason)
             .execute(&mut *tx).await?;
         }
         n += 1;
@@ -1206,7 +1219,7 @@ async fn merge(State(app): State<App>, Path((dup, into)): Path<(String, String)>
     let mut tx = app.pool.begin().await?;
     let r: sqlx::types::JsonValue = sqlx::query_scalar(
         "SELECT core.merge_entity($1::uuid, $2::uuid, $3, 'same boat listed by two brokers (console)')")
-        .bind(&dup).bind(&into).bind(CURATOR)
+        .bind(&dup).bind(&into).bind(curators::who())
         .fetch_one(&mut *tx).await?;
     finish(tx, app.dry_run).await?;
     let done = format!(
@@ -1242,13 +1255,13 @@ async fn catalog_decide(
     if decision == "split" {
         let year: i32 = form.year.as_deref().unwrap_or("").trim().parse()
             .map_err(|_| AppError(anyhow::anyhow!("type a build year to split at, e.g. 1990")))?;
-        catalog::split(&mut tx, id, year, CURATOR).await?;
+        catalog::split(&mut tx, id, year, &curators::who()).await?;
         let mut page = catalog::page(&mut tx, esc, false).await?;
         finish(tx, app.dry_run).await?;
         page.insert_str(0, &format!(r#"<p class="ok-msg">Split at {year}. Press <b>Refresh catalog</b> to recount both halves.</p>"#));
         return Ok(Html(page));
     }
-    let row = catalog::decide(&mut tx, id, &decision, form.name, CURATOR).await?;
+    let row = catalog::decide(&mut tx, id, &decision, form.name, &curators::who()).await?;
     let html = catalog::row_html(&row, esc);
     finish(tx, app.dry_run).await?;
     Ok(Html(html))
@@ -1297,7 +1310,7 @@ async fn catalog_bulk(State(app): State<App>, Path(decision): Path<String>, axum
         return Err(AppError(anyhow::anyhow!("tick at least one row first")));
     }
     let mut tx = app.pool.begin().await?;
-    let n = catalog::decide_many(&mut tx, &ids, &decision, CURATOR).await?;
+    let n = catalog::decide_many(&mut tx, &ids, &decision, &curators::who()).await?;
     let held = ids.len() - n;
     let page = catalog::page(&mut tx, esc, false).await?;
     finish(tx, app.dry_run).await?;
@@ -1405,7 +1418,7 @@ async fn images_bulk(State(app): State<App>, Path(decision): Path<String>, axum:
         return Err(AppError(anyhow::anyhow!("tick at least one image first")));
     }
     let mut tx = app.pool.begin().await?;
-    let n = images::decide(&mut tx, &ids, &decision, CURATOR).await?;
+    let n = images::decide(&mut tx, &ids, &decision, &curators::who()).await?;
     let page = images::page(&mut tx, esc, false).await?;
     finish(tx, app.dry_run).await?;
     Ok(Html(format!(r#"<p class="ok-msg">{n} images {}{}.</p>{page}"#, friendly_status(&decision).to_lowercase(),
@@ -1590,7 +1603,7 @@ async fn accept_claims(tx: &mut sqlx::PgConnection, filter: &str, by: &str, ids:
     let claim_ids: Vec<i64> = sqlx::query_scalar(sqlx::AssertSqlSafe(sql)).bind(by).bind(ids).fetch_all(&mut *tx).await?;
     for id in &claim_ids {
         sqlx::query("SELECT core.decide_claim($1, 'accepted', $2, $3)")
-            .bind(id).bind(CURATOR).bind(reason).execute(&mut *tx).await?;
+            .bind(id).bind(curators::who()).bind(reason).execute(&mut *tx).await?;
     }
     Ok(claim_ids.len() as u64)
 }
@@ -1598,7 +1611,7 @@ async fn accept_claims(tx: &mut sqlx::PgConnection, filter: &str, by: &str, ids:
 async fn accept_rels(tx: &mut sqlx::PgConnection, filter: &str, by: &str, ids: &[String], reason: &str) -> Result<u64> {
     let sql = format!("UPDATE core.relationship r SET status = 'accepted', decided_by = $3, decided_at = clock_timestamp(), decision_reason = $4
                         WHERE r.asserted_by = $1 AND r.status IN ('proposed','disputed') AND r.recorded_to IS NULL AND {filter}");
-    let n = sqlx::query(sqlx::AssertSqlSafe(sql)).bind(by).bind(ids).bind(CURATOR).bind(reason)
+    let n = sqlx::query(sqlx::AssertSqlSafe(sql)).bind(by).bind(ids).bind(curators::who()).bind(reason)
         .execute(&mut *tx).await?.rows_affected();
     Ok(n)
 }

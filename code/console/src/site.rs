@@ -151,7 +151,13 @@ pub const LEGAL_PAGES: &[(&str, &str)] = &[("terms", "Terms"), ("privacy", "Priv
 pub fn footer() -> String {
     let links: Vec<String> = LEGAL_PAGES.iter().map(|(p, t)| format!(r#"<a href="/legal/{p}">{t}</a>"#)).collect();
     format!(r#"<footer style="padding:18px 28px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap">
-<span>Pedigreed Yacht Guide · Powered by Nala</span><a href="/pricing">Pricing</a>{}</footer>"#, links.join(""))
+<span>Pedigreed Yacht Guide · Powered by Nala</span><a href="/pricing">Pricing</a>{}{}</footer>"#, links.join(""), curators_link())
+}
+
+/// The discreet Curators link (BJ Dec 2): only once the curators app has an address
+fn curators_link() -> String {
+    std::env::var("NALA_CURATORS_URL").ok().filter(|u| u.starts_with("https://"))
+        .map(|u| format!(r#"<a href="{}" rel="nofollow" style="margin-left:auto">Curators</a>"#, crate::esc(&u))).unwrap_or_default()
 }
 
 pub fn robots() -> String {
