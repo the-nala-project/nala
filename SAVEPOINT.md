@@ -19,6 +19,9 @@ NALA_VOYAGES=1 NALA_MARKET=1 NALA_ESTIMATOR=1. Built:
     + 2018). tools/race_pdf.py (text via macOS PDFKit, see its header) -> bronze_local/races/bermuda.csv: 20 results, 24 proposals
     loaded on STAGING for BJ's Races tab. Two ACTAEA B-40 hulls (USCG 526341 and 527915) both match: one may be a duplicate.
     Not yet used: the winners-only extract (no designs), 2018 (scanned, no text), 2022/2024 (web pages).
+    + Marblehead to Halifax (Dec 2): tools/race_html.py reads the race site's results pages (2013-2025, pages saved in
+    bronze_local/races/mh) -> bronze_local/races/halifax.csv: 7 results (Actaea x5, Wischbone 2013 RET, Nomad 2019 RET).
+    Staging now 27 results, 36 proposals, 11 boats. Dossier teaser names both races. Live load (LIVE=1) on BJ's word.
  #8 Featured on video (ed1ced6; console Videos tab)
  #9 Designer portraits / builder logos / class sail emblems (f8335eb; add_mark.sh)
  #10 Spirit all models + Tier 2 builders (36ac1cf)

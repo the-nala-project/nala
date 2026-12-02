@@ -73,4 +73,5 @@ def main():
         w.writerows(rows)
     print(f"{len(rows)} results for our hulls -> {out}", file=sys.stderr)
 
-main()
+if __name__ == "__main__":
+    main()
