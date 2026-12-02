@@ -5,7 +5,7 @@ Current state only; history goes in DECISIONS.md. Loaded at session start by `~/
 NEXT (Dec 2, 14:30): GOAL = ready to show Brad Rodgers (Newport yacht salesman, BJ knows) and Captain Q (Yacht Hunters, BACKLOG).
 Order agreed: 1 class names, 2 wrong boat facts, 3 about 10 showcase dossiers, 4 pictures, 5 one real $29 purchase by BJ, 6 Captain Q
 video links, 7 Swan hulls, 8 phone polish (B-40 page 401 px wide at 375), 9 blank 404s / no link-preview image, 10 legal checklist.
-LIVE: f896e0b. Nothing goes live without BJ's word.
+LIVE: 2205944 (tag soak-2026-12-02, pushed). CODE FROZEN the night of Dec 2 (BJ); next time a MAJOR revision level, number from BJ. Nothing goes live without BJ's word.
 - cf18b5b (console only, on 3099 since ~15:20, NOT in the live app; nothing there changes for the public): left list re-reads itself after
   every decision; Back loads fresh; broker brand / design name alone no longer listed (BJ: they may differ). Facts stay proposed.
   Shown to BJ still: design name not the class's own (Sou'wester 51 called 52). Test left one staging fact accepted (BRICK HOUSE).
@@ -20,7 +20,7 @@ LIVE: f896e0b. Nothing goes live without BJ's word.
   Group "Nala Curators", member BJ; BJ asked for the link on being asked if sign-in worked. Forged sign-in refused (401). release.sh
   step 7b updates its image. Add a curator: curators.sh add <email> <name>. Names map: ~/.nala_curators. Auto-review and USCG runs
   stay on the Mac; members/traffic/inquiries only for curator:bj. Later: own subdomain, second factor, hide the Mac-only buttons.
-- RELEASED (7a196ee; 3099 on this build, restarted on f896e0b): console Add / correct (code/console/src/entry.rs): new designer/yard, class, hull; edit facts, links, names; duplicates
+- RELEASED (7a196ee; 3099 on this build, restarted on 2205944): console Add / correct (code/console/src/entry.rs): new designer/yard, class, hull; edit facts, links, names; duplicates
   and odd values flagged, nothing deleted. Dry-run tested on staging. BJ still to rerun curators.sh (new grant on
   bronze.source). BJ will enter Hoek himself; Ron Holland and Dykstra Naval Architects are already on file. A class with no hulls is not on /sail.
 - Outreach drafts in chat (BJ sends): Brad (finder link), BoatFools contact form (BJ's SKITHBLATHNIR, Pacific Seacraft 32, Salem; Captain Q's
@@ -36,15 +36,14 @@ LIVE: f896e0b. Nothing goes live without BJ's word.
   Left alone: WANDERER (HIN HRH59), PELAGIAL; KISMET 1992 twice on the 51; no designer on the 49. Cluster "Hinckley 49 ft" unlinked (mixed sizes).
   Staging's record of migration 80 was cleared and rerun twice while it was fixed; the first, slow version is what moved staging's boats.
 - Captain Q's EP68 boat: a 1976 Sou'wester 50 (GRACE, PARTITA, MALAGUENA or REDWING); transom name needed; video not linked.
-- WAITING TO RELEASE: 8e17e59 + before-announcing fixes (migration 81, on staging, tested): no "Credit pending" in public; finder shows
+- RELEASED (2205944, checked): 8e17e59 + before-announcing fixes (migration 81, on staging, tested): no "Credit pending" in public; finder shows
   results first; KISMET merged; 5 "Morris" work boats and RICLAUMAR off their classes (BJ's list); no links to the unopened market report;
   Pricing lists only what is on sale; Builders/Designers mark classes with no boats. BJ to check: Morris / Robinhood / Shannon status,
   Nautor 39/43/50, Sabre 28-34 on Builders, 5 more hulls sharing an official number, BJ's own $29 purchase. Then Brad, Captain Q, announce.
 - MODE (BJ Dec 2): "let the traps soak a while and see what we haul up": go easy on changes. Before that: BJ's $29 purchase, then his notes to
   Brad and BoatFools / Captain Q (drafts in chat, BJ sends), announce as a founding edition. Tests of demand: purchase works; Brad or Captain Q
   uses a dossier twice unasked; ten strangers pay. WAITING ON BJ: "merge the five" (MOONLIGHT, ENCORE, SIROCCO, MALAMOK, L'EQUIPE: same official
-  number, two brokers; L'EQUIPE to Little Harbor 53). Release of 2205944 started 18:08 Dec 2; check it finished, then restart 3099 (build ready
-  in code/target/chk/release/console).
+  number, two brokers; L'EQUIPE to Little Harbor 53). 3099 restarted on 2205944. Full backup in ~/nala-backups/full_2026-12-02.
 - Parked (BACKLOG): doesyourboatfloat.com, private aircraft.
 - RELEASED (7a196ee, checked): demo fixes (review for Brad / Captain Q; migration 78, on staging, tested): AIS beam/draft out of class figures and
   behind the class figure on dossiers; draft shown board up + deepest; class figures say where they come from; SEA TURTLE -> Talaria 40;
