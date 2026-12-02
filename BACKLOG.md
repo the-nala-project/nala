@@ -232,6 +232,12 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
   DECIDED (BJ Dec 1 2026, DECISIONS 78): buyers and brokers may, once they have bought the buyer's or broker's dossier on HER;
   the map + question form + listing check come inside that dossier. Gate = the paid dossier for that hull (Stripe link /
   member purchase), not a separate price.
+- THE CARFAX MODEL (BJ Dec 1 2026): the buyer's dossier is a vehicle-history report for a yacht, sold to a different customer
+  than the owner's query. What that model implies, to decide later: (1) BROKER PLAN: brokers buy many, so a monthly plan
+  with N dossiers beats $29 each; (2) SELLER'S REPORT: a seller buys a clean report and links it from the listing ("Nala
+  history: stored in Maine every winter since 2015") — the report is a selling tool, so honest sellers become customers;
+  (3) a short free teaser on every boat page (stops count, regions seen, years) to sell the full report; (4) what goes in
+  it: AIS seasons, charter signal, USCG casualties/accidents, ownership-change count (never names), surveys if shared.
 - CHARTER SIGNAL (BJ Dec 1 2026): a boat that lived in charter is worth less. Pattern: many weeks based at a charter hub (BVI
   Tortola/Road Town, St Thomas, St Martin, Abacos, Exumas), out and back every 3-10 days, season after season. Score it per boat
   from bronze.ais_position; show it in the paid dossier as a cited finding ("based at Road Town, Dec-Apr 2023, 14 round trips"),
