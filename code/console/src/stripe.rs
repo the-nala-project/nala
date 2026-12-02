@@ -176,7 +176,7 @@ pub async fn webhook(conn: &mut PgConnection, sig_header: &str, body: &[u8]) -> 
 pub async fn page(conn: &mut PgConnection) -> Result<String> {
     let esc = crate::esc;
     let have: bool = sqlx::query_scalar("SELECT to_regclass('member.product') IS NOT NULL").fetch_one(&mut *conn).await?;
-    if !have { return Ok(r#"<h2>Members</h2><p class="err">Migration 34 is not applied yet.</p>"#.into()); }
+    if !have { return Ok(r#"<h2>Membership / Products</h2><p class="err">Migration 34 is not applied yet.</p>"#.into()); }
     let conn_state = match key() {
         Ok(Some((_, mode))) => format!("<b class=\"ok-msg\">connected ({mode} mode)</b>"),
         Ok(None) => "not connected (no STRIPE_SECRET_KEY)".into(),
@@ -187,7 +187,7 @@ pub async fn page(conn: &mut PgConnection) -> Result<String> {
     let customers = n("SELECT count(*) FROM member.customer").fetch_one(&mut *conn).await?;
     let paid = n("SELECT count(*) FROM member.purchase WHERE status = 'paid'").fetch_one(&mut *conn).await?;
     let subs = n("SELECT count(*) FROM member.subscription WHERE status = 'active'").fetch_one(&mut *conn).await?;
-    let mut h = format!(r#"<h2>Members</h2><div class="cards">
+    let mut h = format!(r#"<h2>Membership / Products</h2><div class="cards">
         <a class="card"><span class="big">{customers}</span>members and buyers</a><a class="card"><span class="big">{paid}</span>paid purchases</a>
         <a class="card"><span class="big">{subs}</span>active subscriptions</a></div>
         <p>Stripe: {conn_state} · webhook signing secret: {hook}</p>

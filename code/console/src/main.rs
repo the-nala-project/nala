@@ -728,7 +728,7 @@ document.addEventListener("htmx:beforeSwap", function (e) {{
   <a class="tab" data-tab="/catalog" href="/catalog" hx-get="/catalog" hx-target="#detail" hx-push-url="true">Model catalog</a>
   <a class="tab" data-tab="/images" href="/images" hx-get="/images" hx-target="#detail" hx-push-url="true">Images</a>
   <a class="tab" data-tab="/uscg" href="/uscg" hx-get="/uscg" hx-target="#detail" hx-push-url="true">Registries</a>
-  <a class="tab" data-tab="/members" href="/members" hx-get="/members" hx-target="#detail" hx-push-url="true">Members</a>
+  <a class="tab" data-tab="/members" href="/members" hx-get="/members" hx-target="#detail" hx-push-url="true">Membership / Products</a>
   <a class="tab" data-tab="/journal" href="/journal" hx-get="/journal" hx-target="#detail" hx-push-url="true">Journal</a>
   <a class="tab" data-tab="/references" href="/references" hx-get="/references" hx-target="#detail" hx-push-url="true">References</a>
   <a class="tab" data-tab="/ais" href="/ais" hx-get="/ais" hx-target="#detail" hx-push-url="true">AIS</a>
