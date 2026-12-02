@@ -172,7 +172,7 @@ dossier credits live, is coming next; until then, reply to the receipt email and
 }
 
 /// Where the two sloop icons on the home page go (BJ Dec 1 2026). None = the icon shows but does not click yet.
-const VINTAGE_BOAT: Option<&str> = None;   // a perfectly restored boat from the 1960s
+const VINTAGE_BOAT: Option<&str> = Some("https://en.wikipedia.org/wiki/Bermuda_40#/media/File:Bermuda_40_MkIII_yawl.jpg");   // a Bermuda 40 yawl (BJ)
 const MODERN_CRAFT: Option<&str> = Some("https://www.facebook.com/eastcoastyachtsales/photos/2004-lyman-morse-52-sparkman-stephens-nala-is-a-semi-custom-52-sparkman-stephens/649998650461690/");
     // NALA, the 2004 Lyman-Morse 52 by Sparkman & Stephens: the boat the site is named after (BJ)
 
@@ -194,5 +194,5 @@ fn not_all_vintage() -> String {
     format!(r#"<style>.sloop{{color:var(--brass);display:inline-block;vertical-align:-6px;margin:0 3px}} a.sloop:hover{{color:var(--accent)}}</style>
 <p class="lede">But not every pedigreed thoroughbred we have registered here is vintage. {} The tradition carries on in some small,
 solid bastions of craftsmanship and art to this day. You can find those here too. {}</p>"#,
-        sloop(VINTAGE_BOAT, "A perfectly restored yacht of the 1960s", true), sloop(MODERN_CRAFT, "Nala, a 2004 Lyman-Morse 52 sloop by Sparkman & Stephens", false))
+        sloop(VINTAGE_BOAT, "A Bermuda 40 yawl, a classic of the 1960s", true), sloop(MODERN_CRAFT, "Nala, a 2004 Lyman-Morse 52 sloop by Sparkman & Stephens", false))
 }
