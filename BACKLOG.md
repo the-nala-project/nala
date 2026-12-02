@@ -290,6 +290,15 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
 - Outreach: BJ offers Captain Q (semi-retired, now a guest on BoatFools Sailing) links from the boats he profiled; ask for his feedback first, partnership later.
 
 ## Polish after the 5.0 release (BJ Dec 2 2026: "last innovation cycle until everything is slick")
+- TOP NEXT: SYSTEMS AND BLOCK UPGRADES ("the B-52 idea", BJ Dec 2: classic yachts are B-52 airframes: the hull flies on while
+  engines and avionics are refit in blocks). Per hull, a "last refreshed" year per system: propulsion, electronics, electrical
+  (lithium/solar), comfort (watermaker/genset/AC), rig and sails, hull (barrier coat/recore). Evidence: (1) TECH-ERA dating: a
+  curated table gear pattern -> system -> years sold (Raymarine Axiom => electronics 2017+, Beta 43 / Yanmar 4JH5 => repower,
+  LiFePO4 => 2015+, AIS transponder => 2010+); (2) years stated in listings ("new 2019 Spectra"); (3) listing diffs (in the 2021
+  listing, not the 2016 one); (4) engine records; later AIS yard stays, yard portfolios, owners via My boat. Dossier "Systems"
+  table with evidence; per class the share of hulls on each block (upgrade and buying patterns -> Market Report, estimator).
+  USE THE B-52 ANALOGY in the copy (BJ): e.g. the Systems section intro, the Market Report, a landing-page line: "Like a B-52,
+  a well-kept classic keeps flying: the airframe stays, the engines and avionics get refit in blocks. We date every block."
 - POWER BOATS GET SOME LOVE (BJ Dec 2): populate the power side and make it equivalent to the sailboats ("blow boats"):
   same depth of classes and hulls, class pictures, Class Profiles, finder (a power version of the Buyer's Guide: range, speed,
   Downeast vs express vs trawler), market report, State of the Fleet power table, restoration jobs that fit power (repower,
