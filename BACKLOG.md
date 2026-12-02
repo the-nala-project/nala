@@ -252,6 +252,12 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
   Kpler, ORBCOMM, exactEarth now part of Spire) or Danish/Norwegian/other national open AIS for Europe. Inmarsat is the
   satellite phone/data network (Fleet One, Inmarsat-C); its position reports (LRIT, ship security alerts) go to flag states
   only, not public, and small yachts rarely carry it. Not a source. Price satellite AIS per boat-query once revenue starts.
+  BJ's research (Dec 2 2026): filter worldwide feeds by MID (US = 338, 366-369, the first 3 MMSI digits) and ship type 36/37.
+  Caveat: a US-owned yacht flagged elsewhere (Cayman, BVI, Marshall Is.) has another MID, so match on OUR accepted MMSIs, not
+  the MID alone (MID is a good bulk pre-filter). Options: Spire / Kpler (paid API, licensed; buying their API is not scraping,
+  but price first), Data Docked / vessels-api (per-record credits), AISHub (free coastal worldwide incl. Caribbean and the
+  Med, BUT you must share a receiver feed: a ~$300-500 AIS receiver + antenna at BJ's dock would earn access). Class B
+  yachts (2-5 W) are weak for satellites, so coastal networks may beat satellite for yachts. Never scrape the websites.
 - MIA HULLS (BJ Dec 1 2026): USCG NVDC Abstract of Title records (marine surveyors / title searches) can show liens or salvage
   claims tied to past casualties -> a lead for hulls we have lost track of. Paid per abstract from NVDC; check cost and whether a
   bulk route exists before any use. Owner names on an abstract stay private.
