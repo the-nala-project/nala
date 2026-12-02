@@ -3,7 +3,8 @@
 #   infra/envs/live/add_images.sh <folder> "<class name>"          -> staging (nala_stage)
 #   LIVE=1 infra/envs/live/add_images.sh <folder> "<class name>"   -> live
 # Rules:
-#   - a file with "line" in its name is the HEADER picture at the top of the class's pages (BJ's rule); the rest are the gallery.
+#   - a file with "header" in its name (BJ Dec 2 2026: e.g. morris_m42_header.png) is the HEADER picture at the top of the class's
+#     pages; failing that, a file with "line" in its name (a line drawing, BJ's first rule). The rest are the gallery.
 #   - every picture needs a credit: <folder>/credits.csv  (file,license,author,source,page_url,caption)
 #     license is one of: Own work, Used with permission, Public domain, CC0, CC BY 4.0, CC BY-SA 4.0 ...
 #     Pictures with no credit row are left out; the script adds blank rows for them to credits.csv for BJ to fill in.
@@ -40,8 +41,8 @@ if missing:
     print(f"\\echo 'left out (no credit yet; fill in {cred_path}): {', '.join(missing)}'")
 q = lambda s: "NULL" if s in (None, '') else "'" + s.replace("'", "''") + "'"
 mime = {'png': 'image/png', 'jpg': 'image/jpeg', 'jpeg': 'image/jpeg', 'webp': 'image/webp'}
-headers = [f for f in files if 'line' in f.lower() and f not in missing]
-if len(headers) > 1: print(f"\\echo 'more than one \"line\" picture; header = {headers[0]}'")
+headers = [f for f in files if 'header' in f.lower() and f not in missing] or [f for f in files if 'line' in f.lower() and f not in missing]
+if len(headers) > 1: print(f"\\echo 'more than one header picture; header = {headers[0]}'")
 print("BEGIN;")
 if headers:  # one header per class: the old one moves to the gallery
     print(f"UPDATE bronze.image SET role = 'gallery' WHERE design_id = '{did}' AND role = 'header';")
