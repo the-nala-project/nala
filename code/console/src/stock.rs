@@ -55,7 +55,7 @@ pub async fn class_banner(conn: &mut sqlx::PgConnection, design_ids: &[String], 
         let caption = if roles { "coalesce(caption, '')" } else { "''" };
         let row = sqlx::query(sqlx::AssertSqlSafe(format!(
             "SELECT image_id, coalesce(subject, ''), coalesce(author, credit, ''), coalesce(license, ''), coalesce(page_url, ''), kind, {caption} FROM bronze.image
-              WHERE status = 'accepted' AND design_id::text = ANY($1) ORDER BY {order}depicts = 'boat' DESC, kind <> 'photo', image_id LIMIT 1")))
+              WHERE status = 'accepted' AND depicts <> 'emblem' AND design_id::text = ANY($1) ORDER BY {order}depicts = 'boat' DESC, kind <> 'photo', image_id LIMIT 1")))
             .bind(design_ids).fetch_optional(&mut *conn).await?;
         if let Some(r) = row {
             let (id, subj, author, lic, url, kind, cap): (i64, String, String, String, String, String, String) =
@@ -87,7 +87,7 @@ pub async fn gallery(conn: &mut sqlx::PgConnection, design_ids: &[String], heade
     let (order, caption) = if roles { ("sort, ", "coalesce(caption, subject)") } else { ("", "subject") };
     let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
         "SELECT image_id, coalesce({caption}, ''), coalesce(author, credit, ''), coalesce(license, '') FROM bronze.image
-          WHERE status = 'accepted' AND design_id::text = ANY($1) AND image_id <> $2 ORDER BY {order}image_id LIMIT 12")))
+          WHERE status = 'accepted' AND depicts <> 'emblem' AND design_id::text = ANY($1) AND image_id <> $2 ORDER BY {order}image_id LIMIT 12")))
         .bind(design_ids).bind(header).fetch_all(&mut *conn).await?;
     if rows.is_empty() { return Ok(String::new()); }
     let mut h = String::from(r#"<style>.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,1fr));gap:10px;margin:10px 0 18px}

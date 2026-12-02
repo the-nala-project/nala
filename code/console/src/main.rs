@@ -252,7 +252,10 @@ async fn public_class(State(app): State<App>, Path(key): Path<String>, headers: 
     let watching = match &member { Some(m) => Some(watch::is_watching(&mut conn, &m.id, &id).await?), None => None };
     let survivors = watch::button(&id, &format!("/class/{key}"), watching, "class") + &survivors;
     let survivors = survivors + &races::class_line(&mut conn, &id).await?;
-    Ok(Html(public::page("Class Profile", &(public::crumbs("") + &class::render(&mut conn, &id).await? + &survivors + &market + &journal))))
+    let mut profile = class::render(&mut conn, &id).await?;
+    let emblem = images::mark(&mut conn, &id, "emblem", "class sail emblem", 72).await?;
+    if !emblem.is_empty() { if let Some(i) = profile.find("</h1>") { profile.insert_str(i, &format!(r#" <span class="emblem">{emblem}</span>"#)); } }
+    Ok(Html(public::page("Class Profile", &(public::crumbs("") + &profile + &survivors + &market + &journal))))
 }
 
 #[derive(serde::Deserialize)]

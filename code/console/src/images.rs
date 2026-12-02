@@ -99,7 +99,7 @@ pub async fn decide(tx: &mut PgConnection, ids: &[i64], status: &str, by: &str) 
 /// Approved images for a Pedigree Report: sister ships of the boat's model, then its designers' work
 pub async fn for_report(conn: &mut PgConnection, design_ids: &[String], designer_ids: &[String], esc: fn(&str) -> String) -> Result<String> {
     let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
-        "{SQL} WHERE status = 'accepted' AND party_id::text = ANY($2) AND (design_id IS NULL OR NOT design_id::text = ANY($1))
+        "{SQL} WHERE status = 'accepted' AND depicts = 'designer_work' AND party_id::text = ANY($2) AND (design_id IS NULL OR NOT design_id::text = ANY($1))
           ORDER BY kind <> 'brochure', image_id LIMIT 8")))   // this class's own pictures are already at the top (stock::class_banner; BJ: no repeats)
         .bind(design_ids).bind(designer_ids).fetch_all(&mut *conn).await?;
     if rows.is_empty() {
@@ -110,4 +110,16 @@ pub async fn for_report(conn: &mut PgConnection, design_ids: &[String], designer
         h += &card(r, esc, false);
     }
     Ok(h + "</div>")
+}
+
+/// The current mark (migration 60) for a designer or builder (portrait / logo) or a class (emblem): an <img>, or empty.
+pub async fn mark(conn: &mut PgConnection, entity: &str, kind: &str, alt: &str, px: u32) -> Result<String> {
+    let have: bool = sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'image_depicts_check'
+                                          AND pg_get_constraintdef(oid) LIKE '%emblem%')").fetch_one(&mut *conn).await?;
+    if !have { return Ok(String::new()) }
+    let row: Option<(i64, Option<String>)> = sqlx::query_as("SELECT image_id, credit FROM bronze.image WHERE status = 'accepted' AND role = 'header' AND kind = $2
+          AND (party_id::text = $1 OR (depicts = 'emblem' AND design_id::text = $1)) ORDER BY decided_at DESC NULLS LAST LIMIT 1")
+        .bind(entity).bind(kind).fetch_optional(&mut *conn).await?;
+    Ok(row.map(|(id, credit)| format!(r#"<img class="mark {kind}" src="/img/{id}" alt="{}" title="{}" style="max-height:{px}px;max-width:{px}px">"#,
+        crate::esc(alt), crate::esc(credit.as_deref().unwrap_or("")))).unwrap_or_default())
 }

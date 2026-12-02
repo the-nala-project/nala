@@ -72,7 +72,8 @@ molds and plans went. An owner of an older boat often needs exactly this: who ca
         let (id, name, status, loc, web, svc): (String, String, String, String, String, String) = (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4), r.get(5));
         let built = classes(conn, &id, false).await?;
         let st = stories(conn, &id).await?;
-        let mut card = format!(r#"<section class="dir" id="b-{id}"><h3>{}</h3><p class="muted">{}{}</p>"#, esc(&name),
+        let logo = crate::images::mark(conn, &id, "logo", &name, 90).await?;
+        let mut card = format!(r#"<section class="dir" id="b-{id}">{logo}<h3>{}</h3><p class="muted">{}{}</p>"#, esc(&name),
             match status.as_str() { "active" => "Still in business", "defunct" => "Closed", _ => "Status not on file" },
             if loc.is_empty() { String::new() } else { format!(" · {}", esc(&loc)) });
         if !svc.is_empty() { card += &format!("<p><b>Today:</b> {}</p>", esc(&svc.replace(';', ","))); }
@@ -110,7 +111,8 @@ pub async fn designers(conn: &mut PgConnection) -> Result<String> {
         let designed = classes(conn, &id, true).await?;
         let bio = crate::editorial::bio(&name);
         let read = crate::editorial::reading(&name);
-        h += &format!(r#"<section class="dir" id="d-{id}"><h3>{}</h3>{}{}{}{}</section>"#, esc(&name),
+        let portrait = crate::images::mark(conn, &id, "portrait", &name, 220).await?;
+        h += &format!(r#"<section class="dir" id="d-{id}">{portrait}<h3>{}</h3>{}{}{}{}</section>"#, esc(&name),
             if !bio.is_empty() { bio } else if note.is_empty() { String::new() } else { format!("<p>{}</p>", esc(&note)) },
             if web.is_empty() { String::new() } else { format!("<p><b>More:</b> {}</p>", site(web.split("; ").next().unwrap_or(""))) },
             if designed.is_empty() { String::new() } else { format!("<p><b>Classes on file:</b> {designed}</p>") },
@@ -120,7 +122,7 @@ pub async fn designers(conn: &mut PgConnection) -> Result<String> {
     Ok(h)
 }
 
-const DIR_CSS: &str = r#"<style>.dir{border-top:1px solid var(--line);padding:10px 0 4px}.dir h3{margin:0 0 2px}.dir p{margin:4px 0}.dir ul{margin:4px 0 8px 18px}</style>"#;
+const DIR_CSS: &str = r#"<style>.dir::after{content:"";display:block;clear:both}.dir img.mark{float:right;margin:4px 0 8px 16px;border-radius:4px}.dir{border-top:1px solid var(--line);padding:10px 0 4px}.dir h3{margin:0 0 2px}.dir p{margin:4px 0}.dir ul{margin:4px 0 8px 18px}</style>"#;
 
 /// For a class page: each builder's status today and the molds stories, one table row each (empty when nothing accepted)
 pub async fn class_rows(conn: &mut PgConnection, design: &str, builder_names: &[String]) -> Result<String> {
