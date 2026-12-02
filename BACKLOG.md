@@ -282,3 +282,9 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
 - Rules: link to the video only. Never show the owner next to it, and never copy the seller's or broker's contact details from the video description. No payment either way, so it's a reference, not an ad.
 - First candidates: Captain Q's Yacht Hunters Hinckley episodes. EP7 is a 1970 B-40 world cruiser (maybe SCOOCH), EP31 a 1965 41-foot Hinckley (maybe SKIMMER, 1966 B-40), and EP68 a Sou'wester 50 yawl (GRACE 1976 or the unnamed 1982 hull). Confirm each by the transom name before linking.
 - Outreach: BJ offers Captain Q (semi-retired, now a guest on BoatFools Sailing) links from the boats he profiled; ask for his feedback first, partnership later.
+
+## Polish after the 5.0 release (BJ Dec 2 2026: "last innovation cycle until everything is slick")
+- POWER BOATS GET SOME LOVE (BJ Dec 2): populate the power side and make it equivalent to the sailboats ("blow boats"):
+  same depth of classes and hulls, class pictures, Class Profiles, finder (a power version of the Buyer's Guide: range, speed,
+  Downeast vs express vs trawler), market report, State of the Fleet power table, restoration jobs that fit power (repower,
+  running gear, gensets), and the same look. Check every new 5.0 page with a power class, not only sail.
