@@ -177,9 +177,12 @@ const MODERN_CRAFT: Option<&str> = Some("https://www.facebook.com/eastcoastyacht
     // NALA, the 2004 Lyman-Morse 52 by Sparkman & Stephens: the boat the site is named after (BJ)
 
 /// A small classic sloop, one colour (brass), drawn by us
-fn sloop(href: Option<&str>, label: &str) -> String {
+fn sloop(href: Option<&str>, label: &str, yawl: bool) -> String {
     // a 1960s yawl in profile: sheer line, spoon bow, counter stern, tall main with a curved leech, jib, little mizzen
-    let svg = r#"<svg viewBox="0 0 48 32" width="44" height="29" aria-hidden="true" fill="currentColor"><path d="M3.6 22.4Q25 24.4 46.4 20.6L39.6 25.6Q33.4 27 30.4 30.6L16.2 30.8Q13 28 9.2 26.4Z"/><rect x="23.5" y=".4" width=".9" height="22.6"/><path d="M23.3 1.6Q19.4 11.8 10.6 21.4H23.3Z"/><path d="M24.9 3.2 42.8 20.9H25.3Z"/><rect x="7.4" y="9.6" width=".6" height="13"/><path d="M7.2 10.4Q5.4 15.8 2.6 21.2H7.2Z"/></svg>"#;
+    let full = r#"<svg viewBox="0 0 48 32" width="44" height="29" aria-hidden="true" fill="currentColor"><path d="M3.6 22.4Q25 24.4 46.4 20.6L39.6 25.6Q33.4 27 30.4 30.6L16.2 30.8Q13 28 9.2 26.4Z"/><rect x="23.5" y=".4" width=".9" height="22.6"/><path d="M23.3 1.6Q19.4 11.8 10.6 21.4H23.3Z"/><path d="M24.9 3.2 42.8 20.9H25.3Z"/><rect x="7.4" y="9.6" width=".6" height="13"/><path d="M7.2 10.4Q5.4 15.8 2.6 21.2H7.2Z"/></svg>"#;
+    // a sloop (Nala) is the same yacht without the mizzen
+    let mizzen = r#"<rect x="7.4" y="9.6" width=".6" height="13"/><path d="M7.2 10.4Q5.4 15.8 2.6 21.2H7.2Z"/>"#;
+    let svg = if yawl { full.to_string() } else { full.replace(mizzen, "") };
     match href {
         Some(u) => format!(r#"<a class="sloop" href="{}" target="_blank" rel="noopener" title="{}" aria-label="{}">{svg}</a>"#, esc(u), esc(label), esc(label)),
         None => format!(r#"<span class="sloop" title="{}">{svg}</span>"#, esc(label)),
@@ -191,5 +194,5 @@ fn not_all_vintage() -> String {
     format!(r#"<style>.sloop{{color:var(--brass);display:inline-block;vertical-align:-6px;margin:0 3px}} a.sloop:hover{{color:var(--accent)}}</style>
 <p class="lede">But not every pedigreed thoroughbred we have registered here is vintage. {} The tradition carries on in some small,
 solid bastions of craftsmanship and art to this day. You can find those here too. {}</p>"#,
-        sloop(VINTAGE_BOAT, "A perfectly restored yacht of the 1960s"), sloop(MODERN_CRAFT, "Nala, a 2004 Lyman-Morse 52 by Sparkman & Stephens"))
+        sloop(VINTAGE_BOAT, "A perfectly restored yacht of the 1960s", true), sloop(MODERN_CRAFT, "Nala, a 2004 Lyman-Morse 52 sloop by Sparkman & Stephens", false))
 }
