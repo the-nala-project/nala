@@ -53,6 +53,7 @@ pub async fn form(conn: &mut PgConnection, hull: &str, m: &Member, f: Option<&Mi
         r#"<p>Tell us she is yours. Nothing changes on her public pages and your name is never shown on them.</p>"#
     };
     h += &format!(r#"<form method="post" action="/dossier/{hull}/mine" class="buy">
+<p><b>Add her MMSI and her full Hull Dossier is yours, free</b> <small class="muted">(one boat per member)</small>.</p>
 <p><label>MMSI (optional) <input name="mmsi" value="{}" inputmode="numeric" maxlength="11" placeholder="9 digits, e.g. 3381xxxxx"></label></p>
 <p class="muted">Her MMSI is the 9-digit radio identity her VHF (DSC) and AIS broadcast. Like on any AIS site, it is shown on
 her page; we use it to link her AIS track and history. Your name and email are never shown.</p>
@@ -90,7 +91,24 @@ pub async fn save(conn: &mut PgConnection, hull: &str, m: &Member, f: &MineForm)
                         mmsi_set_at = CASE WHEN member.owned_boat.mmsi IS DISTINCT FROM EXCLUDED.mmsi THEN EXCLUDED.mmsi_set_at
                                            ELSE member.owned_boat.mmsi_set_at END")
         .bind(&m.id).bind(hull).bind(&mmsi).execute(&mut *conn).await?;
+    if !mmsi.is_empty() { reward(conn, hull, m, &mmsi).await?; }
     Ok(None)
+}
+
+/// An owner who adds her MMSI gets her full Hull Dossier free (BJ Dec 2 2026): one free dossier per member, and only for an
+/// MMSI not already on file for another boat (so the offer cannot be used to open any boat's dossier)
+async fn reward(conn: &mut PgConnection, hull: &str, m: &Member, mmsi: &str) -> Result<()> {
+    let elsewhere: bool = sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM member.owned_boat WHERE mmsi = $1 AND hull_id::text <> $2 AND ended_at IS NULL)
+             OR EXISTS (SELECT 1 FROM core.claim WHERE attribute = 'mmsi' AND value_text = $1 AND entity_id::text <> $2
+                          AND status = 'accepted' AND recorded_to IS NULL)")
+        .bind(mmsi).bind(hull).fetch_one(&mut *conn).await?;
+    if elsewhere { return Ok(()); }
+    sqlx::query("INSERT INTO member.entitlement (customer_id, kind, source, hull_id)
+                 SELECT $1::uuid, 'dossier_unlocked', 'reward', entity_id FROM core.entity WHERE entity_id::text = $2
+                   AND NOT EXISTS (SELECT 1 FROM member.entitlement WHERE customer_id = $1::uuid AND kind = 'dossier_unlocked' AND source = 'reward')")
+        .bind(&m.id).bind(hull).execute(&mut *conn).await?;
+    Ok(())
 }
 
 /// "Your boats" on the account page
@@ -124,8 +142,8 @@ pub async fn dossier_section(conn: &mut PgConnection, hull: &str) -> Result<Stri
         format!(r#"<p><b>MMSI</b> {} <small class="muted">(her AIS radio identity)</small></p>"#,
             mmsi.iter().map(|s| esc(s)).collect::<Vec<_>>().join(", "))
     };
-    Ok(format!(r#"<section class="report">{shown}<p class="muted">Is this your boat? <a href="/dossier/{hull}/mine">Tell us</a>
-and add her MMSI.</p></section>"#))
+    Ok(format!(r#"<section class="report">{shown}<p class="muted">Is this your boat? <a href="/dossier/{hull}/mine">Add her MMSI</a>
+and her full Hull Dossier is yours, free.</p></section>"#))
 }
 
 #[cfg(test)]

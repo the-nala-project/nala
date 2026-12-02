@@ -125,16 +125,29 @@ most hulls first. Free Class Profiles; a full Hull Dossier on any boat is availa
 }
 
 /// Hull Dossier: full when this checkout paid for this boat; otherwise a preview with the purchase box
-pub async fn dossier(conn: &mut PgConnection, hull: &str, checkout: Option<&str>) -> Result<String> {
+/// The full (paid or unlocked) dossier: the report plus the paid sections before the closing of the article
+async fn full_dossier(conn: &mut PgConnection, hull: &str, cs: Option<&str>) -> Result<String> {
+    let full = crate::report::render(conn, hull).await?;
+    // "Where she has been" goes in before the closing of the dossier article
+    let at = full.rfind("</article>").unwrap_or(full.len());
+    Ok(format!("{}{}{}{}", &full[..at], crate::voyages::dossier_section(conn, hull, cs).await?,
+        crate::races::dossier_section(conn, hull).await? + &crate::provenance::section(conn, hull).await? + &crate::estimate::section(conn, hull).await?, &full[at..]))
+}
+
+/// A member's unlocked dossiers (member.entitlement 'dossier_unlocked': bought with a credit, or an owner's reward)
+pub async fn unlocked(conn: &mut PgConnection, member: &str, hull: &str) -> Result<bool> {
+    Ok(sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM member.entitlement WHERE customer_id::text = $1 AND hull_id::text = $2
+                             AND kind = 'dossier_unlocked' AND (valid_until IS NULL OR valid_until > now()))")
+        .bind(member).bind(hull).fetch_one(&mut *conn).await?)
+}
+
+pub async fn dossier(conn: &mut PgConnection, hull: &str, checkout: Option<&str>, member: Option<&str>) -> Result<String> {
+    if let Some(m) = member {
+        if unlocked(conn, m, hull).await? { return full_dossier(conn, hull, None).await; }
+    }
     if let Some(cs) = checkout {
         match crate::stripe::paid_for(conn, hull, cs).await? {
-            Some(true) => {
-                let full = crate::report::render(conn, hull).await?;
-                // "Where she has been" goes in before the closing of the dossier article
-                let at = full.rfind("</article>").unwrap_or(full.len());
-                return Ok(format!("{}{}{}{}", &full[..at], crate::voyages::dossier_section(conn, hull, Some(cs)).await?,
-                    crate::races::dossier_section(conn, hull).await? + &crate::provenance::section(conn, hull).await? + &crate::estimate::section(conn, hull).await?, &full[at..]));
-            }
+            Some(true) => return full_dossier(conn, hull, Some(cs)).await,
             Some(false) => return Ok(format!(r#"<article class="report"><h1>Payment received</h1><p>Stripe is confirming your payment. This page
                 will show the full dossier in a moment: <a href="/dossier/{hull}?cs={}">refresh</a>.</p></article>"#, esc(cs))),
             None => {} // not a checkout for this boat: fall through to the preview

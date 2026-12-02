@@ -265,8 +265,8 @@ struct PaidLink { cs: Option<String> }
 async fn public_dossier(State(app): State<App>, Path(id): Path<String>, axum::extract::Query(q): axum::extract::Query<PaidLink>, headers: HeaderMap)
     -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;
-    let body = public::dossier(&mut conn, &id, q.cs.as_deref()).await?;
     let member = journal::current(&mut conn, &headers).await?;
+    let body = public::dossier(&mut conn, &id, q.cs.as_deref(), member.as_ref().map(|m| m.id.as_str())).await?;
     let watching = match &member { Some(m) => Some(watch::is_watching(&mut conn, &m.id, &id).await?), None => None };
     let journal = videos::dossier_block(&mut conn, &id).await? + &watch::button(&id, &format!("/dossier/{id}"), watching, "boat")
         + &journal::boat_teaser(&mut conn, &body).await?;
@@ -301,6 +301,8 @@ async fn mine_post(State(app): State<App>, Path(id): Path<String>, headers: Head
     let mut conn = app.pool.acquire().await?;
     let Some(m) = journal::current(&mut conn, &headers).await? else { return Ok(see_other(&format!("/signin?next=/dossier/{id}/mine"), None)) };
     Ok(match myboat::save(&mut conn, &id, &m, &f).await? {
+        // with her MMSI the owner's free dossier is unlocked: show it
+        None if f.remove != "1" && public::unlocked(&mut conn, &m.id, &id).await? => see_other(&format!("/dossier/{id}"), None),
         None => see_other("/account", None),
         Some(e) => {
             let msg = format!("<p class=\"err\">{}</p>", esc(&e));
