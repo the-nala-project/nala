@@ -181,7 +181,7 @@ fn form(a: &Ask) -> String {
 <fieldset><legend>How do you feel about varnish?</legend>{}</fieldset>
 <fieldset><legend>Who sails with you, and do they need a real galley and a hot shower?</legend>{}</fieldset>
 <p><button class="ok">Find my classes</button> <a href="/finder">Start over</a></p></form>"#,
-        radio("water", &a.water, &[("thin", "Thin water (Chesapeake, Bahamas, Florida Bay)"), ("coastal", "Coastal: day hops and weekends"), ("offshore", "Offshore: Bermuda and beyond")]),
+        radio("water", &a.water, &[("thin", "Thin water (Chesapeake, Bahamas, coastal Florida waters)"), ("coastal", "Coastal: day hops and weekends"), ("offshore", "Offshore: Bermuda and beyond")]),
         radio("crew", &a.crew, &[("single", "Me, alone"), ("couple", "A couple"), ("crew", "A crew of friends")]),
         esc(&a.budget),
         radio("era", &a.era, &[("", "Any"), ("1960", "1960s"), ("1970", "1970s"), ("1980", "1980s"), ("1990", "1990s"), ("2000", "2000s")]),
