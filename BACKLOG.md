@@ -336,3 +336,14 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
     https://downeast.com/arts-leisure/full-speed-ahead-sabre-yachts/  https://sandyhookyachts.com/sabre/
     Videos (for "featured on video"): https://www.youtube.com/watch?v=LQuv9S8C8PY (Charlie & Roger Hewson)
     https://www.youtube.com/watch?v=zIsmfRLsSfo (Bentley Collins)  https://www.youtube.com/watch?v=sk-R9O8pC-o (Kevin Burns)
+  Derecktor Shipyards (BJ Dec 2; added as a builder in migration 64, no classes: custom one-offs). History for a builder-page
+    story paragraph: Robert E. Derecktor, Mamaroneck NY, 1947. Wooden ocean racers Brunonian 1949, Kaikoura 1955, Revonoc 1957,
+    Windrose 1958, Syra 1962, Figaro IV 1962; early multihulls/FRP: Trimaran II 1956, FRP ketch Carina 1959, 52-ft cat Stranger
+    1963. 12-Metres: Valiant 1970 (S&S, last wooden 12-Metre contender), Mariner 1974 (Britton Chance), Stars & Stripes 1986
+    (Dennis Conner, Fremantle). IOR: Thunderhead 56 (1974), maxi ketch Ondine 80 (1974), One Tonner America Jane (1975).
+    Finished the 88-ft carbon sloop Shaman (1997). Restores 12-Metres (Lionheart) with the 12 Metre Yacht Development
+    Foundation. Sources: https://derecktor.com/history/ https://en.wikipedia.org/wiki/Derecktor_Shipyards
+    https://derecktor.com/derecktor-built-vessels/ https://shipbuildinghistory.njscuba.net/us-yacht-large/derecktor/
+    https://issuu.com/derecktorshipyards/docs/derecktor_book_final
+    Builders page has no "story" paragraph yet (only molds/plans links): add one per builder (Derecktor, Sabre, Bertram,
+    Hatteras, Little Harbor, Lyman-Morse histories are all in these notes).
