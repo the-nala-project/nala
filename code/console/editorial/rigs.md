@@ -10,3 +10,6 @@ A cutter-rigged sloop carries two sails ahead of the mast: a yankee, and a stays
 
 ## Cutter-like variants
 Two close relatives are the solent rig and what sailors colloquially call the "slutter" rig, short for sloop/cutter.
+
+## Not a sloop: the cat rig
+A catboat has one mast too, but hers is a different rig, the cat rig. Catboats are often stayless, with a gaff boom for a gaff-rigged mainsail.
