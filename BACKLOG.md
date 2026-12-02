@@ -222,6 +222,17 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
 - 4.0 #1b DONE on staging (Dec 1 2026): /dossier/<hull>/voyages (sailboats drop in oldest first, Skip/Replay, faint dashed line,
   click = dates + rounded lat/long + source) and /voyages (boats with history, most places first); only when NALA_VOYAGES=1
   (stage.sh sets it; live does not). Next: name each stop by nearest port/anchorage (needs a port list), paywall/owner gate, teaser.
+- 4.0 #1b+ (Dec 1 2026): bigger map (78% of the screen, Maritimes-to-Caribbean default view), question form: region (Caribbean,
+  Virgins, Bahamas, Florida, Gulf, East Coast, New England, Maritimes, Great Lakes, West Coast, Hawaii) and/or From-To dates, e.g.
+  "Where in the Caribbean has she been, Jun 2024 to Sep 2025?"; /voyages?region= lists boats seen there. Coverage footnote on page.
+- CHARTER SIGNAL (BJ Dec 1 2026): a boat that lived in charter is worth less. Pattern: many weeks based at a charter hub (BVI
+  Tortola/Road Town, St Thomas, St Martin, Abacos, Exumas), out and back every 3-10 days, season after season. Score it per boat
+  from bronze.ais_position; show it in the paid dossier as a cited finding ("based at Road Town, Dec-Apr 2023, 14 round trips"),
+  never as an accusation. Charter company fleet lists (published) can confirm.
+- GLOBAL REACH (BJ Dec 1 2026: "we can't globe girdle"): beyond US shore receivers needs satellite AIS (paid: Spire Maritime /
+  Kpler, ORBCOMM, exactEarth now part of Spire) or Danish/Norwegian/other national open AIS for Europe. Inmarsat is the
+  satellite phone/data network (Fleet One, Inmarsat-C); its position reports (LRIT, ship security alerts) go to flag states
+  only, not public, and small yachts rarely carry it. Not a source. Price satellite AIS per boat-query once revenue starts.
 - MIA HULLS (BJ Dec 1 2026): USCG NVDC Abstract of Title records (marine surveyors / title searches) can show liens or salvage
   claims tied to past casualties -> a lead for hulls we have lost track of. Paid per abstract from NVDC; check cost and whether a
   bulk route exists before any use. Owner names on an abstract stay private.

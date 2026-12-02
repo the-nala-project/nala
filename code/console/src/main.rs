@@ -235,16 +235,16 @@ async fn public_dossier(State(app): State<App>, Path(id): Path<String>, axum::ex
         + &voyages::dossier_link(&mut conn, &id).await?))))
 }
 /// 4.0 #1b world map of a boat's AIS stops; only when NALA_VOYAGES=1 (staging) until BJ sets who sees it and the price
-async fn voyages_page(State(app): State<App>, Path(id): Path<String>) -> Result<Response, AppError> {
+async fn voyages_page(State(app): State<App>, Path(id): Path<String>, axum::extract::Query(ask): axum::extract::Query<voyages::Ask>) -> Result<Response, AppError> {
     let missing = || (StatusCode::NOT_FOUND, Html(public::page("Not found", r#"<article class="report"><h1>Page not found</h1></article>"#))).into_response();
     if !voyages::enabled() { return Ok(missing()); }
     let mut conn = app.pool.acquire().await?;
-    Ok(match voyages::page(&mut conn, &id).await? { Some(h) => Html(public::page("Where has she been", &h)).into_response(), None => missing() })
+    Ok(match voyages::page(&mut conn, &id, &ask).await? { Some(h) => Html(public::page("Where has she been", &h)).into_response(), None => missing() })
 }
-async fn voyages_index(State(app): State<App>) -> Result<Response, AppError> {
+async fn voyages_index(State(app): State<App>, axum::extract::Query(ask): axum::extract::Query<voyages::Ask>) -> Result<Response, AppError> {
     if !voyages::enabled() { return Ok((StatusCode::NOT_FOUND, Html(public::page("Not found", r#"<article class="report"><h1>Page not found</h1></article>"#))).into_response()); }
     let mut conn = app.pool.acquire().await?;
-    Ok(Html(public::page("Boats with AIS history", &voyages::index(&mut conn).await?)).into_response())
+    Ok(Html(public::page("Boats with AIS history", &voyages::index(&mut conn, &ask).await?)).into_response())
 }
 async fn mine_page(State(app): State<App>, Path(id): Path<String>, headers: HeaderMap) -> Result<Response, AppError> {
     let mut conn = app.pool.acquire().await?;
