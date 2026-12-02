@@ -313,3 +313,11 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
     (hybrid-electric displacement); SAIL = LM46 Performance Cruiser, Ladd 110 Sloop. All 2020s: new builds, not classics, so they
     belong on the builder page as "building now", not as classes with hulls. Designers they build for: S&S, C. Raymond Hunt,
     Stephens Waring.
+  Sabre Yachts (BJ Dec 2; founded 1970, Raymond / South Casco, Maine): built well-regarded sailboats (28, 30, 34, 36, 38, 42,
+    362/402/386/426/452/456, Spirit daysailer) and now builds motor yachts only ("we now build motor yachts exclusively";
+    sailboat end date not given on their site). Older power too: the SABRELINE line (1990s-2000s, BJ) and Sabre-badged Hard Top
+    Express 34/38/42, Flybridge 36/42/48/54, Salon Express 42/48/54/66, 66 Dirigo, 47 Motor Yacht. Current: 38/43/45/51/58
+    Salon Express (new builds: builder page "building now"). Our data has NO Sabreline classes, and our Sabre classes mix sail
+    and power under one builder: "Sabre 42 Salon Express", "Sabre 38 Express" (and likely 43, 45, 47, 48, 53) are power;
+    "Sabre 42" and "Sabre 38" may hold both. Split by sail/power, add Sabreline as its own power line. Sources:
+    https://www.sabreyachts.com/  https://www.sabreyachts.com/about-us  https://www.sabreyachts.com/owners/heritage-models
