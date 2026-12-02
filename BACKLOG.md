@@ -194,3 +194,7 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
   class" -> the same animated map for a random sister ship, anonymous except for the design: no name, hull number, MMSI or
   owner. Keep it from identifying her: history only (nothing from the last 12 months), positions rounded to the nearest
   port/anchorage, her most frequent stop (home mooring) dropped, and only boats with enough stops to look good.
+
+## "Thinking about it" animation (BJ Dec 1 2026)
+- PUBLIC site: any wait a customer can feel (search, the world map, checkout, report building) shows a small, cute animation, such as a sailboat heeling over the waves or a power boat bouncing along, instead of a frozen page. One shared CSS/SVG piece, no library; respects reduced motion.
+- CONSOLE (curator only, low priority): a plain "Working…" note on bulk buttons. An 828-row accept took ~2 minutes with no feedback. Also speed up bulk decide_claim (one set-based call, not one round trip per fact).
