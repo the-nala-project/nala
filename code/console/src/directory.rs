@@ -27,10 +27,16 @@ async fn classes(conn: &mut PgConnection, party: &str, designed: bool) -> Result
 
 /// Links to classes; those we hold no boats for yet are named after the others and say so
 async fn class_links(conn: &mut PgConnection, rows: &[(String, String)]) -> Result<String> {
+    if rows.is_empty() { return Ok(String::new()) }
     let ids: Vec<String> = rows.iter().map(|r| r.0.clone()).collect();
     let with: std::collections::HashSet<String> = sqlx::query_scalar("SELECT DISTINCT r.to_entity::text FROM core.relationship r JOIN core.entity e ON e.entity_id = r.from_entity AND e.merged_into IS NULL
-          WHERE r.rel_type = 'instance_of_design' AND r.recorded_to IS NULL AND r.status <> 'rejected' AND r.to_entity::text = ANY($1)").bind(&ids).fetch_all(&mut *conn).await?.into_iter().collect();
+          WHERE r.rel_type = 'instance_of_design' AND r.recorded_to IS NULL AND r.status <> 'rejected' AND r.to_entity = ANY($1::text[]::uuid[])").bind(&ids).fetch_all(&mut *conn).await?.into_iter().collect();
     let link = |l: &str| format!(r#"<a href="/class/{}">{}</a>"#, crate::public::slug(l), esc(l));
+    // by yard (a designer's list spans several), shortest boat first (BJ Dec 2)
+    let at = crate::public::yard_and_length(conn, rows).await?;
+    let mut rows = rows.to_vec();
+    rows.sort_by(|a, b| { let k = |r: &(String, String)| at.get(&r.0).cloned().unwrap_or(("~".into(), 999.0)); let (x, y) = (k(a), k(b));
+        crate::public::listing_order((&x.0, x.1, &a.1), (&y.0, y.1, &b.1)) });
     let have: Vec<String> = rows.iter().filter(|r| with.contains(&r.0)).map(|r| link(&r.1)).collect();
     let none: Vec<String> = rows.iter().filter(|r| !with.contains(&r.0)).map(|r| link(&r.1)).collect();
     Ok(match (have.is_empty(), none.is_empty()) {

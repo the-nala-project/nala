@@ -35,7 +35,7 @@ header.pub h1 a.home {{ display:flex; flex-direction:column; line-height:1.05; }
 header.pub {{ display:flex; align-items:center; gap:24px; padding:14px 28px; }} header.pub nav {{ background:none; border:0; padding:0; display:flex; gap:18px; }}
 header.pub nav a {{ color:#e9dcc6; text-decoration:none; }} .lede {{ font-family:var(--serif); font-size:21px; line-height:1.5; max-width:760px; }}
 .classes {{ display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:12px; margin:14px 0; }}
-.classes a {{ display:block; padding:12px 14px; background:var(--panel); border:1px solid var(--line); border-top:3px solid var(--brass); border-radius:4px; text-decoration:none; color:var(--fg); }}
+h4.yard {{ font-family:var(--serif); font-size:22px; margin:22px 0 0; color:var(--accent); }} .classes a {{ display:block; padding:12px 14px; background:var(--panel); border:1px solid var(--line); border-top:3px solid var(--brass); border-radius:4px; text-decoration:none; color:var(--fg); }}
 .classes a small {{ display:block; color:var(--muted); }} .buy {{ background:var(--panel); border:1px solid var(--brass); border-radius:6px; padding:16px 18px; margin:18px 0; }}
 .buy input {{ min-width:240px; }} .locked {{ color:var(--muted); }}
 .finder fieldset {{ border:1px solid var(--line); border-radius:4px; margin:10px 0; padding:8px 12px; }} .finder legend {{ font-weight:600; }}
@@ -76,7 +76,7 @@ These yachts are what is left of that tradition. Each one has a story.</p>
     h += &not_all_vintage();
     h += r#"<p class="lede">The same yards built power yachts to the same standard: Hinckley's Picnic Boats and Talarias, the Hatteras
 and Bertram sportfishermen, Grand Banks trawlers, Burger motor yachts. They are here too, kept apart from the sailboats.</p>"#;
-    h += r#"<h2 id="classes">The classes</h2><p class="muted">Free Class Profiles. Each lists the hulls on file; a full Hull Dossier on any boat is available to buy.</p>"#;
+    h += r#"<h2 id="classes">The classes</h2><p class="muted">The best represented, by yard, shortest boat first. Free Class Profiles. Each lists the hulls on file; a full Hull Dossier on any boat is available to buy.</p>"#;
     for (kind, title, all) in [("sail", "Sailing yachts", "/sail"), ("power", "Power yachts", "/power")] {
         let (n, list) = class_cards(conn, kind, 24, None).await?;
         h += &format!(r#"<h3 id="{kind}">{title} <small class="muted">· {n} classes</small></h3>{list}<p><a href="{all}">See all {n} {} classes →</a></p>"#,
@@ -111,20 +111,82 @@ fn uuid_like(s: &str) -> bool { s.len() == 36 && s.chars().all(|c| c.is_ascii_he
 
 /// sail, power or motorsailer classes with hulls on file, as cards (gold.design_kind, migration 74: no vessel_type = sail)
 pub async fn class_cards(conn: &mut PgConnection, kind: &str, limit: i64, style: Option<&str>) -> Result<(i64, String)> {
-    let rows = sqlx::query("SELECT g.design, g.hulls_on_file, g.first_year, g.last_year, count(*) OVER () FROM gold.design_production g
+    let rows = sqlx::query("SELECT g.design_id::text, g.design, g.hulls_on_file, g.first_year, g.last_year, count(*) OVER () FROM gold.design_production g
           WHERE g.hulls_on_file > 0 AND gold.design_kind(g.design_id) = $1
             AND ($3::text IS NULL OR EXISTS (SELECT 1 FROM core.claim ps WHERE ps.entity_id = g.design_id AND ps.attribute = 'power_style'
              AND ps.value_text = $3 AND ps.status = 'accepted' AND ps.recorded_to IS NULL))
           ORDER BY g.hulls_on_file DESC, g.design LIMIT $2").bind(kind).bind(limit).bind(style).fetch_all(&mut *conn).await?;
-    let total: i64 = rows.first().map(|r| r.get(4)).unwrap_or(0);
-    let mut h = String::from(r#"<div class="classes">"#);
-    for r in rows {
-        let (name, n, a, b): (String, i64, Option<i32>, Option<i32>) = (r.get(0), r.get(1), r.get(2), r.get(3));
-        let years = match (a, b) { (Some(a), Some(b)) if a != b => format!("{a}–{b}"), (Some(a), _) => a.to_string(), _ => String::new() };
-        h += &format!(r#"<a href="/class/{}"><b>{}</b><small>{n} hull{} on file{}</small></a>"#, slug(&name), esc(&name), if n == 1 { "" } else { "s" },
-            if years.is_empty() { String::new() } else { format!(" · {years}") });
+    let total: i64 = rows.first().map(|r| r.get(5)).unwrap_or(0);
+    let list = rows.iter().map(|r| {
+        let (id, name, n, a, b): (String, String, i64, Option<i32>, Option<i32>) = (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4));
+        let card = card(&name, &name, n, a, b);
+        (id, name, card)
+    }).collect();
+    Ok((total, by_yard(conn, list).await?))
+}
+
+fn card(label: &str, shown: &str, n: i64, a: Option<i32>, b: Option<i32>) -> String {
+    let years = match (a, b) { (Some(a), Some(b)) if a != b => format!("{a}–{b}"), (Some(a), _) => a.to_string(), _ => String::new() };
+    format!(r#"<a href="/class/{}"><b>{}</b><small>{n} hull{} on file{}</small></a>"#, slug(label), esc(shown), if n == 1 { "" } else { "s" },
+        if years.is_empty() { String::new() } else { format!(" · {years}") })
+}
+
+/// The length a class goes by: the number in her name ("Bermuda 40", "OC42", "37A"); three digits are a model number ("Sabre 362", "Swan 371")
+pub fn name_length(label: &str) -> Option<f64> {
+    let l = label.trim_end_matches(" (2000 on)");
+    let mut run = String::new();
+    for c in l.chars().chain(std::iter::once(' ')) {
+        if c.is_ascii_digit() { run.push(c); continue }
+        if run.len() == 2 { if let Ok(v) = run.parse::<f64>() { if v >= 18.0 { return Some(v) } } }
+        run.clear();
     }
-    Ok((total, h + "</div>"))
+    None
+}
+
+/// Yard and length of each class, for listing (BJ Dec 2: by yard, then by length, shortest first). Length: the design's published
+/// length, else the number in her name, else the median registered length
+pub async fn yard_and_length(conn: &mut PgConnection, classes: &[(String, String)]) -> Result<std::collections::HashMap<String, (String, f64)>> {
+    let ids: Vec<String> = classes.iter().map(|c| c.0.clone()).collect();
+    let rows: Vec<(String, Option<String>, Option<f64>, Option<f64>)> = sqlx::query_as("SELECT d.id,
+            (SELECT min(p.label) FROM core.relationship r JOIN core.entity p ON p.entity_id = r.to_entity AND p.merged_into IS NULL
+              WHERE r.from_entity = d.id::uuid AND r.rel_type = 'built_by' AND r.status = 'accepted' AND r.recorded_to IS NULL),
+            (SELECT c.value_num::float8 FROM core.claim c WHERE c.entity_id = d.id::uuid AND c.attribute = 'loa_ft' AND c.status = 'accepted' AND c.recorded_to IS NULL
+                AND coalesce(c.basis, '') <> 'class_proxy' ORDER BY c.recorded_from DESC LIMIT 1),
+            (SELECT c.value_num::float8 FROM core.claim c WHERE c.entity_id = d.id::uuid AND c.attribute = 'loa_ft' AND c.status = 'accepted' AND c.recorded_to IS NULL
+                ORDER BY c.recorded_from DESC LIMIT 1)
+          FROM unnest($1::text[]) AS d(id)").bind(&ids).fetch_all(&mut *conn).await?;
+    let facts: std::collections::HashMap<String, (Option<String>, Option<f64>, Option<f64>)> = rows.into_iter().map(|r| (r.0, (r.1, r.2, r.3))).collect();
+    let first = |l: &str| l.split_whitespace().next().unwrap_or("").to_lowercase();
+    // a class with no yard on file joins the yard its name shares with the others ("Hinckley 43" -> Hinckley)
+    let mut named: std::collections::HashMap<String, String> = Default::default();
+    for (id, l) in classes { if let Some(Some(y)) = facts.get(id).map(|f| f.0.clone()) { if first(&y) == first(l) { named.insert(first(l), y); } } }
+    for (id, l) in classes { if let Some(Some(y)) = facts.get(id).map(|f| f.0.clone()) { named.entry(first(l)).or_insert(y); } }
+    Ok(classes.iter().map(|(id, l)| {
+        let (yard, own, median) = facts.get(id).cloned().unwrap_or_default();
+        let yard = yard.or_else(|| named.get(&first(l)).cloned()).unwrap_or_else(|| "Other yards".into());
+        (id.clone(), (yard, own.or_else(|| name_length(l)).or(median).unwrap_or(999.0)))
+    }).collect())
+}
+
+/// Yard A to Z ("Other yards" last), then length by the foot, then name, so a Mark follows her base boat
+pub fn listing_order(a: (&str, f64, &str), b: (&str, f64, &str)) -> std::cmp::Ordering {
+    (a.0 == "Other yards").cmp(&(b.0 == "Other yards")).then(a.0.to_lowercase().cmp(&b.0.to_lowercase()))
+        .then(a.1.floor().total_cmp(&b.1.floor())).then(a.2.cmp(b.2))
+}
+
+/// Cards under a heading for each yard, A to Z ("Other yards" last); within a yard shortest first
+async fn by_yard(conn: &mut PgConnection, list: Vec<(String, String, String)>) -> Result<String> {
+    let keys: Vec<(String, String)> = list.iter().map(|x| (x.0.clone(), x.1.clone())).collect();
+    let at = yard_and_length(conn, &keys).await?;
+    let mut list: Vec<(String, f64, String, String)> = list.into_iter().map(|(id, name, card)| { let (y, l) = at.get(&id).cloned().unwrap_or(("Other yards".into(), 999.0)); (y, l, name, card) }).collect();
+    list.sort_by(|a, b| listing_order((&a.0, a.1, &a.2), (&b.0, b.1, &b.2)));
+    let mut h = String::new();
+    let mut yard = String::new();
+    for (y, _, _, card) in &list {
+        if *y != yard { if !yard.is_empty() { h += "</div>" } h += &format!(r#"<h4 class="yard">{}</h4><div class="classes">"#, esc(y)); yard = y.clone(); }
+        h += card;
+    }
+    Ok(if yard.is_empty() { r#"<div class="classes"></div>"#.into() } else { h + "</div>" })
 }
 
 /// The post-millennial classics of one kind (BJ Dec 2 2026: "post millennial classics that carry on the tradition"): the classes
@@ -143,17 +205,15 @@ pub async fn modern_cards(conn: &mut PgConnection, kind: &str, style: Option<&st
                      WHERE r.rel_type = 'instance_of_design' AND r.recorded_to IS NULL AND r.status <> 'rejected' AND r.to_entity IN (SELECT entity_id FROM d)
                        AND NOT EXISTS (SELECT 1 FROM core.claim a WHERE a.entity_id = r.from_entity AND a.attribute = 'admission_status'
                                          AND a.value_text = 'rejected' AND a.status = 'accepted' AND a.recorded_to IS NULL))
-         SELECT d.label, count(*), min(h.y), max(h.y) FROM d JOIN h ON h.did = d.entity_id GROUP BY d.label ORDER BY count(*) DESC, d.label")
+         SELECT d.entity_id::text, d.label, count(*), min(h.y), max(h.y) FROM d JOIN h ON h.did = d.entity_id GROUP BY d.entity_id, d.label ORDER BY count(*) DESC, d.label")
         .bind(kind).bind(style).fetch_all(&mut *conn).await?;
-    let mut h = String::from(r#"<div class="classes">"#);
-    for r in &rows {
-        let (label, n, a, b): (String, i64, Option<i32>, Option<i32>) = (r.get(0), r.get(1), r.get(2), r.get(3));
-        let name = label.trim_end_matches(" (2000 on)");
-        let years = match (a, b) { (Some(a), Some(b)) if a != b => format!("{a}–{b}"), (Some(a), _) => a.to_string(), _ => String::new() };
-        h += &format!(r#"<a href="/class/{}"><b>{}</b><small>{n} hull{} on file{}</small></a>"#, slug(&label), esc(name), if n == 1 { "" } else { "s" },
-            if years.is_empty() { String::new() } else { format!(" · {years}") });
-    }
-    Ok((rows.len() as i64, h + "</div>"))
+    let n = rows.len() as i64;
+    let list = rows.iter().map(|r| {
+        let (id, label, hulls, a, b): (String, String, i64, Option<i32>, Option<i32>) = (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4));
+        let c = card(&label, label.trim_end_matches(" (2000 on)"), hulls, a, b);
+        (id, label, c)
+    }).collect();
+    Ok((n, by_yard(conn, list).await?))
 }
 
 /// The heading and lead for the post-millennial classics, on the Sail and Power pages and their class pages
@@ -176,27 +236,28 @@ pub async fn class_list(conn: &mut PgConnection, kind: &str) -> Result<String> {
     let sub = if kind == "power" { r#"<p class="subcats"><b>Within power:</b> <a href="/power/trawlers">Trawlers →</a></p>"# }
               else { r#"<p class="subcats"><b>Within sail:</b> <a href="/sail/motor-sailors">Classic Motor Sailors →</a></p>"# };
     Ok(format!(r#"<article class="report"><p class="kicker">Pedigreed Yacht Guide</p><h1>{title}</h1><p class="muted">{n} classes with hulls on file,
-most hulls first. Free Class Profiles; a full Hull Dossier on any boat is available to buy. Not sure where to start? Try the <a href="/finder">Classic Buyer's Guide</a>. Looking for <a href="{other}">{other_t}</a>?</p>{sub}{list}{modern}</article>"#))
+by yard, shortest boat first. Free Class Profiles; a full Hull Dossier on any boat is available to buy. Not sure where to start? Try the <a href="/finder">Classic Buyer's Guide</a>. Looking for <a href="{other}">{other_t}</a>?</p>{sub}{list}{modern}</article>"#))
 }
 
 /// /sail/motor-sailors: the Classic Motor Sailors (BJ Dec 2 2026), built up to and including 2010; every class, hulls on file or not
 pub async fn motor_sailors(conn: &mut PgConnection) -> Result<String> {
-    let rows = sqlx::query("SELECT e.label, coalesce(g.hulls_on_file, 0)::bigint, g.first_year, g.last_year,
+    let rows = sqlx::query("SELECT e.entity_id::text, e.label, coalesce(g.hulls_on_file, 0)::bigint, g.first_year, g.last_year,
               (SELECT c.value_num::int FROM core.claim c WHERE c.entity_id = e.entity_id AND c.attribute = 'design_year' AND c.status = 'accepted' AND c.recorded_to IS NULL LIMIT 1)
            FROM core.entity e LEFT JOIN gold.design_production g ON g.design_id = e.entity_id
           WHERE e.entity_type = 'design' AND e.merged_into IS NULL AND gold.design_kind(e.entity_id) = 'motorsailer' AND NOT gold.is_modern(e.entity_id)
             AND NOT EXISTS (SELECT 1 FROM core.claim a WHERE a.entity_id = e.entity_id AND a.attribute = 'admission_status'
                    AND a.value_text = 'rejected' AND a.status = 'accepted' AND a.recorded_to IS NULL)
-          ORDER BY 2 DESC, 1").fetch_all(&mut *conn).await?;
-    let mut list = String::from(r#"<div class="classes">"#);
+          ORDER BY 2").fetch_all(&mut *conn).await?;
+    let mut cards = Vec::new();
     for r in &rows {
-        let (name, n, a, b, y): (String, i64, Option<i32>, Option<i32>, Option<i32>) = (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4));
+        let (id, name, n, a, b, y): (String, String, i64, Option<i32>, Option<i32>, Option<i32>) = (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4), r.get(5));
         let years = match (a, b) { (Some(a), Some(b)) if a != b => format!(" · {a}–{b}"), (Some(a), _) => format!(" · {a}"),
             _ => y.map(|y| format!(" · design of {y}")).unwrap_or_default() };
         let hulls = match n { 0 => "no hulls on file yet".to_string(), 1 => "1 hull on file".into(), n => format!("{n} hulls on file") };
-        list += &format!(r#"<a href="/class/{}"><b>{}</b><small>{hulls}{years}</small></a>"#, slug(&name), esc(&name));
+        let c = format!(r#"<a href="/class/{}"><b>{}</b><small>{hulls}{years}</small></a>"#, slug(&name), esc(&name));
+        cards.push((id, name, c));
     }
-    list += "</div>";
+    let list = by_yard(conn, cards).await?;
     Ok(format!(r#"<article class="report"><p class="kicker"><a href="/sail">Sail</a> › Motor sailors</p><h1>Classic Motor Sailors</h1>
 <p class="lede">Sailing yachts built to go well under power too, through 2010. A sailing design with two engines counts; one with a single engine is here only
 when a source explicitly calls her a motor sailor. Many sailors move to one in later years.</p>
@@ -211,7 +272,7 @@ pub async fn trawlers(conn: &mut PgConnection) -> Result<String> {
     let modern = if m == 0 { String::new() } else {
         format!(r#"<h2 id="post-millennial">{POST_MILLENNIAL}</h2><p class="muted">{POST_MILLENNIAL_LEAD} {m} classes.</p>{cards}"#) };
     Ok(format!(r#"<article class="report"><p class="kicker"><a href="/power">Power</a> › Trawlers</p><h1>Trawlers</h1>
-<p class="muted">{n} classes with hulls on file, most hulls first. Free Class Profiles; a full Hull Dossier on any boat is available to buy.
+<p class="muted">{n} classes with hulls on file, by yard, shortest boat first. Free Class Profiles; a full Hull Dossier on any boat is available to buy.
 See all <a href="/power">power yachts</a>.</p>{list}{modern}</article>"#))
 }
 
@@ -306,4 +367,18 @@ fn not_all_vintage() -> String {
 <p class="lede">But not every pedigreed thoroughbred we have registered here is vintage. {} The tradition carries on in some small,
 solid bastions of craftsmanship and art to this day. You can find those here too. {}</p>"#,
         sloop(VINTAGE_BOAT, "A Bermuda 40 yawl, a classic of the 1960s", true), sloop(MODERN_CRAFT, "Nala, a 2004 Lyman-Morse 52 sloop by Sparkman & Stephens", false))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::name_length;
+    #[test]
+    fn lengths_in_names() {
+        assert_eq!(name_length("Hinckley Bermuda 40 MKII"), Some(40.0));
+        assert_eq!(name_length("Hank Hinckley OC42"), Some(42.0));
+        assert_eq!(name_length("Gozzard 37A"), Some(37.0));
+        assert_eq!(name_length("Sabre 362 (2000 on)"), None);
+        assert_eq!(name_length("Morris Frances"), None);
+        assert_eq!(name_length("Grand Banks 47 (2000 on)"), Some(47.0));
+    }
 }

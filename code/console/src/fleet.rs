@@ -8,10 +8,10 @@ use sqlx::{PgConnection, Row};
 
 use crate::esc;
 
-struct Row_ { design: String, kind: String, first: Option<i32>, last: Option<i32>, on_file: i32, us: i32, ca: i32, active: i32,
+struct Row_ { id: String, yard: String, len: f64, design: String, kind: String, first: Option<i32>, last: Option<i32>, on_file: i32, us: i32, ca: i32, active: i32,
               stored: i32, dormant: i32, lost: i32, unknown: i32, acc: i32, age: Option<i32> }
 
-const COLS: &str = "design, kind, first_year, last_year, on_file, documented_us, registered_ca, active, stored, dormant, lost, unknown, accidents, median_age";
+const COLS: &str = "design_id::text, design, kind, first_year, last_year, on_file, documented_us, registered_ca, active, stored, dormant, lost, unknown, accidents, median_age";
 
 async fn rows(conn: &mut PgConnection, edition: Option<i32>) -> Result<Vec<Row_>> {
     let q = match edition {
@@ -19,8 +19,9 @@ async fn rows(conn: &mut PgConnection, edition: Option<i32>) -> Result<Vec<Row_>
         None => format!("SELECT {COLS} FROM gold.fleet_census_live WHERE on_file > 0 AND $1::int IS NULL ORDER BY kind DESC, on_file DESC, design"),
     };
     Ok(sqlx::query(sqlx::AssertSqlSafe(q)).bind(edition).fetch_all(&mut *conn).await?.into_iter().map(|r| Row_ {
-        design: r.get(0), kind: r.get(1), first: r.get(2), last: r.get(3), on_file: r.get(4), us: r.get(5), ca: r.get(6), active: r.get(7),
-        stored: r.get(8), dormant: r.get(9), lost: r.get(10), unknown: r.get(11), acc: r.get(12), age: r.get(13) }).collect())
+        id: r.get(0), yard: String::new(), len: 0.0,
+        design: r.get(1), kind: r.get(2), first: r.get(3), last: r.get(4), on_file: r.get(5), us: r.get(6), ca: r.get(7), active: r.get(8),
+        stored: r.get(9), dormant: r.get(10), lost: r.get(11), unknown: r.get(12), acc: r.get(13), age: r.get(14) }).collect())
 }
 
 fn pct(a: i32, b: i32) -> String { if b == 0 { "–".into() } else { format!("{}%", (100.0 * a as f64 / b as f64).round() as i64) } }
@@ -28,7 +29,9 @@ fn pct(a: i32, b: i32) -> String { if b == 0 { "–".into() } else { format!("{}
 fn table(rows: &[Row_], kind: &str) -> String {
     let mut h = String::from(r#"<table class="facts fleet"><tr><th>Class</th><th>Built</th><th>On file</th><th>Documented (US)</th><th>Registered (Canada)</th>
 <th>Active</th><th>Stored</th><th>Dormant</th><th>Lost</th><th>Unknown</th><th>Survival</th><th>Median age</th><th>Reported accidents</th></tr>"#);
+    let mut yard = "";
     for r in rows.iter().filter(|r| r.kind == kind) {
+        if r.yard != yard { yard = &r.yard; h += &format!(r#"<tr class="yard"><th colspan="13">{}</th></tr>"#, esc(yard)); }
         let years = match (r.first, r.last) { (Some(a), Some(b)) if a != b => format!("{a}–{b}"), (Some(a), _) => a.to_string(), _ => String::new() };
         h += &format!(r#"<tr><td><a href="/class/{}">{}</a></td><td>{years}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>"#,
             crate::public::slug(&r.design), esc(&r.design), r.on_file, r.us, r.ca, r.active, r.stored, r.dormant, r.lost, r.unknown,
@@ -83,6 +86,12 @@ The first edition is published in January 2027. Below, a preview counted today; 
         }
     };
     h += "<h2>Sailing yachts</h2>";
+    // the tables by yard, shortest boat first (BJ Dec 2)
+    let mut rows = rows;
+    let keys: Vec<(String, String)> = rows.iter().map(|r| (r.id.clone(), r.design.clone())).collect();
+    let at = crate::public::yard_and_length(conn, &keys).await?;
+    for r in rows.iter_mut() { if let Some((y, l)) = at.get(&r.id) { r.yard = y.clone(); r.len = *l; } }
+    rows.sort_by(|a, b| crate::public::listing_order((&a.yard, a.len, &a.design), (&b.yard, b.len, &b.design)));
     h += &table(&rows, "sail");
     if rows.iter().any(|r| r.kind == "power") { h += "<h2>Power yachts</h2>"; h += &table(&rows, "power"); }
     if rows.iter().any(|r| r.kind == "motorsailer") { h += "<h2>Classic motor sailors</h2>"; h += &table(&rows, "motorsailer"); }
