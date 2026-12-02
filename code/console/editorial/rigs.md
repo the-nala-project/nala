@@ -20,4 +20,6 @@ Both have two masts with the tallest up front, can be Marconi or gaff rigged, an
 The critical difference is where the after mast stands. On a yawl it is behind the rudder stock; on a ketch it is in front of the rudder stock.
 
 ## Schooner
-A schooner has two masts with the shorter one in front.
+A schooner has at least two masts; on a two-master the shorter one is in front. Schooners are called by their number of masts: there are three-masted and four-masted schooners too.
+
+By New England tradition the rig was invented by the fishermen of Gloucester, Massachusetts. A schooner needed far fewer hands than, say, a square-rigger of the same size: the rule of thumb was one mast, one man.
