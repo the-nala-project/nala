@@ -2,6 +2,11 @@
 
 Current state only; history goes in DECISIONS.md. Loaded at session start by `~/certification_path/.claude/hooks/nala_savepoint.sh`.
 
+NEXT (Dec 2 10:30): BJ is gathering class notes as RTF/RTFD in class_uploads/ (one per class: class name first, text,
+"Sources:" links, each picture with a credit line; a file named *_header* is the class header: add_images.sh knows it). Read
+them (textutil), load pictures to staging, specs as class facts, story text; then the split re-run if new classes/hulls
+(gold.split_modern). Live is d0a40b8; console on live at 127.0.0.1:3099. Backlog top: Grok polish list, Camper & Nicholsons,
+Columbia list, Viking/Puffin, The Hull Truth link, listing diffs (needs repeat scrapes).
 RELEASED Dec 2 10:22 (d0a40b8, POINT=1, code only): "Post-millennial classics that carry on the tradition" (BJ): the 2000-on
 classes shown as their own sub-groups at the foot of /sail (95) and /power (110); classic and "(2000 on)" class pages link each
 other; dossiers stay for sale (BJ: "I don't want to lose that data and the customers"). Kept out of classic figures (Finder,
