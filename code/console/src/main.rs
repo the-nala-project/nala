@@ -13,6 +13,7 @@ mod fleet;
 mod market;
 mod provenance;
 mod races;
+mod videos;
 mod estimate;
 mod watch;
 mod report;
@@ -194,6 +195,8 @@ async fn main() -> Result<()> {
         .route("/uscg/run/{action}/{file}/{mode}", post(uscg_run))
         .route("/journal", get(journal_queue))
         .route("/races", get(races_page))
+        .route("/videos", get(videos_page))
+        .route("/videos/add", post(videos_add))
         .route("/race/{hull}/{rid}/{decision}", post(race_decide))
         .route("/traffic", get(traffic_page))
         .route("/inquiries", get(inquiries_page))
@@ -261,7 +264,8 @@ async fn public_dossier(State(app): State<App>, Path(id): Path<String>, axum::ex
     let body = public::dossier(&mut conn, &id, q.cs.as_deref()).await?;
     let member = journal::current(&mut conn, &headers).await?;
     let watching = match &member { Some(m) => Some(watch::is_watching(&mut conn, &m.id, &id).await?), None => None };
-    let journal = watch::button(&id, &format!("/dossier/{id}"), watching, "boat") + &journal::boat_teaser(&mut conn, &body).await?;
+    let journal = videos::dossier_block(&mut conn, &id).await? + &watch::button(&id, &format!("/dossier/{id}"), watching, "boat")
+        + &journal::boat_teaser(&mut conn, &body).await?;
     Ok(Html(public::page("Hull Dossier", &(public::crumbs(&body) + &body + &journal + &myboat::dossier_section(&mut conn, &id).await?
         + &voyages::dossier_link(&mut conn, &id).await?))))
 }
@@ -836,6 +840,7 @@ document.addEventListener("htmx:beforeSwap", function (e) {{
   <a class="tab" data-tab="/references" href="/references" hx-get="/references" hx-target="#detail" hx-push-url="true">References</a>
   <a class="tab" data-tab="/ais" href="/ais" hx-get="/ais" hx-target="#detail" hx-push-url="true">AIS</a>
   <a class="tab" data-tab="/races" href="/races" hx-get="/races" hx-target="#detail" hx-push-url="true">Races</a>
+  <a class="tab" data-tab="/videos" href="/videos" hx-get="/videos" hx-target="#detail" hx-push-url="true">Videos</a>
   <a class="tab" data-tab="/inquiries" href="/inquiries" hx-get="/inquiries" hx-target="#detail" hx-push-url="true">Inquiries</a>
   <a class="tab" data-tab="/traffic" href="/traffic" hx-get="/traffic" hx-target="#detail" hx-push-url="true">Traffic</a></span>
   <span class="muted">{total} waiting · <a href="" onclick="location.reload(); return false;">refresh</a></span></header>
@@ -1332,6 +1337,19 @@ async fn races_page(State(app): State<App>, headers: HeaderMap) -> Result<Html<S
     let body = races::console_page(&mut conn).await?;
     drop(conn);
     panel_or_page(&app, &headers, body).await
+}
+async fn videos_page(State(app): State<App>, headers: HeaderMap) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    let body = videos::console_page(&mut conn, "").await?;
+    drop(conn);
+    panel_or_page(&app, &headers, body).await
+}
+async fn videos_add(State(app): State<App>, axum::Form(f): axum::Form<videos::Add>) -> Result<Html<String>, AppError> {
+    let mut tx = app.pool.begin().await?;
+    let msg = videos::add(&mut tx, &f).await?;
+    let page = videos::console_page(&mut tx, &msg).await?;
+    finish(tx, app.dry_run).await?;
+    Ok(Html(page))
 }
 async fn race_decide(State(app): State<App>, Path((hull, rid, decision)): Path<(String, i64, String)>) -> Result<Html<String>, AppError> {
     let mut tx = app.pool.begin().await?;

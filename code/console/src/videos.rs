@@ -1,0 +1,63 @@
+//! "Featured on video" (migration 59): videos that toured one boat, linked from her dossier (free, in the preview).
+//! BJ adds them on the console's Videos tab once he has confirmed it is her (the name on the transom).
+
+use anyhow::Result;
+use sqlx::{PgConnection, Row};
+
+use crate::esc;
+
+/// The free block on a dossier
+pub async fn dossier_block(conn: &mut PgConnection, hull: &str) -> Result<String> {
+    let have: bool = sqlx::query_scalar("SELECT to_regclass('gold.hull_video') IS NOT NULL").fetch_one(&mut *conn).await?;
+    if !have { return Ok(String::new()) }
+    let rows = sqlx::query("SELECT url, channel, title, to_char(published, 'FMMonth YYYY') FROM gold.hull_video WHERE hull_id = $1::uuid AND status = 'accepted' ORDER BY published NULLS LAST")
+        .bind(hull).fetch_all(&mut *conn).await?;
+    if rows.is_empty() { return Ok(String::new()) }
+    let items: String = rows.iter().map(|r| {
+        let (url, ch, t, p): (String, String, String, Option<String>) = (r.get(0), r.get(1), r.get(2), r.get(3));
+        format!(r#"<li>▶ <a href="{}" target="_blank" rel="noopener">{}</a> <small class="muted">on {}{}</small></li>"#, esc(&url), esc(&t), esc(&ch),
+            p.map(|p| format!(", {p}")).unwrap_or_default())
+    }).collect();
+    Ok(format!(r#"<div class="buy"><p><b>Featured on video</b></p><ul>{items}</ul><p class="muted"><small>Opens on the creator's channel.</small></p></div>"#))
+}
+
+/// Console: the list and an add form
+pub async fn console_page(conn: &mut PgConnection, msg: &str) -> Result<String> {
+    let rows = sqlx::query("SELECT v.hull_id::text, e.label, v.channel, v.title, v.url, v.note FROM gold.hull_video v JOIN core.entity e ON e.entity_id = v.hull_id
+                             WHERE v.status = 'accepted' ORDER BY v.added_at DESC LIMIT 300").fetch_all(&mut *conn).await?;
+    let mut h = format!(r##"<h2>Videos</h2>{msg}<p class="hint">A video that toured THIS boat (confirm the name on the transom). Shown free on her dossier as a link
+to the creator's channel. No owner, no contact details from the description.</p>
+<form hx-post="/videos/add" hx-target="#detail" class="card-box">
+<p><input name="hull" placeholder="hull id (from her console page)" size="38" required> <input name="url" placeholder="https://www.youtube.com/watch?v=..." size="44" required></p>
+<p><input name="channel" placeholder="channel, e.g. Yacht Hunters" size="24" required> <input name="title" placeholder="title, e.g. EP7: Around the world in a B-40" size="44" required>
+<input name="published" type="date"></p><p><input name="note" placeholder="how we know it is her" size="60"> <button class="ok">Add</button></p></form>
+<table><tr><th>Boat</th><th>Video</th><th>How we know</th></tr>"##);
+    for r in rows {
+        let (id, label, ch, t, url, note): (String, String, String, String, String, Option<String>) = (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4), r.get(5));
+        h += &format!(r#"<tr><td><a href="/report/{id}">{}</a></td><td><a href="{}" target="_blank">{}</a><small>{}</small></td><td>{}</td></tr>"#,
+            esc(&label), esc(&url), esc(&t), esc(&ch), esc(note.as_deref().unwrap_or("")));
+    }
+    Ok(h + "</table>")
+}
+
+#[derive(serde::Deserialize)]
+pub struct Add { pub hull: String, pub url: String, pub channel: String, pub title: String, #[serde(default)] pub published: String, #[serde(default)] pub note: String }
+
+pub async fn add(conn: &mut PgConnection, f: &Add) -> Result<String> {
+    let url = f.url.trim().replace("http://", "https://").replace("https://youtube.com", "https://www.youtube.com");
+    let url = url.split('&').next().unwrap_or(&url).to_string();   // drop &t=, &list= and the like
+    let id_ok = |p: &str, n: usize| url.strip_prefix(p).map(|r| r.len() == n && r.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')).unwrap_or(false);
+    let vimeo = url.strip_prefix("https://vimeo.com/").map(|r| !r.is_empty() && r.bytes().all(|b| b.is_ascii_digit())).unwrap_or(false);
+    if !(id_ok("https://www.youtube.com/watch?v=", 11) || id_ok("https://youtu.be/", 11) || vimeo) {
+        return Ok(r#"<p class="err">That link isn't a YouTube watch link or a Vimeo link.</p>"#.into());
+    }
+    if f.channel.trim().is_empty() || f.title.trim().is_empty() { return Ok(r#"<p class="err">Give the channel and the title.</p>"#.into()) }
+    let ok: bool = sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM core.entity WHERE entity_id::text = $1 AND entity_type = 'hull' AND merged_into IS NULL)")
+        .bind(f.hull.trim()).fetch_one(&mut *conn).await?;
+    if !ok { return Ok(r#"<p class="err">No such boat: paste the hull id from her console page.</p>"#.into()) }
+    let r = sqlx::query("INSERT INTO gold.hull_video (hull_id, url, channel, title, published, note) VALUES ($1::uuid, $2, $3, $4, NULLIF($5, '')::date, NULLIF($6, ''))
+                         ON CONFLICT (hull_id, url) DO UPDATE SET channel = EXCLUDED.channel, title = EXCLUDED.title, published = EXCLUDED.published, note = EXCLUDED.note, status = 'accepted'")
+        .bind(f.hull.trim()).bind(&url).bind(f.channel.trim()).bind(f.title.trim()).bind(f.published.trim()).bind(f.note.trim()).execute(&mut *conn).await;
+    r?;
+    Ok(r#"<p class="ok-msg">Added: it shows on her dossier now.</p>"#.into())
+}
