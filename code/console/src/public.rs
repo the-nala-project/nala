@@ -36,7 +36,7 @@ header.pub nav {{ overflow:visible; max-height:none; min-height:0; flex-wrap:wra
 @media (max-width: 760px) {{ header.pub {{ flex-wrap:wrap; gap:8px; padding:12px 16px; }} header.pub nav {{ width:100%; gap:4px 16px; font-size:15px; }}
   header.pub nav a {{ padding:4px 0; }} main {{ padding:0 16px 32px !important; }} }}
 </style></head><body style="height:auto;display:block">
-<header class="pub"><h1><a href="/" class="home">Pedigreed Yacht Guide<small class="powered">Powered by Nala</small></a></h1><nav><a href="/">Home</a><a href="/sail">Sail</a><a href="/finder">Finder</a><a href="/fleet">Fleet</a><a href="/power">Power</a><a href="/motor-sailors">Motor Sailors</a><a href="/builders">Builders</a><a href="/designers">Designers</a><a href="/services">Services</a><a href="/pricing">Pricing</a><a href="/account">Account</a></nav></header>
+<header class="pub"><h1><a href="/" class="home">Pedigreed Yacht Guide<small class="powered">Powered by Nala</small></a></h1><nav><a href="/">Home</a><a href="/sail">Sail</a><a href="/finder">Finder</a><a href="/fleet">Fleet</a><a href="/power">Power</a><a href="/builders">Builders</a><a href="/designers">Designers</a><a href="/services">Services</a><a href="/pricing">Pricing</a><a href="/account">Account</a></nav></header>
 <main style="display:block;padding:0 24px 40px">{}</main>{}</body></html>"#,
         esc(title), crate::CSS, crate::report::REPORT_CSS, body, crate::site::footer())
 }
@@ -68,7 +68,7 @@ These yachts are what is left of that tradition. Each one has a story.</p>
 and Bertram sportfishermen, Grand Banks trawlers, Burger motor yachts. They are here too, kept apart from the sailboats.</p>"#;
     h += r#"<h2 id="classes">The classes</h2><p class="muted">Free Class Profiles. Each lists the hulls on file; a full Hull Dossier on any boat is available to buy.</p>"#;
     for (kind, title, all) in [("sail", "Sailing yachts", "/sail"), ("power", "Power yachts", "/power")] {
-        let (n, list) = class_cards(conn, kind, 24).await?;
+        let (n, list) = class_cards(conn, kind, 24, None).await?;
         h += &format!(r#"<h3 id="{kind}">{title} <small class="muted">· {n} classes</small></h3>{list}<p><a href="{all}">See all {n} {} classes →</a></p>"#,
             if kind == "sail" { "sailing" } else { "power" });
     }
@@ -100,10 +100,12 @@ pub async fn class_id(conn: &mut PgConnection, key: &str) -> Result<Option<Strin
 fn uuid_like(s: &str) -> bool { s.len() == 36 && s.chars().all(|c| c.is_ascii_hexdigit() || c == '-') }
 
 /// sail, power or motorsailer classes with hulls on file, as cards (gold.design_kind, migration 74: no vessel_type = sail)
-pub async fn class_cards(conn: &mut PgConnection, kind: &str, limit: i64) -> Result<(i64, String)> {
+pub async fn class_cards(conn: &mut PgConnection, kind: &str, limit: i64, style: Option<&str>) -> Result<(i64, String)> {
     let rows = sqlx::query("SELECT g.design, g.hulls_on_file, g.first_year, g.last_year, count(*) OVER () FROM gold.design_production g
           WHERE g.hulls_on_file > 0 AND gold.design_kind(g.design_id) = $1
-          ORDER BY g.hulls_on_file DESC, g.design LIMIT $2").bind(kind).bind(limit).fetch_all(&mut *conn).await?;
+            AND ($3::text IS NULL OR EXISTS (SELECT 1 FROM core.claim ps WHERE ps.entity_id = g.design_id AND ps.attribute = 'power_style'
+             AND ps.value_text = $3 AND ps.status = 'accepted' AND ps.recorded_to IS NULL))
+          ORDER BY g.hulls_on_file DESC, g.design LIMIT $2").bind(kind).bind(limit).bind(style).fetch_all(&mut *conn).await?;
     let total: i64 = rows.first().map(|r| r.get(4)).unwrap_or(0);
     let mut h = String::from(r#"<div class="classes">"#);
     for r in rows {
@@ -117,12 +119,14 @@ pub async fn class_cards(conn: &mut PgConnection, kind: &str, limit: i64) -> Res
 
 /// The post-millennial classics of one kind (BJ Dec 2 2026: "post millennial classics that carry on the tradition"): the classes
 /// set aside as modern (built 2000 on, migration 69), as cards; kept out of the classic figures
-pub async fn modern_cards(conn: &mut PgConnection, kind: &str) -> Result<(i64, String)> {
+pub async fn modern_cards(conn: &mut PgConnection, kind: &str, style: Option<&str>) -> Result<(i64, String)> {
     let rows = sqlx::query(
         "WITH d AS (SELECT e.entity_id, e.label FROM core.entity e WHERE e.entity_type = 'design' AND e.merged_into IS NULL AND gold.is_modern(e.entity_id)
                       AND NOT EXISTS (SELECT 1 FROM core.claim a WHERE a.entity_id = e.entity_id AND a.attribute = 'admission_status'
                              AND a.value_text = 'rejected' AND a.status = 'accepted' AND a.recorded_to IS NULL)
-                      AND gold.design_kind(e.entity_id) = $1),
+                      AND gold.design_kind(e.entity_id) = $1
+                      AND ($2::text IS NULL OR EXISTS (SELECT 1 FROM core.claim ps WHERE ps.entity_id = e.entity_id AND ps.attribute = 'power_style'
+             AND ps.value_text = $2 AND ps.status = 'accepted' AND ps.recorded_to IS NULL))),
               h AS (SELECT r.to_entity AS did, (SELECT c.value_num::int FROM core.claim c WHERE c.entity_id = r.from_entity AND c.attribute = 'year_built'
                              AND c.recorded_to IS NULL AND c.status <> 'rejected' ORDER BY c.status = 'accepted' DESC LIMIT 1) AS y
                       FROM core.relationship r JOIN core.entity x ON x.entity_id = r.from_entity AND x.merged_into IS NULL
@@ -130,7 +134,7 @@ pub async fn modern_cards(conn: &mut PgConnection, kind: &str) -> Result<(i64, S
                        AND NOT EXISTS (SELECT 1 FROM core.claim a WHERE a.entity_id = r.from_entity AND a.attribute = 'admission_status'
                                          AND a.value_text = 'rejected' AND a.status = 'accepted' AND a.recorded_to IS NULL))
          SELECT d.label, count(*), min(h.y), max(h.y) FROM d JOIN h ON h.did = d.entity_id GROUP BY d.label ORDER BY count(*) DESC, d.label")
-        .bind(kind).fetch_all(&mut *conn).await?;
+        .bind(kind).bind(style).fetch_all(&mut *conn).await?;
     let mut h = String::from(r#"<div class="classes">"#);
     for r in &rows {
         let (label, n, a, b): (String, i64, Option<i32>, Option<i32>) = (r.get(0), r.get(1), r.get(2), r.get(3));
@@ -149,20 +153,23 @@ pub const POST_MILLENNIAL_LEAD: &str = "Built from 2000 on, often by the same ya
 
 /// /sail and /power: every class of that kind
 pub async fn class_list(conn: &mut PgConnection, kind: &str) -> Result<String> {
-    let (n, list) = class_cards(conn, kind, 10_000).await?;
+    let (n, list) = class_cards(conn, kind, 10_000, None).await?;
     let has_era: bool = sqlx::query_scalar("SELECT to_regprocedure('gold.is_modern(uuid)') IS NOT NULL").fetch_one(&mut *conn).await?;
     let modern = if has_era {
-        match modern_cards(conn, kind).await? {
+        match modern_cards(conn, kind, None).await? {
             (0, _) => String::new(),
             (m, cards) => format!(r#"<h2 id="post-millennial">{POST_MILLENNIAL}</h2><p class="muted">{POST_MILLENNIAL_LEAD} {m} classes.</p>{cards}"#),
         }
     } else { String::new() };
     let (title, other, other_t) = if kind == "power" { ("Power yachts", "/sail", "sailing yachts") } else { ("Sailing yachts", "/power", "power yachts") };
+    // motor sailors are a part of sail, trawlers a part of power: no tabs of their own (BJ Dec 2)
+    let sub = if kind == "power" { r#"<p class="subcats"><b>Within power:</b> <a href="/power/trawlers">Trawlers →</a></p>"# }
+              else { r#"<p class="subcats"><b>Within sail:</b> <a href="/sail/motor-sailors">Classic Motor Sailors →</a></p>"# };
     Ok(format!(r#"<article class="report"><p class="kicker">Pedigreed Yacht Guide</p><h1>{title}</h1><p class="muted">{n} classes with hulls on file,
-most hulls first. Free Class Profiles; a full Hull Dossier on any boat is available to buy. Not sure where to start? Try the <a href="/finder">Classic Buyer's Guide</a>. Looking for <a href="{other}">{other_t}</a>?</p>{list}{modern}</article>"#))
+most hulls first. Free Class Profiles; a full Hull Dossier on any boat is available to buy. Not sure where to start? Try the <a href="/finder">Classic Buyer's Guide</a>. Looking for <a href="{other}">{other_t}</a>?</p>{sub}{list}{modern}</article>"#))
 }
 
-/// /motor-sailors: the Classic Motor Sailors (BJ Dec 2 2026), built up to and including 2010; every class, hulls on file or not
+/// /sail/motor-sailors: the Classic Motor Sailors (BJ Dec 2 2026), built up to and including 2010; every class, hulls on file or not
 pub async fn motor_sailors(conn: &mut PgConnection) -> Result<String> {
     let rows = sqlx::query("SELECT e.label, coalesce(g.hulls_on_file, 0)::bigint, g.first_year, g.last_year,
               (SELECT c.value_num::int FROM core.claim c WHERE c.entity_id = e.entity_id AND c.attribute = 'design_year' AND c.status = 'accepted' AND c.recorded_to IS NULL LIMIT 1)
@@ -180,11 +187,22 @@ pub async fn motor_sailors(conn: &mut PgConnection) -> Result<String> {
         list += &format!(r#"<a href="/class/{}"><b>{}</b><small>{hulls}{years}</small></a>"#, slug(&name), esc(&name));
     }
     list += "</div>";
-    Ok(format!(r#"<article class="report"><p class="kicker">Pedigreed Yacht Guide</p><h1>Classic Motor Sailors</h1>
+    Ok(format!(r#"<article class="report"><p class="kicker"><a href="/sail">Sail</a> › Motor sailors</p><h1>Classic Motor Sailors</h1>
 <p class="lede">Sailing yachts built to go well under power too, through 2010. A sailing design with two engines counts; one with a single engine is here only
 when a source explicitly calls her a motor sailor. Many sailors move to one in later years.</p>
 <p class="muted">{} classes. Free Class Profiles; a full Hull Dossier on any boat is available to buy. Looking for <a href="/sail">sailing yachts</a> or
 <a href="/power">power yachts</a>?</p>{list}</article>"#, rows.len()))
+}
+
+/// /power/trawlers: the power classes whose style is trawler (power_style), classic then 2000 on
+pub async fn trawlers(conn: &mut PgConnection) -> Result<String> {
+    let (n, list) = class_cards(conn, "power", 10_000, Some("trawler")).await?;
+    let (m, cards) = modern_cards(conn, "power", Some("trawler")).await?;
+    let modern = if m == 0 { String::new() } else {
+        format!(r#"<h2 id="post-millennial">{POST_MILLENNIAL}</h2><p class="muted">{POST_MILLENNIAL_LEAD} {m} classes.</p>{cards}"#) };
+    Ok(format!(r#"<article class="report"><p class="kicker"><a href="/power">Power</a> › Trawlers</p><h1>Trawlers</h1>
+<p class="muted">{n} classes with hulls on file, most hulls first. Free Class Profiles; a full Hull Dossier on any boat is available to buy.
+See all <a href="/power">power yachts</a>.</p>{list}{modern}</article>"#))
 }
 
 /// Hull Dossier: full when this checkout paid for this boat; otherwise a preview with the purchase box
