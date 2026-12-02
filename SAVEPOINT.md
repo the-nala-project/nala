@@ -2,16 +2,18 @@
 
 Current state only; history goes in DECISIONS.md. Loaded at session start by `~/certification_path/.claude/hooks/nala_savepoint.sh`.
 
-NEXT (Dec 2 11:05): fb2a202 (committed, NOT released): console home drops a boat from the rule-rejected list once BJ has
-decided anything on it since (staging: 21 of 80 cleared). Release on BJ's word. Class notes: BJ keeps adding RTF/RTFD to
+NEXT (Dec 2, after 11:21): nothing waits to release (live c117729). IN PROGRESS in session "Nala: next round": CLASSIC MOTOR
+SAILORS (BJ): new group, built up to and including 2010 (not cut by the 1999 split); sailboat attributes plus power ones, esp.
+propulsion; most have two engines, with one engine the source must explicitly call it a motor sailor. First makers: Nautor
+(39/43/50, left out of migration 72), Cape Dory, Shannon (BJ thinks; confirm). Trawlers later, own group in power. Research, plan
+and model list to BJ, then staging; live on BJ's word. At this savepoint: no files or migrations from it yet (last is 73).
+Photo credits: not an open item; don't nag (BJ). Class notes: BJ keeps adding RTF/RTFD to
 class_uploads/; text goes in code/console/editorial/class_notes.md ("## <class label>", "### ", "| a | b |" tables), builder
 write-ups in editorial/builders.md; pictures via add_images.sh with license "Credit pending" when BJ says (migration 70; BJ:
-flag, don't block). Swans: 37 classic classes have no hulls yet (not on /sail until hulls land); Nautor motorsailers (39/43/50)
-left out; third swan44.rtfd photo held (looks like a later Frers Swan). Backlog top: Grok polish list, Camper & Nicholsons,
+flag, don't block). Swans: 37 classic classes have no hulls yet (not on /sail until hulls land); third swan44.rtfd photo held (looks like a later Frers Swan). Backlog top: Grok polish list, Camper & Nicholsons,
 Columbia list, Viking/Puffin, The Hull Truth link, listing diffs. Live console 127.0.0.1:3099.
 RELEASED Dec 2 11:21 (c117729, POINT=1, code only): CONSOLE REJECTED LIST. A boat leaves the console home's rule-rejected list
 once BJ has decided anything on it after the rule rejection (fb2a202). BJ's local console on 3099 rebuilt and restarted.
-
 RELEASED Dec 2 11:02 (452bc10, POINT=1, migrations 70-73): CLASS NOTES + SWAN LINE. Curator's notes on Bertram 35, Sou'wester
 42/51, Morris M42, Swan 44; 9 class pictures loaded to live (credit pending); Nautor Swan 44 (BJ's non-Hinckley poster child)
 and the classic Swan line: 37 Nautor's Swan classes 35-70 ft first built to 1999 (S&S, Ron Holland, Frers) from Wikipedia;
