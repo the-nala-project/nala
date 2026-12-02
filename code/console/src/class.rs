@@ -32,7 +32,26 @@ pub async fn render(conn: &mut PgConnection, design: &str) -> Result<String> {
     let designers = linked(conn, design, "designed", false).await?;
     let mut filled: Vec<(&str, bool)> = Vec::new();
 
-    let mut h = format!(r#"<article class="report"><p class="kicker">Nala Class Profile</p><h1>The {}</h1>@@METER@@@@KPIS@@@@BANNER@@"#, esc(&label));
+    // post-millennial classics (migration 69): say so, and link the classic class and its "(2000 on)" twin both ways
+    let has_era: bool = sqlx::query_scalar("SELECT to_regprocedure('gold.is_modern(uuid)') IS NOT NULL").fetch_one(&mut *conn).await?;
+    let modern = has_era && sqlx::query_scalar::<_, bool>("SELECT gold.is_modern($1::uuid)").bind(design).fetch_one(&mut *conn).await?;
+    let base = label.trim_end_matches(" (2000 on)").to_string();
+    let twin_label = if modern { base.clone() } else { format!("{base} (2000 on)") };
+    let twin: Option<i64> = if has_era { sqlx::query_scalar(
+        "SELECT count(r.*) FROM core.entity d JOIN core.relationship r ON r.to_entity = d.entity_id AND r.rel_type = 'instance_of_design'
+           AND r.recorded_to IS NULL AND r.status <> 'rejected'
+          WHERE d.entity_type = 'design' AND d.merged_into IS NULL AND d.label = $1 GROUP BY d.entity_id ORDER BY 1 DESC LIMIT 1")
+        .bind(&twin_label).fetch_optional(&mut *conn).await? } else { None };
+    let era_note = match (modern, twin) {
+        (true, Some(n)) => format!(r#"<p class="muted"><b>{}.</b> {} The classic {} (built through 1999, {n} hulls on file) has <a href="/class/{}">its own Class Profile</a>.</p>"#,
+            crate::public::POST_MILLENNIAL, crate::public::POST_MILLENNIAL_LEAD, esc(&base), crate::public::slug(&twin_label)),
+        (true, None) => format!(r#"<p class="muted"><b>{}.</b> {}</p>"#, crate::public::POST_MILLENNIAL, crate::public::POST_MILLENNIAL_LEAD),
+        (false, Some(n)) if n > 0 => format!(r#"<p class="muted">Built through 1999. The {} built from 2000 on ({n} hulls on file) is one of our
+            <a href="/class/{}">post-millennial classics that carry on the tradition</a>.</p>"#, esc(&base), crate::public::slug(&twin_label)),
+        _ => String::new(),
+    };
+    let mut h = format!(r#"<article class="report"><p class="kicker">{}</p><h1>The {}</h1>{era_note}@@METER@@@@KPIS@@@@BANNER@@"#,
+        if modern { "Nala Class Profile · Post-millennial classic" } else { "Nala Class Profile" }, esc(&label));
 
     // images of the class (sister-ship images) and the designer's work
     let designer_ids: Vec<String> = designers.iter().map(|d| d.0.clone()).collect();

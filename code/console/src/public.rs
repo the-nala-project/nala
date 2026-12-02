@@ -116,12 +116,50 @@ pub async fn class_cards(conn: &mut PgConnection, kind: &str, limit: i64) -> Res
     Ok((total, h + "</div>"))
 }
 
+/// The post-millennial classics of one kind (BJ Dec 2 2026: "post millennial classics that carry on the tradition"): the classes
+/// set aside as modern (built 2000 on, migration 69), as cards; kept out of the classic figures
+pub async fn modern_cards(conn: &mut PgConnection, kind: &str) -> Result<(i64, String)> {
+    let rows = sqlx::query(
+        "WITH d AS (SELECT e.entity_id, e.label FROM core.entity e WHERE e.entity_type = 'design' AND e.merged_into IS NULL AND gold.is_modern(e.entity_id)
+                      AND (EXISTS (SELECT 1 FROM core.claim v WHERE v.entity_id = e.entity_id AND v.attribute = 'vessel_type'
+                             AND v.value_text = 'power' AND v.status = 'accepted' AND v.recorded_to IS NULL)) = ($1 = 'power')),
+              h AS (SELECT r.to_entity AS did, (SELECT c.value_num::int FROM core.claim c WHERE c.entity_id = r.from_entity AND c.attribute = 'year_built'
+                             AND c.recorded_to IS NULL AND c.status <> 'rejected' ORDER BY c.status = 'accepted' DESC LIMIT 1) AS y
+                      FROM core.relationship r JOIN core.entity x ON x.entity_id = r.from_entity AND x.merged_into IS NULL
+                     WHERE r.rel_type = 'instance_of_design' AND r.recorded_to IS NULL AND r.status <> 'rejected' AND r.to_entity IN (SELECT entity_id FROM d)
+                       AND NOT EXISTS (SELECT 1 FROM core.claim a WHERE a.entity_id = r.from_entity AND a.attribute = 'admission_status'
+                                         AND a.value_text = 'rejected' AND a.status = 'accepted' AND a.recorded_to IS NULL))
+         SELECT d.label, count(*), min(h.y), max(h.y) FROM d JOIN h ON h.did = d.entity_id GROUP BY d.label ORDER BY count(*) DESC, d.label")
+        .bind(kind).fetch_all(&mut *conn).await?;
+    let mut h = String::from(r#"<div class="classes">"#);
+    for r in &rows {
+        let (label, n, a, b): (String, i64, Option<i32>, Option<i32>) = (r.get(0), r.get(1), r.get(2), r.get(3));
+        let name = label.trim_end_matches(" (2000 on)");
+        let years = match (a, b) { (Some(a), Some(b)) if a != b => format!("{a}–{b}"), (Some(a), _) => a.to_string(), _ => String::new() };
+        h += &format!(r#"<a href="/class/{}"><b>{}</b><small>{n} hull{} on file{}</small></a>"#, slug(&label), esc(name), if n == 1 { "" } else { "s" },
+            if years.is_empty() { String::new() } else { format!(" · {years}") });
+    }
+    Ok((rows.len() as i64, h + "</div>"))
+}
+
+/// The heading and lead for the post-millennial classics, on the Sail and Power pages and their class pages
+pub const POST_MILLENNIAL: &str = "Post-millennial classics that carry on the tradition";
+pub const POST_MILLENNIAL_LEAD: &str = "Built from 2000 on, often by the same yards and under the same names as the classics above. \
+    They carry the tradition forward; we keep them apart so the classic figures stay classic.";
+
 /// /sail and /power: every class of that kind
 pub async fn class_list(conn: &mut PgConnection, kind: &str) -> Result<String> {
     let (n, list) = class_cards(conn, kind, 10_000).await?;
+    let has_era: bool = sqlx::query_scalar("SELECT to_regprocedure('gold.is_modern(uuid)') IS NOT NULL").fetch_one(&mut *conn).await?;
+    let modern = if has_era {
+        match modern_cards(conn, kind).await? {
+            (0, _) => String::new(),
+            (m, cards) => format!(r#"<h2 id="post-millennial">{POST_MILLENNIAL}</h2><p class="muted">{POST_MILLENNIAL_LEAD} {m} classes.</p>{cards}"#),
+        }
+    } else { String::new() };
     let (title, other, other_t) = if kind == "power" { ("Power yachts", "/sail", "sailing yachts") } else { ("Sailing yachts", "/power", "power yachts") };
     Ok(format!(r#"<article class="report"><p class="kicker">Pedigreed Yacht Guide</p><h1>{title}</h1><p class="muted">{n} classes with hulls on file,
-most hulls first. Free Class Profiles; a full Hull Dossier on any boat is available to buy. Not sure where to start? Try the <a href="/finder">Classic Buyer's Guide</a>. Looking for <a href="{other}">{other_t}</a>?</p>{list}</article>"#))
+most hulls first. Free Class Profiles; a full Hull Dossier on any boat is available to buy. Not sure where to start? Try the <a href="/finder">Classic Buyer's Guide</a>. Looking for <a href="{other}">{other_t}</a>?</p>{list}{modern}</article>"#))
 }
 
 /// Hull Dossier: full when this checkout paid for this boat; otherwise a preview with the purchase box
