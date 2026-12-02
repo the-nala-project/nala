@@ -15,10 +15,12 @@ LIVE: 425f669. Nothing goes live without BJ's word.
   (2000 on); Nordhavn 46 (?) shows under Sail. Why R4 rejected both copies: not found.
 - RELEASED (425f669): motor sailors under Sail (/sail/motor-sailors, old address
   forwards), trawlers under Power (/power/trawlers, power_style = trawler); no tab of their own. Placement only, data unchanged (BJ).
-- RELEASED code only (425f669): CURATORS WEB APP (BJ: "bump that up"): code/console/src/curators.rs (--curators / NALA_CURATORS=1), footer link
-  (NALA_CURATORS_URL), infra/envs/live/curators.sh + curator_grants.sql. Tested locally on staging. NOTHING created in Azure yet.
-  Next: BJ runs curators.sh (group, sign-in, app), BJ signs in, curators_url in terraform.tfvars, up.sh. Later: own subdomain,
-  second factor. Auto-review, USCG runs stay on the Mac; members/traffic/inquiries only for curator:bj.
+- LIVE (Dec 2, 425f669): CURATORS WEB APP, https://ca-curators-nala-live.kindrock-2e74a3ef.centralus.azurecontainerapps.io
+  (code/console/src/curators.rs; infra/envs/live/curators.sh + curator_grants.sql; footer link: curators_url in terraform.tfvars).
+  Group "Nala Curators", member BJ; BJ asked for the link on being asked if sign-in worked. Forged sign-in refused (401). release.sh
+  step 7b updates its image. Add a curator: curators.sh add <email> <name>. Names map: ~/.nala_curators. Auto-review and USCG runs
+  stay on the Mac; members/traffic/inquiries only for curator:bj. Later: own subdomain, second factor, hide the Mac-only buttons.
+- Parked (BACKLOG): doesyourboatfloat.com, private aircraft. NOTHING waiting to release.
 - 74 (cb2b5c8): Classic Motor Sailors, 6 classes, no hulls yet. Cape Dory 300 MS: 7 registry boats HIN CPDEE, linked to no class
   (29.9 ft: fine on size, Cape Dory floor is 25 ft; no exception needed).
 - 75: Sabre 39 -> Sabre 38; 155 AIS beams >25% off registered breadth retired. Names were builder + rounded registry length.
