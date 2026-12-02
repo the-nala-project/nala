@@ -634,6 +634,12 @@ pub(crate) const B52: &str = "Like a B-52, a well-kept classic keeps flying: the
 async fn systems(conn: &mut PgConnection, hull: &str, built: Option<String>, filled: &mut Vec<(&str, bool)>) -> Result<String> {
     let has: bool = sqlx::query_scalar("SELECT to_regprocedure('gold.hull_system_evidence(uuid)') IS NOT NULL").fetch_one(&mut *conn).await?;
     if !has { return Ok(String::new()); }
+    // a power boat (her class is vessel_type power, as in the Buyer's Guide) has no rig to date
+    let power: bool = sqlx::query_scalar(
+        "SELECT EXISTS (SELECT 1 FROM core.relationship r JOIN core.claim v ON v.entity_id = r.to_entity AND v.attribute = 'vessel_type'
+                          AND v.value_text = 'power' AND v.status = 'accepted' AND v.recorded_to IS NULL
+                         WHERE r.from_entity = $1::uuid AND r.rel_type = 'instance_of_design' AND r.recorded_to IS NULL AND r.status <> 'rejected')")
+        .bind(hull).fetch_one(&mut *conn).await?;
     let systems: Vec<(String, String)> = sqlx::query_as("SELECT system, label FROM ref.hull_system ORDER BY sort").fetch_all(&mut *conn).await?;
     let rows = sqlx::query(
         "SELECT system, year, basis, kind, detail, mention, status, url, to_char(seen_on, 'Mon YYYY'), first_sold FROM gold.hull_system_evidence($1::uuid)")
@@ -645,6 +651,7 @@ async fn systems(conn: &mut PgConnection, hull: &str, built: Option<String>, fil
     for (sys, label) in &systems {
         let ev: Vec<_> = rows.iter().filter(|r| r.get::<String, _>(0) == *sys).collect();
         let Some(top) = ev.first() else {
+            if sys == "rig" && power { continue; }   // a power boat has no rig to date
             h += &format!(r#"<tr><th>{}</th><td>—</td><td class="muted">Nothing dated on file.</td></tr>"#, esc(label));
             continue;
         };

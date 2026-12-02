@@ -299,6 +299,14 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
   table with evidence; per class the share of hulls on each block (upgrade and buying patterns -> Market Report, estimator).
   USE THE B-52 ANALOGY in the copy (BJ): e.g. the Systems section intro, the Market Report, a landing-page line: "Like a B-52,
   a well-kept classic keeps flying: the airframe stays, the engines and avionics get refit in blocks. We date every block."
+- OUTSIDE REVIEW (Grok, pasted by BJ Dec 2 2026), polish to-do from it:
+  1. MOBILE NAV truncates mid-word ("Builc"): needs a menu button or a scrolling nav. Most visible issue: do first.
+  2. Long class pages with "no record on file" sections: fold the sparse ones / move them lower; sticky mini table of
+     contents; a persistent "buy the Hull Dossier" / "interested in a specific hull?" prompt after the overview.
+  3. Finder: show a live count or preview of matching classes as answers are picked.
+  4. More class pictures (contemporary photos, deck layouts, comparison callouts) — ties to BJ sourcing class pictures.
+  5. Footer: more breathing room; check the compass rose is visible on other screens.
+  Praised: the home essay, the look, Class Profile + paid dossier model, completeness %, sourced depth.
 - ENGINE HOURS HONESTY CHECK (BJ Dec 2 2026, next to the B-52 systems work): old-school diesels ran ~10,000 hours before
   overhaul (smoky, leaky, still chugging); today's common-rail, intercooled, electronic engines don't last like that. A common
   trick: the hour meter "became disabled" and the listing says "hours per tachometer" ("like used-car dealers spinning
