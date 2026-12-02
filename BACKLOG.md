@@ -376,3 +376,8 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
   Robinhood 33/36, +439 hulls). BJ: Cape Dory 40 and 42 are power (trawlers): done (infra/envs/live/cape_dory.sh, +110 hulls).
   STILL TO DO: split the Cape Dory 28 group (sail 28 + 28 Flybridge trawler from 1984) by HIN/year. Molds -> Robinhood (sail), Newport Shipyards (power)
   in data/builder_lineage.csv (accept on the References tab). Source: https://en.wikipedia.org/wiki/Cape_Dory_Yachts
+- SUGGEST A CLASSIC (BJ Dec 2, member feature): a signed-in member suggests a class (or builder) we don't carry: builder, model,
+  years, why it's a classic, optional link. Lands on a console tab for BJ (accept -> add builder/aliases/size floor and run the
+  catalog, like Egg Harbor and Cape Dory today; or decline with a note). Show the member "Suggested by you: now on file" when
+  added, and count votes when several members ask for the same one (a demand signal for what to add next). Reuse the inquiry
+  form/notice-email plumbing.
