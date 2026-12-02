@@ -6,8 +6,10 @@ FIRST THING: 3.x is CLOSED; next is 4.0 #1, the "Where in the world was/is my bo
 Release 3.6 is LIVE (61e905c, 23:19 Dec 1): "Where she has been" in the PAID dossier (decision 78): season x region table + map
 link; free preview teaser line; map opens on live ONLY with a paid dossier's ?cs= (unpaid = 404; /voyages list staging-only).
 52-day AIS sample LOADED on live (454,838 rows, 806 of our boats). Staging test purchase: http://localhost:8099/dossier/1b327eb2-e122-4db4-af60-0b6857a2478a?cs=cs_test_stagingmap
-PENDING from BJ: header lines "not every pedigreed thoroughbred... is vintage" + 2 icons: which restored 1960s boat, and what
-"Anna or Nala" link to (neither is a hull on file). Planned under the home-page story, before the class list.
+NEXT RELEASE (committed locally, staging-checked, not shipped): home-page lines "But not every pedigreed thoroughbred ... is vintage"
+under the story, with two brass icons drawn by us (public.rs not_all_vintage): a 1960s YAWL (VINTAGE_BOAT link STILL NEEDED from BJ:
+a perfectly restored 1960s boat) and a SLOOP linking to NALA, 2004 Lyman-Morse 52 S&S, the boat the site is named after (Facebook
+post, new tab). Map markers/links now use BJ's "festive" little brass boat (voyages.rs BOAT), not the emoji.
 > Rollback 3.6: `infra/envs/live/deploy_app.sh c7c354b` (positions can stay). Backup ~/nala-backups/nala_2026-12-01_2317.dump.
 Release 3.5 is LIVE (c7c354b, 22:54 Dec 1): B-40 class/boat pages show the class pictures once, at the top (no repeat below; lower block = designer's other work); console bulk accept speed-up + Working boat; Membership / Products tab; FCC on the AIS tab; migration 51 applied on live (bronze.ais_position EMPTY there); world map code shipped but OFF on live (NALA_VOYAGES unset, /voyages = 404).
 > Rollback 3.5: `infra/envs/live/deploy_app.sh a9f7f1f` (migration 51 can stay). Backup ~/nala-backups/nala_2026-12-01_2252.dump.
