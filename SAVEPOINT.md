@@ -2,6 +2,10 @@
 
 Current state only; history goes in DECISIONS.md. Loaded at session start by `~/certification_path/.claude/hooks/nala_savepoint.sh`.
 
+RELEASED Dec 2 10:22 (d0a40b8, POINT=1, code only): "Post-millennial classics that carry on the tradition" (BJ): the 2000-on
+classes shown as their own sub-groups at the foot of /sail (95) and /power (110); classic and "(2000 on)" class pages link each
+other; dossiers stay for sale (BJ: "I don't want to lose that data and the customers"). Kept out of classic figures (Finder,
+Fleet, production). Rollback: infra/envs/live/deploy_app.sh d7e0533.
 RELEASED Dec 2 10:08 (d7e0533, POINT=1, migrations 68-69): ENGINE HOURS CHECK + CLASSIC/MODERN SPLIT LIVE. On live after the
 release: gold.split_modern(2000,'rule:1999-split') = 118 classes split (2,404 hulls to "(2000 on)" twins), 87 marked modern,
 274 public classes; engine re-read: 80 engines with hours, 9 hour-meter warnings. Live smoke: home/sail/power/fleet/builders/
