@@ -755,11 +755,18 @@ async fn home_page_with(app: &App, detail: Option<String>, all: bool) -> Result<
          -- counted once per boat in one pass (per-boat subqueries over m took 45 s on live, Dec 1)
          pc AS (SELECT m.grp, count(*) AS n FROM core.claim c JOIN m ON m.member = c.entity_id
                  WHERE c.status IN ('proposed','disputed') AND c.recorded_to IS NULL GROUP BY m.grp),
-         -- rej: links the loader rejected by rule (not BJ): exceptions for him to look at by hand
+         -- cur: when BJ last decided anything on the boat (Dec 2: a boat he has been through leaves the list)
+         cur AS (SELECT m.grp, max(x.decided_at) AS t
+                   FROM (SELECT entity_id AS e, decided_at FROM core.claim WHERE decided_by = 'curator:bj' AND decided_at IS NOT NULL
+                         UNION ALL
+                         SELECT from_entity, decided_at FROM core.relationship WHERE decided_by = 'curator:bj' AND decided_at IS NOT NULL) x
+                   JOIN m ON m.member = x.e GROUP BY m.grp),
+         -- rej: links the loader rejected by rule (not BJ) since BJ last looked: exceptions for him to look at by hand
          pr AS (SELECT m.grp,
                        count(*) FILTER (WHERE r.status IN ('proposed','disputed')) AS n,
-                       count(*) FILTER (WHERE r.status = 'rejected' AND r.decided_by LIKE 'rule:%') AS rej
-                  FROM core.relationship r JOIN m ON m.member = r.from_entity
+                       count(*) FILTER (WHERE r.status = 'rejected' AND r.decided_by LIKE 'rule:%'
+                                          AND (cur.t IS NULL OR r.decided_at > cur.t)) AS rej
+                  FROM core.relationship r JOIN m ON m.member = r.from_entity LEFT JOIN cur ON cur.grp = m.grp
                  WHERE r.recorded_to IS NULL
                    AND (r.status IN ('proposed','disputed') OR (r.status = 'rejected' AND r.decided_by LIKE 'rule:%'))
                  GROUP BY m.grp)
