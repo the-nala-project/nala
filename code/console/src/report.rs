@@ -236,6 +236,7 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
 
     // 2c. engines and their hours (migration 43; BJ: hours are a big factor in a power boat's value)
     h += &engines(conn, hull, f.contains_key("rig")).await?;   // a sailboat's single engine is its auxiliary
+    h += &hours_flags(conn, hull).await?;
     // 2d. systems and block upgrades (migration 67, "the B-52 idea")
     h += &systems(conn, hull, f.get("year_built").map(|y| y.text.clone()), &mut filled).await?;
 
@@ -681,6 +682,42 @@ async fn systems(conn: &mut PgConnection, hull: &str, built: Option<String>, fil
     if rows.iter().any(|r| r.get::<String, _>(2) == "era") {
         h += r#"<p class="muted"><small>"Or later": the gear named was first sold that year, so it was fitted then or after. Listing claims stand until a surveyor or owner confirms them.</small></p>"#;
     }
+    Ok(h)
+}
+
+/// Engine hours honesty check (migration 68, BJ Dec 2 2026): what the listings say about the hour meter, and readings that went down
+async fn hours_flags(conn: &mut PgConnection, hull: &str) -> Result<String> {
+    let has: bool = sqlx::query_scalar("SELECT to_regprocedure('gold.hull_hours_flags(uuid)') IS NOT NULL").fetch_one(&mut *conn).await?;
+    if !has { return Ok(String::new()); }
+    let rows = sqlx::query("SELECT kind, year, hours, mention, status, url, to_char(seen_on, 'Mon YYYY') FROM gold.hull_hours_flags($1::uuid)
+                             ORDER BY kind = 'hours_down' DESC, seen_on DESC")
+        .bind(hull).fetch_all(&mut *conn).await?;
+    if rows.is_empty() { return Ok(String::new()); }
+    let mut h = r#"<div class="buy"><p><b>Engine hours: read with care.</b> An hour meter is a boat's odometer, and like a car's it can be
+        swapped, reset or stop counting. Here is what the listings say about hers:</p><ul>"#.to_string();
+    let mut seen = std::collections::BTreeSet::new();
+    for r in &rows {
+        let (kind, year, hours, mention, st): (String, Option<i32>, Option<i32>, Option<String>, String) = (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4));
+        if !seen.insert(kind.clone()) { continue; }
+        let what = match kind.as_str() {
+            "hours_down" => format!("<b>Hours went down</b> between listings: {}. Ask why (a new meter, or a different engine).", esc(&mention.clone().unwrap_or_default())),
+            "no_meter" => "<b>No hour meter</b>: her engine's hours are not known.".to_string(),
+            "meter_mismatch" => "<b>The hour meter is not the engine's own</b>: it was not replaced with the engine.".to_string(),
+            "per_tach" => "<b>Hours as read on the tachometer</b>: ask when the meter was last replaced.".to_string(),
+            "meter_replaced" => format!("<b>The hour meter or tachometer was replaced</b>{}: the hours shown count from then, not over the engine's life.",
+                year.map(|y| format!(" in {y}")).unwrap_or_default()),
+            "since_rebuild" => format!("<b>{} hours since a rebuild</b>: the engine's total hours are not given.", hours.map(|n| n.to_string()).unwrap_or_else(|| "Hours".into())),
+            _ => continue,
+        };
+        let link = r.get::<Option<String>, _>(5).map(|u| format!(r#" <a href="{}" target="_blank" rel="noopener">source</a>"#, esc(&u))).unwrap_or_default();
+        let quote = if kind == "hours_down" { String::new() } else {
+            format!(r#"<br><small class="muted">{}{}</small>"#, esc(&mention.unwrap_or_default()),
+                r.get::<Option<String>, _>(6).map(|d| format!(" · seen {}", esc(&d))).unwrap_or_default())
+        };
+        h += &format!("<li>{what} {}{link}{quote}</li>", badge(&st));
+    }
+    h += r#"</ul><p class="muted"><small>Older mechanical diesels often ran many thousands of hours before an overhaul; today's common-rail,
+        electronically controlled engines are less forgiving. Have a surveyor check the engine whatever the meter says.</small></p></div>"#;
     Ok(h)
 }
 

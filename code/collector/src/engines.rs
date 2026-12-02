@@ -37,7 +37,45 @@ static YEAR: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)\b(?:new|instal
 static MODEL: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"^\s*([A-Z0-9][A-Za-z0-9]*(?:[-/.][A-Za-z0-9]+)*)").unwrap());
 static FUEL: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)\b(diesel|gasoline|gas|petrol|electric|hybrid)\b").unwrap());
 static HOURS: LazyLock<Regex> = LazyLock::new(|| Regex::new(
-    r"(?i)\b(?:engine|main)\s*hours?\s*[:\-]?\s*(?:(?:port|p)\s*[:\-]?\s*)?(\d{1,3}(?:,\d{3})*|\d+)(?:\s*(?:hrs?|hours))?(?:\s*[;,/&]\s*(?:and\s*)?(?:stbd|starboard|s)\s*[:\-]?\s*(\d{1,3}(?:,\d{3})*|\d+))?(?:\s*(?:hrs?|hours))?\s*(?:\((?:as\s+of\s+)?([^)]{3,20})\))?").unwrap());
+    r"(?i)\b(?:engine|main)\s*hours?\s*[:\-]?\s*(?:(?:port|p)\s*[:\-]?\s*)?(\d{1,3}(?:,\d{3})+|\d+)(?:\s*(?:hrs?|hours))?(?:\s*[;,/&]\s*(?:and\s*)?(?:stbd|starboard|s)\s*[:\-]?\s*(\d{1,3}(?:,\d{3})+|\d+))?(?:\s*(?:hrs?|hours))?\s*(?:\((?:as\s+of\s+)?([^)]{3,20})\))?").unwrap());
+
+/// Other ways listings give the total hours (one reading): "3,645 hours on hour meter August 2026", "986 hours shown on hour
+/// meter September, 2026", "Engine hour meter reads approximately 600 hrs", "Diesel · 4,500 hrs". Not "hours since rebuild".
+static HOURS_ALT: LazyLock<Regex> = LazyLock::new(|| Regex::new(
+    r"(?i)\b(\d{1,3}(?:,\d{3})+|\d+)\s*(?:total\s+)?(?:hrs?|hours)\s+(?:shown\s+)?on\s+(?:the\s+)?(?:engine\s+)?hour\s*meters?\b\s*(?:as\s+of\s+)?((?:jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)[a-z]*\.?,?\s+(?:19|20)\d\d)?|\bhour\s*meter\s+(?:reads|shows|reading)\s*:?\s*(?:approximately\s+|approx\.?\s+|about\s+|~\s*)?(\d{1,3}(?:,\d{3})+|\d+)|\bdiesel\s*·\s*(\d{1,3}(?:,\d{3})+|\d+)\s*hrs\b").unwrap());
+
+/// Hour-meter warnings (migration 68, BJ Dec 2 2026: "engine hours on tachometer ????", like spinning an odometer back):
+/// (kind, pattern). Matched on the whole page; a generator's meter does not count.
+static HOUR_NOTES: LazyLock<Vec<(&'static str, Regex)>> = LazyLock::new(|| vec![
+    ("no_meter", Regex::new(r"(?i)\bno\s+(?:engine\s+)?hour\s*meter\b|\bengine\s+hours\s+(?:not\s+(?:recorded|known|available)|unknown)\b|\bhours\s+(?:are\s+)?unknown\b").unwrap()),
+    ("meter_mismatch", Regex::new(r"(?i)\bhour\s*meter\s+(?:was\s+)?not\s+replaced\s+(?:when|with)\s+the\s+engine").unwrap()),
+    ("per_tach", Regex::new(r"(?i)\bhours?\s+(?:per|from|as\s+shown\s+on)\s+(?:the\s+)?(?:tach|tachometer)\b|\bper\s+tach\b").unwrap()),
+    ("meter_replaced", Regex::new(r"(?i)\b(?:engine\s+)?(?:hour\s*meter|tachometer)\s+(?:was\s+)?(?:replaced|renewed|installed)\b|\b(?:replace[sd]?|new|installed\s+a\s+new|a\s+new)\s+(?:(?:analog|digital)\s+)?(?:engine\s+)?(?:hour\s*meter|tachometer)\b").unwrap()),
+    ("since_rebuild", Regex::new(r"(?i)\b(\d{1,3}(?:,\d{3})+|\d+)\s*(?:hrs?|hours)\s+since\s+(?:a\s+|the\s+)?(?:rebuild|overhaul|major\s+overhaul|top\s*end)\b").unwrap()),
+]);
+static NOTE_YEAR: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"\b((?:19|20)\d\d)\b|[’'‘](\d\d)\b").unwrap());
+static GENSET: LazyLock<Regex> = LazyLock::new(|| Regex::new(r"(?i)\b(genset|generator|gen\s+set)\b").unwrap());
+
+/// Hour-meter warnings on a page: (kind, year, hours, mention)
+pub fn hour_notes(text: &str) -> Vec<(&'static str, Option<i32>, Option<u32>, String)> {
+    let mut out = Vec::new();
+    for (kind, re) in HOUR_NOTES.iter() {
+        for c in re.captures_iter(text) {
+            let m = c.get(0).unwrap();
+            let before = &text[floor(text, m.start().saturating_sub(30))..m.start()];
+            if GENSET.is_match(before) || GENSET.is_match(m.as_str()) { continue; }
+            let after = &text[m.end()..ceil(text, (m.end() + 16).min(text.len()))];
+            let near = format!("{before} {after}");
+            let year = NOTE_YEAR.captures(&near).and_then(|y| y.get(1).map(|x| x.as_str().parse().ok())
+                .unwrap_or_else(|| y.get(2).and_then(|x| x.as_str().parse::<i32>().ok()).map(|n| if n < 50 { 2000 + n } else { 1900 + n })));
+            let hours = c.get(1).and_then(|x| num(x.as_str()));
+            let (a, b) = (floor(text, m.start().saturating_sub(50)), ceil(text, (m.end() + 50).min(text.len())));
+            out.push((*kind, if *kind == "since_rebuild" { None } else { year }, hours, format!("…{}…", text[a..b].trim())));
+            break;   // one of each kind per page
+        }
+    }
+    out
+}
 
 #[derive(Debug, Default, PartialEq)]
 pub struct Engines {
@@ -83,6 +121,9 @@ pub fn read(text: &str) -> Option<Engines> {
     if let Some(h) = HOURS.captures(text) {
         e.hours = [h.get(1), h.get(2)].into_iter().flatten().filter_map(|x| num(x.as_str())).filter(|n| *n < 100_000).collect();
         e.hours_as_of = h.get(3).map(|x| x.as_str().trim().to_string());
+    } else if let Some(h) = HOURS_ALT.captures(text) {
+        e.hours = [h.get(1), h.get(3), h.get(4)].into_iter().flatten().filter_map(|x| num(x.as_str())).filter(|n| *n < 100_000).take(1).collect();
+        e.hours_as_of = h.get(2).map(|x| x.as_str().replace(',', "").trim().to_string());
     }
     Some(e)
 }
@@ -108,7 +149,7 @@ fn positions(n: usize) -> Vec<&'static str> {
 pub async fn run(dirs: &[String], commit: bool) -> Result<()> {
     let mut conn = connect().await?;
     let mut tx = sqlx::Connection::begin(&mut conn).await?;
-    let (mut pages, mut with_engines, mut new_engines, mut claims, mut not_loaded, mut no_hull) = (0, 0, 0, 0, 0, 0);
+    let (mut pages, mut with_engines, mut new_engines, mut claims, mut not_loaded, mut no_hull, mut notes) = (0, 0, 0, 0, 0, 0, 0);
     let mut makes: std::collections::BTreeMap<String, u32> = Default::default();
     const BY: &str = "collector:engines";
     for dir in dirs {
@@ -124,7 +165,18 @@ pub async fn run(dirs: &[String], commit: bool) -> Result<()> {
             let (source_id, fetched): (i64, String) = (src.get(0), src.get(1));
             let Some(hull) = hull_of_listing(&mut tx, url).await? else { no_hull += 1; continue };
             pages += 1;
-            let Some(e) = read(&visible_text(&html)) else { continue };
+            let text = visible_text(&html);
+            // hour-meter warnings go on the hull, engine details or not (migration 68)
+            for (kind, year, hours, mention) in hour_notes(&text) {
+                let have = sqlx::query("SELECT 1 FROM core.claim WHERE entity_id = $1::uuid AND attribute = 'engine_hours_note' AND source_id = $2
+                                          AND value->>'kind' = $3 AND recorded_to IS NULL")
+                    .bind(&hull).bind(source_id).bind(kind).fetch_optional(&mut *tx).await?;
+                if have.is_some() { continue; }
+                claim(&mut tx, &hull, "engine_hours_note", &json!({"kind": kind, "year": year, "hours": hours, "mention": mention}), &fetched, None, source_id, &mention).await?;
+                claims += 1;
+                notes += 1;
+            }
+            let Some(e) = read(&text) else { continue };
             with_engines += 1;
             *makes.entry(e.make.clone().unwrap_or_default()).or_default() += 1;
             if !commit && with_engines % 20 == 1 { println!("  e.g. {e:?}"); }
@@ -174,7 +226,7 @@ pub async fn run(dirs: &[String], commit: bool) -> Result<()> {
             }
         }
     }
-    println!("pages read: {pages}   with engine details: {with_engines}   engines proposed: {new_engines}   facts proposed: {claims}   not loaded yet: {not_loaded}   no hull linked: {no_hull}");
+    println!("pages read: {pages}   with engine details: {with_engines}   engines proposed: {new_engines}   facts proposed: {claims} (hour-meter warnings {notes})   not loaded yet: {not_loaded}   no hull linked: {no_hull}");
     for (m, n) in &makes { println!("  {n:>4}  {m}"); }
     finish(tx, commit).await
 }
@@ -207,6 +259,34 @@ mod tests {
         let e = read("ENGINE Yanmar 4JH4 ENGINE/FUEL TYPE Diesel ENGINE POWER 54 hp LOA 40 ft").unwrap();
         assert_eq!((e.make.as_deref(), e.model.as_deref(), e.fuel.as_deref(), e.hp), (Some("Yanmar"), Some("4JH4"), Some("diesel"), Some(54)));
         assert_eq!(e.count, None);
+    }
+    #[test]
+    fn hour_meter_warnings() {
+        let n = hour_notes("Yanmar 4JH3-TE (75HP) diesel (’02) Hour meter was not replaced when the engine was; hour meter reads 3,000");
+        assert_eq!(n[0].0, "meter_mismatch");
+        let n = hour_notes("Indirect injection Engine Hours NOT recorded No hour meter Disclaimer");
+        assert_eq!(n[0].0, "no_meter");
+        let n = hour_notes("Rebuild hydraulic backstay (2018) Replace engine tachometer (2018) New dodger");
+        assert_eq!((n[0].0, n[0].1), ("meter_replaced", Some(2018)));
+        assert!(hour_notes("Northern Lights 5Kw generator Genset hour meter replaced (’15) 53 hours").is_empty());
+        let n = hour_notes("Westerbeke 82hp diesel; 1,850 hours since rebuild; fresh water cooled");
+        assert_eq!((n[0].0, n[0].2), ("since_rebuild", Some(1850)));
+        assert!(hour_notes("Engine panel with tachometer, hour meter, water temperature").is_empty());
+    }
+    #[test]
+    fn hours_without_commas_and_other_phrasings() {
+        let e = read("MAIN ENGINE: Volvo D3-150 diesel. Main engine hours: 1000 (May 2026)").unwrap();
+        assert_eq!(e.hours, vec![1000]);
+        let e = read("Engine Yanmar 4JH2 diesel, 3,645 hours on hour meter August 2026").unwrap();
+        assert_eq!(e.hours, vec![3645]);
+        assert_eq!(e.hours_as_of.as_deref().and_then(as_of_date).as_deref(), Some("2026-08-01"));
+        let e = read("Engine Westerbeke 46 46 HP · Diesel · 4,500 hrs Talk to the broker").unwrap();
+        assert_eq!(e.hours, vec![4500]);
+        let e = read("Engine: Yanmar 3YM30 diesel. Engine hour meter reads approximately 600 hrs.").unwrap();
+        assert_eq!(e.hours, vec![600]);
+        // hours since a rebuild are not the engine's total
+        let e = read("Engine: Westerbeke 82hp diesel; 1,850 hours since rebuild").unwrap();
+        assert!(e.hours.is_empty());
     }
     #[test]
     fn twin_volvo_penta_and_single_hours() {
