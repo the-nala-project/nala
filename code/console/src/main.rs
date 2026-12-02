@@ -9,6 +9,7 @@
 
 mod checks;
 mod finder;
+mod market;
 mod report;
 mod class;
 mod stock;
@@ -119,6 +120,7 @@ async fn main() -> Result<()> {
             .route("/stripe/webhook", axum::routing::post(stripe_webhook))
             .route("/pricing", get(public_pricing))
             .route("/finder", get(public_finder))
+            .route("/market/{key}", get(public_market))
             .route("/builders", get(public_builders))
             .route("/designers", get(public_designers))
             .route("/sail", get(public_sail))
@@ -222,7 +224,8 @@ async fn public_class(State(app): State<App>, Path(key): Path<String>, headers: 
     };
     let member = journal::current(&mut conn, &headers).await?;
     let journal = journal::class_section(&mut conn, &id, member.as_ref()).await?;
-    Ok(Html(public::page("Class Profile", &(public::crumbs("") + &class::render(&mut conn, &id).await? + &journal))))
+    let market = market::teaser(&mut conn, &id, &key).await?;
+    Ok(Html(public::page("Class Profile", &(public::crumbs("") + &class::render(&mut conn, &id).await? + &market + &journal))))
 }
 
 #[derive(serde::Deserialize)]
@@ -442,6 +445,28 @@ async fn journal_decide(State(app): State<App>, Path((id, decision)): Path<(i64,
     let body = journal::queue(&mut tx).await?;
     finish(tx, app.dry_run).await?;
     Ok(Html(body))
+}
+
+#[derive(serde::Deserialize, Default)]
+struct Cs { #[serde(default)] cs: String }
+
+/// Class Market Report: the full report when this checkout paid for this class (or on staging), else the buy box
+async fn public_market(State(app): State<App>, Path(key): Path<String>, axum::extract::Query(q): axum::extract::Query<Cs>) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    let Some(id) = public::class_id(&mut conn, &key).await? else {
+        return Ok(Html(public::page("Class not found", r#"<article class="report"><h1>Class not found</h1><p><a href="/sail">See all classes</a></p></article>"#)));
+    };
+    let label: String = sqlx::query_scalar("SELECT label FROM core.entity WHERE entity_id = $1::uuid").bind(&id).fetch_one(&mut *conn).await?;
+    let cs = Some(q.cs.as_str()).filter(|c| !c.is_empty() && c.chars().all(|ch| ch.is_ascii_alphanumeric() || ch == '_'));
+    let paid = match cs { Some(c) => stripe::paid_for(&mut conn, &id, c).await?, None => None };
+    let body = match paid {
+        _ if market::enabled() => market::report(&mut conn, &id, &label, None).await?,
+        Some(true) => market::report(&mut conn, &id, &label, cs).await?,
+        Some(false) => format!(r#"<article class="report"><h1>Payment received</h1><p>Stripe is confirming your payment. This page will show the
+            report in a moment: <a href="/market/{id}?cs={}">refresh</a>.</p></article>"#, esc(cs.unwrap_or_default())),
+        None => market::buy_box(&id, &label),
+    };
+    Ok(Html(public::page("Class Market Report", &(public::crumbs("") + &body))))
 }
 
 async fn public_finder(State(app): State<App>, axum::extract::Query(ask): axum::extract::Query<finder::Ask>) -> Result<Html<String>, AppError> {

@@ -11,10 +11,10 @@ use sqlx::{PgConnection, Row};
 use crate::esc;
 
 /// Products the public site may sell before sign-in exists (gap 4). The 3-pack and Owner membership stay off.
-pub const PUBLIC_PRODUCTS: &[&str] = &["dossier_1"];
+pub const PUBLIC_PRODUCTS: &[&str] = &["dossier_1", "market_1"];
 
 /// Products that must be bought for one particular boat on the public site (the dossier opens on the return link)
-pub fn needs_hull(product: &str) -> bool { product == "dossier_1" }
+pub fn needs_hull(product: &str) -> bool { product == "dossier_1" || product == "market_1" }
 
 /// What a public visitor sees instead of the developer stub when a payment can't start
 pub fn not_open() -> String {

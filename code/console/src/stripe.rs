@@ -32,7 +32,7 @@ pub(crate) fn public_url() -> String { std::env::var("NALA_PUBLIC_URL").unwrap_o
 /// Step 1: record the buyer and the pending purchase, then hand over to Stripe Checkout (or explain the stub)
 pub async fn checkout(conn: &mut PgConnection, product: &str, email: &str, hull: Option<&str>) -> Result<Outcome> {
     // Sparse-dossier guard (BJ): a buyer who picked a boat is never sent to pay for one with too little on file
-    if let Some(h) = hull {
+    if let Some(h) = hull.filter(|_| product != "market_1") {
         let (pct, min): (i32, f64) = sqlx::query_as("SELECT gold.dossier_completeness($1::uuid), (SELECT value::float8 FROM member.setting WHERE name = 'min_dossier_pct')")
             .bind(h).fetch_one(&mut *conn).await?;
         if (pct as f64) < min {
@@ -72,10 +72,12 @@ pub async fn checkout(conn: &mut PgConnection, product: &str, email: &str, hull:
         ("metadata[product]".into(), product.into()),
         // a buyer who picked a boat comes back to that boat's dossier, with the checkout id as the proof of payment
         ("success_url".into(), match hull {
+            Some(h) if product == "market_1" => format!("{}/market/{h}?cs={{CHECKOUT_SESSION_ID}}", public_url()),
             Some(h) => format!("{}/dossier/{h}?cs={{CHECKOUT_SESSION_ID}}", public_url()),
             None => format!("{}/thanks?cs={{CHECKOUT_SESSION_ID}}", public_url()),
         }),
         ("cancel_url".into(), match hull {
+            Some(h) if product == "market_1" => format!("{}/market/{h}", public_url()),
             Some(h) => format!("{}/dossier/{h}", public_url()),
             None => format!("{}/", public_url()),
         }),
