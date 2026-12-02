@@ -426,3 +426,5 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
   one-click batch jobs stay local. Link hidden or plain to the public: BJ to choose.
 - PARKED IDEA (BJ Dec 2): mass-market sister site, "doesyourboatfloat.com", a Carfax for production boats (Catalina, Hunter, Beneteau,
   Jeanneau ...). BJ not sure he wants to go there, least of all in power. Domain not checked.
+- PARKED IDEA (BJ Dec 2): private aircraft, same paradigm (provenance, meticulous maintenance records). See "Extend the pedigree
+  paradigm" above. To check first: what aircraft title/history sellers already offer; how open the FAA registry, ADs and NTSB data are.
