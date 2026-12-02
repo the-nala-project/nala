@@ -8,12 +8,16 @@ video links, 7 Swan hulls, 8 phone polish (B-40 page 401 px wide at 375), 9 blan
 RELEASED Dec 2 14:27: 42954c9 live (migrations 74-76, Hatteras and Swan links); checked. Nothing else waiting. Nothing goes live without BJ's word.
 Console on 3099 rebuilt and restarted on 42954c9.
 - 74 (cb2b5c8): Classic Motor Sailors, 6 classes, no hulls yet. Cape Dory 300 MS: 7 registry boats HIN CPDEE, linked to no class
-  (29.9 ft: needs BJ's under-35 exception).
+  (29.9 ft: fine on size, Cape Dory floor is 25 ft; no exception needed).
 - 75: Sabre 39 -> Sabre 38; 155 AIS beams >25% off registered breadth retired. Names were builder + rounded registry length.
 - 76: Sabre per BJ's guide: 362 (was 363), 386, 426, Spirit, Sabreline 43 power, the 1983 38 Express hull -> 38.
   Checked: Sabreline 43 is power, not on /sail. Curtis Stokes 1994 boat (2787479) was only a suggestion; accepted as Sabre 362 (BJ), live and staging.
   PROPOSED, not applied: Sabre 45 -> 452 (to 2003) / 456 (2010-12); 47 -> Sabreline 47 (to 2000) / 48 Salon Express (2011-13);
   53 -> 52 Salon Express; 38 Mk I/II. BJ's rule: over 45 ft and not 3 digits = power (word it 45.5 so 45.2 ft sail is safe).
+- 35 ft rule as on live: Morris, Shannon, Hinckley any length (Morris rule); Spirit any; Cape Dory, Robinhood 25; Alerion 29; Swan 35;
+  center consoles 40; rest 35. No single-model exceptions (Sabre 34 dropped).
+  ASKED BJ, not answered: merge "Shannon 28 Cutter" (DOVE 1979, Curtis Stokes 2839960, in review; 0 accepted) into Shannon 28 (34).
+  Other likely strays, not checked: Shannon 51 Aegan CC Ketch / Aegean 51, Morris Frances / Frances 26, Morris 28 Linda / Linda.
 - HIN REPORT (tools/hin_report.sh [db], read-only; research/hin/report.html + csv): 581 boats in 2+ classes (Hatteras 65+66: 91),
   112 filed against their code, 2,673 of 5,811 un-numbered boats inferred (98% on hidden-HIN test). Viking class names ~1 ft
   high (49 = VKY48, 62 = VKY61, 53 = VKY52). Hatteras two-letter codes = model; codes need names from BJ. ASKED: Viking next?
