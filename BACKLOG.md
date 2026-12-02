@@ -354,3 +354,7 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
       cruising sloop 1985; Stars & Stripes '85/'86 12-Metre; Altair 96 S&S aluminum cruising sloop 1996.
     Builders page has no "story" paragraph yet (only molds/plans links): add one per builder (Derecktor, Sabre, Bertram,
     Hatteras, Little Harbor, Lyman-Morse histories are all in these notes).
+- TWO-YARD BUILDS (BJ Dec 2: hull molded at one yard, deck/interior at another; "arcane, but we might run into it"). Schema had
+  it since migration 5 (`hull_completed_by`); the dossier now shows "Hull molded by / Finished by" (cf7d7a7). No data yet. Known
+  cases to record as found: Little Harbor (Taiwan-molded hulls, US finish), Hinckley 38 (Hughes Boat Works hulls, per Wikipedia),
+  Shaman 88 (molded elsewhere 1997, finished by Derecktor). Add a class-level note when a whole class was built this way.
