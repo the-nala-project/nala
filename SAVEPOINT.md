@@ -5,7 +5,7 @@ Current state only; history goes in DECISIONS.md. Loaded at session start by `~/
 NEXT (Dec 2, 14:30): GOAL = ready to show Brad Rodgers (Newport yacht salesman, BJ knows) and Captain Q (Yacht Hunters, BACKLOG).
 Order agreed: 1 class names, 2 wrong boat facts, 3 about 10 showcase dossiers, 4 pictures, 5 one real $29 purchase by BJ, 6 Captain Q
 video links, 7 Swan hulls, 8 phone polish (B-40 page 401 px wide at 375), 9 blank 404s / no link-preview image, 10 legal checklist.
-LIVE: 6fd2119 (checked). Tags pushed: soak-2026-12-02b = 6fd2119, soak-2026-12-02 = 2205944. CODE FROZEN the night of Dec 2 (BJ); next time a MAJOR revision level, number from BJ. Nothing goes live without BJ's word.
+LIVE: cbbf9a4 (checked). Tags pushed: soak-2026-12-02c = cbbf9a4, soak-2026-12-02b = 6fd2119, soak-2026-12-02 = 2205944. CODE FROZEN the night of Dec 2 (BJ); next time a MAJOR revision level, number from BJ. Nothing goes live without BJ's word.
 - cf18b5b (console only, on 3099 since ~15:20, NOT in the live app; nothing there changes for the public): left list re-reads itself after
   every decision; Back loads fresh; broker brand / design name alone no longer listed (BJ: they may differ). Facts stay proposed.
   Shown to BJ still: design name not the class's own (Sou'wester 51 called 52). Test left one staging fact accepted (BRICK HOUSE).
@@ -50,8 +50,8 @@ LIVE: 6fd2119 (checked). Tags pushed: soak-2026-12-02b = 6fd2119, soak-2026-12-0
 - RELEASED (6fd2119, checked; 3099 restarted on it): picture framing (no cropped art strips on class/dossier pages; gallery shows whole pictures, larger; modern classes show
   build years; M42 no longer links to itself) and the console PICTURES tab (code/console/src/pictures.rs: add, crop, rotate, trim, replace,
   main picture, order, hide, credit). Tested on staging. BJ still to rerun curators.sh (grants: bronze.source, image_file).
-- 1796720 (by yard, then length, everywhere) is LIVE. Final backup: ~/nala-backups/full_2026-12-02b.
-- WAITING (frozen; BJ's word): migration 82, anonymous price points (BJ's class_uploads/morriss_prices.rtf: 16 prices, 2 new: M42 2007 $555k,
+- 1796720 (by yard, then length, everywhere) is LIVE. Final backup: ~/nala-backups/full_2026-12-02b (code and files), newest database dump beside it.
+- RELEASED (cbbf9a4): migration 82, anonymous price points (BJ's class_uploads/morriss_prices.rtf: 16 prices, 2 new: M42 2007 $555k,
   M36 2008 $350k; the rest already on file) and the class median counts each boat once a year, not each listing. On staging; rehearsed on live,
   rolled back. No code. Found: "Morris 45" IS a real model (a 2007 was listed); GB IV and Plowshares (1987 Lindas, $69k) are two boats; class Morris 28 Linda merged into Morris Linda on live and staging (BJ, by hand).
 - Parked (BACKLOG): doesyourboatfloat.com, private aircraft.
