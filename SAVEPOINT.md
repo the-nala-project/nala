@@ -19,6 +19,17 @@ link; free preview teaser line; map opens on live ONLY with a paid dossier's ?cs
    Dec 2 after the release: power-polish research filed in BACKLOG "POWER BOATS GET SOME LOVE" (no code): Bertram, Hatteras,
    Little Harbor WhisperJet, Lyman-Morse (power lines + current designs), Sabre/Sabreline (+ Back Cove). Our Sabre, Little Harbor
    and Lyman-Morse classes mix sail and power: split them in the polish. Waiting on BJ's UX testing on live before any polish.
+   POWER POLISH STARTED Dec 2 (BJ: "start on power polish while I qa"), STAGING ONLY, committed, NOT pushed (76a0061..bc4fc8e):
+   staging re-copied from live first. Migration 63 moves power hulls off sail classes by HIN (Sabreline 36/Express/Sedan/47,
+   Sabre 34/40/48/52/54 Expresses, Picnic Boats out of Hinckley 38, Little Harbor WhisperJet 36/38/40; 159 -> 171 power classes).
+   Migration 64 Derecktor Shipyards builder. Builders page Sail/Power tabs; Buyer's Guide power version (/finder?kind=power);
+   Class Profile "Similar classes"; dossier: class-figure fallback for specs/length/ratios/sister ships (class specs in
+   data/curation/design_specs.csv via infra/envs/live/load_design_specs.sh: only B-40, Shannon 38, Hinckley 38, SW51 so far;
+   Wikipedia covers few classes, sailboatdata.com refuses automated reads), "Hull molded by / Finished by" lineage.
+   Staging test: paid ACTAEA dossier http://localhost:8098/dossier/89170868-bc20-4e0d-9f99-865865863b57?cs=cs_test_stagingb40
+   (test server = scratchpad up8098.sh; ACTAEA's races accepted on staging only). OPEN: class specs source for the rest
+   (builder brochures or BJ pastes), Lyman-Morse split, Ask Nala (backlog, needs BJ's price call), release on BJ's word
+   (live needs migrations 63-64 + load_design_specs.sh).
 5.0 IN PROGRESS (BJ Dec 2: "last innovation cycle until everything is slick"; build all, then polish, then ONE major release).
 Committed locally, staging-tested, NOT pushed; migrations 52-61 applied on STAGING only. stage.sh now runs with
 NALA_VOYAGES=1 NALA_MARKET=1 NALA_ESTIMATOR=1. Built:
