@@ -373,6 +373,6 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
   groups are under the size rule). Story/videos: https://www.youtube.com/watch?v=LxZHi148UbA (Rise and Fall, Forgotten
   Outboards) https://www.youtube.com/watch?v=aourq1jLIis (closed with a full order book, Telltale Boats).
 - CAPE DORY + ROBINHOOD (BJ Dec 2): staging done for the sail groups (migration 66, 25 ft floor; Cape Dory 25/26/27/30/31/33/36/45,
-  Robinhood 33/36, +439 hulls). BJ TO DECIDE: Cape Dory 28 group (172 boats: CD 28 sail + 28 Flybridge trawler from 1984,
-  split by HIN/year?), 40 and 42 groups (power trawlers/Explorer? or sail?). Molds -> Robinhood (sail), Newport Shipyards (power)
+  Robinhood 33/36, +439 hulls). BJ: Cape Dory 40 and 42 are power (trawlers): done (infra/envs/live/cape_dory.sh, +110 hulls).
+  STILL TO DO: split the Cape Dory 28 group (sail 28 + 28 Flybridge trawler from 1984) by HIN/year. Molds -> Robinhood (sail), Newport Shipyards (power)
   in data/builder_lineage.csv (accept on the References tab). Source: https://en.wikipedia.org/wiki/Cape_Dory_Yachts
