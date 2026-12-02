@@ -9,6 +9,7 @@
 
 mod curators;
 mod pagecache;
+mod entry;
 mod checks;
 mod finder;
 mod fleet;
@@ -209,6 +210,13 @@ async fn main() -> Result<()> {
         .route("/races", get(races_page))
         .route("/videos", get(videos_page))
         .route("/videos/add", post(videos_add))
+        .route("/entry", get(entry_page))
+        .route("/entry/find", get(entry_find))
+        .route("/entry/new/{kind}", post(entry_new))
+        .route("/entry/edit/{id}", get(entry_edit))
+        .route("/entry/save/{id}", post(entry_save))
+        .route("/entry/link/{id}", post(entry_link))
+        .route("/entry/unlink/{id}/{rel}", post(entry_unlink))
         .route("/race/{hull}/{rid}/{decision}", post(race_decide))
         .route("/traffic", get(traffic_page))
         .route("/inquiries", get(inquiries_page))
@@ -955,6 +963,7 @@ document.addEventListener("htmx:beforeSwap", function (e) {{
   <a class="tab" data-tab="/references" href="/references" hx-get="/references" hx-target="#detail" hx-push-url="true">References</a>
   <a class="tab" data-tab="/ais" href="/ais" hx-get="/ais" hx-target="#detail" hx-push-url="true">AIS</a>
   <a class="tab" data-tab="/races" href="/races" hx-get="/races" hx-target="#detail" hx-push-url="true">Races</a>
+  <a class="tab" data-tab="/entry" href="/entry" hx-get="/entry" hx-target="#detail" hx-push-url="true">Add / correct</a>
   <a class="tab" data-tab="/videos" href="/videos" hx-get="/videos" hx-target="#detail" hx-push-url="true">Videos</a>
   <a class="tab" data-tab="/inquiries" href="/inquiries" hx-get="/inquiries" hx-target="#detail" hx-push-url="true">Inquiries</a>
   <a class="tab" data-tab="/traffic" href="/traffic" hx-get="/traffic" hx-target="#detail" hx-push-url="true">Traffic</a></span>
@@ -1475,6 +1484,53 @@ async fn races_page(State(app): State<App>, headers: HeaderMap) -> Result<Html<S
     drop(conn);
     panel_or_page(&app, &headers, body).await
 }
+/// A problem with a hand entry: shown above the form, which keeps what was typed; nothing is saved
+fn entry_problem(e: &anyhow::Error) -> Response {
+    ([("HX-Retarget", "#entry-err"), ("HX-Reswap", "innerHTML show:window:top")],
+     Html(format!(r#"<p class="err">Not saved: {}</p>"#, esc(&e.to_string())))).into_response()
+}
+async fn entry_page(State(app): State<App>, headers: HeaderMap) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    let body = entry::home(&mut conn, "").await?;
+    drop(conn);
+    panel_or_page(&app, &headers, body).await
+}
+#[derive(serde::Deserialize)]
+struct FindQ { #[serde(default)] q: String }
+async fn entry_find(State(app): State<App>, axum::extract::Query(f): axum::extract::Query<FindQ>) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    Ok(Html(entry::find(&mut conn, &f.q).await?))
+}
+async fn entry_edit(State(app): State<App>, Path(id): Path<String>, headers: HeaderMap) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    let body = entry::edit(&mut conn, &id, "").await?;
+    drop(conn);
+    panel_or_page(&app, &headers, body).await
+}
+async fn entry_new(State(app): State<App>, Path(kind): Path<String>, axum::Form(f): axum::Form<entry::Form>) -> Result<Response, AppError> {
+    let mut tx = app.pool.begin().await?;
+    let h = match entry::create(&mut tx, &kind, &f).await { Ok(h) => h, Err(e) => return Ok(entry_problem(&e)) };
+    finish(tx, app.dry_run).await?;
+    Ok(Html(h).into_response())
+}
+async fn entry_save(State(app): State<App>, Path(id): Path<String>, axum::Form(f): axum::Form<entry::Form>) -> Result<Response, AppError> {
+    let mut tx = app.pool.begin().await?;
+    let h = match entry::save(&mut tx, &id, &f).await { Ok(h) => h, Err(e) => return Ok(entry_problem(&e)) };
+    finish(tx, app.dry_run).await?;
+    Ok(Html(h).into_response())
+}
+async fn entry_link(State(app): State<App>, Path(id): Path<String>, axum::Form(f): axum::Form<entry::Form>) -> Result<Response, AppError> {
+    let mut tx = app.pool.begin().await?;
+    let h = match entry::add_link(&mut tx, &id, &f).await { Ok(h) => h, Err(e) => return Ok(entry_problem(&e)) };
+    finish(tx, app.dry_run).await?;
+    Ok(Html(h).into_response())
+}
+async fn entry_unlink(State(app): State<App>, Path((id, rel)): Path<(String, i64)>) -> Result<Response, AppError> {
+    let mut tx = app.pool.begin().await?;
+    let h = match entry::unlink(&mut tx, &id, rel).await { Ok(h) => h, Err(e) => return Ok(entry_problem(&e)) };
+    finish(tx, app.dry_run).await?;
+    Ok(Html(h).into_response())
+}
 async fn videos_page(State(app): State<App>, headers: HeaderMap) -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;
     let body = videos::console_page(&mut conn, "").await?;
@@ -1877,7 +1933,7 @@ td.act { white-space:nowrap; }
            background:var(--panel); border:1px solid var(--line); border-radius:10px; box-shadow:var(--shadow); }
 .muted { color:var(--muted); }
 .dry { background:#b45309; color:#fff; padding:8px 24px; font-weight:600; }
-.hint { color:var(--muted); } .err { color:var(--no); } .ok-msg { color:var(--ok); font-weight:600; }
+.hint { color:var(--muted); } .warn { color:var(--no); } .err { color:var(--no); } .ok-msg { color:var(--ok); font-weight:600; }
 .card-box { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin:12px 0; box-shadow:var(--shadow); }
 a.btn { display:inline-block; font-size:14px; padding:7px 14px; border-radius:8px; border:1px solid var(--accent); text-decoration:none; }
 ol.steps li { margin:6px 0; } .htmx-indicator { display:none; } .htmx-request.htmx-indicator { display:block; }
