@@ -32,6 +32,9 @@ header.pub nav a {{ color:#e9dcc6; text-decoration:none; }} .lede {{ font-family
 .finder label {{ display:inline-block; margin:4px 14px 4px 0; }} .finder-results li {{ margin:12px 0; }} .pro {{ color:var(--fg); }} table.fleet td, table.fleet th {{ padding:6px 8px; font-size:14px; }} .fleet-page {{ max-width:none; }} .con {{ color:#a0522d; }}
 nav.crumbs {{ max-width:980px; margin:14px auto 0; font-size:15px; }} nav.crumbs a {{ color:var(--accent); text-decoration:none; }}
 nav.crumbs a:hover, header.pub nav a:hover {{ text-decoration:underline; }}
+header.pub nav {{ overflow:visible; max-height:none; min-height:0; flex-wrap:wrap; }}
+@media (max-width: 760px) {{ header.pub {{ flex-wrap:wrap; gap:8px; padding:12px 16px; }} header.pub nav {{ width:100%; gap:4px 16px; font-size:15px; }}
+  header.pub nav a {{ padding:4px 0; }} main {{ padding:0 16px 32px !important; }} }}
 </style></head><body style="height:auto;display:block">
 <header class="pub"><h1><a href="/" class="home">Pedigreed Yacht Guide<small class="powered">Powered by Nala</small></a></h1><nav><a href="/">Home</a><a href="/sail">Sail</a><a href="/finder">Finder</a><a href="/fleet">Fleet</a><a href="/power">Power</a><a href="/builders">Builders</a><a href="/designers">Designers</a><a href="/services">Services</a><a href="/pricing">Pricing</a><a href="/account">Account</a></nav></header>
 <main style="display:block;padding:0 24px 40px">{}</main>{}</body></html>"#,
