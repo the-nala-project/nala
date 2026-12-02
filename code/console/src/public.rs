@@ -121,6 +121,8 @@ pub async fn class_cards(conn: &mut PgConnection, kind: &str, limit: i64) -> Res
 pub async fn modern_cards(conn: &mut PgConnection, kind: &str) -> Result<(i64, String)> {
     let rows = sqlx::query(
         "WITH d AS (SELECT e.entity_id, e.label FROM core.entity e WHERE e.entity_type = 'design' AND e.merged_into IS NULL AND gold.is_modern(e.entity_id)
+                      AND NOT EXISTS (SELECT 1 FROM core.claim a WHERE a.entity_id = e.entity_id AND a.attribute = 'admission_status'
+                             AND a.value_text = 'rejected' AND a.status = 'accepted' AND a.recorded_to IS NULL)
                       AND (EXISTS (SELECT 1 FROM core.claim v WHERE v.entity_id = e.entity_id AND v.attribute = 'vessel_type'
                              AND v.value_text = 'power' AND v.status = 'accepted' AND v.recorded_to IS NULL)) = ($1 = 'power')),
               h AS (SELECT r.to_entity AS did, (SELECT c.value_num::int FROM core.claim c WHERE c.entity_id = r.from_entity AND c.attribute = 'year_built'
