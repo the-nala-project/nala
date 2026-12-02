@@ -2,11 +2,25 @@
 
 Current state only; history goes in DECISIONS.md. Loaded at session start by `~/certification_path/.claude/hooks/nala_savepoint.sh`.
 
-NEXT (Dec 2, after 11:21): nothing waits to release (live c117729). IN PROGRESS in session "Nala: next round": CLASSIC MOTOR
-SAILORS (BJ): new group, built up to and including 2010 (not cut by the 1999 split); sailboat attributes plus power ones, esp.
-propulsion; most have two engines, with one engine the source must explicitly call it a motor sailor. First makers: Nautor
-(39/43/50, left out of migration 72), Cape Dory, Shannon (BJ thinks; confirm). Trawlers later, own group in power. Research, plan
-and model list to BJ, then staging; live on BJ's word. At this savepoint: no files or migrations from it yet (last is 73).
+NEXT (Dec 2, 14:30): GOAL = ready to show Brad Rodgers (Newport yacht salesman, BJ knows) and Captain Q (Yacht Hunters, BACKLOG).
+Order agreed: 1 class names, 2 wrong boat facts, 3 about 10 showcase dossiers, 4 pictures, 5 one real $29 purchase by BJ, 6 Captain Q
+video links, 7 Swan hulls, 8 phone polish (B-40 page 401 px wide at 375), 9 blank 404s / no link-preview image, 10 legal checklist.
+Live = c117729, untouched. NOT RELEASED, on staging: migrations 74-76, code below. Nothing goes live without BJ's word.
+DO NOT restart the live console on 3099 until migration 74 is on live (nala-next's report: the new build needs it).
+- 74 (cb2b5c8): Classic Motor Sailors, 6 classes, no hulls yet. Cape Dory 300 MS: 7 registry boats HIN CPDEE, linked to no class
+  (29.9 ft: needs BJ's under-35 exception).
+- 75: Sabre 39 -> Sabre 38; 155 AIS beams >25% off registered breadth retired. Names were builder + rounded registry length.
+- 76: Sabre per BJ's guide: 362 (was 363), 386, 426, Spirit, Sabreline 43 power, the 1983 38 Express hull -> 38.
+  To check: 1 boat the merge touched has no accepted class; whether Sabreline 43 really lists on /sail.
+  PROPOSED, not applied: Sabre 45 -> 452 (to 2003) / 456 (2010-12); 47 -> Sabreline 47 (to 2000) / 48 Salon Express (2011-13);
+  53 -> 52 Salon Express; 38 Mk I/II. BJ's rule: over 45 ft and not 3 digits = power (word it 45.5 so 45.2 ft sail is safe).
+- HIN REPORT (tools/hin_report.sh [db], read-only; research/hin/report.html + csv): 581 boats in 2+ classes (Hatteras 65+66: 91),
+  112 filed against their code, 2,673 of 5,811 un-numbered boats inferred (98% on hidden-HIN test). Viking class names ~1 ft
+  high (49 = VKY48, 62 = VKY61, 53 = VKY52). Hatteras two-letter codes = model; codes need names from BJ. ASKED: Viking next?
+- PROPOSED, not applied: Hinckley 36 (32 boats 1954-74, typed power) -> sail, 29 from 1964-74 look like Pilot 35; Cape Dory 330 (HIN
+  letter U, 1985-88). LHB = Little Harbor, not Hinckley (HRH, THC).  Year alone settles classic vs 2000-on (BJ).
+- Links on class pages now also come from the builder (reading.csv keyed by builder): Hatteras -> Sam's Marine hull ID page;
+  Nautor's Swan -> 3 references (no lookup page was named). "Swan 43" page not confirmed. Served once 8098 restarts.
 Photo credits: not an open item; don't nag (BJ). Class notes: BJ keeps adding RTF/RTFD to
 class_uploads/; text goes in code/console/editorial/class_notes.md ("## <class label>", "### ", "| a | b |" tables), builder
 write-ups in editorial/builders.md; pictures via add_images.sh with license "Credit pending" when BJ says (migration 70; BJ:

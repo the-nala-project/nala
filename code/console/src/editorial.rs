@@ -143,6 +143,8 @@ mod tests {
         assert!(super::bio("Nobody").is_empty());
         assert_eq!(super::builder_bio("Nautor's Swan").matches("<p>").count(), 3);
         assert!(super::reading("Hinckley Bermuda 40").contains("maineboats.com"));
+        assert_eq!(super::reading("Nautor's Swan").matches("<li>").count(), 3);
+        assert!(super::reading("Hatteras Yachts").contains("samsmarine.com"));
         assert_eq!(super::reading("Sparkman & Stephens").matches("<li>").count(), 5);
     }
 

@@ -113,11 +113,12 @@ pub async fn render(conn: &mut PgConnection, design: &str) -> Result<String> {
     let yards: Vec<String> = sqlx::query_scalar("SELECT p.label FROM core.relationship r JOIN core.entity p ON p.entity_id = r.to_entity
           WHERE r.from_entity = $1::uuid AND r.rel_type = 'built_by' AND r.status = 'accepted' AND r.recorded_to IS NULL ORDER BY 1")
         .bind(design).fetch_all(&mut *conn).await?;
+    let mut read = crate::editorial::reading(&label);
     for y in yards {
         let b = crate::editorial::builder_bio(&y);
         if !b.is_empty() { h += &format!("<h2>About {}</h2>{b}", esc(&y)); }
+        read += &crate::editorial::reading(&y);   // links that hold for every class of the yard
     }
-    let read = crate::editorial::reading(&label);
     if !read.is_empty() {
         h += &format!(r#"<h2>Further reading</h2><ul>{read}</ul><p class="muted"><small>Articles belong to their publishers; we link rather than copy.</small></p>"#);
     }
