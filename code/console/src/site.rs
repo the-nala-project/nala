@@ -131,7 +131,7 @@ professional advice, before you buy, insure or finance it.</p>"#),
 <li>Transport Canada, Vessel Registration (Open Government Licence – Canada).</li>
 <li>Yacht broker listings (marked broker-claimed until verified).</li>
 <li>Published histories, class associations and archives, cited on the page where they are used.</li></ul>
-<p>Images are freely licensed and credited where they appear; each image's licence and author are shown with it. Video links go to their
+<p>Images are credited where they appear when the author and licence are known. If a picture is yours and is not credited, tell us (see Corrections) and we will credit it or take it down. Video links go to their
 publishers (for example Telltale Boats on YouTube).</p>"#),
         "corrections" => ("Corrections", r#"
 <p>If something we publish about a boat is wrong, we want to know. Tell us what is wrong and, if you can, where the correct information is

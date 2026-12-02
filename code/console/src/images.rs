@@ -36,14 +36,16 @@ pub fn card(r: &sqlx::postgres::PgRow, esc: fn(&str) -> String, pick: bool) -> S
         "designer_work" => "Designer's work",
         _ => "This boat",
     };
-    let credit = credit_line(r, esc);
+    // the curator sees "Credit pending" and the status; the public sees neither
+    let pending = r.get::<String, _>("license").eq_ignore_ascii_case("credit pending");
+    let credit = if pending && !pick { String::new() } else { credit_line(r, esc) };
     let check = if pick { format!(r#"<input type="checkbox" class="pick" value="{id}"> "#) } else { String::new() };
     format!(
         r#"<figure class="img {status}"><a href="/img/{id}" target="_blank"><img src="/img/{id}" loading="lazy" alt="{subj}"></a>
         <figcaption>{check}<b>{subj}</b> · {shows} · {kind}<small>{credit}</small><small>{st}</small></figcaption></figure>"#,
         subj = esc(&r.get::<String, _>("subject")),
         kind = esc(&r.get::<String, _>("kind").replace('_', " ")),
-        st = crate::friendly_status(&status))
+        st = if pick { crate::friendly_status(&status).to_string() } else { String::new() })
 }
 
 /// "Photo: Jane Doe / CC BY 4.0, via Wikimedia Commons"

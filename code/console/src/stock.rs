@@ -63,8 +63,8 @@ pub async fn class_banner(conn: &mut sqlx::PgConnection, design_ids: &[String], 
             let what = if !cap.is_empty() { cap } else if kind == "line_drawing" || kind == "sail_plan" { format!("{subj}: the lines of the class") }
                        else { format!("{subj} · sister ship of this class, not necessarily this boat") };
             let lic_html = if url.is_empty() { esc(&lic) } else { format!(r#"<a href="{}" target="_blank" rel="noopener">{}</a>"#, esc(&url), esc(&lic)) };
-            return Ok(format!(r#"<figure class="banner class-pic"><img src="/img/{id}" alt="{}"><figcaption>{} · {} · {lic_html}</figcaption></figure>{}"#,
-                esc(&subj), esc(&what), esc(&author), gallery(conn, design_ids, id, esc).await?));
+            return Ok(format!(r#"<figure class="banner class-pic"><img src="/img/{id}" alt="{}"><figcaption>{}</figcaption></figure>{}"#,
+                esc(&subj), caption_line(&[esc(&what), known(&author, esc), if known(&lic, esc).is_empty() { String::new() } else { lic_html }]), gallery(conn, design_ids, id, esc).await?));
         }
     }
     // no picture of the class itself: art for its family when we have some (credits.csv use "banner:<word>", e.g. banner:swan)
@@ -78,6 +78,10 @@ pub async fn class_banner(conn: &mut sqlx::PgConnection, design_ids: &[String], 
     }
     Ok(banner(key, "banner", esc))
 }
+
+/// A credit as shown to the public: nothing at all while it is not known (BJ Dec 2: no "Credit pending" on the pages; never invented)
+fn known(credit: &str, esc: fn(&str) -> String) -> String { if credit.trim().eq_ignore_ascii_case("credit pending") { String::new() } else { esc(credit.trim()) } }
+fn caption_line(parts: &[String]) -> String { parts.iter().filter(|p| !p.is_empty()).cloned().collect::<Vec<_>>().join(" · ") }
 
 /// The class's other approved pictures, small, under the header (BJ: 5 to 10 per class); each opens full size, with its credit
 pub async fn gallery(conn: &mut sqlx::PgConnection, design_ids: &[String], header: i64, esc: fn(&str) -> String) -> anyhow::Result<String> {
@@ -95,8 +99,8 @@ pub async fn gallery(conn: &mut sqlx::PgConnection, design_ids: &[String], heade
 .gallery figcaption{font-size:12px;color:var(--muted);line-height:1.3;margin-top:3px}</style><div class="gallery">"#);
     for r in rows {
         let (id, cap, author, lic): (i64, String, String, String) = (r.get(0), r.get(1), r.get(2), r.get(3));
-        h += &format!(r#"<figure><a href="/img/{id}" target="_blank" rel="noopener"><img src="/img/{id}" alt="{}" loading="lazy"></a><figcaption>{} · {} · {}</figcaption></figure>"#,
-            esc(&cap), esc(&cap), esc(&author), esc(&lic));
+        h += &format!(r#"<figure><a href="/img/{id}" target="_blank" rel="noopener"><img src="/img/{id}" alt="{}" loading="lazy"></a><figcaption>{}</figcaption></figure>"#,
+            esc(&cap), caption_line(&[esc(&cap), known(&author, esc), known(&lic, esc)]));
     }
     Ok(h + "</div>")
 }
