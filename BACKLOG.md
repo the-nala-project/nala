@@ -184,6 +184,15 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
   * Lloyd's Register of American Yachts (annual, owner + home port; old volumes public domain on archive.org/HathiTrust).
   * Owner / former-owner voyage logs: member enters ports + dates (give-to-get), photos with place and date; blogs.
   * Ham/SSB position-report archives (YOTREPS, Winlink/ShipTrak) for 1990s-2000s blue-water cruisers.
+- FEED SIZING (Dec 1 2026, measured): NOAA 2015-2024 = one CSV zip per day, 270-390 MB each (~120 GB/yr, ~1.2 TB total);
+  2009-2014 = monthly files per UTM zone, partly Esri .gdb (needs GDAL; few yachts on AIS then anyway); 2025 not published yet.
+  Stream each day, keep only our boats' rows, delete the zip: nothing big is stored. Home Mac: ~4 h per year of days at 10 MB/s;
+  a full backfill belongs in an Azure job. USCG home-port history: we hold ONE monthly MVUS snapshot (Nov 2026); older months
+  are not offered on dco.uscg.mil, so the history starts now (keep loading monthly) unless old MVUS editions turn up.
+  On hand now: 828 accepted MMSIs, 9,792 home ports (today only), 166 dated listing locations.
+- PLAN: 4.0 #1a positions sample (bronze.ais_position, one row per boat per day: first/last fix + where she spent the night),
+  2024 one day a week (52 days, ~20 GB streamed) -> measure stops per boat; 4.0 #1b the map page on staging for one hull;
+  4.0 #1c class-page teaser; then full backfill + scheduled pulls; pre-AIS sources after.
 - Each point carries its source and a confidence, like every other claim; owners never named next to a position.
 - THE LOOK (BJ Dec 1 2026), part of the paid dossier: "Where in the world has she been?" opens a world map; little sailboat icons
   drop in one by one, oldest first, about 1 second apart; click one for the date, place (nearest port / anchorage, rounded
