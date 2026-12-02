@@ -226,7 +226,10 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
     h += &engines(conn, hull, f.contains_key("rig")).await?;   // a sailboat's single engine is its auxiliary
 
     // 3. computed
-    let n = |a: &str| f.get(a).and_then(|x| x.num);
+    // her own figure, else the class figure (BJ Dec 2: the same for the whole class; curated exceptions are rare)
+    {
+    let class_used = std::cell::Cell::new(false);
+    let n = |a: &str| f.get(a).and_then(|x| x.num).or_else(|| { let v = class_spec.get(a).and_then(|c| c.0); if v.is_some() { class_used.set(true) } v });
     h += "<h2>Computed from these facts</h2><table>";
     match (n("ballast_lb"), n("displacement_lb")) {
         (Some(b), Some(d)) if d > 0.0 => h += &format!(
@@ -238,7 +241,29 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
             "<tr><th>Length ÷ beam</th><td>{:.2} <small class=\"muted\">higher = narrower, classic proportions</small></td></tr>", l / b),
         _ => h += r#"<tr><th>Length ÷ beam</th><td class="muted">needs LOA and beam</td></tr>"#,
     }
-    h += r#"<tr><th>Hull speed, D/L, SA/D, comfort ratio</th><td class="muted">need waterline length and sail area: not on any listing yet (designer or class data)</td></tr></table>"#;
+    match (n("lwl_ft"), n("displacement_lb"), n("sail_area_sqft"), n("loa_ft"), n("beam_ft")) {
+        (Some(lwl), disp, sa, loa, beam) if lwl > 0.0 => {
+            h += &format!(r#"<tr><th>Hull speed</th><td>{:.1} kn <small class="muted">1.34 × √waterline: her practical top speed under sail or power</small></td></tr>"#, 1.34 * lwl.sqrt());
+            if let Some(d) = disp.filter(|d| *d > 0.0) {
+                let dl = (d / 2240.0) / (0.01 * lwl).powi(3);
+                h += &format!(r#"<tr><th>Displacement ÷ length</th><td>{dl:.0} <small class="muted">{}</small></td></tr>"#,
+                    if dl >= 300.0 { "heavy displacement: a steady, sea-kindly motion" } else if dl >= 200.0 { "moderate displacement" } else { "light displacement: quick, livelier motion" });
+                if let Some(a) = sa.filter(|a| *a > 0.0) {
+                    let sad = a / (d / 64.0).powf(2.0 / 3.0);
+                    h += &format!(r#"<tr><th>Sail area ÷ displacement</th><td>{sad:.1} <small class="muted">{}</small></td></tr>"#,
+                        if sad >= 18.0 { "powerful: lively in light air" } else if sad >= 15.0 { "moderate sail plan" } else { "modest sail plan: wants a breeze" });
+                }
+                if let (Some(l), Some(b)) = (loa, beam.filter(|b| *b > 0.0)) {
+                    let cr = d / (0.65 * (0.7 * lwl + 0.3 * l) * b.powf(4.0 / 3.0));
+                    h += &format!(r#"<tr><th>Comfort ratio</th><td>{cr:.1} <small class="muted">Ted Brewer's motion comfort: 30-40 is a serious offshore boat, over 40 very easy</small></td></tr>"#);
+                }
+            }
+        }
+        _ => h += r#"<tr><th>Hull speed, D/L, SA/D, comfort ratio</th><td class="muted">need waterline length, displacement and sail area: not on file for her or her class yet</td></tr>"#,
+    }
+    h += "</table>";
+    if class_used.get() { h += r#"<p class="muted"><small>Worked out from her class's published figures where she has no record of her own.</small></p>"#; }
+    }
 
     // 4. sister ships
     if let Some((design_id, _, _)) = designs.first() {
@@ -254,12 +279,18 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
                 let me = if sid == hull { " class=\"me\"" } else { "" };
                 let g = |a: &str| sf.get(a).map(|x| match (a.ends_with("_ft"), x.num) {
                     (true, Some(v)) => crate::checks::ft_in(v, x.note.as_deref().map(|n| n.starts_with("ambiguous")).unwrap_or(false)),
+                    (false, Some(v)) if a.ends_with("_lb") => thousands(&format!("{:.0}", v)),
                     _ => esc(&x.text),
-                }).unwrap_or_else(|| "—".into());
+                }).unwrap_or_else(|| match class_spec.get(a).filter(|_| slabel.contains(design_label.as_str())) {   // the class figure, in grey, on boats of her class
+                    Some((Some(v), _, _)) if a.ends_with("_ft") => format!(r#"<span class="muted">{}</span>"#, crate::checks::ft_in(*v, false)),
+                    Some((Some(v), _, _)) => format!(r#"<span class="muted">{}</span>"#, thousands(&format!("{:.0}", v))),
+                    _ => "—".into(),
+                });
                 h += &format!("<tr{me}><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>",
                     esc(slabel), g("year_built"), g("loa_ft"), g("draft_max_ft"), g("ballast_lb"), esc(&ask.unwrap_or("—".into())));
             }
             h += "</table>";
+            if !class_spec.is_empty() { h += r#"<p class="muted"><small>Grey = the class figure, where that boat has no record of her own.</small></p>"#; }
         } else {
             h += r#"<p class="muted">No other hull of this design on file yet.</p>"#;
         }
@@ -296,7 +327,11 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
 
     // 7. what we don't have yet
     filled.push(("Hull number / HIN", f.contains_key("hull_no") || f.contains_key("hin")));
-    for later in ["Races and regattas", "Ownership turnover", "Refit and yard history"] { filled.push((later, false)); }
+    let raced: bool = sqlx::query_scalar("SELECT to_regclass('gold.hull_race') IS NOT NULL").fetch_one(&mut *conn).await?
+        && sqlx::query_scalar::<_, bool>("SELECT EXISTS (SELECT 1 FROM gold.hull_race WHERE hull_id = $1::uuid AND status = 'accepted')")
+            .bind(hull).fetch_one(&mut *conn).await?;
+    filled.push(("Races and regattas", raced));
+    for later in ["Ownership turnover", "Refit and yard history"] { filled.push((later, false)); }
     let missing: Vec<&str> = filled.iter().filter(|(_, ok)| !ok).map(|(n, _)| *n).collect();
     h += &crate::stock::strip("trimming-sail.jpg", esc);
     h += &format!(r#"<h2>Not on file yet</h2><p class="muted">{} · previous names · survey. Nala shows these only when a source documents them.</p>"#,
@@ -306,7 +341,7 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
         .bind(hull).fetch_optional(&mut *conn).await?;
     let known = match surv.as_deref() { Some("Active" | "Dormant" | "Stored") => "Yes", Some("Lost") => "No", _ => "Not known" };
     let sisters = match designs.first() { Some(d) => linked(conn, &d.0, "instance_of_design", false).await?.len().saturating_sub(1), None => 0 };
-    let loa = f.get("loa_ft").and_then(|x| x.num).map(|v| crate::checks::ft_in(v, false)).unwrap_or("—".into());
+    let loa = f.get("loa_ft").and_then(|x| x.num).or_else(|| class_spec.get("loa_ft").and_then(|c| c.0)).map(|v| crate::checks::ft_in(v, false)).unwrap_or("—".into());
     let ask = asking(conn, hull).await?.map(|a| a.trim_end_matches(" USD").to_string()).unwrap_or("—".into());
     let strip = kpis(&[
         ("Built", f.get("year_built").map(|y| esc(&y.text)).unwrap_or("—".into()), "year".into()),
