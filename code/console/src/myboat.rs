@@ -3,9 +3,8 @@
 //! Public site, signed-in members:
 //!   /dossier/<hull>/mine   say the boat is yours (member.owned_boat, 'owner_says') and give her MMSI if you know it
 //!   /account               lists your boats with their MMSI
-//! The MMSI is shown only to the member who entered it. Whether positions are public is decided in step 2 (BJ Dec 1: AIS is
-//! public, he leans to showing it); the owner's identity is never shown next to a position.
-//! Nothing is published from here: no owner name appears on the boat's pages (show_as_owner stays false).
+//! The MMSI is PUBLIC (BJ Dec 1 2026: every AIS set broadcasts it with her name, call sign and position): the boat's page shows it.
+//! The OWNER is private: who entered it is never shown (show_as_owner stays false). Migration 49's comment predates this.
 
 use anyhow::Result;
 use sqlx::{PgConnection, Row};
@@ -55,9 +54,8 @@ pub async fn form(conn: &mut PgConnection, hull: &str, m: &Member, f: Option<&Mi
     };
     h += &format!(r#"<form method="post" action="/dossier/{hull}/mine" class="buy">
 <p><label>MMSI (optional) <input name="mmsi" value="{}" inputmode="numeric" maxlength="11" placeholder="9 digits, e.g. 3381xxxxx"></label></p>
-<p class="muted">Her MMSI is the 9-digit radio identity her VHF (DSC) and AIS send. Only you see it on this site.
-We will use it to show where she has cruised, from the public NOAA AIS archive (coming in a later release).
-Your name is never shown with her position.</p>
+<p class="muted">Her MMSI is the 9-digit radio identity her VHF (DSC) and AIS broadcast. Like on any AIS site, it is shown on
+her page; we use it to link her AIS track and history. Your name and email are never shown.</p>
 {}
 <button>Save</button></form>"#,
         esc(&mmsi),
@@ -105,7 +103,7 @@ pub async fn account_section(conn: &mut PgConnection, m: &Member) -> Result<Stri
         h += r#"<p class="muted">None yet. Open your boat's page and use "Is this your boat?".</p>"#;
         return Ok(h);
     }
-    h += r#"<table><tr><th>Boat</th><th>MMSI (only you see this)</th><th></th></tr>"#;
+    h += r#"<table><tr><th>Boat</th><th>MMSI</th><th></th></tr>"#;
     for r in rows {
         let (id, label, mmsi): (String, String, Option<String>) = (r.get(0), r.get(1), r.get(2));
         h += &format!(r#"<tr><td><a href="/dossier/{id}">{}</a></td><td>{}</td><td><a href="/dossier/{id}/mine">Edit</a></td></tr>"#,
@@ -115,11 +113,18 @@ pub async fn account_section(conn: &mut PgConnection, m: &Member) -> Result<Stri
     Ok(h)
 }
 
-/// The small invitation under a boat's dossier
-pub fn dossier_link(hull: &str) -> String {
-    if hull.len() != 36 || !hull.bytes().all(|b| b.is_ascii_hexdigit() || b == b'-') { return String::new(); }
-    format!(r#"<section class="report"><p class="muted">Is this your boat? <a href="/dossier/{hull}/mine">Tell us</a>
-and add her MMSI.</p></section>"#)
+/// Under a boat's dossier: her MMSI (public, from her owner; the owner is not named) and the owner invitation
+pub async fn dossier_section(conn: &mut PgConnection, hull: &str) -> Result<String> {
+    if hull.len() != 36 || !hull.bytes().all(|b| b.is_ascii_hexdigit() || b == b'-') { return Ok(String::new()); }
+    let mmsi: Vec<String> = sqlx::query_scalar("SELECT DISTINCT mmsi FROM member.owned_boat
+                                                 WHERE hull_id::text = $1 AND ended_at IS NULL AND mmsi IS NOT NULL ORDER BY 1")
+        .bind(hull).fetch_all(&mut *conn).await?;
+    let shown = if mmsi.is_empty() { String::new() } else {
+        format!(r#"<p><b>MMSI</b> {} <small class="muted">(AIS radio identity, given by her owner)</small></p>"#,
+            mmsi.iter().map(|s| esc(s)).collect::<Vec<_>>().join(", "))
+    };
+    Ok(format!(r#"<section class="report">{shown}<p class="muted">Is this your boat? <a href="/dossier/{hull}/mine">Tell us</a>
+and add her MMSI.</p></section>"#))
 }
 
 #[cfg(test)]

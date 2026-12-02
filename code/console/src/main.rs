@@ -225,7 +225,7 @@ async fn public_dossier(State(app): State<App>, Path(id): Path<String>, axum::ex
     let mut conn = app.pool.acquire().await?;
     let body = public::dossier(&mut conn, &id, q.cs.as_deref()).await?;
     let journal = journal::boat_teaser(&mut conn, &body).await?;
-    Ok(Html(public::page("Hull Dossier", &(public::crumbs(&body) + &body + &journal + &myboat::dossier_link(&id)))))
+    Ok(Html(public::page("Hull Dossier", &(public::crumbs(&body) + &body + &journal + &myboat::dossier_section(&mut conn, &id).await?))))
 }
 async fn mine_page(State(app): State<App>, Path(id): Path<String>, headers: HeaderMap) -> Result<Response, AppError> {
     let mut conn = app.pool.acquire().await?;
