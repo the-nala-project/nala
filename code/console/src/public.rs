@@ -58,6 +58,7 @@ yacht inside a fiberglass hull and stayed in production for three decades.</p>
 pedigree: every surviving hull we can find, its designer and builder, where it has sailed and what it is worth, each fact with its source.
 These yachts are what is left of that tradition. Each one has a story.</p>
 <p><a href="https://www.youtube.com/watch?v=MjC5QiTGRYo" target="_blank" rel="noopener">Watch: How Hinckley Outlived 90 Years of American Boatbuilding Disasters</a> <small class="muted">(Telltale Boats, YouTube)</small></p>"#;
+    h += &not_all_vintage();
     h += r#"<p class="lede">The same yards built power yachts to the same standard: Hinckley's Picnic Boats and Talarias, the Hatteras
 and Bertram sportfishermen, Grand Banks trawlers, Burger motor yachts. They are here too, kept apart from the sailboats.</p>"#;
     h += r#"<h2 id="classes">The classes</h2><p class="muted">Free Class Profiles. Each lists the hulls on file; a full Hull Dossier on any boat is available to buy.</p>"#;
@@ -168,4 +169,25 @@ pub async fn dossier(conn: &mut PgConnection, hull: &str, checkout: Option<&str>
 pub fn thanks() -> String {
     r#"<article class="report"><h1>Thank you</h1><p>Your payment went through. Stripe emails your receipt. Member sign-in, where your
 dossier credits live, is coming next; until then, reply to the receipt email and we will set you up.</p><p><a href="/">Back to the classes</a></p></article>"#.into()
+}
+
+/// Where the two sloop icons on the home page go (BJ Dec 1 2026). None = the icon shows but does not click yet.
+const VINTAGE_BOAT: Option<&str> = None;   // a perfectly restored boat from the 1960s
+const MODERN_CRAFT: Option<&str> = None;   // today's craftsmanship: Anna or Nala
+
+/// A small classic sloop, one colour (brass), drawn by us
+fn sloop(href: Option<&str>, label: &str) -> String {
+    let svg = r#"<svg viewBox="0 0 32 28" width="30" height="26" aria-hidden="true" fill="currentColor"><path d="M15 2v19h1V2z"/><path d="M14 4 4.5 20H14z"/><path d="M17 6.5 25 20h-8z"/><path d="M2 22h28l-3.2 4.2H5.6z"/></svg>"#;
+    match href {
+        Some(u) => format!(r#"<a class="sloop" href="{}" title="{}" aria-label="{}">{svg}</a>"#, esc(u), esc(label), esc(label)),
+        None => format!(r#"<span class="sloop" title="{}">{svg}</span>"#, esc(label)),
+    }
+}
+
+/// "Not every pedigreed thoroughbred is vintage" (BJ's words), under the home-page story
+fn not_all_vintage() -> String {
+    format!(r#"<style>.sloop{{color:var(--brass);display:inline-block;vertical-align:-5px;margin:0 2px}} a.sloop:hover{{color:var(--accent)}}</style>
+<p class="lede">But not every pedigreed thoroughbred we have registered here is vintage. {} The tradition carries on in some small,
+solid bastions of craftsmanship and art to this day. You can find those here too. {}</p>"#,
+        sloop(VINTAGE_BOAT, "A perfectly restored yacht of the 1960s"), sloop(MODERN_CRAFT, "Craftsmanship of today"))
 }
