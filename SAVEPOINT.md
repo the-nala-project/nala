@@ -15,7 +15,10 @@ NALA_VOYAGES=1 NALA_MARKET=1 NALA_ESTIMATOR=1. Built:
  #4 Provenance check + charter signal in the paid dossier (340b72b)
  #5 Watchlist + digest (25e7c4d; console --digest [--dry-run]; needs a weekly schedule on live)
  #6 Restoration cost + valuation (6437b55; DRAFT job/rate figures, verified=false: BJ checks them before they show on live)
- #7 Race history (10b5757; Bermuda Race result PDFs NOT downloaded: needs BJ's OK; tools/race_pdf.py still to write)
+ #7 Race history (10b5757). BJ OK'd the download Dec 2: 12 PDFs in bronze_local/races/dl (1998-2016 + 1906-2004 winners extract
+    + 2018). tools/race_pdf.py (text via macOS PDFKit, see its header) -> bronze_local/races/bermuda.csv: 20 results, 24 proposals
+    loaded on STAGING for BJ's Races tab. Two ACTAEA B-40 hulls (USCG 526341 and 527915) both match: one may be a duplicate.
+    Not yet used: the winners-only extract (no designs), 2018 (scanned, no text), 2022/2024 (web pages).
  #8 Featured on video (ed1ced6; console Videos tab)
  #9 Designer portraits / builder logos / class sail emblems (f8335eb; add_mark.sh)
  #10 Spirit all models + Tier 2 builders (36ac1cf)
