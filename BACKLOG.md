@@ -190,6 +190,15 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
   a full backfill belongs in an Azure job. USCG home-port history: we hold ONE monthly MVUS snapshot (Nov 2026); older months
   are not offered on dco.uscg.mil, so the history starts now (keep loading monthly) unless old MVUS editions turn up.
   On hand now: 828 accepted MMSIs, 9,792 home ports (today only), 166 dated listing locations.
+- MORE FEEDS (BJ's research Dec 1 2026; never scrape MarineTraffic / VesselFinder, their terms forbid it):
+  * Danish Maritime Authority: free historical AIS bulk files, Danish waters (Baltic / North Sea cruisers, Swans). Same pipeline.
+  * AISStream.io: free global live terrestrial AIS over WebSocket (API key: BJ signs up and enters it). Live/last-seen positions
+    for the scheduled collector; check its terms for commercial use and storage first.
+  * AISHub: free if we feed it a receiver (~$300 receiver + antenna somewhere on the coast).
+  * FCC ULS ship station licenses (public bulk download): vessel name + call sign + MMSI for US boats licensed for foreign
+    voyages = MORE MMSIs for blue-water boats. Licensee is a person: keep boat fields only, never the owner.
+  * ITU MARS and Global Fishing Watch: non-commercial terms -> look-ups by hand only, not loaded.
+  * Datalastic / Spire / MarineTraffic API: paid, satellite (mid-ocean) coverage; once revenue pays for it.
 - PLAN: 4.0 #1a positions sample (bronze.ais_position, one row per boat per day: first/last fix + where she spent the night),
   2024 one day a week (52 days, ~20 GB streamed) -> measure stops per boat; 4.0 #1b the map page on staging for one hull;
   4.0 #1c class-page teaser; then full backfill + scheduled pulls; pre-AIS sources after.
