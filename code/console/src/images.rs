@@ -99,13 +99,13 @@ pub async fn decide(tx: &mut PgConnection, ids: &[i64], status: &str, by: &str) 
 /// Approved images for a Pedigree Report: sister ships of the boat's model, then its designers' work
 pub async fn for_report(conn: &mut PgConnection, design_ids: &[String], designer_ids: &[String], esc: fn(&str) -> String) -> Result<String> {
     let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
-        "{SQL} WHERE status = 'accepted' AND (design_id::text = ANY($1) OR party_id::text = ANY($2))
-          ORDER BY depicts = 'designer_work', kind <> 'brochure', image_id LIMIT 8")))
+        "{SQL} WHERE status = 'accepted' AND party_id::text = ANY($2) AND (design_id IS NULL OR NOT design_id::text = ANY($1))
+          ORDER BY kind <> 'brochure', image_id LIMIT 8")))   // this class's own pictures are already at the top (stock::class_banner; BJ: no repeats)
         .bind(design_ids).bind(designer_ids).fetch_all(&mut *conn).await?;
     if rows.is_empty() {
         return Ok(String::new());
     }
-    let mut h = String::from(r#"<h2>Images</h2><p class="muted">Sister ships of this model and the designer's work. Not necessarily this boat.</p><div class="gallery">"#);
+    let mut h = String::from(r#"<h2>More by the designer</h2><p class="muted">The designer's other work. Not this boat.</p><div class="gallery">"#);
     for r in &rows {
         h += &card(r, esc, false);
     }
