@@ -15,6 +15,10 @@ use crate::esc;
 
 pub fn enabled() -> bool { std::env::var("NALA_VOYAGES").as_deref() == Ok("1") }
 
+/// BJ's "festive" little brass boat (Dec 1 2026: "we are voyaging to the Caribbean"): the map's stop marker and its links.
+/// The home page uses the classic yawl instead (public::sloop).
+const BOAT: &str = r#"<span class="vy-icon" style="color:var(--brass);display:inline-block;vertical-align:-4px"><svg viewBox="0 0 32 28" width="22" height="19" aria-hidden="true" fill="currentColor"><path d="M15 2v19h1V2z"/><path d="M14 4 4.5 20H14z"/><path d="M17 6.5 25 20h-8z"/><path d="M2 22h28l-3.2 4.2H5.6z"/></svg></span>"#;
+
 const SOURCE: &str = "NOAA / BOEM Marine Cadastre AIS (US receivers)";
 
 /// Regions to ask about: key, label, south, north, west, east (degrees). Boxes overlap a little at the edges.
@@ -177,7 +181,7 @@ NOAA has not published 2025 yet.</span></p>
 <style>#vy-map{{height:78vh;min-height:520px;width:min(1500px,calc(100vw - 32px));margin:8px auto;border:1px solid var(--line);border-radius:6px}}
 .vy-bar button{{padding:4px 12px}} .vy-ask{{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:10px 0}}
 .vy-ask label{{display:flex;flex-direction:column;font-size:13px;color:var(--muted)}} .vy-ask a{{font-size:14px}} .vy-note{{background:var(--panel);border-left:3px solid var(--brass);padding:10px 14px;font-size:15px}}
-.vy-boat{{font-size:22px;line-height:1;filter:drop-shadow(0 1px 1px rgba(0,0,0,.4))}}
+.vy-boat{{color:var(--brass);line-height:0;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 1px 1px rgba(0,0,0,.45))}}
 .vy-boat.drop{{animation:vydrop .6s ease-out}} @keyframes vydrop{{from{{transform:translateY(-40px);opacity:0}}to{{transform:none;opacity:1}}}}
 @media (prefers-reduced-motion: reduce){{.vy-boat.drop{{animation:none}}}}</style>
 <script>(function(){{
@@ -195,7 +199,7 @@ function txt(p){{return '<b>Stop '+p.n+'</b><br>'+(p.from===p.to?p.from:p.from+'
   (p.days>1?' ('+p.days+' days seen)':'')+'<br>'+p.lat.toFixed(2)+', '+p.lon.toFixed(2)+
   '<br><small>{SOURCE}</small>';}}
 function add(p,anim){{
-  L.marker([p.lat,p.lon],{{icon:L.divIcon({{className:'',html:'<div class="vy-boat'+(anim?' drop':'')+'">⛵</div>',iconSize:[24,24],iconAnchor:[12,20]}})}})
+  L.marker([p.lat,p.lon],{{icon:L.divIcon({{className:'',html:'<div class="vy-boat'+(anim?' drop':'')+'"><svg viewBox="0 0 32 28" width="26" height="23" aria-hidden="true" fill="currentColor"><path d="M15 2v19h1V2z"/><path d="M14 4 4.5 20H14z"/><path d="M17 6.5 25 20h-8z"/><path d="M2 22h28l-3.2 4.2H5.6z"/></svg></div>',iconSize:[26,23],iconAnchor:[13,21]}})}})
    .bindPopup(txt(p)).addTo(layer);
   line.addLatLng([p.lat,p.lon]); now.textContent=p.from;
 }}
@@ -245,7 +249,7 @@ pub async fn dossier_link(conn: &mut PgConnection, hull: &str) -> Result<String>
     if !enabled() || hull.len() != 36 { return Ok(String::new()); }
     let has: bool = sqlx::query_scalar(sqlx::AssertSqlSafe(format!("SELECT EXISTS (SELECT 1 FROM bronze.ais_position WHERE mmsi IN ({MMSI_SQL}))")))
         .bind(hull).fetch_one(&mut *conn).await?;
-    Ok(if has { format!(r#"<section class="report"><p>⛵ <a href="/dossier/{hull}/voyages"><b>Where in the world has she been?</b></a> Her stops on a map, from AIS.</p></section>"#) }
+    Ok(if has { format!(r#"<section class="report"><p>{BOAT} <a href="/dossier/{hull}/voyages"><b>Where in the world has she been?</b></a> Her stops on a map, from AIS.</p></section>"#) }
        else { String::new() })
 }
 
@@ -275,7 +279,7 @@ pub async fn teaser(conn: &mut PgConnection, hull: &str) -> Result<String> {
     let days: i64 = s.iter().flat_map(|x| x.1.iter().map(|r| r.1)).sum();
     let mut regions: Vec<&str> = s.iter().flat_map(|x| x.1.iter().map(|r| r.0.as_str())).collect();
     regions.sort(); regions.dedup();
-    Ok(format!(r#"<p class="locked"><b>⛵ Where she has been:</b> AIS saw her on {days} days in {} season{}, in {} region{}. The map of her stops,
+    Ok(format!(r#"<p class="locked">{BOAT} <b>Where she has been:</b> AIS saw her on {days} days in {} season{}, in {} region{}. The map of her stops,
 season by season, is in the dossier.</p>"#, s.len(), if s.len() == 1 { "" } else { "s" }, regions.len(), if regions.len() == 1 { "" } else { "s" }))
 }
 
@@ -288,7 +292,7 @@ pub async fn dossier_section(conn: &mut PgConnection, hull: &str, cs: Option<&st
         return Ok(h);
     }
     let ask = Ask { cs: cs.unwrap_or_default().to_string(), ..Default::default() };
-    h += &format!(r#"<p>⛵ <a href="/dossier/{hull}/voyages?x=1{}"><b>Open the map</b></a>: her stops, oldest first; ask where she was in a region or between two dates.</p>
+    h += &format!(r#"<p>{BOAT} <a href="/dossier/{hull}/voyages?x=1{}"><b>Open the map</b></a>: her stops, oldest first; ask where she was in a region or between two dates.</p>
 <table><tr><th>Season</th><th>Where AIS saw her (nights)</th></tr>"#, ask.pass());
     for (label, regs) in &s {
         h += &format!("<tr><td>{}</td><td>{}</td></tr>", esc(label),
