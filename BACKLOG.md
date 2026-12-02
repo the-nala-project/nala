@@ -229,8 +229,9 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
   one click shows her all over the Caribbean last winter. Product: "Check the listing" on a boat page: the seller's claims
   (stored winters, home waters, never chartered, low use) set against her AIS stops by season, each finding cited.
   Wording: SEEN somewhere is strong evidence; NOT seen proves little (out of receiver range, AIS off, days not loaded).
-  DECISION FOR BJ: this is a BUYER running a query on someone else's boat, unlike the owner-paid "my boat" query in PRODUCT
-  SHAPE. AIS is public (BJ), the owner is never named; decide whether buyers may run it and at what price.
+  DECIDED (BJ Dec 1 2026, DECISIONS 78): buyers and brokers may, once they have bought the buyer's or broker's dossier on HER;
+  the map + question form + listing check come inside that dossier. Gate = the paid dossier for that hull (Stripe link /
+  member purchase), not a separate price.
 - CHARTER SIGNAL (BJ Dec 1 2026): a boat that lived in charter is worth less. Pattern: many weeks based at a charter hub (BVI
   Tortola/Road Town, St Thomas, St Martin, Abacos, Exumas), out and back every 3-10 days, season after season. Score it per boat
   from bronze.ais_position; show it in the paid dossier as a cited finding ("based at Road Town, Dec-Apr 2023, 14 round trips"),
