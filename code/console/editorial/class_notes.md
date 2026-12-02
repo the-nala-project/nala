@@ -83,3 +83,28 @@ She is built for one or two people to sail: every control line leads aft to the 
 | M42x | Built for performance: carbon-epoxy and Kevlar hull, a taller carbon rig and an 8-foot high-aspect fin keel |
 
 The interior is in the traditional Herreshoff style, antique white bulkheads with varnished cherry trim: a forward queen V-berth, two full-length saloon settees, a U-shaped galley and an enclosed head with a separate shower.
+
+## Nautor Swan 44
+The regatta boat. The Swan 44 is the Sparkman & Stephens Swan: S&S design #2112, built by Nautor in Finland from 1972 to 1978. She was drawn as an International Offshore Rule racer-cruiser, and 76 were built: 62 with the tall mast and 14 with a short mast about 2.5 ft lower. In the US she was also sold as the Palmer Johnson 44.
+
+She is not the Swan 44 Mk II of 1989, a German Frers design; owners and brokers often say "Swan 44 S&S" to keep them apart.
+
+### Key specifications
+| Specification | Measurement |
+| Designer / builder | Sparkman & Stephens / Oy Nautor AB, Finland |
+| Rig | Masthead sloop |
+| Keel and rudder | Swept fin keel; skeg-hung rudder, wheel steering |
+| Length overall | 44.00 ft (13.41 m) |
+| Waterline | 33.89 ft (10.33 m) |
+| Beam | 12.58 ft (3.83 m) |
+| Draft | 7.40 ft (2.26 m) |
+| Displacement | 28,000 lb (12,701 kg) |
+| Ballast | 12,600 lb lead (5,715 kg) |
+| Sail area | 930 sq ft (86.4 m²) |
+| Engine | Perkins 4-108 diesel, 37 hp |
+| Hull speed | 7.8 kn |
+| PHRF | 81–87 tall mast, 90–96 short mast |
+
+At least one boat has had her stern modified and a deeper spade rudder fitted, to make her easier downwind and less prone to broaching.
+
+Source: Wikipedia, Swan 44 (which draws on sailboatdata.com and sailboat.guide).
