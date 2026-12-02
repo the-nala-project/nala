@@ -7,6 +7,9 @@ Order agreed: 1 class names, 2 wrong boat facts, 3 about 10 showcase dossiers, 4
 video links, 7 Swan hulls, 8 phone polish (B-40 page 401 px wide at 375), 9 blank 404s / no link-preview image, 10 legal checklist.
 RELEASED Dec 2 14:27: 42954c9 live (migrations 74-76, Hatteras and Swan links); checked. Nothing else waiting. Nothing goes live without BJ's word.
 Console on 3099 rebuilt and restarted on 42954c9.
+- cf18b5b (console only, on 3099 since ~15:20, NOT in the live app; nothing there changes for the public): left list re-reads itself after
+  every decision; Back loads fresh; broker brand / design name alone no longer listed (BJ: they may differ). Facts stay proposed.
+  Shown to BJ still: design name not the class's own (Sou'wester 51 called 52). Test left one staging fact accepted (BRICK HOUSE).
 - 74 (cb2b5c8): Classic Motor Sailors, 6 classes, no hulls yet. Cape Dory 300 MS: 7 registry boats HIN CPDEE, linked to no class
   (29.9 ft: fine on size, Cape Dory floor is 25 ft; no exception needed).
 - 75: Sabre 39 -> Sabre 38; 155 AIS beams >25% off registered breadth retired. Names were builder + rounded registry length.
