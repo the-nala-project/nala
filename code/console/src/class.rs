@@ -26,6 +26,32 @@ const HULLS: &str = "SELECT r.from_entity FROM core.relationship r JOIN core.ent
        AND NOT EXISTS (SELECT 1 FROM core.claim a WHERE a.entity_id = r.from_entity AND a.attribute = 'admission_status'
                         AND a.value_text = 'rejected' AND a.status = 'accepted' AND a.recorded_to IS NULL)";
 
+/// A motor sailor's engines, tanks and speeds (migration 74), beside her sail figures; nothing for other kinds
+async fn propulsion(conn: &mut PgConnection, design: &str) -> Result<String> {
+    let kind: String = sqlx::query_scalar("SELECT gold.design_kind($1::uuid)").bind(design).fetch_one(&mut *conn).await?;
+    if kind != "motorsailer" { return Ok(String::new()); }
+    let facts: std::collections::HashMap<String, (String, String)> = sqlx::query_as::<_, (String, String, String)>(
+        "SELECT c.attribute, c.value #>> '{}', coalesce(s.publisher, s.title, 'curator') FROM core.claim c LEFT JOIN bronze.source s ON s.source_id = c.source_id
+          WHERE c.entity_id = $1::uuid AND c.status = 'accepted' AND c.recorded_to IS NULL
+            AND c.attribute IN ('motorsailer_basis','rig','engine_count','engine_make','engine_model','engine_hp','engine_fuel','fuel_gal','water_gal','cruise_speed_kn','max_speed_kn','range_nm')")
+        .bind(design).fetch_all(&mut *conn).await?.into_iter().map(|(a, v, s)| (a, (v, s))).collect();
+    let mut h = String::from(r#"<h2>Sail and power</h2><p class="muted">A motor sailor is judged on both. The design's own figures, each with its source.</p><table>"#);
+    for (attr, title, unit) in [("motorsailer_basis", "Why she is here", ""), ("rig", "Rig", ""), ("engine_count", "Engines", ""), ("engine_make", "Engine make", ""),
+        ("engine_model", "Engine model", ""), ("engine_hp", "Power, each engine", " hp"), ("engine_fuel", "Fuel", ""), ("fuel_gal", "Fuel capacity", " gal"),
+        ("water_gal", "Water capacity", " gal"), ("cruise_speed_kn", "Cruising speed", " kn"), ("max_speed_kn", "Top speed", " kn"), ("range_nm", "Range under power", " nm")] {
+        h += &match facts.get(attr) {
+            Some((v, s)) => format!(r#"<tr><th>{title}</th><td>{}{unit} <small class="muted">({})</small></td></tr>"#, esc(v), esc(s)),
+            None => format!(r#"<tr><th>{title}</th><td class="muted">no record on file</td></tr>"#),
+        };
+    }
+    h += "</table>";
+    let (n, twins): (i64, i64) = sqlx::query_as(sqlx::AssertSqlSafe(format!("SELECT count(DISTINCT c.entity_id), count(DISTINCT c.entity_id) FILTER (WHERE c.value_num >= 2)
+           FROM core.claim c WHERE c.attribute = 'engine_count' AND c.recorded_to IS NULL AND c.status IN ('accepted','proposed') AND c.entity_id IN ({HULLS})")))
+        .bind(design).fetch_one(&mut *conn).await?;
+    if n > 0 { h += &format!(r#"<p class="muted">Of {n} hull{} on file that say how many engines, {twins} {} two.</p>"#, if n == 1 { "" } else { "s" }, if twins == 1 { "has" } else { "have" }); }
+    Ok(h)
+}
+
 pub async fn render(conn: &mut PgConnection, design: &str) -> Result<String> {
     let label: String = sqlx::query_scalar("SELECT label FROM core.entity WHERE entity_id = $1::uuid")
         .bind(design).fetch_one(&mut *conn).await?;
@@ -129,6 +155,8 @@ The design's own published figure is shown beside it, with its source.</p><table
     }
     h += "</table>";
     filled.push(("Specifications", specs >= 3));
+
+    h += &propulsion(conn, design).await?;
 
     // N1 production
     h += "<h2>Production</h2>";

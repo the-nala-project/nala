@@ -144,6 +144,7 @@ async fn main() -> Result<()> {
             .route("/designers", get(public_designers))
             .route("/sail", get(public_sail))
             .route("/power", get(public_power))
+            .route("/motor-sailors", get(public_motor_sailors))
             .route("/legal/{page}", get(public_legal))
             .route("/guide/{page}", get(public_guide))
             .route("/services", get(|| async { Html(public::page("Services", &services::overview())) }))
@@ -581,6 +582,11 @@ async fn public_sail(State(app): State<App>) -> Result<Html<String>, AppError> {
 async fn public_power(State(app): State<App>) -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;
     Ok(Html(public::page("Power yachts", &public::class_list(&mut conn, "power").await?)))
+}
+
+async fn public_motor_sailors(State(app): State<App>) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    Ok(Html(public::page("Classic Motor Sailors", &public::motor_sailors(&mut conn).await?)))
 }
 
 async fn public_builders(State(app): State<App>, axum::extract::Query(q): axum::extract::Query<KindQ>) -> Result<Html<String>, AppError> {

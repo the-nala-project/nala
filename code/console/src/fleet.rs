@@ -85,6 +85,7 @@ The first edition is published in January 2027. Below, a preview counted today; 
     h += "<h2>Sailing yachts</h2>";
     h += &table(&rows, "sail");
     if rows.iter().any(|r| r.kind == "power") { h += "<h2>Power yachts</h2>"; h += &table(&rows, "power"); }
+    if rows.iter().any(|r| r.kind == "motorsailer") { h += "<h2>Classic motor sailors</h2>"; h += &table(&rows, "motorsailer"); }
     if let Some((y, _, _)) = &pick {
         let errata: Vec<(String, String)> = sqlx::query_as("SELECT to_char(noted_on, 'FMMonth FMDD, YYYY'), text FROM gold.fleet_erratum WHERE edition = $1 ORDER BY noted_on")
             .bind(y).fetch_all(&mut *conn).await?;

@@ -59,8 +59,7 @@ const SQL: &str = "SELECT g.design_id::text, g.design, g.hulls_on_file, g.first_
                        AND c.recorded_to IS NULL AND c.attribute IN ('power_style','hull_form','drive_type','cruise_speed_kn','max_speed_kn','range_nm')), '{}'::jsonb) AS traits
   FROM gold.design_production g
  WHERE g.hulls_on_file > 0
-   AND (EXISTS (SELECT 1 FROM core.claim v WHERE v.entity_id = g.design_id AND v.attribute = 'vessel_type'
-                 AND v.value_text = 'power' AND v.status = 'accepted' AND v.recorded_to IS NULL)) = ($1 = 'power')";
+   AND gold.design_kind(g.design_id) = $1";
 
 async fn classes(conn: &mut PgConnection, kind: &str) -> Result<Vec<Class>> {
     let have: bool = sqlx::query_scalar("SELECT to_regclass('ref.design_trait') IS NOT NULL").fetch_one(&mut *conn).await?;

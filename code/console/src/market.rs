@@ -80,7 +80,7 @@ async fn comparables(conn: &mut PgConnection, design: &str) -> Result<Vec<(Strin
        WHERE g.design_id <> me.design_id AND g.hulls_on_file >= 3
          AND abs((SELECT median_len FROM ref.design_cluster c WHERE c.design_id = g.design_id AND c.median_len IS NOT NULL ORDER BY c.boats DESC LIMIT 1)::float8 - me.len) <= 3
          AND g.first_year <= me.last_year + 5 AND g.last_year >= me.first_year - 5
-         AND NOT EXISTS (SELECT 1 FROM core.claim v WHERE v.entity_id = g.design_id AND v.attribute = 'vessel_type' AND v.value_text = 'power'
+         AND NOT EXISTS (SELECT 1 FROM core.claim v WHERE v.entity_id = g.design_id AND v.attribute = 'vessel_type' AND v.value_text IN ('power', 'motorsailer')
                           AND v.status = 'accepted' AND v.recorded_to IS NULL)
        ORDER BY g.hulls_on_file DESC LIMIT 3").bind(design).fetch_all(&mut *conn).await?;
     Ok(rows.into_iter().map(|r| (r.get(0), r.get(1), r.get(2), r.get::<Option<i64>, _>(3).unwrap_or(0))).collect())
