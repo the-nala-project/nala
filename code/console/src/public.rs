@@ -130,7 +130,7 @@ pub async fn dossier(conn: &mut PgConnection, hull: &str, checkout: Option<&str>
                 // "Where she has been" goes in before the closing of the dossier article
                 let at = full.rfind("</article>").unwrap_or(full.len());
                 return Ok(format!("{}{}{}{}", &full[..at], crate::voyages::dossier_section(conn, hull, Some(cs)).await?,
-                    crate::provenance::section(conn, hull).await? + &crate::estimate::section(conn, hull).await?, &full[at..]));
+                    crate::races::dossier_section(conn, hull).await? + &crate::provenance::section(conn, hull).await? + &crate::estimate::section(conn, hull).await?, &full[at..]));
             }
             Some(false) => return Ok(format!(r#"<article class="report"><h1>Payment received</h1><p>Stripe is confirming your payment. This page
                 will show the full dossier in a moment: <a href="/dossier/{hull}?cs={}">refresh</a>.</p></article>"#, esc(cs))),
@@ -157,6 +157,7 @@ pub async fn dossier(conn: &mut PgConnection, hull: &str, checkout: Option<&str>
             r#"<p class="locked">No reported accidents on the U.S. Coast Guard record for 2009-2023 (only reportable accidents are recorded; have the surveyor look).</p>"#.to_string()
         };
     }
+    h += &crate::races::teaser(conn, hull).await?;
     h += &crate::voyages::teaser(conn, hull).await?;
     if (pct as f64) < min {
         h += &crate::stripe::sparse_message(pct, min);

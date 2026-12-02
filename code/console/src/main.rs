@@ -12,6 +12,7 @@ mod finder;
 mod fleet;
 mod market;
 mod provenance;
+mod races;
 mod estimate;
 mod watch;
 mod report;
@@ -192,6 +193,8 @@ async fn main() -> Result<()> {
         .route("/uscg", get(uscg_page))
         .route("/uscg/run/{action}/{file}/{mode}", post(uscg_run))
         .route("/journal", get(journal_queue))
+        .route("/races", get(races_page))
+        .route("/race/{hull}/{rid}/{decision}", post(race_decide))
         .route("/traffic", get(traffic_page))
         .route("/inquiries", get(inquiries_page))
         .route("/inquiry/{id}/{decision}", post(inquiry_decide))
@@ -245,6 +248,7 @@ async fn public_class(State(app): State<App>, Path(key): Path<String>, headers: 
     let survivors = fleet::class_block(&mut conn, &id).await?;
     let watching = match &member { Some(m) => Some(watch::is_watching(&mut conn, &m.id, &id).await?), None => None };
     let survivors = watch::button(&id, &format!("/class/{key}"), watching, "class") + &survivors;
+    let survivors = survivors + &races::class_line(&mut conn, &id).await?;
     Ok(Html(public::page("Class Profile", &(public::crumbs("") + &class::render(&mut conn, &id).await? + &survivors + &market + &journal))))
 }
 
@@ -831,6 +835,7 @@ document.addEventListener("htmx:beforeSwap", function (e) {{
   <a class="tab" data-tab="/journal" href="/journal" hx-get="/journal" hx-target="#detail" hx-push-url="true">Journal</a>
   <a class="tab" data-tab="/references" href="/references" hx-get="/references" hx-target="#detail" hx-push-url="true">References</a>
   <a class="tab" data-tab="/ais" href="/ais" hx-get="/ais" hx-target="#detail" hx-push-url="true">AIS</a>
+  <a class="tab" data-tab="/races" href="/races" hx-get="/races" hx-target="#detail" hx-push-url="true">Races</a>
   <a class="tab" data-tab="/inquiries" href="/inquiries" hx-get="/inquiries" hx-target="#detail" hx-push-url="true">Inquiries</a>
   <a class="tab" data-tab="/traffic" href="/traffic" hx-get="/traffic" hx-target="#detail" hx-push-url="true">Traffic</a></span>
   <span class="muted">{total} waiting · <a href="" onclick="location.reload(); return false;">refresh</a></span></header>
@@ -1322,6 +1327,19 @@ async fn images_bulk(State(app): State<App>, Path(decision): Path<String>, axum:
 }
 
 /// USCG monthly file: steps, status, and buttons that run the collector (decision 53)
+async fn races_page(State(app): State<App>, headers: HeaderMap) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    let body = races::console_page(&mut conn).await?;
+    drop(conn);
+    panel_or_page(&app, &headers, body).await
+}
+async fn race_decide(State(app): State<App>, Path((hull, rid, decision)): Path<(String, i64, String)>) -> Result<Html<String>, AppError> {
+    let mut tx = app.pool.begin().await?;
+    let h = races::decide(&mut tx, &hull, rid, &decision).await?;
+    finish(tx, app.dry_run).await?;
+    Ok(Html(h))
+}
+
 async fn uscg_page(State(app): State<App>, headers: HeaderMap) -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;
     let body = stock::strip("colonia-1895-johnston.jpg", esc) + &uscg::page(&mut conn, app.dry_run, esc).await?;
