@@ -99,6 +99,7 @@ molds and plans went. An owner of an older boat often needs exactly this: who ca
         let mut card = format!(r#"<section class="dir" id="b-{id}">{logo}<h3>{}</h3><p class="muted">{}{}</p>"#, esc(&name),
             match status.as_str() { "active" => "Still in business", "defunct" => "Closed", _ => "Status not on file" },
             if loc.is_empty() { String::new() } else { format!(" · {}", esc(&loc)) });
+        card += &crate::editorial::builder_bio(&name);
         if !svc.is_empty() { card += &format!("<p><b>Today:</b> {}</p>", esc(&svc.replace(';', ","))); }
         if !web.is_empty() { card += &format!("<p><b>Website:</b> {}</p>", site(&web)); }
         if !built.is_empty() { card += &format!("<p><b>Classes on file:</b> {built}</p>"); }

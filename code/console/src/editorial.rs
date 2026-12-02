@@ -5,6 +5,7 @@ use crate::esc;
 
 const BIOS: &str = include_str!("../editorial/designers.md");
 const READING: &str = include_str!("../editorial/reading.csv");
+const BUILDERS: &str = include_str!("../editorial/builders.md");
 const CLASS_NOTES: &str = include_str!("../editorial/class_notes.md");
 /// Explainer pages at /guide/<slug>: (slug, text). Text: "# Title", a "classes:" line, then "## Heading" sections and paragraphs.
 const GUIDES: &[(&str, &str)] = &[
@@ -53,11 +54,16 @@ pub fn guides_for(class_label: &str) -> Vec<(&'static str, String)> {
 pub fn guide_slugs() -> impl Iterator<Item = &'static str> { GUIDES.iter().map(|(s, _)| *s) }
 
 /// A designer's write-up as HTML paragraphs ("" when none). `name` is the designer's name in the data.
-pub fn bio(name: &str) -> String {
+pub fn bio(name: &str) -> String { paras(BIOS, name) }
+
+/// A builder's write-up as HTML paragraphs ("" when none). `name` is the builder's name in the data.
+pub fn builder_bio(name: &str) -> String { paras(BUILDERS, name) }
+
+fn paras(text: &str, name: &str) -> String {
     let mut on = false;
     let mut paras: Vec<String> = Vec::new();
     let mut cur = String::new();
-    for line in BIOS.lines() {
+    for line in text.lines() {
         if let Some(h) = line.strip_prefix("## ") {
             if on { break; }
             on = h.trim().eq_ignore_ascii_case(name.trim());
@@ -135,6 +141,7 @@ mod tests {
         assert!(super::bio("Ted Hood Design Group").contains("Courageous"));
         assert!(super::bio("Hank Hinckley").matches("<p>").count() == 2);
         assert!(super::bio("Nobody").is_empty());
+        assert_eq!(super::builder_bio("Nautor's Swan").matches("<p>").count(), 3);
         assert!(super::reading("Hinckley Bermuda 40").contains("maineboats.com"));
         assert_eq!(super::reading("Sparkman & Stephens").matches("<li>").count(), 5);
     }

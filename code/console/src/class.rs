@@ -84,13 +84,21 @@ pub async fn render(conn: &mut PgConnection, design: &str) -> Result<String> {
     if !note.is_empty() {
         h += &format!(r#"<h2>Curator's notes</h2>{note}<p class="muted"><small>From the curator's research notes; sources to follow.</small></p>"#);
     }
+    let yards: Vec<String> = sqlx::query_scalar("SELECT p.label FROM core.relationship r JOIN core.entity p ON p.entity_id = r.to_entity
+          WHERE r.from_entity = $1::uuid AND r.rel_type = 'built_by' AND r.status = 'accepted' AND r.recorded_to IS NULL ORDER BY 1")
+        .bind(design).fetch_all(&mut *conn).await?;
+    for y in yards {
+        let b = crate::editorial::builder_bio(&y);
+        if !b.is_empty() { h += &format!("<h2>About {}</h2>{b}", esc(&y)); }
+    }
     let read = crate::editorial::reading(&label);
     if !read.is_empty() {
         h += &format!(r#"<h2>Further reading</h2><ul>{read}</ul><p class="muted"><small>Articles belong to their publishers; we link rather than copy.</small></p>"#);
     }
 
     // class specifications from the hulls (median, range, how many hulls report it)
-    h += r#"<h2>Specifications across the fleet</h2><p class="muted">What the hulls on file report: the middle value, the range, and how many hulls give it. Rigs, keels and model years vary.</p><table>"#;
+    h += r#"<h2>Specifications across the fleet</h2><p class="muted">What the hulls on file report: the middle value, the range, and how many hulls give it. Rigs, keels and model years vary.
+The design's own published figure is shown beside it, with its source.</p><table>"#;
     let mut specs = 0;
     for (attr, title, unit) in CLASS_SPECS {
         let r = sqlx::query(sqlx::AssertSqlSafe(format!("SELECT count(DISTINCT c.entity_id), percentile_cont(.5) WITHIN GROUP (ORDER BY c.value_num)::float8, min(c.value_num)::float8, max(c.value_num)::float8
@@ -98,15 +106,25 @@ pub async fn render(conn: &mut PgConnection, design: &str) -> Result<String> {
                 AND c.entity_id IN ({HULLS})")))
             .bind(design).bind(attr).fetch_one(&mut *conn).await?;
         let n: i64 = r.get(0);
+        let show = |v: f64| if unit == "ft" { crate::checks::ft_in(v, false) } else { format!("{:.0} {unit}", v) };
+        // the class's own figure (e.g. from the designer or Wikipedia), with its source
+        let own: Option<(f64, String)> = sqlx::query_as("SELECT c.value_num::float8, coalesce(s.publisher, s.title, 'curator')
+               FROM core.claim c LEFT JOIN bronze.source s ON s.source_id = c.source_id
+              WHERE c.entity_id = $1::uuid AND c.attribute = $2 AND c.recorded_to IS NULL AND c.status = 'accepted' AND c.value_num IS NOT NULL
+              ORDER BY c.recorded_from DESC LIMIT 1")
+            .bind(design).bind(attr).fetch_optional(&mut *conn).await?;
+        let own_txt = own.as_ref().map(|(v, src)| format!(r#" <small class="muted">· design figure {} ({})</small>"#, show(*v), esc(src))).unwrap_or_default();
         if n == 0 {
-            h += &format!(r#"<tr><th>{title}</th><td class="muted">no record on file</td></tr>"#);
+            match &own {
+                Some((v, src)) => { specs += 1; h += &format!(r#"<tr><th>{title}</th><td>{} <small class="muted">· design figure ({}); no hull on file reports it</small></td></tr>"#, show(*v), esc(src)); }
+                None => h += &format!(r#"<tr><th>{title}</th><td class="muted">no record on file</td></tr>"#),
+            }
             continue;
         }
         specs += 1;
         let (mid, lo, hi): (f64, f64, f64) = (r.get(1), r.get(2), r.get(3));
-        let show = |v: f64| if unit == "ft" { crate::checks::ft_in(v, false) } else { format!("{:.0} {unit}", v) };
         let range = if (hi - lo).abs() < 0.01 { String::new() } else { format!(" <small class=\"muted\">range {} to {}</small>", show(lo), show(hi)) };
-        h += &format!("<tr><th>{title}</th><td>{}{range} <small class=\"muted\">· {n} hull{}</small>{}</td></tr>", show(mid), if n == 1 { "" } else { "s" },
+        h += &format!("<tr><th>{title}</th><td>{}{range} <small class=\"muted\">· {n} hull{}</small>{}{own_txt}</td></tr>", show(mid), if n == 1 { "" } else { "s" },
             if attr == "loa_ft" { crate::report::length_note() } else { "" });
     }
     h += "</table>";
