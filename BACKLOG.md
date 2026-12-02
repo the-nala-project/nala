@@ -199,6 +199,15 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
     voyages = MORE MMSIs for blue-water boats. Licensee is a person: keep boat fields only, never the owner.
   * ITU MARS and Global Fishing Watch: non-commercial terms -> look-ups by hand only, not loaded.
   * Datalastic / Spire / MarineTraffic API: paid, satellite (mid-ocean) coverage; once revenue pays for it.
+- PRODUCT SHAPE (BJ Dec 1 2026): "Where has your boat been?" is a paid QUERY the owner runs through our reporting tool, for
+  his own boat: (a) all recorded history, or (b) port landings for a time interval, a region, or both. He pays per run; the
+  result is his (a report he keeps). Build: answers come from a pre-built index (one row per boat per day, all years, all
+  sailing/pleasure MMSIs; bronze.ais_position) so a run takes seconds, not a 1.2 TB download; the index is filled once by an
+  Azure job and kept current on a schedule. Port landings = days she slept somewhere new, named by nearest port/anchorage.
+- FCC FINDING (Dec 1 2026): FCC ship licenses (l_ship.zip, 42 MB, weekly, public) carry official number + call sign + MMSI:
+  matched by official number they give 2,665 of our hulls an MMSI we lack (3,016 hulls covered). Checked against the AIS
+  MMSIs BJ accepted: call-sign matches agree 59 / differ 11; name+length matches agree 111 / DIFFER 170 -> most name+length
+  matches are suspect; re-check them (473 have no FCC record to check against).
 - PLAN: 4.0 #1a positions sample (bronze.ais_position, one row per boat per day: first/last fix + where she spent the night),
   2024 one day a week (52 days, ~20 GB streamed) -> measure stops per boat; 4.0 #1b the map page on staging for one hull;
   4.0 #1c class-page teaser; then full backfill + scheduled pulls; pre-AIS sources after.
