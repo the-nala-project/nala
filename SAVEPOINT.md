@@ -6,6 +6,20 @@ FIRST THING: 3.x is CLOSED; next is 4.0 #1, the "Where in the world was/is my bo
 Release 3.6 is LIVE (61e905c, 23:19 Dec 1): "Where she has been" in the PAID dossier (decision 78): season x region table + map
 link; free preview teaser line; map opens on live ONLY with a paid dossier's ?cs= (unpaid = 404; /voyages list staging-only).
 52-day AIS sample LOADED on live (454,838 rows, 806 of our boats). Staging test purchase: http://localhost:8099/dossier/1b327eb2-e122-4db4-af60-0b6857a2478a?cs=cs_test_stagingmap
+5.0 IN PROGRESS (BJ Dec 2: "last innovation cycle until everything is slick"; build all, then polish, then ONE major release).
+Committed locally, staging-tested, NOT pushed; migrations 52-61 applied on STAGING only. stage.sh now runs with
+NALA_VOYAGES=1 NALA_MARKET=1 NALA_ESTIMATOR=1. Built:
+ #1 /finder Classic Buyer's Guide (9ed9fc9; traits in ref.design_trait via data/curation/design_traits.csv + load_design_traits.sh, empty)
+ #2 Class Market Report /market/<class> + teaser on Class Profiles (9fd8961; product market_1 needs a Stripe price from BJ)
+ #3 State of the Fleet /fleet (7e83d9e; publish_fleet.sh 2026 "<sources>" in Jan 2027; staging holds a TEST 2026 edition)
+ #4 Provenance check + charter signal in the paid dossier (340b72b)
+ #5 Watchlist + digest (25e7c4d; console --digest [--dry-run]; needs a weekly schedule on live)
+ #6 Restoration cost + valuation (6437b55; DRAFT job/rate figures, verified=false: BJ checks them before they show on live)
+ #7 Race history (10b5757; Bermuda Race result PDFs NOT downloaded: needs BJ's OK; tools/race_pdf.py still to write)
+ #8 Featured on video (ed1ced6; console Videos tab)
+ #9 Designer portraits / builder logos / class sail emblems (f8335eb; add_mark.sh)
+ #10 Spirit all models + Tier 2 builders (36ac1cf)
+ #11 classic power: moved to the POLISH list (BJ: power side gets equal love after this release; BACKLOG "Polish after 5.0").
 Release 3.7 is LIVE (70260ac, 23:39 Dec 1): home-page lines "But not every pedigreed thoroughbred ... is vintage" with two
 brass icons (public.rs not_all_vintage): a 1960s YAWL -> Bermuda 40 MkIII yawl picture (Wikipedia), a SLOOP -> NALA, 2004
 Lyman-Morse 52 S&S (Facebook post). Map markers/links use BJ's festive brass boat (voyages.rs BOAT).
