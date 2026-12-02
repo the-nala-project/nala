@@ -46,11 +46,14 @@ LIVE: 6fd2119 (checked). Tags pushed: soak-2026-12-02b = 6fd2119, soak-2026-12-0
   L'EQUIPE (Little Harbor 53; rig ketch proposed); script ~/nala-backups/merge_the_five_2026-12-02.sql. Staging not done (lacks one pair).
   3099 restarted on 2205944. Full backup in ~/nala-backups/full_2026-12-02.
 - ANNOUNCING: first post is the Tampa Bay Morris group BJ belongs to (draft in chat; BJ posts). So first after the freeze: Morris tidy-up
-  ("Morris 45" name, Morris Yachts status) if BJ says. Free MMSI dossier and $29 purchase not yet tried by BJ.
+  (Morris Yachts status) if BJ says. Free MMSI dossier and $29 purchase not yet tried by BJ.
 - RELEASED (6fd2119, checked; 3099 restarted on it): picture framing (no cropped art strips on class/dossier pages; gallery shows whole pictures, larger; modern classes show
   build years; M42 no longer links to itself) and the console PICTURES tab (code/console/src/pictures.rs: add, crop, rotate, trim, replace,
   main picture, order, hide, credit). Tested on staging. BJ still to rerun curators.sh (grants: bronze.source, image_file).
 - 1796720 (by yard, then length, everywhere) is LIVE. Final backup: ~/nala-backups/full_2026-12-02b.
+- WAITING (frozen; BJ's word): migration 82, anonymous price points (BJ's class_uploads/morriss_prices.rtf: 16 prices, 2 new: M42 2007 $555k,
+  M36 2008 $350k; the rest already on file) and the class median counts each boat once a year, not each listing. On staging; rehearsed on live,
+  rolled back. No code. Found: "Morris 45" IS a real model (a 2007 was listed); Linda 1987 $69k twice (GB IV, Plowshares: same boat? BJ).
 - Parked (BACKLOG): doesyourboatfloat.com, private aircraft.
 - RELEASED (7a196ee, checked): demo fixes (review for Brad / Captain Q; migration 78, on staging, tested): AIS beam/draft out of class figures and
   behind the class figure on dossiers; draft shown board up + deepest; class figures say where they come from; SEA TURTLE -> Talaria 40;
