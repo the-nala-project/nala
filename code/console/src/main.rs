@@ -167,6 +167,7 @@ async fn main() -> Result<()> {
     }
     let router = Router::new()
         .route("/", get(home))
+        .route("/nav", get(nav_route))
         .route("/group/{id}", get(group_route))
         .route("/claim/{id}/{decision}", post(decide_claim))
         .route("/rel/{id}/{decision}", post(decide_rel))
@@ -752,8 +753,19 @@ async fn home_page(app: &App, detail: Option<String>) -> Result<Html<String>, Ap
     home_page_with(app, detail, false).await
 }
 
-/// `all`: list every boat, model and person on the left, not only those that need BJ
-async fn home_page_with(app: &App, detail: Option<String>, all: bool) -> Result<Html<String>, AppError> {
+/// The left list on its own: the page re-reads it after every decision, so whatever BJ has finished leaves the
+/// list at once (BJ Dec 2: curated broker exceptions stayed until a refresh; must hold for every kind)
+async fn nav_route(State(app): State<App>, axum::extract::Query(q): axum::extract::Query<ShowAll>) -> Result<Html<String>, AppError> {
+    let (left, total) = nav_list(&app, q.all.is_some()).await?;
+    Ok(Html(nav_box(&left, total, q.all.is_some())))
+}
+
+fn nav_box(left: &str, total: i64, all: bool) -> String {
+    format!(r#"<div id="navlist" data-total="{total}" data-all="{}">{left}</div>"#, if all { "1" } else { "" })
+}
+
+/// `all`: list every boat, model and person on the left, not only those that need BJ. Returns (html, items waiting)
+async fn nav_list(app: &App, all: bool) -> Result<(String, i64)> {
     // Boats: each candidate hull plus the listings that point at it
     // AssertSqlSafe: built only from the constant MEMBERS, never from user input
     let boats = sqlx::query(sqlx::AssertSqlSafe(format!(
@@ -788,7 +800,12 @@ async fn home_page_with(app: &App, detail: Option<String>, all: bool) -> Result<
     // Designs and people with items waiting
     let others = sqlx::query(
         "SELECT e.entity_id::text, e.entity_type, e.label,
-                (SELECT count(*) FROM core.claim c WHERE c.entity_id = e.entity_id AND c.status IN ('proposed','disputed') AND c.recorded_to IS NULL)
+                (SELECT count(*) FROM core.claim c WHERE c.entity_id = e.entity_id AND c.status IN ('proposed','disputed') AND c.recorded_to IS NULL
+                   -- a broker's brand and design name may differ (BJ Dec 2: not an issue), so they are no exception by themselves;
+                   -- a design name that is not the class's own name still is (Sou'wester 51 called 52). ?all=1 shows every class
+                   AND NOT (e.entity_type = 'design' AND c.status = 'proposed' AND c.basis = 'broker_claimed'
+                            AND (c.attribute = 'brand'
+                                 OR (c.attribute = 'design_name' AND lower(c.value_text) = lower(regexp_replace(e.label, ' \\(2000 on\\)$', ''))))))
               + (SELECT count(*) FROM core.relationship r WHERE r.from_entity = e.entity_id AND r.status IN ('proposed','disputed') AND r.recorded_to IS NULL) AS pending
            FROM core.entity e
           WHERE e.entity_type IN ('design','party') AND e.merged_into IS NULL
@@ -817,6 +834,12 @@ async fn home_page_with(app: &App, detail: Option<String>, all: bool) -> Result<
     }
     if others.is_empty() { left += "<li>None waiting.</li>"; }
     left += "</ul>";
+    Ok((left, total))
+}
+
+async fn home_page_with(app: &App, detail: Option<String>, all: bool) -> Result<Html<String>, AppError> {
+    let (left, total) = nav_list(app, all).await?;
+    let left = nav_box(&left, total, all);
     let banner = if app.dry_run {
         r#"<div class="dry">DRY RUN: decisions are rolled back, nothing is saved</div>"#
     } else {
@@ -829,6 +852,8 @@ async fn home_page_with(app: &App, detail: Option<String>, all: bool) -> Result<
     Ok(Html(format!(
         r##"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Nala curator</title>
+<!-- Back button: always a fresh page, never a saved copy that still shows finished items -->
+<meta name="htmx-config" content='{{"historyCacheSize":0,"refreshOnHistoryMiss":true}}'>
 <script src="https://unpkg.com/htmx.org@1.9.12"></script>
 <script>
 // Multi-select: tick rows (input.pick), the bar sends their ids in one request
@@ -867,7 +892,7 @@ document.addEventListener("htmx:beforeSwap", function (e) {{
   <a class="tab" data-tab="/videos" href="/videos" hx-get="/videos" hx-target="#detail" hx-push-url="true">Videos</a>
   <a class="tab" data-tab="/inquiries" href="/inquiries" hx-get="/inquiries" hx-target="#detail" hx-push-url="true">Inquiries</a>
   <a class="tab" data-tab="/traffic" href="/traffic" hx-get="/traffic" hx-target="#detail" hx-push-url="true">Traffic</a></span>
-  <span class="muted">{total} waiting · <a href="" onclick="location.reload(); return false;">refresh</a></span></header>
+  <span class="muted"><span id="waiting">{total}</span> waiting · <a href="" onclick="location.reload(); return false;">refresh</a></span></header>
 <main><nav id="nav"><input class="find" placeholder="Find a boat or model…" oninput="nalaFind(this.value)">{left}</nav><section id="detail">{detail}</section></main>
 <script>
 // Highlight the current tab and boat; keep scroll positions across a refresh (per page address)
@@ -884,6 +909,28 @@ function key() {{ return "scroll:" + location.pathname; }}
 // Filter the left list as you type
 function nalaFind(q) {{ q = q.toLowerCase(); document.querySelectorAll("#nav li").forEach(li => {{
   li.style.display = li.textContent.toLowerCase().includes(q) ? "" : "none"; }}); }}
+// After any decision (accept, reject, merge, bulk): re-read the left list. One read for a burst of clicks;
+// an answer overtaken by a newer click is dropped.
+var navTimer = null, navSeq = 0;
+function nalaNav() {{
+  clearTimeout(navTimer);
+  var seq = ++navSeq;
+  navTimer = setTimeout(function () {{
+    var old = document.getElementById("navlist"); if (!old) return;
+    fetch("/nav" + (old.dataset.all ? "?all=1" : "")).then(function (r) {{ if (!r.ok) throw 0; return r.text(); }}).then(function (t) {{
+      if (seq !== navSeq) return;
+      var nav = document.getElementById("nav"), top = nav.scrollTop;
+      var box = document.createElement("div"); box.innerHTML = t;
+      var fresh = box.firstElementChild; if (!fresh || fresh.id !== "navlist") return;
+      document.getElementById("navlist").replaceWith(fresh); htmx.process(fresh);
+      document.getElementById("waiting").textContent = fresh.dataset.total;
+      nalaFind(nav.querySelector(".find").value); markActive(); nav.scrollTop = top;
+    }}).catch(function () {{}});
+  }}, 500);
+}}
+document.addEventListener("htmx:afterRequest", function (e) {{
+  if (e.detail.xhr.status < 400 && e.detail.xhr.status >= 200 && e.detail.requestConfig.verb === "post") nalaNav();
+}});
 window.addEventListener("beforeunload", function () {{
   try {{ sessionStorage.setItem(key(), JSON.stringify({{
     d: document.getElementById("detail").scrollTop, n: document.getElementById("nav").scrollTop, w: window.scrollY }})); }} catch (e) {{}}
