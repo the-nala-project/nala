@@ -453,6 +453,12 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
 - BJ (Dec 3): LAMLASH "needs to be" in: Ted Hood, Little Harbor 59, 1990, 59' x 16'2", hull from Taiwan (exact yard not confirmed). Our research:
   research/hulls/lamlash.md (a Little Harbor 58/60 with 1 ft added aft and a shorter mast: one of a kind as built, from a series).
   Not in the Coast Guard file under that name; hull id unknown.
+- BJ DECIDED (Dec 3): Lamlash is NOT her own class and not a one-off: she is a LITTLE HARBOR 58, customized (shallow underbody, extra foot).
+  Replaces the one-off idea. Rule: a customized boat from a production run stays in its class, with the changes noted on the boat.
+  There is no Little Harbor 58 class on file: the seven with hull ids LHB58001 to LHB58007 (1989-1991: Entertainer, Life Uncharted, Sugar,
+  Integrity, Sovereignty, Magic, Tyche) are filed as Little Harbor 60, because the load groups by measured length (59.3 ft). Proposal,
+  needs BJ's yes: new class Little Harbor 58, move those seven, add Lamlash; Beau Geste (1994) stays a 60.
+  American Promise (LHB600001E58, 60.0 ft, 1985) is not on file.
 - BJ sent (Dec 3) youtube.com/watch?v=tspQn9_1zW4: Wellington, "1986 Little Harbor 50 Endeavor": NOT Lamlash. ENDEAVOR is on file twice (Curtis
   Stokes 2861321 and Wellington 1986-little-harbor-50-endeavor), likely one boat: merge only on BJ's yes. The seller's 2025 refit and new
   2026 engine are the broker's claims. Video to add to her once BJ confirms.
