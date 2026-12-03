@@ -2,6 +2,8 @@
 export PATH="$HOME/.cargo/bin:/opt/homebrew/bin:/opt/homebrew/opt/libpq/bin:/usr/local/bin:$PATH"   # sqlx, cargo, psql, az
 HERE=$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd); ROOT=$(cd "$HERE/../../.." && pwd)
 ENVF="$ROOT/.env.live"; BK="$HOME/nala-backups"; mkdir -p "$BK"
+# complete backups go on the big volume (BJ Dec 3 2026); not plugged in: on the Mac, as before. Logs and the guard's marker stay in $BK.
+BKW="$BK"; if mount | grep -q ' on /Volumes/yachtpedigree (' && mkdir -p -m 700 /Volumes/yachtpedigree/nala-backups 2>/dev/null; then BKW=/Volumes/yachtpedigree/nala-backups; fi
 say() { echo; echo "=== $(date +%H:%M:%S) $*"; }
 die() { echo; echo "STOP: $*"; exit 1; }
 if [ ! -f "$ENVF" ]; then

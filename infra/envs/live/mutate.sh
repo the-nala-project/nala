@@ -8,7 +8,7 @@ set -uo pipefail
 [ $# -gt 0 ] || die "usage: mutate.sh <command...>"
 if guarded; then "$@"; exit $?; fi
 B="$HERE/backup_all.sh"; NEED=12   # GB: room for both backups, checked before anything starts
-FREE=$(df -g "$HOME" | awk 'NR==2{print $4}')
+FREE=$(df -g "$BKW" | awk 'NR==2{print $4}')
 [ "$FREE" -ge "$NEED" ] || die "only ${FREE} GB free; the before and after backups need $NEED. NOTHING was run."
 say "SOP: complete backup BEFORE: $*"
 "$B" before || die "the BEFORE backup failed: NOTHING was run."

@@ -1,6 +1,6 @@
 #!/bin/bash
 # FLASHBACK snapshot: everything needed to put Nala back exactly as it is now, in one folder
-#   ~/nala-backups/flashback_<time>/   (secrets/ inside is private: mode 700, never uploaded)
+#   /Volumes/yachtpedigree/nala-backups (or ~/nala-backups)/flashback_<time>/   (secrets/ inside is private: mode 700, never uploaded)
 # plus a copy of the non-secret parts in the storage account (blob container "backups", folder flashback_<time>/).
 #   infra/envs/live/flashback.sh
 # Contents: database dump (+ schema text, row counts, restore test), git tag + full repo bundle, the running app image
@@ -9,7 +9,7 @@
 # secrets files, DNS records, bronze source files. RESTORE.md in the folder says how to restore each part.
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
-TS=$(date +%Y-%m-%d_%H%M); D="$BK/flashback_$TS"; umask 077
+TS=$(date +%Y-%m-%d_%H%M); D="$BKW/flashback_$TS"; umask 077
 mkdir -p "$D"/{db,git,image,azure,secrets,dns,bronze}; chmod 700 "$D/secrets"
 cd "$ROOT"
 RG=$(out resource_group); APP=$(out web_app); DBS=$(out db_server); SA=$(out storage_account)
