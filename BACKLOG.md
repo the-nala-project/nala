@@ -459,6 +459,10 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
   Integrity, Sovereignty, Magic, Tyche) are filed as Little Harbor 60, because the load groups by measured length (59.3 ft). Proposal,
   needs BJ's yes: new class Little Harbor 58, move those seven, add Lamlash; Beau Geste (1994) stays a 60.
   American Promise (LHB600001E58, 60.0 ft, 1985) is not on file.
+- BJ SAID YES (Dec 3) to the Little Harbor 58 move: migration 89, built and rehearsed on a copy of live, NOT live. It also adds Lamlash and takes
+  the 60's length and beam (59.3 x 16.2, the seven 58s' median) off the 60 page: show BJ that line at release.
+- BJ (Dec 3): VERISSIMO, Alden 63, 1998, goes in Designer Custom One-Offs with Windwalker and Theodora, under John G. Alden Naval Architects.
+  Facts: research/hulls/verissimo.md. New builder: Eric Goetz Custom Boats, Bristol RI (hull and deck; finished at Derecktor).
 - BJ sent (Dec 3) youtube.com/watch?v=tspQn9_1zW4: Wellington, "1986 Little Harbor 50 Endeavor": NOT Lamlash. ENDEAVOR is on file twice (Curtis
   Stokes 2861321 and Wellington 1986-little-harbor-50-endeavor), likely one boat: merge only on BJ's yes. The seller's 2025 refit and new
   2026 engine are the broker's claims. Video to add to her once BJ confirms.
