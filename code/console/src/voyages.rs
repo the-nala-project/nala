@@ -257,7 +257,7 @@ pub async fn index(conn: &mut PgConnection, ask: &Ask) -> Result<String> {
     let mut opts = String::from(r#"<option value="">Anywhere</option>"#);
     for r in REGIONS { opts += &format!(r#"<option value="{}"{}>{}</option>"#, r.0, if ask.region == r.0 { " selected" } else { "" }, r.1); }
     let q = region.map(|r| format!("?region={}", r.0)).unwrap_or_default();
-    let mut h = format!(r#"<article class="report"><p class="kicker">Where in the world has she been?</p><h1>Boats with AIS history{}</h1>
+    let mut h = format!(r#"<article class="report"><h1>Where has she been? (AIS tracking history){}</h1>
 <form method="get" action="/voyages"><label>Seen in <select name="region" onchange="this.form.submit()">{opts}</select></label></form>
 <p class="muted">{} boats shown, A to Z. Source: {SOURCE}, sample days.</p>"#,
         region.map(|r| format!(": {}", r.1)).unwrap_or_default(), rows.len());

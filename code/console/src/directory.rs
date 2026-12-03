@@ -26,7 +26,7 @@ fn site(url: &str) -> String {
 async fn classes(conn: &mut PgConnection, party: &str, designed: bool) -> Result<String> { built_of_kind(conn, party, designed, None).await }
 
 /// Links to classes; those we hold no boats for yet are named after the others and say so
-async fn class_links(conn: &mut PgConnection, rows: &[(String, String)]) -> Result<String> {
+async fn class_links(conn: &mut PgConnection, rows: &[(String, String)], by_name: bool) -> Result<String> {
     if rows.is_empty() { return Ok(String::new()) }
     let ids: Vec<String> = rows.iter().map(|r| r.0.clone()).collect();
     let with: std::collections::HashSet<String> = sqlx::query_scalar("SELECT DISTINCT r.to_entity::text FROM core.relationship r JOIN core.entity e ON e.entity_id = r.from_entity AND e.merged_into IS NULL
@@ -37,6 +37,11 @@ async fn class_links(conn: &mut PgConnection, rows: &[(String, String)]) -> Resu
     let mut rows = rows.to_vec();
     rows.sort_by(|a, b| { let k = |r: &(String, String)| at.get(&r.0).cloned().unwrap_or(("~".into(), 999.0)); let (x, y) = (k(a), k(b));
         crate::public::listing_order((&x.0, x.1, &a.1), (&y.0, y.1, &b.1)) });
+    if by_name {   // a designer's list: the builder names as shown, A to Z, shortest boat first within each (BJ Dec 3)
+        let brand = |l: &str| { let w = l.split_whitespace().next().unwrap_or("").to_lowercase(); if w == "swan" { "nautor".to_string() } else { w } };
+        let len = |r: &(String, String)| at.get(&r.0).map(|x| x.1.floor()).unwrap_or(999.0);
+        rows.sort_by(|a, b| brand(&a.1).cmp(&brand(&b.1)).then(len(a).total_cmp(&len(b))).then_with(|| a.1.cmp(&b.1)));
+    }
     let have: Vec<String> = rows.iter().filter(|r| with.contains(&r.0)).map(|r| link(&r.1)).collect();
     let none: Vec<String> = rows.iter().filter(|r| !with.contains(&r.0)).map(|r| link(&r.1)).collect();
     Ok(match (have.is_empty(), none.is_empty()) {
@@ -56,7 +61,7 @@ async fn built_of_kind(conn: &mut PgConnection, party: &str, designed: bool, kin
                AND (EXISTS (SELECT 1 FROM core.claim v WHERE v.entity_id = d.entity_id AND v.attribute = 'vessel_type' AND v.value_text = 'power'
                              AND v.status = 'accepted' AND v.recorded_to IS NULL)) = ($2 = 'power')
              ORDER BY 2").bind(party).bind(k).fetch_all(&mut *conn).await?;
-        return Ok(class_links(conn, &rows).await?);
+        return Ok(class_links(conn, &rows, false).await?);
     }
     let sql = if designed {
         "SELECT d.entity_id::text, d.label FROM core.relationship r JOIN core.entity d ON d.entity_id = r.to_entity AND d.merged_into IS NULL
@@ -68,7 +73,7 @@ async fn built_of_kind(conn: &mut PgConnection, party: &str, designed: bool, kin
             AND d.entity_type = 'design' AND NOT gold.is_modern(d.entity_id) ORDER BY 2"
     };
     let rows: Vec<(String, String)> = sqlx::query_as(sql).bind(party).fetch_all(&mut *conn).await?;
-    Ok(class_links(conn, &rows).await?)
+    Ok(class_links(conn, &rows, designed).await?)
 }
 
 /// "Where did the molds go": accepted 'acquired' links touching this yard, as sentences

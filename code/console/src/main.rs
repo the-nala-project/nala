@@ -357,7 +357,7 @@ async fn voyages_page(State(app): State<App>, Path(id): Path<String>, axum::extr
 }
 async fn voyages_index(State(app): State<App>, axum::extract::Query(ask): axum::extract::Query<voyages::Ask>) -> Result<Response, AppError> {
     let mut conn = app.pool.acquire().await?;
-    Ok(Html(public::page("Boats with AIS history", &voyages::index(&mut conn, &ask).await?)).into_response())
+    Ok(Html(public::page("Where has she been? (AIS tracking history)", &voyages::index(&mut conn, &ask).await?)).into_response())
 }
 async fn mine_page(State(app): State<App>, Path(id): Path<String>, headers: HeaderMap) -> Result<Response, AppError> {
     let mut conn = app.pool.acquire().await?;
