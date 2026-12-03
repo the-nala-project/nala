@@ -1,0 +1,12 @@
+{
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Bash|mcp__terminal__run_in_terminal",
+        "hooks": [
+          { "type": "command", "command": "python3 /Users/bj/nala-project/.claude/hooks/live_guard.py || exit 2", "timeout": 20 }
+        ]
+      }
+    ]
+  }
+}

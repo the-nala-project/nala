@@ -1,0 +1,17 @@
+# Standing rules (BJ). Mandatory, every session, no exceptions
+
+1. **Every mutation of the live environment has a complete backup of the ENTIRE environment before AND after it** (BJ, Dec 3 2026).
+   Deploys, pushes, Terraform, Azure changes, migrations, data loads, SQL writes, the curator console: all of them, however small.
+   - Change live ONLY through `infra/envs/live/mutate.sh <command>` or a script in `infra/envs/live` (they call it themselves).
+   - No good "before" backup: the change does not run. The "after" backup is taken even when the change fails.
+   - Enforced three ways: the scripts, the database connection (`admin_url` opens live READ-ONLY outside mutate.sh), and the hook
+     `.claude/hooks/live_guard.py`. Never go around them, weaken them, or reuse an older backup. New live script: add `mutate_guard "$@"`;
+     `infra/envs/live/guard_check.sh` must pass.
+   - Done means: both "BACKUP COMPLETE" lines were seen and reported to BJ. Never delete a backup without BJ's yes.
+2. No push, image build or live change without BJ's word.
+3. Nothing drops off a public page unless BJ saw the list and said yes.
+4. Never wipe, reload, refresh or replay data without BJ's exact permission. Releases are `POINT=1`.
+5. Read SAVEPOINT.md first. After a release: savepoint and commit.
+
+Not covered by the Mac's guard: the weekly scraper job in Azure, changes made by hand in the Azure/Cloudflare/Stripe websites, and
+what visitors do on the site (sign-ins, purchases). Azure's own 35-day point-in-time restore covers the database for those.

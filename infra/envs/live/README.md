@@ -16,3 +16,12 @@ sign-in (Entra also on for BJ), Container Apps without a VNet, no jump host. Onl
 Secrets live in `~/nala-project/.env.live` (generated once, git-ignored, copied to ~/nala-backups on every run).
 Terraform state is local (`terraform.tfstate` here), copied to ~/nala-backups on every run.
 Rules: app releases go through `deploy_app.sh`, never Terraform. Never delete `.env.live`.
+
+## SOP: every change to live (BJ, Dec 3 2026, mandatory)
+Complete backup before, the change, complete backup after. See `CLAUDE.md`.
+
+| `mutate.sh <command>` | the only way to run a one-off change on live; takes both backups (about 4 GB each; needs 12 GB free) |
+|---|---|
+| `backup_all.sh` | one complete backup by itself |
+| `WRITE=1 db.sh` | live database with writing allowed (both backups); plain `db.sh` is read-only |
+| `guard_check.sh` | fails if a script that changes live has no guard |
