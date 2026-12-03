@@ -450,6 +450,9 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
 - BJ DECIDED (Dec 3): the group is called "Designer Custom One-Offs" and is grouped BY NAVAL ARCHITECT, not by yard (Ted Hood: Windwalker;
   Sparkman & Stephens: Theodora). Yards that built, finished, refitted or sold her are links on the boat. Replaces the earlier
   "New builds to classic designs" group and the custom section on the Lyman-Morse page.
+- BJ (Dec 3): LAMLASH "needs to be" in: Ted Hood, Little Harbor 59, 1990, 59' x 16'2", hull from Taiwan (exact yard not confirmed). Our research:
+  research/hulls/lamlash.md (a Little Harbor 58/60 with 1 ft added aft and a shorter mast: one of a kind as built, from a series).
+  Not in the Coast Guard file under that name; hull id unknown.
 - Lyman-Morse: 32 hulls on file; the Coast Guard file holds more (Hoatzin, Kiwi Spirit, Nala 52, Pyxis, Ringleader, Seaborn, Windwalker,
   Yonder spelled "Lyman-Mores" and others; sail or power not checked one by one). Make the list for BJ first. Look at: Sarah Jane and
   Mystery twice (two brokers), two Fontaine 63 designs.
