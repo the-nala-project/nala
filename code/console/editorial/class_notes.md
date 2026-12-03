@@ -61,6 +61,41 @@ Hinckley built both aft-cockpit and center-cockpit (Sou'wester 51 CC) layouts. I
 
 Well-kept boats generally list between $395,000 and $515,000, depending on year, refit history and equipment (December 2026).
 
+## Morris Frances
+The Chuck Paine icon. The Frances 26 is the double-ender Paine drew for himself while leaving Dick Carter's office, his first successful design, inspired by the double-ended fishing boats of Scotland's east coast. His own boat was nearly finished when his shop burned; he took a hull from Tom Morris instead and finished her in time for the 1975 Newport Boat Show.
+
+She made both names. Morris built about 35 in Maine, and Victoria Marine built her in England in far greater number: Paine's own pages say more than 150 in one place and 175 in another. Over 200 were built in all, besides some in cold-molded wood. He has dated the design 1973, 1974 and 1975 in different places.
+
+### Key specifications
+| Specification | Measurement |
+| Designer / builders | Chuck Paine / Morris Yachts, Maine; Victoria Marine, England |
+| Length overall | 25'10" (Paine); 26'0" in the reviews |
+| Waterline | 21'3" |
+| Beam | 8'0" to 8'4" as published (sources differ) |
+| Draft | 3'10" as drawn; Paine gives 4'1" to 4'2" for the boats today |
+| Displacement | 6,800 lb; about 7,300 lb loaded |
+| Ballast | 3,500 lb lead |
+| Sail area | About 310 to 345 sq ft, by rig |
+| Engine | Small Yanmar or Volvo diesel, 8 to 15 hp; many repowered |
+| Hull speed | About 6.2 kn by formula; reviewers call it 5.3 to 5.5 |
+
+### Versions
+| Version | What sets her apart |
+| Flush deck | The first few, including Paine's own |
+| Short deckhouse | Most Morris boats; about 6 ft of headroom |
+| Victoria 26 | Victoria Marine's full-length coachroof, from 1982 |
+| Frances II | Paine's 2011 redraw: deeper, shorter keel, balanced rudder, taller rig |
+
+Rigs run from a tall fractional sloop with a self-tending jib to a cutter with bowsprit, and at least two gaffers.
+
+### Under sail
+Easy motion, a light helm upwind and a tiller that talks to you. She is slow to tack in light air, and carries some weather helm on a reach. The cockpit suits two.
+
+### What to look at before you buy
+The hull is solid fiberglass with a balsa-cored deck, so sound the deck. Reviewers and owners also point to the mast step, the house-to-deck joint, a tired original single-cylinder engine in a tight space, and the gap between keel and rudder that catches pot warp. Ground tackle, tankage and the head are all small.
+
+Sources: chuckpaine.com; Good Old Boat (February 2024); Practical Boat Owner and Soundings (September 2024).
+
 ## Morris M42
 The Morris M42 is a luxury 42-foot daysailer and weekend coastal cruiser, designed with Sparkman & Stephens and first introduced in 2007. She has full headroom and some cruising comforts: a weekender, not a passage-maker.
 

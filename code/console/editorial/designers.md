@@ -12,7 +12,13 @@ Henry R. "Hank" Hinckley is one of the sons of the Hinckley family. After the fa
 The Ocean Cruising 40 and the Hinckley Bermuda 40 are close to the same boat, which makes their asking prices an interesting comparison.
 
 ## Chuck Paine
-C.W. "Chuck" Paine drew many of the Morris yachts, from the little Frances 26 upward, as well as designs for Cabo Rico and Intrepid and a long line of custom spirit-of-tradition yachts.
+C.W. "Chuck" Paine started in 1971 in Dick Carter's Boston office, drawing offshore racers, and opened his own in 1974. C.W. Paine Yacht Design ran until 2008 and, by his own count, put well over 1,000 yachts afloat.
+
+His icon is the Frances 26, the little double-ender he drew for himself. Tom Morris built the first and came back for 14 more designs; Paine counts 199 Morris yachts to his drawings. In England, Victoria Marine and Bowman built more than 500 boats to eight of them, from the Frances up to the Bowman 48.
+
+He invented the Paine Keel in 1981, and by his count the office won Cruising World's Boat of the Year four times. The larger work includes the Bermuda Series passagemakers, among them the 80-foot Fruition, built in aluminum by Kanter in Ontario. Since 2009 he has drawn smaller boats, and he has written My Yacht Designs and The Boats I've Loved.
+
+Sources: chuckpaine.com; Good Old Boat; Practical Boat Owner.
 
 ## Fontaine Design Group
 Ted Fontaine worked alongside Ted Hood at Little Harbor before founding his own office. His designs include the Friendship and Surfari series and the Morris 57.
