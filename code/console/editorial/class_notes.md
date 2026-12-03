@@ -96,6 +96,69 @@ The hull is solid fiberglass with a balsa-cored deck, so sound the deck. Reviewe
 
 Sources: chuckpaine.com; Good Old Boat (February 2024); Practical Boat Owner and Soundings (September 2024).
 
+## Morris 46
+One of the larger Chuck Paine cruisers from Tom Morris's yard, built from 1994 to 2007; 14 were built.
+
+### Key facts
+| Fact | Figure |
+| Designer / builder | Chuck Paine & Associates / Morris Yachts, Maine |
+| Built | 1994 to 2007, 14 boats |
+| Draft | 5.50 ft |
+| Construction | Fiberglass, lead ballast |
+
+## Morris Justine
+The Justine is Chuck Paine's 36-footer for Morris Yachts, first built in 1983; 33 were built. She came with a shoal-draft fin keel and a cutter rig.
+
+### Key facts
+| Fact | Figure |
+| Designer / builder | Chuck Paine / Morris Yachts, Maine |
+| First built | 1983; 33 boats |
+| Keel and rig | Fin, shoal draft; cutter |
+| Engine | Volvo Penta 2003 diesel, 28 hp |
+| Fuel | 37 gal (140 L) |
+| Construction | Fiberglass, lead ballast |
+
+## Morris 42
+The Morris 42 is Chuck Paine's cruising sloop of 1997. She is not the Morris M42, the Sparkman & Stephens daysailer of 2007; the names are easily mixed.
+
+### Key facts
+| Fact | Figure |
+| Designer / builder | Chuck Paine & Associates / Morris Yachts, Maine |
+| First built | 1997 |
+| Keel and rudder | Fin keel, rudder on a skeg |
+| Rig | Masthead sloop |
+| Construction | Fiberglass |
+
+## Morris 38
+Chuck Paine's 37'5" masthead sloop for Morris Yachts, first built in 1985.
+
+### Key facts
+| Fact | Figure |
+| Designer / builder | Chuck Paine & Associates / Morris Yachts, Maine |
+| First built | 1985 |
+| Keel and rig | Fin, shoal draft; masthead sloop |
+| Construction | Fiberglass |
+
+## Morris Linda
+The Linda, also called the Morris 28, is Chuck Paine's long-keeled 28-footer for Morris Yachts, built from 1985 to 1991; 16 were built by one published count, though a few boats on file carry later years.
+
+### Key facts
+| Fact | Figure |
+| Designer / builder | Chuck Paine / Morris Yachts, Maine |
+| Built | 1985 to 1991, 16 boats |
+| Keel and rig | Long keel; masthead sloop |
+| Construction | Fiberglass, lead ballast |
+
+## Intrepid 40
+Chuck Paine drew the Intrepid 40 for Intrepid Yachts; her builder is listed as Intrepid Yachts / Cape Dory. She was built from 1981 to 1985.
+
+### Key facts
+| Fact | Figure |
+| Designer / builder | Chuck Paine / Intrepid Yachts (Cape Dory) |
+| Built | 1981 to 1985 |
+| Keel and rig | Fin keel; masthead sloop |
+| Construction | Fiberglass, lead ballast |
+
 ## Morris M42
 The Morris M42 is a luxury 42-foot daysailer and weekend coastal cruiser, designed with Sparkman & Stephens and first introduced in 2007. She has full headroom and some cruising comforts: a weekender, not a passage-maker.
 

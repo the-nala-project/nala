@@ -12,13 +12,19 @@ Henry R. "Hank" Hinckley is one of the sons of the Hinckley family. After the fa
 The Ocean Cruising 40 and the Hinckley Bermuda 40 are close to the same boat, which makes their asking prices an interesting comparison.
 
 ## Chuck Paine
-C.W. "Chuck" Paine started in 1971 in Dick Carter's Boston office, drawing offshore racers, and opened his own in 1974. C.W. Paine Yacht Design ran until 2008 and, by his own count, put well over 1,000 yachts afloat.
+C.W. "Chuck" Paine is an American naval architect known for marrying a timeless, traditional look above the water with modern, efficient shapes below it. He started in 1971 in Dick Carter's Boston office and opened his own in 1974. Over four decades his Camden, Maine studio put roughly 1,000 yachts afloat.
 
-His icon is the Frances 26, the little double-ender he drew for himself. Tom Morris built the first and came back for 14 more designs; Paine counts 199 Morris yachts to his drawings. In England, Victoria Marine and Bowman built more than 500 boats to eight of them, from the Frances up to the Bowman 48.
+Spirit of tradition: inspired by Nathanael Herreshoff, Paine favored graceful sheerlines, balanced overhangs and classic proportions. He holds that yacht design is an art, and his boats keep their value for their looks.
 
-He invented the Paine Keel in 1981, and by his count the office won Cruising World's Boat of the Year four times. The larger work includes the Bermuda Series passagemakers, among them the 80-foot Fruition, built in aluminum by Kanter in Ontario. Since 2009 he has drawn smaller boats, and he has written My Yacht Designs and The Boats I've Loved.
+The Paine Keel (1981): in place of a heavy, high-drag full keel he drew a modified fin with high lift, a low center of gravity and little sideslip. A tighter fairing where the keel meets the hull cut drag and improved tracking and windward work.
 
-Sources: chuckpaine.com; Good Old Boat; Practical Boat Owner.
+Offshore comfort: he turned away from the extreme racing rules that made twitchy boats, and drew moderate-displacement cruisers that carry their gear, keep a balanced helm and move kindly at sea.
+
+Morris Yachts, Maine: his long partnership with Tom Morris began with his icon, the double-ended Frances 26, and went on through the Annie, Linda, Leigh, Justine and the larger Ocean Series. By his own count Morris built 199 yachts to his drawings.
+
+England: Victoria and Bowman built more than 500 boats to eight of his designs, from the Frances through the Victoria 30, 34 and 38 to the Bowman 48.
+
+Since 2009 he has drawn small daysailers: the Paine 14, Levant 15, York 18 and Bella Luna, his redrawn Herreshoff Alerion. His books are My Yacht Designs and the Lessons They Taught Me (2010) and The Boats I've Loved.
 
 ## Fontaine Design Group
 Ted Fontaine worked alongside Ted Hood at Little Harbor before founding his own office. His designs include the Friendship and Surfari series and the Morris 57.

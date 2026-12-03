@@ -11,8 +11,9 @@ use crate::esc;
 use crate::report::{badge, linked, money, production};
 
 /// hull attributes summarised across the fleet: (attribute, title, unit)
-const CLASS_SPECS: [(&str, &str, &str); 6] = [
+const CLASS_SPECS: [(&str, &str, &str); 7] = [
     ("loa_ft", "Length overall", "ft"),
+    ("lwl_ft", "Waterline length", "ft"),
     ("beam_ft", "Beam", "ft"),
     ("draft_max_ft", "Draft", "ft"),
     ("displacement_lb", "Displacement", "lb"),
