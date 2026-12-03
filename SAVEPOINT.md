@@ -51,7 +51,7 @@ LIVE: cbbf9a4 (checked). Tags pushed: soak-2026-12-02c = cbbf9a4, soak-2026-12-0
   build years; M42 no longer links to itself) and the console PICTURES tab (code/console/src/pictures.rs: add, crop, rotate, trim, replace,
   main picture, order, hide, credit). Tested on staging. BJ still to rerun curators.sh (grants: bronze.source, image_file).
 - 1796720 (by yard, then length, everywhere) is LIVE. Final backup: ~/nala-backups/full_2026-12-02b (code and files), newest database dump beside it.
-- RELEASED (cbbf9a4): migration 82, anonymous price points (BJ's class_uploads/morriss_prices.rtf: 16 prices, 2 new: M42 2007 $555k,
+- RELEASED (cbbf9a4): migration 82, anonymous price points (BJ's class_uploads/morris_prices.rtf: 16 prices, 2 new: M42 2007 $555k,
   M36 2008 $350k; the rest already on file) and the class median counts each boat once a year, not each listing. On staging; rehearsed on live,
   rolled back. No code. Found: "Morris 45" IS a real model (a 2007 was listed); GB IV and Plowshares (1987 Lindas, $69k) are two boats; class Morris 28 Linda merged into Morris Linda on live and staging (BJ, by hand).
 - Parked (BACKLOG): doesyourboatfloat.com, private aircraft.
