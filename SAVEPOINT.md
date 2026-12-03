@@ -5,7 +5,7 @@ Current state only; history goes in DECISIONS.md. Loaded at session start by `~/
 NEXT (Dec 2, 14:30): GOAL = ready to show Brad Rodgers (Newport yacht salesman, BJ knows) and Captain Q (Yacht Hunters, BACKLOG).
 Order agreed: 1 class names, 2 wrong boat facts, 3 about 10 showcase dossiers, 4 pictures, 5 one real $29 purchase by BJ, 6 Captain Q
 video links, 7 Swan hulls, 8 phone polish (B-40 page 401 px wide at 375), 9 blank 404s / no link-preview image, 10 legal checklist.
-LIVE: 424a74b (checked; not tagged or pushed). Tags pushed: soak-2026-12-02c = cbbf9a4, soak-2026-12-02b = 6fd2119, soak-2026-12-02 = 2205944. CODE FROZEN the night of Dec 2 (BJ); next time a MAJOR revision level, number from BJ. Nothing goes live without BJ's word.
+LIVE: 424a74b (checked). Tag pushed: soak-2026-12-02d = 424a74b. Tags pushed: soak-2026-12-02c = cbbf9a4, soak-2026-12-02b = 6fd2119, soak-2026-12-02 = 2205944. CODE FROZEN the night of Dec 2 (BJ); next time a MAJOR revision level, number from BJ. Nothing goes live without BJ's word.
 - RELEASED (424a74b): Chuck Paine profile (designers.md) and Morris Frances feature (class_notes.md), seen
   on staging. First Facebook post is the CHUCK PAINE group (not a Morris group): link /class/morris-frances after release, never the
   M42 (S&S design). Frances 26 merged into Frances (14; live and staging; ~/nala-backups/merge_frances_2026-12-02.sql). Open: designer unset on Morris 34/36/37/49/52/53/58 and M42; CAROLYN D is a
