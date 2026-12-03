@@ -18,6 +18,7 @@ say "release $SHA ($BR)"
 home_yards() { curl -s --max-time 60 "https://yachtpedigree.com/?r=$RANDOM" | grep -o 'class="yard">[^<]*' | sort -u; }
 YARDS_BEFORE=$(home_yards)
 [ -n "$YARDS_BEFORE" ] || die "home page yards could not be read"
+say "0 page check: stops here, before anything changes, if anything would drop off a public page"; "$HERE/page_check.sh"
 say "1 push";                    git push origin "$BR"
 say "2 build images on GitHub (several minutes)"
 gh workflow run images --ref "$BR"; sleep 15
