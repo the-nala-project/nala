@@ -26,4 +26,5 @@ for z in "$X"/*.tgz "$D/bronze/bronze_local.tgz"; do gzip -t "$z"; done; echo "a
 git -C "$ROOT" bundle verify "$D/git/nala.bundle" >/dev/null 2>&1; echo "code: good"
 (cd "$D" && shasum -a 256 -c SHA256SUMS >/dev/null); (cd "$X" && shasum -a 256 *.dump *.tgz > SHA256SUMS); echo "checksums: good"
 cat "$D/db/counts.txt"
-say "BACKUP COMPLETE (${1:-manual}): $D ($(du -sh "$D" | cut -f1)) + $X ($(du -sh "$X" | cut -f1)); $(df -g "$BKW" | awk 'NR==2{print $4}') GB free"
+NOTE="second copy on the Mac"; second_copy "$D" "$X" || NOTE="NO SECOND COPY (reason above)"
+say "BACKUP COMPLETE (${1:-manual}): $D ($(du -sh "$D" | cut -f1)) + $X ($(du -sh "$X" | cut -f1)); $(df -g "$BKW" | awk 'NR==2{print $4}') GB free; $NOTE"

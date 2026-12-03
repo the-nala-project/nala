@@ -6,6 +6,20 @@ ENVF="$ROOT/.env.live"; BK="$HOME/nala-backups"; mkdir -p "$BK"
 BKW="$BK"; if mount | grep -q ' on /Volumes/yachtpedigree (' && mkdir -p -m 700 /Volumes/yachtpedigree/nala-backups 2>/dev/null; then BKW=/Volumes/yachtpedigree/nala-backups; fi
 say() { echo; echo "=== $(date +%H:%M:%S) $*"; }
 die() { echo; echo "STOP: $*"; exit 1; }
+# BJ Dec 3 2026: each finished backup is also copied to the Mac. It never overwrites or removes an older copy; every byte is compared.
+# No copy (Mac nearly full, drive error): returns 1 with the reason; the backup on the volume is still complete.
+second_copy() {   # second_copy <folder>...   (folders in $BKW)
+  local f need free t="$BK/.copying_$$"
+  [ "$BKW" != "$BK" ] || { echo "second copy: the volume is not plugged in, this backup is on the Mac only"; return 1; }
+  need=$(du -sgc "$@" | awk 'END{print $1}'); free=$(df -g "$BK" | awk 'NR==2{print $4}')
+  [ "$free" -ge $((need + 20)) ] || { echo "second copy: only $free GB free on the Mac, $((need + 20)) needed"; return 1; }
+  for f in "$@"; do [ ! -e "$BK/$(basename "$f")" ] || { echo "second copy: $(basename "$f") is already on the Mac"; return 1; }; done
+  mkdir -m 700 "$t" || return 1
+  for f in "$@"; do
+    rsync -a "$f" "$t/" && diff -rq "$f" "$t/$(basename "$f")" || { rm -rf "$t"; echo "second copy: $(basename "$f") did not copy exactly"; return 1; }; done
+  for f in "$@"; do mv -n "$t/$(basename "$f")" "$BK/" || { echo "second copy: left in $t"; return 1; }; done
+  rmdir "$t" && echo "second copy on the Mac: $BK, every byte the same, $(df -g "$BK" | awk 'NR==2{print $4}') GB free"
+}
 if [ ! -f "$ENVF" ]; then
   ( umask 077; { echo "# Nala live secrets (git-ignored; also copied into each backup). Generated $(date)."
                  echo "SUFFIX=$(openssl rand -hex 3)"
