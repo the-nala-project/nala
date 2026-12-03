@@ -78,7 +78,7 @@ These yachts are what is left of that tradition. Each one has a story.</p>
 and Bertram sportfishermen, Grand Banks trawlers, Burger motor yachts. They are here too, kept apart from the sailboats.</p>"#;
     h += r#"<p class="lede"><a href="/voyages"><b>Where in the world did my boat go?</b></a> Pick a boat and watch her stops drop onto
 the map, oldest first, from AIS.</p>"#;
-    h += r#"<h2 id="classes">The classes</h2><p class="muted">The best represented, with Morris and Grand Banks, by yard, shortest boat first. Free Class Profiles. Each lists the hulls on file; a full Hull Dossier on any boat is available to buy.</p>"#;
+    h += r#"<h2 id="classes">The classes</h2><p class="muted">This is a curated collection of some of the finest sail and motor yachts from a bygone era of excellence, listed by builder, in ascending order of boat length. You'll find sections on the designers and a rich collection of provenance for many individual hulls. We invite you to find your old girl and help tell her story by adding what you know about her. YachtPedigree is both a repository of classic yachts and a research tool for anyone looking to buy a classic with provenance.</p>"#;
     for (kind, title, all) in [("sail", "Sailing yachts", "/sail"), ("power", "Power yachts", "/power")] {
         let (n, list) = class_cards(conn, kind, 24, None).await?;
         h += &format!(r#"<h3 id="{kind}">{title} <small class="muted">· {n} classes</small></h3>{list}<p><a href="{all}">See all {n} {} classes →</a></p>"#,
