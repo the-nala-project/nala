@@ -92,7 +92,9 @@ pub async fn render(conn: &mut PgConnection, design: &str) -> Result<String> {
           WHERE b.rel_type = 'hull_built_by' AND b.recorded_to IS NULL AND b.status <> 'rejected' AND b.from_entity IN ({HULLS})
           GROUP BY 1 ORDER BY 2 DESC")))
         .bind(design).fetch_all(&mut *conn).await?;
-    filled.push(("Lineage", !designers.is_empty() || !builders.is_empty()));
+    // no hull says: the builder on file for the class itself
+    let class_builders = if builders.is_empty() { linked(conn, design, "built_by", true).await? } else { Vec::new() };
+    filled.push(("Lineage", !designers.is_empty() || !builders.is_empty() || !class_builders.is_empty()));
     h += "<h2>Lineage</h2><table>";
     h += &format!("<tr><th>Designer</th><td>{}</td></tr>", if designers.is_empty() { "<em>no record on file</em>".into() }
         else { designers.iter().map(|(id, l, s)| format!(r##"<a href="/designers#d-{id}">{}</a> {}"##, esc(l), badge(s))).collect::<Vec<_>>().join("<br>") });
@@ -100,9 +102,10 @@ pub async fn render(conn: &mut PgConnection, design: &str) -> Result<String> {
     if !parents.is_empty() {
         h += &format!("<tr><th>Derived from</th><td>{}</td></tr>", parents.iter().map(|(_, l, s)| format!("{} {}", esc(l), badge(s))).collect::<Vec<_>>().join("<br>"));
     }
-    h += &format!("<tr><th>Builder</th><td>{}</td></tr>", if builders.is_empty() { "<em>no record on file</em>".into() }
+    h += &format!("<tr><th>Builder</th><td>{}</td></tr>", if builders.is_empty() && class_builders.is_empty() { "<em>no record on file</em>".into() }
+        else if builders.is_empty() { class_builders.iter().map(|(_, l, s)| format!("{} {}", esc(l), badge(s))).collect::<Vec<_>>().join("<br>") }
         else { builders.iter().map(|(b, n)| format!("{} <small class=\"muted\">({n} hulls)</small>", esc(b))).collect::<Vec<_>>().join("<br>") });
-    let builder_names: Vec<String> = builders.iter().map(|(b, _)| b.clone()).collect();
+    let builder_names: Vec<String> = builders.iter().map(|(b, _)| b.clone()).chain(class_builders.iter().map(|(_, l, _)| l.clone())).collect();
     h += &crate::directory::class_rows(conn, design, &builder_names).await?;
     h += "</table>";
     for (slug, title) in crate::editorial::guides_for(&label) {
