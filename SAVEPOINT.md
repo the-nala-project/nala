@@ -18,6 +18,9 @@ LIVE: 424a74b (checked). Tag pushed: soak-2026-12-02d = 424a74b. Tags pushed: so
   BJ to settle: legacy.com obituary (not used; not verified as the designer); Morris 37 hulls may be 38s and 45s may be 46s; Cape Dory 40 is power on file.
 - CONSOLE ONLY, on 3099 (waiting to release for the web Curators console): a rule-rejected link now has Accept / Keep rejected / Clear buttons
   (it had none, so 52 boats could never leave BJ's list); portrait tooltip fixed. BJ clears the boats himself.
+- ACTAEA (Dec 2): 2014 Bermuda Race, 1st St. David's, added and accepted on 526341 (live, staging; ~/nala-backups/actaea_2014_2026-12-02.sql).
+  Article links on her dossier (reading.csv key "USCG <number>", report.rs): on 3099, WAITING TO RELEASE. Her races are split between 526341 and
+  527915 by BJ's clicks; evidence (Philadelphia, sail 3815, CCA profile) points to 526341 for all. Ask BJ before moving.
 - cf18b5b (console only, on 3099 since ~15:20, NOT in the live app; nothing there changes for the public): left list re-reads itself after
   every decision; Back loads fresh; broker brand / design name alone no longer listed (BJ: they may differ). Facts stay proposed.
   Shown to BJ still: design name not the class's own (Sou'wester 51 called 52). Test left one staging fact accepted (BRICK HOUSE).

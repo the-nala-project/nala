@@ -384,6 +384,11 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
         && sqlx::query_scalar::<_, bool>("SELECT EXISTS (SELECT 1 FROM gold.hull_race WHERE hull_id = $1::uuid AND status = 'accepted')")
             .bind(hull).fetch_one(&mut *conn).await?;
     filled.push(("Races and regattas", raced));
+    // articles about this very boat (editorial/reading.csv, "USCG <official number>"); links only
+    if let Some(on) = f.get("official_number") {
+        let read = crate::editorial::reading(&format!("USCG {}", on.text));
+        if !read.is_empty() { h += &format!(r#"<h2>Further reading</h2><ul>{read}</ul><p class="muted"><small>Articles belong to their publishers; we link rather than copy.</small></p>"#); }
+    }
     for later in ["Ownership turnover", "Refit and yard history"] { filled.push((later, false)); }
     let missing: Vec<&str> = filled.iter().filter(|(_, ok)| !ok).map(|(n, _)| *n).collect();
     h += &format!(r#"<h2>Not on file yet</h2><p class="muted">{} · previous names · survey. Nala shows these only when a source documents them.</p>"#,
