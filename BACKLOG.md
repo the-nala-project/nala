@@ -494,3 +494,14 @@ into one encrypted file for upload; local backups stay plain. Tested on the 15:5
 wrong password, damaged file and overwrite all refused). Nothing uploaded. Left: BJ types a password into ~/.nala_offsite_key and keeps it on
 paper; upload to the existing private "backups" container (writes to live Azure: BJ's word; delete protection there not checked).
 Leftover test folder for BJ to delete: /Volumes/yachtpedigree/offsite_test_40457.
+
+**ChatGPT's business review (BJ pasted it Dec 3, "add to backlog"; it had not read the site, its own words).** In order:
+1. Public sample dossier, linked from the home page. 2. Dossier: confidence by category (identity, build, history, refits; no single score),
+evidence labels (primary, secondary, reported, unresolved), "open questions". 3. Search basics (release 5, move up?): sitemap has 301 addresses,
+page check reads 601, reason not checked; Sabre 38 page has no structured data and no canonical link. 4. Year-by-year refit log; "send a
+correction" form. 5. Broker package: show 2 or 3 friendly brokers a sample before building. Also: keep $29, test one hand-researched tier; say
+how the human curation works. Not now: subscriptions, referral fees, "Verified"/"Documented" badges ("Researched" is safer). Owner names stay
+private: offer number of owners, names, ports, dates. Not a marketplace.
+Competitors (quick look Dec 3): Classic Yacht Info (closest: 2,000+ yachts, GBP 20/year, history members-only, free teaser); Classic Yacht
+Register of Heritage (472 names, free, reader corrections); Sandeman (broker; refit logs, about 70 photos a boat); Yachtpedia (says 16 vessels,
+sample dataset); Nautipedia (21,217 entries, Italian wiki). Not seen: sailboatdata (refused the reader), Classic Yacht Association register.
