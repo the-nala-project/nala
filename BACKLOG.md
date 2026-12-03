@@ -442,6 +442,11 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
   built 1999 by Lyman-Morse, 60.0 x 16.0, Newport RI, MJEH60018999, Coast Guard no. 1086426: NOT on file (the 3 Windwalkers on file are a Sabre,
   a Shannon and a Ta Shing). Designer Ted Hood per a broker brochure only. Sources: Coast Guard file; shestakovyachtsales.com (Windwalker II).
   To do as its own point release. ASK BJ before building: show Theodora on the Lyman-Morse page as sold by Lyman-Morse (she was not built there).
+- BJ (Dec 3), RULE FOR CUSTOM BOATS: one-offs, one of each, and the work can be split: designed by one architect, hull built at one yard,
+  interior and deck at another (Hinckley, Lyman-Morse, Derecktor). The database already has separate links hull_built_by,
+  hull_completed_by, refit_by, designed (hull_completed_by: no rows yet; not shown on pages). To build: show each on the dossier and
+  class page, and list a boat under every yard that worked on it, with what it did. Each role needs its own source; unsure = pending.
+  BJ says Theodora is an S&S design built by Lyman-Morse; the three sources say Franklin, NZ: open, pending.
 - Lyman-Morse: 32 hulls on file; the Coast Guard file holds more (Hoatzin, Kiwi Spirit, Nala 52, Pyxis, Ringleader, Seaborn, Windwalker,
   Yonder spelled "Lyman-Mores" and others; sail or power not checked one by one). Make the list for BJ first. Look at: Sarah Jane and
   Mystery twice (two brokers), two Fontaine 63 designs.
