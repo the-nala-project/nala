@@ -119,7 +119,7 @@ pub async fn mark(conn: &mut PgConnection, entity: &str, kind: &str, alt: &str, 
     let have: bool = sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM pg_constraint WHERE conname = 'image_depicts_check'
                                           AND pg_get_constraintdef(oid) LIKE '%emblem%')").fetch_one(&mut *conn).await?;
     if !have { return Ok(String::new()) }
-    let row: Option<(i64, Option<String>)> = sqlx::query_as("SELECT image_id, credit FROM bronze.image WHERE status = 'accepted' AND role = 'header' AND kind = $2
+    let row: Option<(i64, Option<String>)> = sqlx::query_as("SELECT image_id, coalesce(caption, CASE WHEN license ILIKE 'credit pending%' THEN NULL ELSE credit END) FROM bronze.image WHERE status = 'accepted' AND role = 'header' AND kind = $2
           AND (party_id::text = $1 OR (depicts = 'emblem' AND design_id::text = $1)) ORDER BY decided_at DESC NULLS LAST LIMIT 1")
         .bind(entity).bind(kind).fetch_optional(&mut *conn).await?;
     Ok(row.map(|(id, credit)| format!(r#"<img class="mark {kind}" src="/img/{id}" alt="{}" title="{}" style="max-height:{px}px;max-width:{px}px">"#,

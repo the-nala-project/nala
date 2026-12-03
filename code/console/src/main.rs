@@ -216,6 +216,7 @@ async fn main() -> Result<()> {
         .route("/pictures/{design}", get(pictures_class))
         .route("/pictures/{design}/upload", post(pictures_upload).layer(axum::extract::DefaultBodyLimit::max(pictures::MAX_BYTES + 64 * 1024)))
         .route("/pictures/image/{id}/{action}", post(pictures_act))
+        .route("/group/{id}/clear-rejected", post(clear_rejected))
         .route("/entry", get(entry_page))
         .route("/entry/find", get(entry_find))
         .route("/entry/new/{kind}", post(entry_new))
@@ -1127,6 +1128,9 @@ async fn group(State(app): State<App>, Path(id): Path<String>) -> Result<Html<St
     };
     let rows = items_in(&mut conn, &id).await?;
     let waiting = rows.iter().filter(|r| r.status == "proposed" || r.status == "disputed").count();
+    let ruled = rows.iter().filter(|r| r.by_rule).count();
+    let report_link = if ruled == 0 { report_link } else {
+        format!(r##"{report_link}<button class="no" hx-post="/group/{id}/clear-rejected" hx-target="#detail">Clear {ruled} rejected: keep off her pages</button> "##) };
     let bar = bulk_bar("facts", &[
         ("Accept selected", "/facts-bulk/accepted".into(), "ok", ""),
         ("Reject selected", "/facts-bulk/rejected".into(), "no", "Reject the selected facts?"),
@@ -1190,6 +1194,17 @@ async fn decide_rel(
     let row = one_item(&mut tx, "relationship", id).await?;
     finish(tx, app.dry_run).await?;
     Ok(Html(row.render()))
+}
+
+/// Confirm every rule rejection of a boat (and its listings): rejected by the curator now, so the boat leaves the list
+async fn clear_rejected(State(app): State<App>, Path(id): Path<String>) -> Result<Html<String>, AppError> {
+    let mut tx = app.pool.begin().await?;
+    let picks: Vec<String> = items_in(&mut tx, &id).await?.iter().filter(|i| i.by_rule).map(|i| format!("rel:{}", i.id)).collect();
+    decide_many(&mut tx, &picks, "rejected", "rule rejection confirmed in console").await?;
+    finish(tx, app.dry_run).await?;
+    let body = group(State(app.clone()), Path(id)).await?.0;
+    Ok(Html(format!(r#"<p class="ok-msg">{} rejection{} cleared{}.</p>{body}"#, picks.len(), if picks.len() == 1 { "" } else { "s" },
+        if app.dry_run { " (dry run: rolled back)" } else { "" })))
 }
 
 async fn accept_all(State(app): State<App>, Path(id): Path<String>) -> Result<Html<String>, AppError> {
@@ -1807,12 +1822,13 @@ const MEMBERS: &str = "WITH m AS (
 
 const ITEM_SQL: &str = "
     SELECT 'claim' AS kind, c.claim_id AS id, e.label, c.attribute AS what, c.value_text AS value, c.status,
-           s.url, to_char(s.fetched_at, 'YYYY-MM-DD') AS fetched, c.basis AS note, e.entity_type
+           s.url, to_char(s.fetched_at, 'YYYY-MM-DD') AS fetched, c.basis AS note, e.entity_type, false AS by_rule
       FROM core.claim c JOIN core.entity e ON e.entity_id = c.entity_id LEFT JOIN bronze.source s ON s.source_id = c.source_id
      WHERE c.recorded_to IS NULL AND {CLAIM_FILTER}
     UNION ALL
     SELECT 'relationship', r.rel_id, fe.label, r.rel_type, te.label, r.status,
-           s.url, to_char(s.fetched_at, 'YYYY-MM-DD'), r.confidence, fe.entity_type
+           s.url, to_char(s.fetched_at, 'YYYY-MM-DD'), r.confidence, fe.entity_type,
+           (r.status = 'rejected' AND r.decided_by LIKE 'rule:%')
       FROM core.relationship r JOIN core.entity fe ON fe.entity_id = r.from_entity
       JOIN core.entity te ON te.entity_id = r.to_entity LEFT JOIN bronze.source s ON s.source_id = r.source_id
      WHERE r.recorded_to IS NULL AND {REL_FILTER}";
@@ -1828,6 +1844,8 @@ struct Item {
     fetched: Option<String>,
     note: Option<String>,
     entity_type: String,
+    /// a link the loader rejected, not a curator: it holds the boat on the list until someone settles it (BJ Dec 2)
+    by_rule: bool,
 }
 
 fn to_item(r: &sqlx::postgres::PgRow) -> Item {
@@ -1842,6 +1860,7 @@ fn to_item(r: &sqlx::postgres::PgRow) -> Item {
         fetched: r.get(7),
         note: r.get(8),
         entity_type: r.get(9),
+        by_rule: r.get::<Option<bool>, _>(10).unwrap_or(false),
     }
 }
 
@@ -1849,7 +1868,7 @@ async fn items_in(conn: &mut sqlx::PgConnection, grp: &str) -> Result<Vec<Item>>
     let filter_c = "c.entity_id IN (SELECT member FROM m WHERE grp = $1::uuid)";
     let filter_r = "r.from_entity IN (SELECT member FROM m WHERE grp = $1::uuid)";
     let sql = format!(
-        "{MEMBERS} SELECT * FROM ({}) x ORDER BY (status NOT IN ('proposed','disputed')), entity_type, kind, what",
+        "{MEMBERS} SELECT * FROM ({}) x ORDER BY (status NOT IN ('proposed','disputed') AND NOT by_rule), entity_type, kind, what",
         ITEM_SQL.replace("{CLAIM_FILTER}", filter_c).replace("{REL_FILTER}", filter_r)
     );
     let rows = sqlx::query(sqlx::AssertSqlSafe(sql)).bind(grp).fetch_all(&mut *conn).await?;
@@ -1877,7 +1896,7 @@ impl Item {
             None => "—".to_string(),
         };
         let waiting = self.status == "proposed" || self.status == "disputed";
-        let pick = if waiting {
+        let pick = if waiting || self.by_rule {
             format!(r#"<input type="checkbox" class="pick" value="{}:{}">"#, if self.kind == "claim" { "claim" } else { "rel" }, self.id)
         } else {
             String::new()
@@ -1888,6 +1907,12 @@ impl Item {
                    <button class="no" hx-post="/{path}/{id}/rejected" hx-prompt="Why reject? (optional)">Reject</button>"#,
                 id = self.id
             )
+        } else if self.by_rule {
+            format!(
+                r#"<button class="ok" hx-post="/{path}/{id}/accepted">Accept</button>
+                   <button class="no" hx-post="/{path}/{id}/rejected">Keep rejected</button>"#,
+                id = self.id
+            )
         } else {
             String::new()
         };
@@ -1895,7 +1920,7 @@ impl Item {
             r#"<tr hx-target="this" hx-swap="outerHTML" class="{status}"><td class="pickcol">{pick}</td><td><b>{what}</b><small>{note}</small></td>
                <td>{value}</td><td><small>{etype}</small>{label}</td><td>{src}</td><td><span class="badge">{shown}</span></td><td class="act">{buttons}</td></tr>"#,
             status = esc(&self.status),
-            shown = friendly_status(&self.status),
+            shown = if self.by_rule { "Rejected by rule: yours to settle" } else { friendly_status(&self.status) },
             label = esc(&self.label),
             etype = esc(&self.entity_type),
             what = esc(&friendly(&self.what)),

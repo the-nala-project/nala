@@ -14,8 +14,10 @@ LIVE: 424a74b (checked). Tag pushed: soak-2026-12-02d = 424a74b. Tags pushed: so
   facts on class or hull; Add / correct fields; shown on class page and dossier only when on file. BJ: import when available, do not
   derive for now. Load by data/curation/design_specs.csv. No values on file yet. The older computed lines in dossiers stay.
 - RELEASED (424a74b): BJ's paine_morris_input.rtfd: migration 84 (Morris 46, Justine, 42, 38, Intrepid 40; Linda's figures), profile, notes, 10
-  pictures (class_uploads/paine) and the designers-page picture. Fix next: images.rs mark() tooltip shows credit (data worked round).
+  pictures (class_uploads/paine) and the designers-page picture.
   BJ to settle: legacy.com obituary (not used; not verified as the designer); Morris 37 hulls may be 38s and 45s may be 46s; Cape Dory 40 is power on file.
+- CONSOLE ONLY, on 3099 (waiting to release for the web Curators console): a rule-rejected link now has Accept / Keep rejected / Clear buttons
+  (it had none, so 52 boats could never leave BJ's list); portrait tooltip fixed. BJ clears the boats himself.
 - cf18b5b (console only, on 3099 since ~15:20, NOT in the live app; nothing there changes for the public): left list re-reads itself after
   every decision; Back loads fresh; broker brand / design name alone no longer listed (BJ: they may differ). Facts stay proposed.
   Shown to BJ still: design name not the class's own (Sou'wester 51 called 52). Test left one staging fact accepted (BRICK HOUSE).
