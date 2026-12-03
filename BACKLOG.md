@@ -428,3 +428,5 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
   Jeanneau ...). BJ not sure he wants to go there, least of all in power. Domain not checked.
 - PARKED IDEA (BJ Dec 2): private aircraft, same paradigm (provenance, meticulous maintenance records). See "Extend the pedigree
   paradigm" above. To check first: what aircraft title/history sellers already offer; how open the FAA registry, ADs and NTSB data are.
+- TO DO, not top priority (BJ Dec 3): a "Sailing Legends" tab on the public site: short bios and what each has done for yachting. To start:
+  Ted Hood, Walt Schulz, Henry Hinckley, Ted Turner, Dennis Conner, Bill Koch, Nat Herreshoff, Captain Q. (Living people: public, sourced facts only.)

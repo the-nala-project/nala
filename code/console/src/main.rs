@@ -302,7 +302,8 @@ async fn public_class(State(app): State<App>, Path(key): Path<String>, headers: 
         pagecache::Found::None => pagecache::put(&id, class_parts(&mut conn, &id).await?),
     };
     let button = watch::button(&id, &format!("/class/{key}"), watching, "class");
-    Ok(Html(public::page(&parts.title, &(public::crumbs("") + &parts.profile + &button + &parts.after + &parts.market + &journal))).into_response())
+    let videos = videos::entity_block(&mut conn, &id).await?;
+    Ok(Html(public::page(&parts.title, &(public::crumbs("") + &parts.profile + &button + &videos + &parts.after + &parts.market + &journal))).into_response())
 }
 
 /// After a start, build the pages people are most often shown, one at a time, so the first visitor does not wait

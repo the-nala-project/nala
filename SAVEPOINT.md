@@ -19,8 +19,10 @@ Before that: LIVE: 65959fd (point release, 00:50 Dec 3, BJ: "Yes, show it"): AIS
 - 7948d7f (map lists A to Z, motorboat icon): LIVE 01:12 Dec 3; both backups COMPLETE (flashback_2026-12-03_0101 + dev_..._0101_before; flashback_2026-12-03_0112 + dev_..._0112_after).
 - SCRATCH DRIVE (BJ Dec 3): code/target is a link to /Volumes/yachtpedigree/nala-target (USB, APFS, 447 GB); it must be plugged in to build or release. Project and backups stay on the Mac.
 - Item 6 videos: feature is complete and live-ready (console Videos tab, shown free on the dossier); 0 videos because each needs the transom name confirmed by eye. Not a code job.
-- Item 12 builders: migration 61 is in. USCG groups on STAGING's Catalog tab, undecided: Baltic 35, 37, 38, 39, 42, 43, 48 (46 boats) and Hallberg-Rassy 35-54 (status new; 31, 32, 34 skipped by the size rule).
-  H-R groups mix models (45: 1977-2012; 43: 1994-2000), so class names are BJ's call. Spirit 2 boats, Rustler 2, all 2010-2014; Leonardo none. DOUBT: migration 61 calls Leonardo power (Italy); BACKLOG says sail only.
+- Item 12 builders (UNRELEASED: migration 87 + videos on builder/class pages; applied to STAGING, checked there): live ALREADY has BJ's own Dec 2 names (curator:bj) for all 17
+  Hallberg-Rassy and Baltic length groups (49 Baltics in 7 groups); migration 87 leaves those alone on live, so its year splits show on staging only. New on live: 7 odd
+  Baltic lengths on the Catalog tab; Rustler, Spirit, Leonardo (sail, Netherlands) listed; Shannon and Shannon 43 videos. OPEN, BJ: split the Hallberg-Rassy groups by year on live?
+- To do, low priority: "Sailing Legends" tab (BACKLOG).
 - OPEN: Canada accidents (BJ to download the two TSB files to ~/Downloads); BJ to name the boat drawn with a sailboat icon.
 - code/target/debug cleared on BJ's word (leave code/target/chk). This is the backup guard's first real run. Do not work around the hook.
 - UNRELEASED code: only next/reports cd8f0e5 (untested report foundations, migration 46 number is stale). Staging-only rows: about

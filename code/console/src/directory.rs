@@ -129,6 +129,7 @@ molds and plans went. An owner of an older boat often needs exactly this: who ca
         if !svc.is_empty() { card += &format!("<p><b>Today:</b> {}</p>", esc(&svc.replace(';', ","))); }
         if !web.is_empty() { card += &format!("<p><b>Website:</b> {}</p>", site(&web)); }
         if !built.is_empty() { card += &format!("<p><b>Classes on file:</b> {built}</p>"); }
+        card += &crate::videos::entity_block(conn, &id).await?;
         if !st.is_empty() { card += &format!("<p><b>Where the molds and plans went</b></p><ul>{}</ul>", st.join("")); }
         card += "</section>";
         if status == "active" { open += &card } else { closed += &card }

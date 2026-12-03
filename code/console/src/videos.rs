@@ -21,6 +21,31 @@ pub async fn dossier_block(conn: &mut PgConnection, hull: &str) -> Result<String
     Ok(format!(r#"<div class="buy"><p><b>Featured on video</b></p><ul>{items}</ul><p class="muted"><small>Opens on the creator's channel.</small></p></div>"#))
 }
 
+/// A builder's or class's page (migration 87): YouTube videos play on the page (privacy-enhanced player), other addresses are links
+pub async fn entity_block(conn: &mut PgConnection, entity: &str) -> Result<String> {
+    let have: bool = sqlx::query_scalar("SELECT to_regclass('gold.entity_video') IS NOT NULL").fetch_one(&mut *conn).await?;
+    if !have { return Ok(String::new()) }
+    let rows: Vec<(String, String, String)> = sqlx::query_as("SELECT url, channel, title FROM gold.entity_video WHERE entity_id = $1::uuid ORDER BY sort, title")
+        .bind(entity).fetch_all(&mut *conn).await?;
+    let (mut links, mut vids) = (String::new(), String::new());
+    for (url, ch, t) in &rows {
+        let (u, t, ch) = (esc(url), esc(t), esc(ch));
+        match youtube_id(url) {
+            Some(v) => vids += &format!(r#"<div style="flex:1 1 280px;max-width:440px"><iframe src="https://www.youtube-nocookie.com/embed/{v}" title="{t}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0"></iframe>
+<small><a href="{u}" target="_blank" rel="noopener">{t}</a> <span class="muted">on {ch}</span></small></div>"#),
+            None => links += &format!(r#"{}<a href="{u}" target="_blank" rel="noopener">{t}</a>"#, if links.is_empty() { "" } else { " · " }),
+        }
+    }
+    if !links.is_empty() { links = format!("<p><b>More:</b> {links}</p>") }
+    if !vids.is_empty() { vids = format!(r#"<p><b>Watch</b></p><div style="display:flex;flex-wrap:wrap;gap:14px;margin:4px 0 10px">{vids}</div>"#) }
+    Ok(links + &vids)
+}
+
+fn youtube_id(url: &str) -> Option<&str> {
+    let v = url.strip_prefix("https://www.youtube.com/watch?v=")?;
+    (v.len() == 11 && v.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')).then_some(v)
+}
+
 /// Console: the list and an add form
 pub async fn console_page(conn: &mut PgConnection, msg: &str) -> Result<String> {
     let rows = sqlx::query("SELECT v.hull_id::text, e.label, v.channel, v.title, v.url, v.note FROM gold.hull_video v JOIN core.entity e ON e.entity_id = v.hull_id
