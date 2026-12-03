@@ -487,4 +487,10 @@ Also open: group small page/wording changes 2 or 3 at a time; data moves, migrat
 Development stays on the M4 (not Azure). Standby only: never two machines developing or releasing at once. Steps: install the tools; restore
 project, Claude memory and settings, and keys from a backup (proves a restore on another machine; BJ enters passwords and keys); one backup
 set that does not sit on the M4 or beside it; guard_check.sh and one page check pass there. No release from it until BJ says so.
-USB drive encryption: BJ took it as fine (Dec 3), he runs it himself after the release 1 after-backup; then one full backup to prove it.
+USB DRIVE ENCRYPTION: NO (BJ Dec 3: "no way i encrypt my drive that is just inviting disaster"). Don't raise it again.
+
+**Offsite copy (BJ Dec 3: "build local now but don't encrypt my stuff locally"): LOCAL PART BUILT,** tools/offsite.sh: locks a complete backup set
+into one encrypted file for upload; local backups stay plain. Tested on the 15:57 set (3.4 GB, 1 min 47 s, 49 files identical; opened in 56 s;
+wrong password, damaged file and overwrite all refused). Nothing uploaded. Left: BJ types a password into ~/.nala_offsite_key and keeps it on
+paper; upload to the existing private "backups" container (writes to live Azure: BJ's word; delete protection there not checked).
+Leftover test folder for BJ to delete: /Volumes/yachtpedigree/offsite_test_40457.
