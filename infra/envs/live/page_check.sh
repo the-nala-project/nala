@@ -2,7 +2,8 @@
 # Release block (BJ Dec 3 2026): nothing drops off a public page unless BJ saw the list and said yes. Changes nothing anywhere.
 # Runs the new code here and compares every line of text, picture and link of every main page and class page with the live site
 # (tools/page_snap.py); the Chuck Paine section is checked by name and cannot be approved away.
-# New migrations: rehearse.sh runs this on its migrated copy of live (REHEARSAL_PORT). Otherwise: live data, read only.
+# New migrations: rehearse.sh runs this on its copy of live: the code that is live now before the migrations, the new code after them
+# (same copy, so only real changes show). Otherwise: the new code on live data, read only, against the live site.
 #   infra/envs/live/page_check.sh          APPROVED_DROPS=<file>: the printed lines BJ has read and approved
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"; cd "$ROOT"
@@ -17,21 +18,32 @@ if [ -z "${REHEARSAL_PORT:-}" ]; then
     else rm -rf "$W"; exec "$HERE/rehearse.sh" "$HERE/page_check.sh"; fi; fi
   DB="postgres://nala_web:$DB_APP_PASSWORD@$(out db_host):5432/nala?sslmode=require&options=-c%20default_transaction_read_only%3Don"
 else DB="postgres://postgres@127.0.0.1:$REHEARSAL_PORT/nala"; fi
-cargo build -q --release --manifest-path code/Cargo.toml -p console
 ! curl -s -o /dev/null "http://localhost:$PORT/" || die "port $PORT is already in use"
+build() { cargo build -q --release --manifest-path "$1/code/Cargo.toml" -p console; }
+if [ "${REHEARSAL_PHASE:-}" = before ]; then   # the code that is live now, built from its commit in its own folder
+  SHA=$(sed -nE 's/^web_image *= *".*:([0-9a-f]{40})"/\1/p' "$HERE/terraform.tfvars"); [ -n "$SHA" ] || die "the live version is not in terraform.tfvars"
+  L=$(dirname "$REHEARSAL_DIR")/nala_live_code; mkdir -p "$L"
+  if [ "$(cat "$L/sha" 2>/dev/null)" != "$SHA" ]; then rm -rf "$L/src" "$L/sha"; mkdir "$L/src"; git archive "$SHA" | tar -xm -C "$L/src"; fi
+  (cd "$L/src"; CARGO_TARGET_DIR="$L/target" build "$L/src"); echo "$SHA" > "$L/sha"; BIN="$L/target/release/console"
+else build "$ROOT"; BIN="$ROOT/code/target/release/console"; fi
 # the same switches as live, with made-up keys: nothing here can send mail or take money
 CUR=$(sed -nE 's/^curators_url *= *"(.*)"/\1/p' "$HERE/terraform.tfvars")
 NALA_PUBLIC=1 PORT=$PORT NALA_PUBLIC_URL=http://localhost:$PORT NALA_TOKEN_RENEW_SECS=315360000 NALA_STRIPE_LIVE=1 STRIPE_SECRET_KEY=none \
   NALA_EMAIL_PROVIDER=resend NALA_EMAIL_KEY=none NALA_EMAIL_FROM=none NALA_CURATORS_URL="$CUR" STRIPE_WEBHOOK_SECRET=none DATABASE_URL="$DB" \
-  code/target/release/console --public > "$W/log" 2>&1 & PID=$!
+  "$BIN" --public > "$W/log" 2>&1 & PID=$!
 for i in $(seq 1 40); do curl -s -o /dev/null "http://localhost:$PORT/" && break; [ $i != 40 ] || die "the new site did not start: $(tail -3 "$W/log")"; sleep 1; done
-python3 -I tools/page_snap.py snap https://yachtpedigree.com "$W/live.json"
+if [ -z "${REHEARSAL_PHASE:-}" ]; then
+  python3 -I tools/page_snap.py snap https://yachtpedigree.com "$W/live.json"
+else
+  if [ "$REHEARSAL_PHASE" = before ]; then python3 -I tools/page_snap.py snap "http://localhost:$PORT" "$REHEARSAL_DIR/live.json"; exit; fi
+  cp "$REHEARSAL_DIR/live.json" "$W/live.json"
+fi
 python3 -I tools/page_snap.py snap "http://localhost:$PORT" "$W/new.json" "$W/live.json"
 # the price comes from Stripe, which made-up keys cannot read: the wording without it stands for live's price (release.sh step 8 sees the real one)
 python3 -I -c '
 import json, sys
 f = sys.argv[1]; d = json.load(open(f)); t = d["/pricing"][1]
-d["/pricing"][1] = {k.replace("Price shown at checkout", "$29"): n for k, n in t.items()}; json.dump(d, open(f, "w"))' "$W/new.json"
+if not sys.argv[2]: d["/pricing"][1] = {k.replace("Price shown at checkout", "$29"): n for k, n in t.items()}; json.dump(d, open(f, "w"))' "$W/new.json" "${REHEARSAL_PHASE:-}"
 python3 -I tools/page_snap.py diff "$W/live.json" "$W/new.json" > "$W/lost" && RC=0 || RC=$?
 [ $RC -le 1 ] || die "the pages could not be compared"
 ! grep 'CHUCK PAINE' "$W/lost" || die "the Chuck Paine section is not whole"

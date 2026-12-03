@@ -43,7 +43,7 @@ domains_ready() {   # Cloudflare already points yachtpedigree.com and www at thi
   [ -n "$ip" ] && command -v dig >/dev/null || { echo false; return; }
   if [ "$(dig +short A yachtpedigree.com | tail -1)" = "$ip" ] && dig +short TXT asuid.yachtpedigree.com | grep -q "$vid" \
      && dig +short CNAME www.yachtpedigree.com | grep -q "$fq" && dig +short TXT asuid.www.yachtpedigree.com | grep -q "$vid"; then echo true; else echo false; fi; }
-terraform init -upgrade -input=false >/dev/null
+terraform init -input=false >/dev/null
 D=$(domains_ready)
 terraform plan -out=up.tfplan -input=false -var "custom_domains_enabled=$D" >/dev/null
 DESTROY=$(terraform show -json up.tfplan | python3 -c 'import json,sys; p=json.load(sys.stdin); print(sum(1 for r in p.get("resource_changes",[]) if "delete" in r["change"]["actions"]))')
@@ -68,19 +68,24 @@ else echo "bronze container already has files: left as is"; fi
 say "4 PostgreSQL reachable"
 allow_my_ip
 for i in $(seq 1 30); do psql "$(admin_url postgres)" -X -qAt -c "SELECT 1" >/dev/null 2>&1 && break; [ $i = 30 ] && die "database not reachable after 15 minutes"; sleep 30; done
-if ! psql "$(admin_url postgres)" -X -qAt -c "SHOW shared_preload_libraries" | grep -q age; then
+PRE=$(psql "$(admin_url postgres)" -X -qAt -c "SHOW shared_preload_libraries") || die "the server settings could not be read: the server was not restarted"
+if ! grep -q age <<< "$PRE"; then
   echo "restarting the server so the extension settings take effect"; az postgres flexible-server restart -g "$RG" -n "$DBS" -o none
   for i in $(seq 1 30); do psql "$(admin_url postgres)" -X -qAt -c "SELECT 1" >/dev/null 2>&1 && break; sleep 20; done
 fi
 echo "database ready: $(out db_host)"
 
 say "5 data"
-HAVE=$(psql "$(admin_url nala)" -X -qAt -c "SELECT CASE WHEN to_regclass('core.entity') IS NULL THEN 0 ELSE (SELECT count(*) FROM core.entity) END" 2>/dev/null || echo 0)
+HAVE=$(psql "$(admin_url nala)" -X -qAt -c "SELECT CASE WHEN to_regclass('core.entity') IS NULL THEN 0 ELSE (SELECT count(*) FROM core.entity) END") \
+  || die "the live database could not be read: nothing was loaded (a failed read is not an empty database)"
+[[ "$HAVE" =~ ^[0-9]+$ ]] || die "the live database gave no count: nothing was loaded"
 if [ "${REBUILD_DATA:-0}" = 1 ] && [ "$HAVE" != 0 ]; then
   echo "REBUILD_DATA=1: dropping and recreating the nala database"; pg_dump "$(admin_url nala)" -Fc --no-owner -f "$BK/nala_before_rebuild_$TS.dump" || true
   psql "$(admin_url postgres)" -X -v ON_ERROR_STOP=1 -c "DROP DATABASE nala WITH (FORCE)" -c "CREATE DATABASE nala"; HAVE=0
 fi
 if [ "$HAVE" = 0 ]; then
+  # BJ: never load or replay everything without his exact permission; an empty live database is an accident until he says not
+  [ "${FULL_LOAD:-0}" = 1 ] || die "the database is empty: a full load needs FULL_LOAD=1, and BJ's permission"
   echo "empty database: full load from bronze (schema, rules, brokers, USCG, Canada, catalog, images, gear, curation replay)"
   DATABASE_URL=$(admin_url nala) LOG=/dev/null db/rebuild_prod_steps.sh
 else echo "database already has $HAVE entities: data left as is (REBUILD_DATA=1 to reload)"

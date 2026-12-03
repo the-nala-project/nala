@@ -6,7 +6,7 @@ sign-in (Entra also on for BJ), Container Apps without a VNet, no jump host. Onl
 
 | Script | Does | Prompts |
 |---|---|---|
-| `up.sh` | builds/updates everything; loads all data from bronze if the database is empty; app login; restart; health; backup | none |
+| `up.sh` | builds/updates everything; an empty database stops it unless FULL_LOAD=1 (BJ's exact permission); app login; restart; health; backup | none |
 | `REBUILD_DATA=1 up.sh` | same, but drops and reloads the database (dumps it first) | none |
 | `deploy_app.sh <sha>` | new app version: swaps the image only, never touches data | none |
 | `db.sh [cmd]` | runs a command (or psql) against the database as admin | none |
