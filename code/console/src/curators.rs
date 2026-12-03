@@ -47,8 +47,8 @@ impl Gate {
     }
 }
 
-/// Pages with members' email addresses, site traffic or letters: the owner (curator:bj) only
-const OWNER_ONLY: [&str; 4] = ["/members", "/traffic", "/inquiries", "/inquiry"];
+/// Pages with members' email addresses, site traffic, letters, or the scraper schedules: the owner (curator:bj) only
+const OWNER_ONLY: [&str; 5] = ["/members", "/traffic", "/inquiries", "/inquiry", "/admin"];
 
 fn page(code: StatusCode, msg: &str) -> Response {
     (code, Html(format!(r#"<!doctype html><meta name="viewport" content="width=device-width"><title>Nala curators</title>
@@ -63,7 +63,7 @@ pub async fn guard(axum::extract::State(gate): axum::extract::State<Gate>, req: 
         return page(StatusCode::FORBIDDEN, "This page is for Nala's curators. You are signed in, but not in the Curators group.");
     };
     if who != "curator:bj" && OWNER_ONLY.iter().any(|p| path == *p || path.starts_with(&format!("{p}/"))) {
-        return page(StatusCode::FORBIDDEN, "This page holds members' private details; only the owner can open it.");
+        return page(StatusCode::FORBIDDEN, "Only the owner can open this page.");
     }
     if req.method() != Method::GET && req.method() != Method::HEAD
         && req.headers().get(header::ORIGIN).and_then(|o| o.to_str().ok()) != Some(gate.origin.as_str()) {

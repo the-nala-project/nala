@@ -1,18 +1,18 @@
 #!/bin/bash
-# Scheduled scrape (Container Apps job job-scrape-nala-live; BJ Nov 30 2026):
-#   1. fetch each broker site's listings in scope (sail and power; site policy and polite fetching as always)
-#   2. put the pages in blob  scrape/incoming/<run>/<site>/   (they are in Azure even if loading fails)
-#   3. load them into the database (listings, equipment, engines: all PROPOSED facts for the curator)
-#   4. only when a site loaded: move its pages to  scrape/loaded/<run>/<site>/ , which a lifecycle rule deletes after 10 days
-#      (BJ: keep raw pages until they are in the database, plus 10 days). A site that failed stays in incoming/.
-# Environment: SITES (space-separated "https-url|sitemap-filter" entries, filter default "inventory"), LIMIT (pages per site), DATABASE_URL (secret, loader login),
-#   STORAGE_ACCOUNT + IDENTITY_ENDPOINT/IDENTITY_HEADER/AZURE_CLIENT_ID (managed identity for Storage).
-#   STORAGE_DIR=<folder> instead of Azure (staging test on the Mac): same layout on local disk.
+# The scraper runner (Container Apps job job-scrape-nala-live, wakes every 30 minutes): runs whatever is due in the schedule
+# (ref.claim_scrape, migration 88; console Admin tab), one at a time, and records success or failure in bronze.scrape_run.
+# A schedule holds only a scraper id and its timing. What a scraper is: code/scrapers.txt and the functions below.
+#   broker  fetch listings in scope (site policy, polite fetching) -> blob scrape/incoming/<run>/<site>/ -> load (PROPOSED facts)
+#           -> only when loaded: scrape/loaded/<run>/<site>/ (lifecycle rule deletes after 10 days). Not loaded: stays in incoming/.
+#   ais     NOAA day files not on file yet (every third day since 2025), newest first, AIS_DAYS per run; only adds rows
+# Environment: DATABASE_URL (loader login), LIMIT (pages per site), STORAGE_ACCOUNT + IDENTITY_ENDPOINT/IDENTITY_HEADER/
+#   AZURE_CLIENT_ID; or STORAGE_DIR=<folder> instead of Azure (staging test on the Mac).
 set -uo pipefail
-RUN=$(date -u +%Y-%m-%d_%H%M)
-LIMIT=${LIMIT:-400}
-cd "${APP_DIR:-/app}"
+LIMIT=${LIMIT:-1000}; AIS_DAYS=${AIS_DAYS:-10}
+cd "${APP_DIR:-/app}" || exit 1
+WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT
 log() { echo "$(date -u +%H:%M:%S) $*"; }
+sql() { psql "$DATABASE_URL" -X -qAt -F '|' -v ON_ERROR_STOP=1 "$@"; }
 
 token() { curl -sf -H "X-IDENTITY-HEADER: $IDENTITY_HEADER" \
   "$IDENTITY_ENDPOINT?api-version=2019-08-01&client_id=$AZURE_CLIENT_ID&resource=https://storage.azure.com/" | jq -r .access_token; }
@@ -25,29 +25,77 @@ del() {   # del <blob path>
   if [ -n "${STORAGE_DIR:-}" ]; then rm -f "$STORAGE_DIR/$1"; return; fi
   curl -sf -X DELETE -H "Authorization: Bearer $TOKEN" -H "x-ms-version: 2023-11-03" "$(blob_url "$1")" >/dev/null
 }
-[ -n "${STORAGE_DIR:-}" ] || TOKEN=$(token)
+epoch() { date -u -d "$1" +%s 2>/dev/null || date -u -j -f '%Y-%m-%d %H:%M:%S' "$1 00:00:00" +%s; }   # GNU, or the Mac
+
+# a runner sets MSG, FETCHED, ADDED and returns 0 (success) or 1 (failure)
+run_broker() {   # <site> <sitemap filter>
+  local SITE=$1 FILTER=$2 HOST DIR RUN F B BEFORE
+  RUN=$(date -u +%Y-%m-%d_%H%M); HOST=$(echo "$SITE" | sed -E 's#https?://##; s#/.*##'); DIR="bronze_local/$HOST"
+  mkdir -p "$DIR"
+  collector fetch --site "$SITE" --filter "$FILTER" --limit "$LIMIT" 2> "$WORK/log" || { MSG="fetch failed: $(tail -2 "$WORK/log")"; return 1; }
+  FETCHED=$(find "$DIR" -name '*.html' | wc -l | tr -d ' ')
+  [ "$FETCHED" -gt 0 ] || { MSG="no listing page came back: the site changed, or refuses us"; return 1; }
+  [ -n "${STORAGE_DIR:-}" ] || TOKEN=$(token) || { MSG="no storage token"; return 1; }
+  for F in "$DIR"/*; do put "$F" "incoming/$RUN/$HOST/$(basename "$F")" || { MSG="upload failed: $(basename "$F")"; return 1; }; done
+  BEFORE=$(sql -c "SELECT clock_timestamp()") || { MSG="database did not answer"; return 1; }
+  for B in load gear systems engines; do
+    collector "$B" --dir "$DIR" --commit > "$WORK/log" 2>&1 || { MSG="$B failed: $(tail -2 "$WORK/log") (pages kept in incoming/$RUN/$HOST/)"; return 1; }
+  done
+  ADDED=$(sql -c "SELECT count(*) FROM core.claim WHERE recorded_from >= '$BEFORE' AND status = 'proposed'")
+  for F in "$DIR"/*; do B=$(basename "$F"); put "$F" "loaded/$RUN/$HOST/$B" && del "incoming/$RUN/$HOST/$B"; done
+  MSG="$FETCHED pages, $ADDED new facts to review"
+}
+
+run_ais() {
+  local HOST=https://noaaocm.blob.core.windows.net/ais Y D DAYS LEFT NEWEST RC
+  sql -c "SELECT DISTINCT value_text FROM core.claim WHERE attribute = 'mmsi' AND status = 'accepted' AND recorded_to IS NULL" > "$WORK/mmsi" || { MSG="could not read our boats"; return 1; }
+  [ -s "$WORK/mmsi" ] || { MSG="no boats with an MMSI"; return 1; }
+  sql -c "SELECT DISTINCT day FROM bronze.ais_position" > "$WORK/have" || { MSG="could not read the days on file"; return 1; }
+  : > "$WORK/noaa"
+  for Y in $(seq 2025 "$(date -u +%Y)"); do
+    curl -sf -m 120 "$HOST?restype=container&comp=list&prefix=csv2/csv$Y/ais-" | grep -oE "ais-$Y-[0-9]{2}-[0-9]{2}\.csv\.zst" | cut -c5-14 >> "$WORK/noaa"
+  done
+  NEWEST=$(sort -r "$WORK/noaa" | head -1)
+  [ -n "$NEWEST" ] || { MSG="NOAA's file list did not answer (moved again?)"; return 1; }
+  sort -ru "$WORK/noaa" | grep -vxFf "$WORK/have" | while read -r D; do if [ $(($(epoch "$D") / 86400 % 3)) = 0 ]; then echo "$D"; fi; done > "$WORK/todo"
+  LEFT=$(wc -l < "$WORK/todo" | tr -d ' '); FETCHED=0; ADDED=0
+  [ "$LEFT" -gt 0 ] || { MSG="nothing new; NOAA's newest day is $NEWEST"; return 0; }
+  DAYS=$(head -"$AIS_DAYS" "$WORK/todo"); rm -f "$WORK/out.csv"; : > "$WORK/out.csv"
+  python3 -I "${AIS_TOOL:-/app/ais_positions.py}" "$WORK/out.csv" "$WORK/mmsi" "$WORK" $DAYS 2> "$WORK/log"; RC=$?
+  FETCHED=$(cut -d, -f2 "$WORK/out.csv" | sort -u | wc -l | tr -d ' ')
+  [ "$FETCHED" -gt 0 ] || { MSG="no day could be read: $(tail -2 "$WORK/log")"; return 1; }
+  ADDED=$(sql <<SQL
+BEGIN;
+SET LOCAL timezone = 'UTC';
+CREATE TEMP TABLE p (LIKE bronze.ais_position) ON COMMIT DROP;
+\copy p (mmsi, day, fixes, first_at, first_lat, first_lon, last_at, last_lat, last_lon, night_lat, night_lon, max_sog, ours) FROM '$WORK/out.csv' WITH (FORMAT csv)
+WITH i AS (INSERT INTO bronze.ais_position (mmsi, day, fixes, first_at, first_lat, first_lon, last_at, last_lat, last_lon, night_lat, night_lon, max_sog, ours)
+  SELECT mmsi, day, fixes, first_at, first_lat, first_lon, last_at, last_lat, last_lon, night_lat, night_lon, max_sog, ours
+    FROM p WHERE mmsi ~ '^[0-9]{9}$' ON CONFLICT (mmsi, day) DO NOTHING RETURNING 1) SELECT count(*) FROM i;
+COMMIT;
+SQL
+) || { MSG="the positions did not load"; return 1; }
+  MSG="$FETCHED days, $ADDED positions added; $((LEFT - FETCHED)) days still to catch up; NOAA's newest day is $NEWEST"
+  [ $RC = 0 ] || { MSG="$MSG; some days failed: $(grep -m1 failed "$WORK/log")"; return 1; }
+}
 
 FAILED=0
-for ENTRY in $SITES; do
-  SITE=${ENTRY%%|*}; FILTER=inventory; [ "$ENTRY" != "$SITE" ] && FILTER=${ENTRY#*|}
-  HOST=$(echo "$SITE" | sed -E 's#https?://##; s#/.*##'); DIR="bronze_local/$HOST"; mkdir -p "$DIR"
-  log "== $HOST: fetch (sitemap filter '$FILTER', limit $LIMIT)"
-  if ! collector fetch --site "$SITE" --filter "$FILTER" --limit "$LIMIT" 2> "/tmp/fetch_$HOST.log"; then
-    log "fetch failed for $HOST: $(tail -2 /tmp/fetch_$HOST.log)"; FAILED=$((FAILED + 1)); continue
-  fi
-  N=$(find "$DIR" -name '*.html' | wc -l | tr -d ' '); log "$N pages fetched"
-  [ "$N" -gt 0 ] || continue
-  [ -n "${STORAGE_DIR:-}" ] || TOKEN=$(token)   # a fresh token per site (long runs)
-  for F in "$DIR"/*; do put "$F" "incoming/$RUN/$HOST/$(basename "$F")" || { log "upload failed: $F"; FAILED=$((FAILED + 1)); continue 2; }; done
-  log "in Azure: incoming/$RUN/$HOST/"
-  if collector load --dir "$DIR" --commit && collector gear --dir "$DIR" --commit && collector systems --dir "$DIR" --commit && collector engines --dir "$DIR" --commit; then
-    for F in "$DIR"/*; do
-      B=$(basename "$F"); put "$F" "loaded/$RUN/$HOST/$B" && del "incoming/$RUN/$HOST/$B"
-    done
-    log "loaded into the database; pages moved to loaded/$RUN/$HOST/ (deleted after 10 days)"
-  else
-    log "LOAD FAILED for $HOST: pages stay in incoming/$RUN/$HOST/ until they are loaded"; FAILED=$((FAILED + 1))
-  fi
+while [ $SECONDS -lt 5400 ]; do   # the job is stopped at 4 hours: start nothing new after 90 minutes, the next wake-up takes it
+  CLAIM=$(sql -c "SELECT o_run, o_scraper FROM ref.claim_scrape()") || { log "cannot read the schedule"; exit 1; }
+  [ -n "$CLAIM" ] || break
+  ID=${CLAIM%%|*}; SCRAPER=${CLAIM#*|}; MSG=""; FETCHED=""; ADDED=""; ST=ok
+  IFS='|' read -r _ _ RUNNER ARGS <<< "$(grep "^$SCRAPER|" "${SCRAPERS:-scrapers.txt}")"
+  log "== $SCRAPER (run $ID)"
+  case "$RUNNER" in
+    broker) run_broker $ARGS || ST=failed;;
+    ais)    run_ais || ST=failed;;
+    *)      MSG="this version has no scraper with that id"; ST=failed;;
+  esac
+  [ $ST = ok ] || FAILED=$((FAILED + 1))
+  log "$ST: $MSG"
+  MSG=$(printf %s "$MSG" | tr '\n' ' ')
+  sql -v id="$ID" -v st="$ST" -v f="$FETCHED" -v a="$ADDED" -v m="${MSG:0:600}" <<'SQL' || FAILED=$((FAILED + 1))
+UPDATE bronze.scrape_run SET status = :'st', finished_at = now(), fetched = NULLIF(:'f', '')::int, added = NULLIF(:'a', '')::int, message = :'m' WHERE run_id = :id;
+SQL
 done
-log "run $RUN finished: $FAILED site(s) with problems"
-exit $(( FAILED > 0 ))
+[ $FAILED = 0 ]

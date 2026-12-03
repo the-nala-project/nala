@@ -1,0 +1,14 @@
+# Every scraper and its id: id|name|runner|arguments. Runners broker and ais can be scheduled; hand cannot (arguments = why).
+# A schedule (console, Admin tab) names only the id. The runner is infra/docker/scrape.sh. An id, once used, is never reused.
+ais-noaa|NOAA AIS positions (US waters)|ais|
+broker-hinckley|Hinckley brokerage|broker|https://hinckleybrokerage.com inventory
+broker-wellington|Wellington Yachts|broker|https://www.wellingtonyachts.com listing
+broker-curtis-stokes|Curtis Stokes|broker|https://www.curtisstokes.net listing
+broker-knot10|Knot 10|broker|https://knot10.com boat
+broker-northpoint|North Point Yacht Sales|broker|https://www.northpointyachtsales.com boat
+broker-cmaf|CMAF yacht donation|broker|https://cmafyachtdonation.org post
+broker-crusader|Crusader Yacht Sales|hand|its site map does not list its boats
+broker-southpaw|Southpaw Yacht Sales|hand|its site refuses our bot
+registry-uscg|US Coast Guard registry|hand|the Coast Guard site refuses scripts; downloaded by hand
+registry-canada|Transport Canada registry|hand|loaded by hand from its open-data file
+fcc-ships|FCC ship licenses|hand|loaded by hand

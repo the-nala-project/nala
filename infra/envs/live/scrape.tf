@@ -1,4 +1,5 @@
-# Scheduled scraper (BJ Nov 30 2026). A Container Apps job runs infra/docker/scrape.sh on a schedule:
+# Scheduled scrapers (BJ Nov 30 and Dec 3 2026). A Container Apps job runs infra/docker/scrape.sh, which runs what is due in
+# ref.scrape_schedule (console, Admin tab). Broker sites:
 # fetch the broker sites -> blob scrape/incoming/<run>/ -> load into the database -> move to scrape/loaded/<run>/,
 # deleted 10 days later by the lifecycle rule below ("until it is in the database, plus 10 days").
 # Nothing here exists until collector_image is set (the job), so applying this file early only adds the empty container
@@ -11,13 +12,8 @@ variable "collector_image" {
 }
 variable "scrape_schedule" {
   type        = string
-  default     = "0 6 * * 1" # Mondays 06:00 UTC (01:00 Eastern): weekly
+  default     = "*/30 * * * *" # looks for due schedules (console, Admin tab); nothing due = it stops at once
   description = "Cron (UTC) for the scrape job"
-}
-variable "scrape_sites" {
-  type = string
-  # url|sitemap-filter. Left out: Crusader (its sitemap does not list its boats), Southpaw (answers 403 to our bot)
-  default = "https://hinckleybrokerage.com|inventory https://www.wellingtonyachts.com|listing https://www.curtisstokes.net|listing https://knot10.com|boat https://www.northpointyachtsales.com|boat https://cmafyachtdonation.org|post"
 }
 variable "scrape_limit" {
   type    = number
@@ -72,7 +68,7 @@ resource "azurerm_container_app_job" "scrape" {
   resource_group_name          = azurerm_resource_group.main.name
   container_app_environment_id = azurerm_container_app_environment.main.id
   replica_timeout_in_seconds   = 4 * 3600 # polite fetching of ~1,300 pages
-  replica_retry_limit          = 0        # a failed site stays in incoming/; next week's run tries again
+  replica_retry_limit          = 0        # a failed site stays in incoming/; shown failed on the Admin tab, tried again at its next time
   schedule_trigger_config {
     cron_expression = var.scrape_schedule
   }
@@ -101,10 +97,6 @@ resource "azurerm_container_app_job" "scrape" {
       env {
         name  = "STORAGE_ACCOUNT"
         value = azurerm_storage_account.bronze.name
-      }
-      env {
-        name  = "SITES"
-        value = var.scrape_sites
       }
       env {
         name  = "LIMIT"

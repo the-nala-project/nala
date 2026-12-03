@@ -17,6 +17,7 @@ mod fleet;
 mod market;
 mod provenance;
 mod races;
+mod schedules;
 mod videos;
 mod estimate;
 mod watch;
@@ -210,6 +211,7 @@ async fn main() -> Result<()> {
         .route("/uscg", get(uscg_page))
         .route("/journal", get(journal_queue))
         .route("/races", get(races_page))
+        .route("/admin", get(admin_page)).route("/admin/schedule/add", post(admin_add)).route("/admin/schedule/{id}/{what}", post(admin_act))
         .route("/videos", get(videos_page))
         .route("/videos/add", post(videos_add))
         .route("/pictures", get(pictures_page))
@@ -816,6 +818,8 @@ async fn overview(app: &App) -> Result<String> {
     let mut todo = 0;
     if facts > 0 { todo += 1; h += &format!(r##"<li><b>{facts}</b> facts to review: open a boat on the left, or use <a href="/check-load" hx-get="/check-load" hx-target="#detail" hx-push-url="true">Review queue</a> to accept clean boats in bulk.</li>"##); }
     if to_name > 0 { todo += 1; h += &format!(r##"<li><b>{to_name}</b> catalog groups to name: <a href="/catalog" hx-get="/catalog" hx-target="#detail" hx-push-url="true">Model catalog</a>.</li>"##); }
+    let failing = schedules::failing(&app.pool).await;
+    if failing > 0 { todo += 1; h += &format!(r##"<li><b>{failing}</b> scrapers failed their last run: <a href="/admin" hx-get="/admin" hx-target="#detail" hx-push-url="true">Admin</a>.</li>"##); }
     if todo == 0 { h += "<li>Nothing waiting. Well done.</li>"; }
     h += &format!(r##"</ul><h3>Registries</h3><p class="muted">US Coast Guard: <b>{}</b> · Transport Canada: <b>{}</b> ·
         <a href="/uscg" hx-get="/uscg" hx-target="#detail" hx-push-url="true">Registries</a></p>"##,
@@ -972,7 +976,8 @@ document.addEventListener("htmx:beforeSwap", function (e) {{
   <a class="tab" data-tab="/entry" href="/entry" hx-get="/entry" hx-target="#detail" hx-push-url="true">Add / correct</a>
   <a class="tab" data-tab="/videos" href="/videos" hx-get="/videos" hx-target="#detail" hx-push-url="true">Videos</a>
   <a class="tab" data-tab="/inquiries" href="/inquiries" hx-get="/inquiries" hx-target="#detail" hx-push-url="true">Inquiries</a>
-  <a class="tab" data-tab="/traffic" href="/traffic" hx-get="/traffic" hx-target="#detail" hx-push-url="true">Traffic</a></span>
+  <a class="tab" data-tab="/traffic" href="/traffic" hx-get="/traffic" hx-target="#detail" hx-push-url="true">Traffic</a>
+  <a class="tab" data-tab="/admin" href="/admin" hx-get="/admin" hx-target="#detail" hx-push-url="true">Admin</a></span>
   <span class="muted"><span id="waiting">{total}</span> waiting · <a href="" onclick="location.reload(); return false;">refresh</a></span></header>
 <main><nav id="nav"><input class="find" placeholder="Find a boat or model…" oninput="nalaFind(this.value)">{left}</nav><section id="detail">{detail}</section></main>
 <script>
@@ -1593,6 +1598,29 @@ async fn entry_unlink(State(app): State<App>, Path((id, rel)): Path<(String, i64
     finish(tx, app.dry_run).await?;
     Ok(Html(h).into_response())
 }
+async fn admin_page(State(app): State<App>, headers: HeaderMap) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    let body = schedules::page(&mut conn, "").await?;
+    drop(conn);
+    panel_or_page(&app, &headers, body).await
+}
+
+async fn admin_add(State(app): State<App>, axum::Form(f): axum::Form<schedules::Form>) -> Result<Html<String>, AppError> {
+    let mut tx = app.pool.begin().await?;
+    let msg = schedules::add(&mut tx, &f).await?;
+    let page = schedules::page(&mut tx, &msg).await?;
+    finish(tx, app.dry_run).await?;
+    Ok(Html(page))
+}
+
+async fn admin_act(State(app): State<App>, Path((id, what)): Path<(i64, String)>, axum::Form(f): axum::Form<schedules::Form>) -> Result<Html<String>, AppError> {
+    let mut tx = app.pool.begin().await?;
+    let msg = schedules::act(&mut tx, id, &what, &f).await?;
+    let page = schedules::page(&mut tx, &msg).await?;
+    finish(tx, app.dry_run).await?;
+    Ok(Html(page))
+}
+
 async fn videos_page(State(app): State<App>, headers: HeaderMap) -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;
     let body = videos::console_page(&mut conn, "").await?;
