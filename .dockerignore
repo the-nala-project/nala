@@ -4,10 +4,12 @@
 !code/Cargo.lock
 !code/collector/
 !code/console/
+!code/scrapers.txt
 !bronze_local/images/
 !data/site_policy.csv
 !data/scope/
 !infra/docker/scrape.sh
+!tools/ais_positions.py
 code/target/
 **/target/
 **/.env*
