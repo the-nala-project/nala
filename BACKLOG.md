@@ -476,3 +476,15 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
 **Page and sales releases (BJ Dec 3), after release 1 (shorter class pages):** 2 dossier offers with the price; 3 Where in the World (home
 panel, class maps); 4 class graphics; 5 search basics; 6 class text, five at a time (Bermuda 40, Cape Dory 36, Shannon 38, Sabre 38,
 Valiant 40); 7 guides (centerboard or fixed keel; what to inspect on 1970s-1990s boats); 8 link gaps.
+
+**Long releases (BJ Dec 3: "enduring long pushes is prob status quo for now but note it"): NOT NOW, nothing to build.** Release 1 took about 86
+minutes: page check 51, before-backup 5, reading live pages 8, push and images 2, deploy 2, compare after 12, after-backup about 6.
+Idea for later: page_check.sh without new migrations runs new code on the Mac against live over the internet; always use rehearse.sh's
+local copy instead (about 4 min this morning). Cause is likely, not measured. Run old and new checks side by side before relying on it.
+Also open: group small page/wording changes 2 or 3 at a time; data moves, migrations, login, payments and infrastructure stay one at a time.
+
+**MacBook Pro as backup dev machine (BJ Dec 3: "put that on the list ... in case one of my cats knocks a beer over into my M4"): TO DO, a quiet day.**
+Development stays on the M4 (not Azure). Standby only: never two machines developing or releasing at once. Steps: install the tools; restore
+project, Claude memory and settings, and keys from a backup (proves a restore on another machine; BJ enters passwords and keys); one backup
+set that does not sit on the M4 or beside it; guard_check.sh and one page check pass there. No release from it until BJ says so.
+USB drive encryption: BJ took it as fine (Dec 3), he runs it himself after the release 1 after-backup; then one full backup to prove it.
