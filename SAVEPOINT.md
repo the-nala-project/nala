@@ -8,7 +8,7 @@ video links, 7 Swan hulls, 8 phone polish (B-40 page 401 px wide at 375), 9 blan
 LIVE: cbbf9a4 (checked). Tags pushed: soak-2026-12-02c = cbbf9a4, soak-2026-12-02b = 6fd2119, soak-2026-12-02 = 2205944. CODE FROZEN the night of Dec 2 (BJ); next time a MAJOR revision level, number from BJ. Nothing goes live without BJ's word.
 - WAITING TO RELEASE (needs BJ's word; code frozen): Chuck Paine profile (designers.md) and Morris Frances feature (class_notes.md), seen
   on staging. First Facebook post is the CHUCK PAINE group (not a Morris group): link /class/morris-frances after release, never the
-  M42 (S&S design). Ask BJ: merge Frances 26 (1) into Frances (13); designer unset on Morris 34/36/37/49/52/53/58 and M42; CAROLYN D is a
+  M42 (S&S design). Frances 26 merged into Frances (14; live and staging; ~/nala-backups/merge_frances_2026-12-02.sql). Open: designer unset on Morris 34/36/37/49/52/53/58 and M42; CAROLYN D is a
   "Leigh 30" of 1971 (too early). No Annie, Justine, Cabo Rico, Victoria or Bowman class on file. Frances has no picture.
 - cf18b5b (console only, on 3099 since ~15:20, NOT in the live app; nothing there changes for the public): left list re-reads itself after
   every decision; Back loads fresh; broker brand / design name alone no longer listed (BJ: they may differ). Facts stay proposed.
