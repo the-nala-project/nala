@@ -76,7 +76,7 @@ These yachts are what is left of that tradition. Each one has a story.</p>
     h += &not_all_vintage();
     h += r#"<p class="lede">The same yards built power yachts to the same standard: Hinckley's Picnic Boats and Talarias, the Hatteras
 and Bertram sportfishermen, Grand Banks trawlers, Burger motor yachts. They are here too, kept apart from the sailboats.</p>"#;
-    h += r#"<h2 id="classes">The classes</h2><p class="muted">The best represented, by yard, shortest boat first. Free Class Profiles. Each lists the hulls on file; a full Hull Dossier on any boat is available to buy.</p>"#;
+    h += r#"<h2 id="classes">The classes</h2><p class="muted">The best represented, with Morris and Grand Banks, by yard, shortest boat first. Free Class Profiles. Each lists the hulls on file; a full Hull Dossier on any boat is available to buy.</p>"#;
     for (kind, title, all) in [("sail", "Sailing yachts", "/sail"), ("power", "Power yachts", "/power")] {
         let (n, list) = class_cards(conn, kind, 24, None).await?;
         h += &format!(r#"<h3 id="{kind}">{title} <small class="muted">· {n} classes</small></h3>{list}<p><a href="{all}">See all {n} {} classes →</a></p>"#,
@@ -110,15 +110,27 @@ pub async fn class_id(conn: &mut PgConnection, key: &str) -> Result<Option<Strin
 
 fn uuid_like(s: &str) -> bool { s.len() == 36 && s.chars().all(|c| c.is_ascii_hexdigit() || c == '-') }
 
+/// Yards always on the home page, by their three best represented classes, however few hulls (BJ Dec 3: Morris fell off with the 1999 split)
+const ALWAYS_HOME: &[&str] = &["Morris Yachts", "Grand Banks"];
+
 /// sail, power or motorsailer classes with hulls on file, as cards (gold.design_kind, migration 74: no vessel_type = sail)
 pub async fn class_cards(conn: &mut PgConnection, kind: &str, limit: i64, style: Option<&str>) -> Result<(i64, String)> {
     let rows = sqlx::query("SELECT g.design_id::text, g.design, g.hulls_on_file, g.first_year, g.last_year, count(*) OVER () FROM gold.design_production g
           WHERE g.hulls_on_file > 0 AND gold.design_kind(g.design_id) = $1
-            AND ($3::text IS NULL OR EXISTS (SELECT 1 FROM core.claim ps WHERE ps.entity_id = g.design_id AND ps.attribute = 'power_style'
-             AND ps.value_text = $3 AND ps.status = 'accepted' AND ps.recorded_to IS NULL))
-          ORDER BY g.hulls_on_file DESC, g.design LIMIT $2").bind(kind).bind(limit).bind(style).fetch_all(&mut *conn).await?;
+            AND ($2::text IS NULL OR EXISTS (SELECT 1 FROM core.claim ps WHERE ps.entity_id = g.design_id AND ps.attribute = 'power_style'
+             AND ps.value_text = $2 AND ps.status = 'accepted' AND ps.recorded_to IS NULL))
+          ORDER BY g.hulls_on_file DESC, g.design").bind(kind).bind(style).fetch_all(&mut *conn).await?;
     let total: i64 = rows.first().map(|r| r.get(5)).unwrap_or(0);
-    let list = rows.iter().map(|r| {
+    let keys: Vec<(String, String)> = rows.iter().map(|r| (r.get(0), r.get(1))).collect();
+    let at = yard_and_length(conn, &keys).await?;
+    let mut shown: std::collections::HashMap<&str, usize> = Default::default();
+    let list = rows.iter().enumerate().filter(|(i, _)| {
+        let yard = at.get(&keys[*i].0).map(|y| y.0.as_str()).unwrap_or("");
+        let n = shown.entry(yard).or_default();
+        let keep = (*i as i64) < limit || (ALWAYS_HOME.contains(&yard) && *n < 3);
+        if keep { *n += 1 }
+        keep
+    }).map(|(_, r)| {
         let (id, name, n, a, b): (String, String, i64, Option<i32>, Option<i32>) = (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4));
         let card = card(&name, &name, n, a, b);
         (id, name, card)

@@ -15,6 +15,9 @@ BR=$(git rev-parse --abbrev-ref HEAD); SHA=$(git rev-parse HEAD)
 command -v gh >/dev/null && gh auth status >/dev/null 2>&1 || die "GitHub CLI not signed in: run 'gh auth login' once"
 say "release $SHA ($BR)"
 
+home_yards() { curl -s --max-time 60 "https://yachtpedigree.com/?r=$RANDOM" | grep -o 'class="yard">[^<]*' | sort -u; }
+YARDS_BEFORE=$(home_yards)
+[ -n "$YARDS_BEFORE" ] || die "home page yards could not be read"
 say "1 push";                    git push origin "$BR"
 say "2 build images on GitHub (several minutes)"
 gh workflow run images --ref "$BR"; sleep 15
@@ -57,4 +60,7 @@ else echo "collector_image = \"ghcr.io/the-nala-project/nala-collector:$SHA\"" >
 say "RELEASED $SHA"
 psql "$DATABASE_URL" -X -c "SELECT (SELECT count(*) FROM core.entity WHERE entity_type='hull' AND merged_into IS NULL) AS hulls, (SELECT count(*) FROM core.entity WHERE entity_type='design' AND merged_into IS NULL) AS designs, (SELECT max(version) FROM _sqlx_migrations) AS last_migration"
 for p in / /pricing /healthz; do printf '%-10s %s\n' "$p" "$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 https://yachtpedigree.com$p)"; done
+GONE=$(comm -23 <(echo "$YARDS_BEFORE") <(home_yards))
+[ -z "$GONE" ] || { echo "Log: $LOG"; die "YARDS GONE FROM THE HOME PAGE: $GONE"; }
+echo "home page yards: none lost"
 echo "Log: $LOG"
