@@ -93,8 +93,10 @@ if [ -n "$STRIPE_KEY" ]; then
   psql "$(admin_url nala)" -X -qAt -c "UPDATE member.product SET stripe_price_id='$DOSSIER_PRICE' WHERE product='dossier_1' RETURNING 'Stripe price set on '||product"; fi
 
 say "7 app restart + health"
+# NO_RESTART=1 (release.sh): the new web image is deployed right after this, and that is the one restart
+if [ "${NO_RESTART:-0}" = 1 ]; then echo "restart left to the deploy"; else
 REV=$(az containerapp show -n "$APP" -g "$RG" --query properties.latestRevisionName -o tsv)
-az containerapp revision restart -n "$APP" -g "$RG" --revision "$REV" -o none
+az containerapp revision restart -n "$APP" -g "$RG" --revision "$REV" -o none; fi
 for i in $(seq 1 20); do C=$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 "$URL/" || true); [ "$C" = 200 ] && break; sleep 15; done
 echo "home page: $C   healthz: $(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$URL/healthz")"
 

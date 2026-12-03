@@ -176,6 +176,7 @@ async fn main() -> Result<()> {
             .route("/class/{id}/photo", get(photo_page).post(photo_post).layer(axum::extract::DefaultBodyLimit::max(photos::MAX_BYTES + 64 * 1024)))
             .fallback(|| async { (StatusCode::NOT_FOUND, Html(public::missing())) })
             .layer(axum::middleware::from_fn_with_state(app.clone(), traffic::record))
+            .layer(axum::middleware::from_fn(fresh_pages))
             .with_state(app);
         let listener = tokio::net::TcpListener::bind(&cli.addr).await?;
         tokio::spawn(warm(pool_for_warm));
@@ -1598,6 +1599,15 @@ async fn entry_unlink(State(app): State<App>, Path((id, rel)): Path<(String, i64
     finish(tx, app.dry_run).await?;
     Ok(Html(h).into_response())
 }
+/// Pages are asked for again each visit, never shown from an old browser copy after a release (BJ, Dec 3). Pictures keep theirs.
+async fn fresh_pages(req: axum::extract::Request, next: axum::middleware::Next) -> Response {
+    use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, HeaderValue};
+    let mut res = next.run(req).await;
+    let html = res.headers().get(CONTENT_TYPE).and_then(|v| v.to_str().ok()).is_some_and(|v| v.starts_with("text/html"));
+    if (html || !res.status().is_success()) && !res.headers().contains_key(CACHE_CONTROL) { res.headers_mut().insert(CACHE_CONTROL, HeaderValue::from_static("no-cache")); }
+    res
+}
+
 async fn admin_page(State(app): State<App>, headers: HeaderMap) -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;
     let body = schedules::page(&mut conn, "").await?;

@@ -1,45 +1,42 @@
 #!/bin/bash
 # Release block (BJ Dec 3 2026): nothing drops off a public page unless BJ saw the list and said yes. Changes nothing anywhere.
-# Runs the new code here against live data (read only) and compares every link and home page yard with the live site.
-# If the release carries migrations live does not have, staging (with them applied) is compared as well.
-#   infra/envs/live/page_check.sh          APPROVED_DROPS=<file>: lines "page link" BJ has read and approved
+# Runs the new code here and compares every line of text, picture and link of every main page and class page with the live site
+# (tools/page_snap.py); the Chuck Paine section is checked by name and cannot be approved away.
+# New migrations: rehearse.sh runs this on its migrated copy of live (REHEARSAL_PORT). Otherwise: live data, read only.
+#   infra/envs/live/page_check.sh          APPROVED_DROPS=<file>: the printed lines BJ has read and approved
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"; cd "$ROOT"
-LIVE=https://yachtpedigree.com; PORT=8097; H=$(out db_host); W=$(mktemp -d); PID=
+PORT=8097; W=$(mktemp -d); PID=
 trap '[ -z "$PID" ] || { kill $PID; wait $PID; } 2>/dev/null || true; rm -rf "$W"' EXIT
-PAGES="/ /sail /sail/motor-sailors /power /power/trawlers /designers /builders /fleet /finder /about /services /voyages"
-links() { # base page: the links and yard headings of one page
-  local c; c=$(curl -s --max-time 60 -o "$W/page" -w '%{http_code}' "$1$2?r=$RANDOM") || die "could not read $1$2" >&2
-  [ "$c" = 200 ] || { echo "page-gone-$c"; return 0; }
-  { grep -oE 'href="/[^"#?]*|class="yard">[^<]*' "$W/page" || true; } | sed -E 's/^(href="|class="yard">)//' | LC_ALL=C sort -u; }
-site() { # database, port, extra URL options
-  curl -s -o /dev/null "http://localhost:$2/" && die "port $2 is already in use"
-  NALA_PUBLIC=1 PORT=$2 NALA_PUBLIC_URL=http://localhost:$2 \
-    DATABASE_URL="postgres://nala_web:$DB_APP_PASSWORD@$H:5432/$1?sslmode=require&options=-c%20default_transaction_read_only%3Don" \
-    code/target/release/console --public > "$W/log" 2>&1 & PID=$!
-  for i in $(seq 1 40); do curl -s -o /dev/null "http://localhost:$2/" && return 0; sleep 1; done; die "the new site did not start"; }
-compare() { # label
-  local n p
-  for p in $PAGES; do
-    links "$LIVE" "$p" > "$W/live"; links "http://localhost:$PORT" "$p" > "$W/new"
-    if grep -qx 'page-gone-404' "$W/live"; then echo "$1 $p: not on live yet (new page)"; continue; fi
-    n=$(wc -l < "$W/live"); [ "$n" -ge 10 ] || die "live $p could not be read ($n links)"
-    LC_ALL=C comm -23 "$W/live" "$W/new" | sed "s|^|$p |" >> "$W/lost"
-    echo "$1 $p: live$n, new$(wc -l < "$W/new")"
-  done; kill $PID; wait $PID 2>/dev/null || true; PID=; }
-: > "$W/lost"
+if [ -z "${REHEARSAL_PORT:-}" ]; then
+  psql "$(admin_url nala)" -X -Atc "SELECT version FROM _sqlx_migrations" | sort > "$W/on_live"
+  [ -s "$W/on_live" ] || die "live's migrations could not be read"
+  ls db/migrations/*.sql | sed -E 's|.*/([0-9]+)_.*|\1|' | sort > "$W/files"
+  if [ -n "$(comm -13 "$W/on_live" "$W/files")" ]; then
+    if [ "${NO_REHEARSAL:-0}" = 1 ]; then echo "TEST ONLY: new migrations not rehearsed"   # release.sh never sets this
+    else rm -rf "$W"; exec "$HERE/rehearse.sh" "$HERE/page_check.sh"; fi; fi
+  DB="postgres://nala_web:$DB_APP_PASSWORD@$(out db_host):5432/nala?sslmode=require&options=-c%20default_transaction_read_only%3Don"
+else DB="postgres://postgres@127.0.0.1:$REHEARSAL_PORT/nala"; fi
 cargo build -q --release --manifest-path code/Cargo.toml -p console
-site nala $PORT; compare "live data"
-psql "$(admin_url nala)" -X -Atc "SELECT version FROM _sqlx_migrations" | sort > "$W/on_live"
-ls db/migrations/*.sql | sed -E 's|.*/([0-9]+)_.*|\1|' | sort > "$W/files"
-comm -13 "$W/on_live" "$W/files" > "$W/fresh"
-if [ -s "$W/fresh" ]; then
-  psql "$(admin_url nala_stage)" -X -Atc "SELECT version FROM _sqlx_migrations" | sort > "$W/on_stage"
-  [ -z "$(comm -23 "$W/fresh" "$W/on_stage")" ] || die "apply the new migrations to staging first: $(tr '\n' ' ' < "$W/fresh")"
-  site nala_stage $PORT; compare "staging"
-fi
+! curl -s -o /dev/null "http://localhost:$PORT/" || die "port $PORT is already in use"
+# the same switches as live, with made-up keys: nothing here can send mail or take money
+CUR=$(sed -nE 's/^curators_url *= *"(.*)"/\1/p' "$HERE/terraform.tfvars")
+NALA_PUBLIC=1 PORT=$PORT NALA_PUBLIC_URL=http://localhost:$PORT NALA_TOKEN_RENEW_SECS=315360000 NALA_STRIPE_LIVE=1 STRIPE_SECRET_KEY=none \
+  NALA_EMAIL_PROVIDER=resend NALA_EMAIL_KEY=none NALA_EMAIL_FROM=none NALA_CURATORS_URL="$CUR" STRIPE_WEBHOOK_SECRET=none DATABASE_URL="$DB" \
+  code/target/release/console --public > "$W/log" 2>&1 & PID=$!
+for i in $(seq 1 40); do curl -s -o /dev/null "http://localhost:$PORT/" && break; [ $i != 40 ] || die "the new site did not start: $(tail -3 "$W/log")"; sleep 1; done
+python3 -I tools/page_snap.py snap https://yachtpedigree.com "$W/live.json"
+python3 -I tools/page_snap.py snap "http://localhost:$PORT" "$W/new.json" "$W/live.json"
+# the price comes from Stripe, which made-up keys cannot read: the wording without it stands for live's price (release.sh step 8 sees the real one)
+python3 -I -c '
+import json, sys
+f = sys.argv[1]; d = json.load(open(f)); t = d["/pricing"][1]
+d["/pricing"][1] = {k.replace("Price shown at checkout", "$29"): n for k, n in t.items()}; json.dump(d, open(f, "w"))' "$W/new.json"
+python3 -I tools/page_snap.py diff "$W/live.json" "$W/new.json" > "$W/lost" && RC=0 || RC=$?
+[ $RC -le 1 ] || die "the pages could not be compared"
+! grep 'CHUCK PAINE' "$W/lost" || die "the Chuck Paine section is not whole"
 LC_ALL=C sort -u "$W/lost" > "$W/l"; LC_ALL=C sort -u "${APPROVED_DROPS:-/dev/null}" > "$W/ok"
 GONE=$(LC_ALL=C comm -23 "$W/l" "$W/ok")
 [ -z "$GONE" ] || die "these would drop off a public page. Show BJ the list and get his yes first:
 $GONE"
-echo "page check: nothing drops"
+echo "page check: nothing drops, Chuck Paine section whole"
