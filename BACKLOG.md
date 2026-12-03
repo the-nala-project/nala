@@ -430,3 +430,24 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
   paradigm" above. To check first: what aircraft title/history sellers already offer; how open the FAA registry, ADs and NTSB data are.
 - TO DO, not top priority (BJ Dec 3): a "Sailing Legends" tab on the public site: short bios and what each has done for yachting. To start:
   Ted Hood, Walt Schulz, Henry Hinckley, Ted Turner, Dennis Conner, Bill Koch, Nat Herreshoff, Captain Q. (Living people: public, sourced facts only.)
+
+**THEODORA and boats like her (BJ Dec 3 2026: "boats like this have to be included").** Nothing loaded yet; live needs BJ's word.
+- THEODORA is not on file. Lyman-Morse is her BROKER (title of the video BJ sent), not her builder. Built in New Zealand by Ian Franklin
+  Boatbuilders, launched 2010, to Sparkman & Stephens design 602 (REVONOC, 1945): yawl, centerboard, cold-molded kauri, 45'3" x 12'.
+  Builder's town disagrees (Christchurch / Picton): pending. 2019 refit "Brooklyn Boatyard" (Brooklin?): pending.
+  Sources: classicyachtinfo.com/asp_yachts/theodora, unitedyacht.com listing 9585587, boats.com 9585587.
+  Coast Guard: no. 1300803, 45.0 x 12.0, Northport MI, hull id ABM000034Q13, builder and year blank, hull recorded FRP, document expired;
+  our load goes by builder, so it missed her. Match by name, length, beam and port (strong, not certain). NOT 1276901 (a 30.5 ft Theodora).
+- BJ (Dec 3): "This goes in the lyman morse class" (Theodora) and "put wind walker in the lyman morse fleet". Windwalker is the Hood Custom 60,
+  built 1999 by Lyman-Morse, 60.0 x 16.0, Newport RI, MJEH60018999, Coast Guard no. 1086426: NOT on file (the 3 Windwalkers on file are a Sabre,
+  a Shannon and a Ta Shing). Designer Ted Hood per a broker brochure only. Sources: Coast Guard file; shestakovyachtsales.com (Windwalker II).
+  To do as its own point release. ASK BJ before building: show Theodora on the Lyman-Morse page as sold by Lyman-Morse (she was not built there).
+- Lyman-Morse: 32 hulls on file; the Coast Guard file holds more (Hoatzin, Kiwi Spirit, Nala 52, Pyxis, Ringleader, Seaborn, Windwalker,
+  Yonder spelled "Lyman-Mores" and others; sail or power not checked one by one). Make the list for BJ first. Look at: Sarah Jane and
+  Mystery twice (two brokers), two Fontaine 63 designs.
+- Why such boats are missed: the load goes by builder, and 2000-on boats are set aside by the 1999 split. Proposal: a group
+  "New builds to classic designs" (Theodora, Aquila S&S 56, Anna 65, LM46), each boat approved by BJ.
+
+**Page and sales releases (BJ Dec 3), after release 1 (shorter class pages):** 2 dossier offers with the price; 3 Where in the World (home
+panel, class maps); 4 class graphics; 5 search basics; 6 class text, five at a time (Bermuda 40, Cape Dory 36, Shannon 38, Sabre 38,
+Valiant 40); 7 guides (centerboard or fixed keel; what to inspect on 1970s-1990s boats); 8 link gaps.

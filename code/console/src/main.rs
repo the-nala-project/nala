@@ -7,6 +7,7 @@
 //! Run (from ~/nala-project):  db/with_dev_db.sh cargo run -q --manifest-path code/Cargo.toml -p console
 //! Try it without writing:      ... -p console -- --dry-run   (each click is rolled back)
 
+mod tidy;
 mod curators;
 mod pagecache;
 mod entry;
@@ -306,7 +307,7 @@ async fn public_class(State(app): State<App>, Path(key): Path<String>, headers: 
     };
     let button = watch::button(&id, &format!("/class/{key}"), watching, "class");
     let videos = videos::entity_block(&mut conn, &id).await?;
-    Ok(Html(public::page(&parts.title, &(public::crumbs("") + &parts.profile + &button + &videos + &parts.after + &parts.market + &journal))).into_response())
+    Ok(Html(public::page(&parts.title, &tidy::class_page(&(public::crumbs("") + &parts.profile + &button + &videos + &parts.after + &parts.market + &journal)))).into_response())
 }
 
 /// After a start, build the pages people are most often shown, one at a time, so the first visitor does not wait
