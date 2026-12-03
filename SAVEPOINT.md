@@ -3,6 +3,7 @@
 Current state only; history goes in DECISIONS.md. Loaded at session start by `~/certification_path/.claude/hooks/nala_savepoint.sh`.
 
 RULE (BJ, Dec 2 2026): NEVER wipe, fully reload, refresh or replay data without BJ's exact permission, ever. "Data" in a release = the incremental rows for the tables and features being added. So: always POINT=1; never release.sh step 6, `uscg load --replace` or `replay.sh import` on live without it.
+RULE (BJ, Dec 2 2026, said several times): do NOT raise picture credits, licences or permissions. BJ collects the pictures from public repositories. Load them "Credit pending" and carry on; never invent a credit.
 
 NEXT (Dec 2, 14:30): GOAL = ready to show Brad Rodgers (Newport yacht salesman, BJ knows) and Captain Q (Yacht Hunters, BACKLOG).
 Order agreed: 1 class names, 2 wrong boat facts, 3 about 10 showcase dossiers, 4 pictures, 5 one real $29 purchase by BJ, 6 Captain Q
