@@ -173,6 +173,16 @@ The design's own published figure is shown beside it, with its source.</p><table
     h += "</table>";
     filled.push(("Specifications", specs >= 3));
 
+    // the design's published sailing figures (migration 83), only those on file
+    let figs: std::collections::HashMap<String, (f64, String)> = sqlx::query_as::<_, (String, f64, String)>("SELECT c.attribute, c.value_num::float8, coalesce(s.publisher, s.title, c.locator, 'curator')
+            FROM core.claim c LEFT JOIN bronze.source s ON s.source_id = c.source_id
+           WHERE c.entity_id = $1::uuid AND c.recorded_to IS NULL AND c.status = 'accepted' AND c.value_num IS NOT NULL")
+        .bind(design).fetch_all(&mut *conn).await?.into_iter().map(|(a, v, s)| (a, (v, s))).collect();
+    let rows: String = crate::report::SAIL_FIGURES.iter().filter_map(|(a, title, unit, dec)| figs.get(*a).map(|(v, s)| format!(
+        r#"<tr><th>{title}</th><td>{} <small class="muted">({})</small></td></tr>"#, crate::report::sail_figure(*v, unit, *dec),
+        esc(if s.starts_with("http") { s.split('/').nth(2).unwrap_or(s).trim_start_matches("www.") } else { s })))).collect();
+    if !rows.is_empty() { h += &format!("<h2>Sailing figures, as published</h2><table>{rows}</table>"); }
+
     h += &propulsion(conn, design).await?;
 
     // N1 production

@@ -1072,6 +1072,7 @@ pub fn bulk_bar(scope: &str, buttons: &[(&str, String, &str, &str)], extra: &str
 
 /// Fact names as people say them
 pub fn friendly(attr: &str) -> String {
+    if let Some(x) = report::SAIL_FIGURES.iter().find(|x| x.0 == attr) { return x.1.to_string() }
     let s = match attr {
         "loa_ft" => "Length overall", "lwl_ft" => "Waterline length", "beam_ft" => "Beam", "draft_max_ft" => "Draft",
         "draft_min_ft" => "Draft (board up)", "ballast_lb" => "Ballast", "displacement_lb" => "Displacement",

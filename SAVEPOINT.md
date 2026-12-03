@@ -10,6 +10,9 @@ LIVE: cbbf9a4 (checked). Tags pushed: soak-2026-12-02c = cbbf9a4, soak-2026-12-0
   on staging. First Facebook post is the CHUCK PAINE group (not a Morris group): link /class/morris-frances after release, never the
   M42 (S&S design). Frances 26 merged into Frances (14; live and staging; ~/nala-backups/merge_frances_2026-12-02.sql). Open: designer unset on Morris 34/36/37/49/52/53/58 and M42; CAROLYN D is a
   "Leigh 30" of 1971 (too early). No Annie, Justine, Cabo Rico, Victoria or Bowman class on file. Frances has no picture.
+- ALSO WAITING TO RELEASE: migration 83, seven published sailing figures (SA/D, ballast %, D/L, comfort, capsize, hull speed, lb per inch) as
+  facts on class or hull; Add / correct fields; shown on class page and dossier only when on file. BJ: import when available, do not
+  derive for now. Load by data/curation/design_specs.csv. No values on file yet. The older computed lines in dossiers stay.
 - cf18b5b (console only, on 3099 since ~15:20, NOT in the live app; nothing there changes for the public): left list re-reads itself after
   every decision; Back loads fresh; broker brand / design name alone no longer listed (BJ: they may differ). Facts stay proposed.
   Shown to BJ still: design name not the class's own (Sou'wester 51 called 52). Test left one staging fact accepted (BRICK HOUSE).

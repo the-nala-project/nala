@@ -11,11 +11,12 @@ use crate::{curators::who, esc};
 pub type Form = HashMap<String, String>;
 
 const DESIGN: &[&str] = &["brand", "vessel_type", "design_number", "design_year", "hulls_built", "rig", "keel_type", "loa_ft", "lwl_ft", "beam_ft",
-    "draft_max_ft", "draft_min_ft", "displacement_lb", "ballast_lb", "sail_area_sqft", "hull_material", "power_style", "hull_form", "engine_count",
+    "draft_max_ft", "draft_min_ft", "displacement_lb", "ballast_lb", "sail_area_sqft", "sail_area_displacement", "ballast_displacement", "displacement_length", "comfort_ratio", "capsize_screening", "hull_speed_kn", "pounds_per_inch",
+    "hull_material", "power_style", "hull_form", "engine_count",
     "cruise_speed_kn", "max_speed_kn", "range_nm", "fuel_gal", "water_gal", "berths", "staterooms", "heads"];
 const HULL: &[&str] = &["name", "year_built", "hin", "official_number", "hull_no", "mmsi", "call_sign", "home_port", "flag_state", "vessel_type", "rig", "keel_type",
-    "loa_ft", "lwl_ft", "beam_ft", "draft_max_ft", "draft_min_ft", "displacement_lb", "ballast_lb", "sail_area_sqft", "hull_material",
-    "engine_count", "launched_on", "lost_on"];
+    "loa_ft", "lwl_ft", "beam_ft", "draft_max_ft", "draft_min_ft", "displacement_lb", "ballast_lb", "sail_area_sqft", "sail_area_displacement", "ballast_displacement", "displacement_length", "comfort_ratio", "capsize_screening", "hull_speed_kn", "pounds_per_inch",
+    "hull_material", "engine_count", "launched_on", "lost_on"];
 const PARTY: &[&str] = &["party_kind", "location", "nationality", "website", "party_status", "founded_on", "closed_on", "born_on", "died_on"];
 
 fn fields(kind: &str) -> &'static [&'static str] { match kind { "design" => DESIGN, "hull" => HULL, _ => PARTY } }
@@ -25,6 +26,8 @@ fn title(attr: &str) -> String {
         "loa_ft" => "Length overall, ft".into(), "lwl_ft" => "Waterline, ft".into(), "beam_ft" => "Beam, ft".into(), "draft_max_ft" => "Draft, deepest, ft".into(),
         "draft_min_ft" => "Draft, board up or shoal, ft".into(), "hin" => "HIN".into(), "mmsi" => "MMSI".into(), "hull_no" => "Hull number".into(),
         "vessel_type" => "Sail, power or motorsailer".into(), "party_kind" => "Person or firm".into(), "hulls_built" => "Number built".into(),
+        a if crate::report::SAIL_FIGURES.iter().any(|x| x.0 == a) => crate::report::SAIL_FIGURES.iter().filter(|x| x.0 == a).map(|x| x.1.to_string()
+            + match a { "ballast_displacement" => ", percent", "hull_speed_kn" => ", knots", "pounds_per_inch" => ", lb" , _ => "" }).collect(),
         a => { let t = a.replace("_sqft", ", sq ft").replace("_lb", ", lb").replace("_kn", ", knots").replace("_nm", ", nm").replace("_gal", ", gal").replace('_', " ");
                let mut c = t.chars(); c.next().map(|f| f.to_uppercase().collect::<String>() + c.as_str()).unwrap_or_default() }
     }

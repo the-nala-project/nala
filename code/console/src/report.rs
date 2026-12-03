@@ -105,6 +105,21 @@ const SPECS: [(&str, &str, &str); 10] = [
     ("hull_material", "Hull material", ""),
 ];
 
+/// The published sailing figures (migration 83, BJ Dec 2): imported when a source gives them. (attribute, title, unit, decimals)
+pub(crate) const SAIL_FIGURES: [(&str, &str, &str, usize); 7] = [
+    ("sail_area_displacement", "Sail area ÷ displacement", "", 1),
+    ("ballast_displacement", "Ballast ÷ displacement", "%", 1),
+    ("displacement_length", "Displacement ÷ length", "", 0),
+    ("comfort_ratio", "Comfort ratio", "", 1),
+    ("capsize_screening", "Capsize screening formula", "", 2),
+    ("hull_speed_kn", "Hull speed", " kn", 2),
+    ("pounds_per_inch", "Pounds per inch immersion", " lb", 0),
+];
+pub(crate) fn sail_figure(v: f64, unit: &str, dec: usize) -> String {
+    let t = format!("{v:.dec$}");
+    format!("{}{unit}", if dec == 0 { thousands(&t) } else { t })
+}
+
 pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
     let label: String = sqlx::query("SELECT label FROM core.entity WHERE entity_id = $1::uuid AND entity_type = 'hull'")
         .bind(hull).fetch_one(&mut *conn).await?.get(0);
@@ -240,6 +255,19 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
     h += "</table>";
     if from_class > 0 { h += r#"<p class="muted"><small>A class figure is the published figure for every boat of her class; hers may differ after a refit.</small></p>"#; }
     filled.push(("Specifications", SPECS.iter().filter(|(a, _, _)| f.contains_key(*a)).count() + from_class >= 5));
+
+    // 2a. published sailing figures (migration 83): hers, else her class's; only those on file
+    let mut rows = String::new();
+    for (attr, title, unit, dec) in SAIL_FIGURES {
+        if let Some((x, v)) = f.get(attr).and_then(|x| x.num.map(|v| (x, v))) {
+            rows += &format!("<tr><th>{title}</th><td>{} {}{}</td></tr>", sail_figure(v, unit, dec), badge(&x.status), src(x));
+        } else if let Some((Some(v), _, l)) = class_spec.get(attr) {
+            rows += &format!(r#"<tr><th>{title}</th><td>{} <small class="muted">class figure{}</small></td></tr>"#, sail_figure(*v, unit, dec),
+                if l.starts_with("http") { format!(r#", <a href="{}" target="_blank" rel="noopener">{}</a>"#, esc(l), esc(l.split('/').nth(2).unwrap_or(l).trim_start_matches("www."))) }
+                else if l.is_empty() { String::new() } else { format!(": {}", esc(l)) });
+        }
+    }
+    if !rows.is_empty() { h += &format!("<h2>Sailing figures, as published</h2><table>{rows}</table>"); }
 
     // 2b. status (N2) and registry
     h += &status(conn, hull, &f, &mut filled).await?;

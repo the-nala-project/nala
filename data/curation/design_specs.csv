@@ -1,6 +1,8 @@
 design,attribute,value,source
 # one row per class and spec, from a published spec sheet (cite it). These are the CLASS figures: a hull's own record wins in her dossier.
-# attributes: loa_ft, lwl_ft, beam_ft, draft_min_ft (board up / shoal), draft_max_ft, displacement_lb, ballast_lb, sail_area_sqft, hull_material
+# attributes: loa_ft, lwl_ft, beam_ft, draft_min_ft (board up / shoal), draft_max_ft, displacement_lb, ballast_lb, sail_area_sqft, hull_material,
+#   and the published sailing figures (migration 83): sail_area_displacement, ballast_displacement (percent), displacement_length, comfort_ratio,
+#   capsize_screening, hull_speed_kn, pounds_per_inch
 # design = the class name exactly as on its page. Load: infra/envs/live/load_design_specs.sh (staging), LIVE=1 ... (live, on BJ's word)
 Hinckley Bermuda 40,loa_ft,40.75,https://en.wikipedia.org/wiki/Bermuda_40
 Hinckley Bermuda 40,lwl_ft,27.83,https://en.wikipedia.org/wiki/Bermuda_40
