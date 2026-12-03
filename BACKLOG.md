@@ -447,6 +447,9 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
   hull_completed_by, refit_by, designed (hull_completed_by: no rows yet; report.rs already reads it, class and builder pages do not). To build: show each on the dossier and
   class page, and list a boat under every yard that worked on it, with what it did. Each role needs its own source; unsure = pending.
   BJ says Theodora is an S&S design built by Lyman-Morse; the three sources say Franklin, NZ: open, pending.
+- BJ DECIDED (Dec 3): the group is called "Designer Custom One-Offs" and is grouped BY NAVAL ARCHITECT, not by yard (Ted Hood: Windwalker;
+  Sparkman & Stephens: Theodora). Yards that built, finished, refitted or sold her are links on the boat. Replaces the earlier
+  "New builds to classic designs" group and the custom section on the Lyman-Morse page.
 - Lyman-Morse: 32 hulls on file; the Coast Guard file holds more (Hoatzin, Kiwi Spirit, Nala 52, Pyxis, Ringleader, Seaborn, Windwalker,
   Yonder spelled "Lyman-Mores" and others; sail or power not checked one by one). Make the list for BJ first. Look at: Sarah Jane and
   Mystery twice (two brokers), two Fontaine 63 designs.
