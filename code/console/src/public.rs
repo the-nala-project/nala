@@ -330,16 +330,8 @@ pub async fn dossier(conn: &mut PgConnection, hull: &str, checkout: Option<&str>
         .bind(hull).fetch_all(&mut *conn).await?;
     let mut h = full[..cut].to_string();
     h += &format!(r#"<h2>The full Hull Dossier</h2><p class="locked">Includes: {}. Every fact with its source.</p>"#, esc(&sections.join(" · ")));
-    // the accident count is shown free; what happened, where and the damage are in the dossier (BJ Dec 1)
-    let has_acc: bool = sqlx::query_scalar("SELECT to_regclass('bronze.accident') IS NOT NULL").fetch_one(&mut *conn).await?;
-    if has_acc {
-        let n: i64 = sqlx::query_scalar("SELECT count(*) FROM gold.hull_accidents($1::uuid)").bind(hull).fetch_one(&mut *conn).await?;
-        h += &if n > 0 {
-            format!(r#"<p class="locked"><b>{n} reported accident{} on the U.S. Coast Guard record</b> (2009-2023). What happened, where and the damage reported are in the dossier.</p>"#, if n == 1 { "" } else { "s" })
-        } else {
-            r#"<p class="locked">No reported accidents on the U.S. Coast Guard record for 2009-2023 (only reportable accidents are recorded; have the surveyor look).</p>"#.to_string()
-        };
-    }
+    // never a count or a "none" in public (BJ Dec 3): the same line on every boat, so it says nothing about this one
+    h += r#"<p class="locked"><b>USCG accidents reported</b>: the U.S. Coast Guard accident record is checked in every full dossier.</p>"#;
     h += &crate::races::teaser(conn, hull).await?;
     h += &crate::voyages::teaser(conn, hull).await?;
     if (pct as f64) < min {

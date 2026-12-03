@@ -9,9 +9,9 @@ use sqlx::{PgConnection, Row};
 use crate::esc;
 
 struct Row_ { id: String, yard: String, len: f64, design: String, kind: String, first: Option<i32>, last: Option<i32>, on_file: i32, us: i32, ca: i32, active: i32,
-              stored: i32, dormant: i32, lost: i32, unknown: i32, acc: i32, age: Option<i32> }
+              stored: i32, dormant: i32, lost: i32, unknown: i32, age: Option<i32> }
 
-const COLS: &str = "design_id::text, design, kind, first_year, last_year, on_file, documented_us, registered_ca, active, stored, dormant, lost, unknown, accidents, median_age";
+const COLS: &str = "design_id::text, design, kind, first_year, last_year, on_file, documented_us, registered_ca, active, stored, dormant, lost, unknown, median_age";
 
 async fn rows(conn: &mut PgConnection, edition: Option<i32>) -> Result<Vec<Row_>> {
     let q = match edition {
@@ -21,21 +21,21 @@ async fn rows(conn: &mut PgConnection, edition: Option<i32>) -> Result<Vec<Row_>
     Ok(sqlx::query(sqlx::AssertSqlSafe(q)).bind(edition).fetch_all(&mut *conn).await?.into_iter().map(|r| Row_ {
         id: r.get(0), yard: String::new(), len: 0.0,
         design: r.get(1), kind: r.get(2), first: r.get(3), last: r.get(4), on_file: r.get(5), us: r.get(6), ca: r.get(7), active: r.get(8),
-        stored: r.get(9), dormant: r.get(10), lost: r.get(11), unknown: r.get(12), acc: r.get(13), age: r.get(14) }).collect())
+        stored: r.get(9), dormant: r.get(10), lost: r.get(11), unknown: r.get(12), age: r.get(13) }).collect())
 }
 
 fn pct(a: i32, b: i32) -> String { if b == 0 { "–".into() } else { format!("{}%", (100.0 * a as f64 / b as f64).round() as i64) } }
 
 fn table(rows: &[Row_], kind: &str) -> String {
     let mut h = String::from(r#"<table class="facts fleet"><tr><th>Class</th><th>Built</th><th>On file</th><th>Documented (US)</th><th>Registered (Canada)</th>
-<th>Active</th><th>Stored</th><th>Dormant</th><th>Lost</th><th>Unknown</th><th>Survival</th><th>Median age</th><th>Reported accidents</th></tr>"#);
+<th>Active</th><th>Stored</th><th>Dormant</th><th>Lost</th><th>Unknown</th><th>Survival</th><th>Median age</th></tr>"#);
     let mut yard = "";
     for r in rows.iter().filter(|r| r.kind == kind) {
-        if r.yard != yard { yard = &r.yard; h += &format!(r#"<tr class="yard"><th colspan="13">{}</th></tr>"#, esc(yard)); }
+        if r.yard != yard { yard = &r.yard; h += &format!(r#"<tr class="yard"><th colspan="12">{}</th></tr>"#, esc(yard)); }
         let years = match (r.first, r.last) { (Some(a), Some(b)) if a != b => format!("{a}–{b}"), (Some(a), _) => a.to_string(), _ => String::new() };
-        h += &format!(r#"<tr><td><a href="/class/{}">{}</a></td><td>{years}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>"#,
+        h += &format!(r#"<tr><td><a href="/class/{}">{}</a></td><td>{years}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td><td>{}</td></tr>"#,
             crate::public::slug(&r.design), esc(&r.design), r.on_file, r.us, r.ca, r.active, r.stored, r.dormant, r.lost, r.unknown,
-            pct(r.active + r.stored, r.on_file), r.age.map(|a| format!("{a} yrs")).unwrap_or_default(), r.acc);
+            pct(r.active + r.stored, r.on_file), r.age.map(|a| format!("{a} yrs")).unwrap_or_default());
     }
     h + "</table>"
 }
@@ -46,7 +46,7 @@ const METHOD: &str = r#"<h2>How we count</h2><ul>
 <li><b>Active</b>: heard from in the last ten years (a register renewal, a listing). <b>Stored</b>: last heard from in storage.
 <b>Dormant</b>: last heard from more than ten years ago ("last heard from 2009"). <b>Unknown</b>: on file with no dated record yet.</li>
 <li><b>Lost</b>: a documented total loss only. Silence never means lost: a boat no one has heard from may be in a barn, waiting.</li>
-<li><b>Survival</b>: active plus stored, as a share of the hulls on file. <b>Reported accidents</b>: hulls with a reportable accident on the U.S. Coast Guard record (2009-2023).</li>
+<li><b>Survival</b>: active plus stored, as a share of the hulls on file.</li>
 <li>Counts only: no owner names, no locations, no lists of missing boats. Each edition is frozen when published; corrections appear as dated errata.</li></ul>"#;
 
 fn headline(rows: &[Row_]) -> String {
