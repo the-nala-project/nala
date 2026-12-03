@@ -2,8 +2,7 @@
 //!
 //!   /dossier/<hull>/voyages?from=2024-06-01&to=2025-09-30&region=caribbean   the map for one boat, optionally narrowed
 //!   /voyages                  the boats we have position history for (most stops first), to pick one
-//! Shown only when NALA_VOYAGES=1 (staging). Live gets it once BJ decides who sees it and what it costs (the paid query:
-//! all history, or a time interval and/or a region, BACKLOG "PRODUCT SHAPE").
+//! Open to everyone, free (BJ Dec 3 2026, decision 81; before that it came only with a bought dossier, decision 78).
 //! Data: bronze.ais_position (migration 51, one row per boat per day) for her accepted MMSI(s) and an owner-given MMSI.
 //! A stop = days in a row whose night spot is within 3 nautical miles of the first; positions rounded to 0.01° (~0.6 nm). BJ: nautical miles only.
 //! The owner is never named here (memory ais-mmsi-public).
@@ -12,8 +11,6 @@ use anyhow::Result;
 use sqlx::{PgConnection, Row};
 
 use crate::esc;
-
-pub fn enabled() -> bool { std::env::var("NALA_VOYAGES").as_deref() == Ok("1") }
 
 /// BJ's "festive" little brass boat (Dec 1 2026: "we are voyaging to the Caribbean"): the map's stop marker and its links.
 /// The home page uses the classic yawl instead (public::sloop).
@@ -214,21 +211,28 @@ document.getElementById('vy-skip').onclick=skip; document.getElementById('vy-rep
 start();
 }})();</script>"#, esc(&mmsi.join(", ")),
         back = if ask.pass().is_empty() { String::new() } else { format!("?cs={}", esc(&ask.cs)) },
-        others = if enabled() { r#" · <a href="/voyages">Other boats</a>"# } else { "" });
+        others = r#" · <a href="/voyages">Other boats</a>"#);
     Ok(Some(h))
 }
 
-/// The boats we hold position history for, most stops first (staging picker); ?region= lists boats seen there
+/// The boats we hold position history for, most places first; ?region= lists boats seen there
 pub async fn index(conn: &mut PgConnection, ask: &Ask) -> Result<String> {
     let region = REGIONS.iter().find(|r| r.0 == ask.region);
     let bx = region.map(|r| (r.2, r.3, r.4, r.5)).unwrap_or((-90.0, 90.0, -180.0, 180.0));
-    let rows = sqlx::query("SELECT e.entity_id::text, e.label, count(*) AS days,
-              count(DISTINCT (round(p.night_lat, 1), round(p.night_lon, 1))) AS spots
-         FROM core.claim c JOIN core.entity e ON e.entity_id = c.entity_id AND e.merged_into IS NULL
-         JOIN bronze.ais_position p ON p.mmsi = c.value_text
-        WHERE c.attribute = 'mmsi' AND c.status = 'accepted' AND c.recorded_to IS NULL
-          AND p.night_lat BETWEEN $1 AND $2 AND p.night_lon BETWEEN $3 AND $4
-        GROUP BY 1, 2 ORDER BY spots DESC, days DESC LIMIT 200")
+    // two fenced steps: our boats' MMSIs first, then only their positions (one join over both took over a minute on live)
+    let rows = sqlx::query("WITH c AS MATERIALIZED (
+            SELECT DISTINCT e.entity_id, e.label, c.value_text AS mmsi
+              FROM core.claim c JOIN core.entity e ON e.entity_id = c.entity_id AND e.entity_type = 'hull' AND e.merged_into IS NULL
+             WHERE c.attribute = 'mmsi' AND c.status = 'accepted' AND c.recorded_to IS NULL
+               -- boats of the set-aside modern classes (2000 on, migration 69) stay off public lists; their own maps still open
+               AND NOT EXISTS (SELECT 1 FROM core.relationship r JOIN core.claim m ON m.entity_id = r.to_entity AND m.attribute = 'design_era'
+                                AND m.value_text = 'modern' AND m.status = 'accepted' AND m.recorded_to IS NULL
+                               WHERE r.from_entity = e.entity_id AND r.rel_type = 'instance_of_design' AND r.recorded_to IS NULL AND r.status = 'accepted')),
+          p AS MATERIALIZED (
+            SELECT mmsi, round(night_lat, 1) AS la, round(night_lon, 1) AS lo, count(*) AS n FROM bronze.ais_position
+             WHERE mmsi IN (SELECT mmsi FROM c) AND night_lat BETWEEN $1 AND $2 AND night_lon BETWEEN $3 AND $4 GROUP BY 1, 2, 3)
+          SELECT c.entity_id::text, c.label, sum(p.n)::bigint AS days, count(DISTINCT (p.la, p.lo)) AS spots
+            FROM c JOIN p USING (mmsi) GROUP BY c.entity_id, c.label ORDER BY spots DESC, days DESC, c.label LIMIT 3000")
         .bind(bx.0).bind(bx.1).bind(bx.2).bind(bx.3).fetch_all(&mut *conn).await?;
     let mut opts = String::from(r#"<option value="">Anywhere</option>"#);
     for r in REGIONS { opts += &format!(r#"<option value="{}"{}>{}</option>"#, r.0, if ask.region == r.0 { " selected" } else { "" }, r.1); }
@@ -244,9 +248,9 @@ pub async fn index(conn: &mut PgConnection, ask: &Ask) -> Result<String> {
     Ok(h + "</table></article>")
 }
 
-/// Link under a boat's dossier when she has history (only when enabled)
+/// Link at the top of a boat's page when she has history
 pub async fn dossier_link(conn: &mut PgConnection, hull: &str) -> Result<String> {
-    if !enabled() || hull.len() != 36 { return Ok(String::new()); }
+    if hull.len() != 36 { return Ok(String::new()); }
     let has: bool = sqlx::query_scalar(sqlx::AssertSqlSafe(format!("SELECT EXISTS (SELECT 1 FROM bronze.ais_position WHERE mmsi IN ({MMSI_SQL}))")))
         .bind(hull).fetch_one(&mut *conn).await?;
     Ok(if has { format!(r#"<section class="report"><p>{BOAT} <a href="/dossier/{hull}/voyages"><b>Where in the world has she been?</b></a> Her stops on a map, from AIS.</p></section>"#) }
@@ -272,15 +276,15 @@ pub async fn seasons(conn: &mut PgConnection, hull: &str) -> Result<Vec<(String,
     Ok(out.into_iter().map(|(_, l, r)| (l, r)).collect())
 }
 
-/// Free, on the dossier preview: how much AIS history she has, nothing of where or when (that is in the dossier)
+/// Free, on the dossier preview: how much AIS history she has, with the open map
 pub async fn teaser(conn: &mut PgConnection, hull: &str) -> Result<String> {
     let s = seasons(conn, hull).await?;
     if s.is_empty() { return Ok(String::new()); }
     let days: i64 = s.iter().flat_map(|x| x.1.iter().map(|r| r.1)).sum();
     let mut regions: Vec<&str> = s.iter().flat_map(|x| x.1.iter().map(|r| r.0.as_str())).collect();
     regions.sort(); regions.dedup();
-    Ok(format!(r#"<p class="locked">{BOAT} <b>Where she has been:</b> AIS saw her on {days} days in {} season{}, in {} region{}. The map of her stops,
-season by season, is in the dossier.</p>"#, s.len(), if s.len() == 1 { "" } else { "s" }, regions.len(), if regions.len() == 1 { "" } else { "s" }))
+    Ok(format!(r#"<p>{BOAT} <b>Where she has been:</b> AIS saw her on {days} days in {} season{}, in {} region{}. <a href="/dossier/{hull}/voyages">See her stops on the map</a>;
+the season-by-season table is in the dossier.</p>"#, s.len(), if s.len() == 1 { "" } else { "s" }, regions.len(), if regions.len() == 1 { "" } else { "s" }))
 }
 
 /// In the paid dossier: her seasons and regions, and the map (the link carries the proof of payment)

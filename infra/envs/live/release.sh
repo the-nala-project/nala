@@ -1,10 +1,11 @@
 #!/bin/bash
 # Ship the committed release to live, non-interactively (the 8 release steps in SAVEPOINT.md):
-#   1 git push  2 build images on GitHub (web + collector)  3 flashback snapshot  4+5 up.sh (refuses any plan that
+#   1 git push  2 build images on GitHub (web + collector)  3 complete backup (runs before 1)  4+5 up.sh (refuses any plan that
 #   destroys something; runs new migrations; logins)  6 data steps on live  7 deploy the new web image  8 weekly scraper job.
 # Deliberately NOT run: uscg/canada FLEET (waits on BJ's decision about the mixed sail/power "C" groups).
-#   POINT=1 infra/envs/live/release.sh    point release (code + migrations only): skips step 6 (data) and step 3 when a
-#                                         flashback was taken in the last 2 hours
+#   POINT=1 infra/envs/live/release.sh    point release (code + migrations only): skips step 6 (data)
+# BJ's standing rule (Dec 3 2026): a complete backup of the entire environment before AND after every push, never skipped.
+# The "before" one must succeed or nothing is pushed.
 #   infra/envs/live/release.sh            Log: ~/nala-backups/release_<time>.log
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
@@ -19,6 +20,7 @@ home_yards() { curl -s --max-time 60 "https://yachtpedigree.com/?r=$RANDOM" | gr
 YARDS_BEFORE=$(home_yards)
 [ -n "$YARDS_BEFORE" ] || die "home page yards could not be read"
 say "0 page check: stops here, before anything changes, if anything would drop off a public page"; "$HERE/page_check.sh"
+say "3 complete backup BEFORE the push"; "$HERE/backup_all.sh" before
 say "1 push";                    git push origin "$BR"
 say "2 build images on GitHub (several minutes)"
 gh workflow run images --ref "$BR"; sleep 15
@@ -26,8 +28,6 @@ RUN=$(gh run list --workflow images --branch "$BR" --limit 1 --json databaseId -
 gh run watch "$RUN" --exit-status >/dev/null || die "image build failed: gh run view $RUN --log-failed"
 echo "images built: nala-web, nala-collector, nala-pgdump :$SHA"
 
-if [ "${POINT:-0}" = 1 ] && [ -n "$(find "$BK" -maxdepth 1 -name 'flashback_*' -mmin -120 2>/dev/null)" ]; then say "3 flashback: taken in the last 2 hours, skipped"
-else say "3 flashback snapshot (before changing anything)"; "$HERE/flashback.sh"; fi
 say "4+5 infrastructure + migrations (up.sh)";         "$HERE/up.sh"
 
 export DATABASE_URL; DATABASE_URL=$(admin_url nala)
@@ -62,6 +62,7 @@ say "RELEASED $SHA"
 psql "$DATABASE_URL" -X -c "SELECT (SELECT count(*) FROM core.entity WHERE entity_type='hull' AND merged_into IS NULL) AS hulls, (SELECT count(*) FROM core.entity WHERE entity_type='design' AND merged_into IS NULL) AS designs, (SELECT max(version) FROM _sqlx_migrations) AS last_migration"
 for p in / /pricing /healthz; do printf '%-10s %s\n' "$p" "$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 https://yachtpedigree.com$p)"; done
 GONE=$(comm -23 <(echo "$YARDS_BEFORE") <(home_yards))
-[ -z "$GONE" ] || { echo "Log: $LOG"; die "YARDS GONE FROM THE HOME PAGE: $GONE"; }
-echo "home page yards: none lost"
+say "9 complete backup AFTER the push"; "$HERE/backup_all.sh" after || die "RELEASED, but the AFTER backup failed: run infra/envs/live/backup_all.sh after"
 echo "Log: $LOG"
+[ -z "$GONE" ] || die "YARDS GONE FROM THE HOME PAGE: $GONE"
+echo "home page yards: none lost"

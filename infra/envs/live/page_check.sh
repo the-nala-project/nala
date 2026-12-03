@@ -7,14 +7,14 @@ set -euo pipefail
 . "$(dirname "$0")/lib.sh"; cd "$ROOT"
 LIVE=https://yachtpedigree.com; PORT=8097; H=$(out db_host); W=$(mktemp -d); PID=
 trap '[ -z "$PID" ] || { kill $PID; wait $PID; } 2>/dev/null || true; rm -rf "$W"' EXIT
-PAGES="/ /sail /sail/motor-sailors /power /power/trawlers /designers /builders /fleet /finder /about /services"
+PAGES="/ /sail /sail/motor-sailors /power /power/trawlers /designers /builders /fleet /finder /about /services /voyages"
 links() { # base page: the links and yard headings of one page
   local c; c=$(curl -s --max-time 60 -o "$W/page" -w '%{http_code}' "$1$2?r=$RANDOM") || die "could not read $1$2" >&2
   [ "$c" = 200 ] || { echo "page-gone-$c"; return 0; }
   { grep -oE 'href="/[^"#?]*|class="yard">[^<]*' "$W/page" || true; } | sed -E 's/^(href="|class="yard">)//' | LC_ALL=C sort -u; }
 site() { # database, port, extra URL options
   curl -s -o /dev/null "http://localhost:$2/" && die "port $2 is already in use"
-  NALA_VOYAGES=1 NALA_MARKET=1 NALA_ESTIMATOR=1 NALA_PUBLIC=1 PORT=$2 NALA_PUBLIC_URL=http://localhost:$2 \
+  NALA_PUBLIC=1 PORT=$2 NALA_PUBLIC_URL=http://localhost:$2 \
     DATABASE_URL="postgres://nala_web:$DB_APP_PASSWORD@$H:5432/$1?sslmode=require&options=-c%20default_transaction_read_only%3Don" \
     code/target/release/console --public > "$W/log" 2>&1 & PID=$!
   for i in $(seq 1 40); do curl -s -o /dev/null "http://localhost:$2/" && return 0; sleep 1; done; die "the new site did not start"; }
@@ -22,6 +22,7 @@ compare() { # label
   local n p
   for p in $PAGES; do
     links "$LIVE" "$p" > "$W/live"; links "http://localhost:$PORT" "$p" > "$W/new"
+    if grep -qx 'page-gone-404' "$W/live"; then echo "$1 $p: not on live yet (new page)"; continue; fi
     n=$(wc -l < "$W/live"); [ "$n" -ge 10 ] || die "live $p could not be read ($n links)"
     LC_ALL=C comm -23 "$W/live" "$W/new" | sed "s|^|$p |" >> "$W/lost"
     echo "$1 $p: live$n, new$(wc -l < "$W/new")"

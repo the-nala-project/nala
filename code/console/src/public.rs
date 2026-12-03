@@ -46,7 +46,7 @@ header.pub nav {{ overflow:visible; max-height:none; min-height:0; flex-wrap:wra
 @media (max-width: 760px) {{ header.pub {{ flex-wrap:wrap; gap:8px; padding:12px 16px; }} header.pub nav {{ width:100%; gap:4px 16px; font-size:15px; }}
   header.pub nav a {{ padding:4px 0; }} .report table {{ display:block; max-width:100%; overflow-x:auto; }} .report h1 {{ font-size:38px; overflow-wrap:anywhere; }} main {{ padding:0 16px 32px !important; }} }}
 </style></head><body style="height:auto;display:block">
-<header class="pub"><h1><a href="/" class="home">Pedigreed Yacht Guide<small class="powered">Powered by Nala</small></a></h1><nav><a href="/">Home</a><a href="/sail">Sail</a><a href="/finder">Finder</a><a href="/fleet">Fleet</a><a href="/power">Power</a><a href="/builders">Builders</a><a href="/designers">Designers</a><a href="/services">Services</a><a href="/pricing">Pricing</a><a href="/account">Account</a></nav></header>
+<header class="pub"><h1><a href="/" class="home">Pedigreed Yacht Guide<small class="powered">Powered by Nala</small></a></h1><nav><a href="/">Home</a><a href="/sail">Sail</a><a href="/finder">Finder</a><a href="/fleet">Fleet</a><a href="/voyages">Where in the World</a><a href="/power">Power</a><a href="/builders">Builders</a><a href="/designers">Designers</a><a href="/services">Services</a><a href="/pricing">Pricing</a><a href="/account">Account</a></nav></header>
 <main style="display:block;padding:0 24px 40px">{}</main>{}</body></html>"#,
         esc(title), esc(title), crate::stripe::public_url().trim_end_matches('/'), crate::CSS, crate::report::REPORT_CSS, body, crate::site::footer())
 }
@@ -76,6 +76,8 @@ These yachts are what is left of that tradition. Each one has a story.</p>
     h += &not_all_vintage();
     h += r#"<p class="lede">The same yards built power yachts to the same standard: Hinckley's Picnic Boats and Talarias, the Hatteras
 and Bertram sportfishermen, Grand Banks trawlers, Burger motor yachts. They are here too, kept apart from the sailboats.</p>"#;
+    h += r#"<p class="lede"><a href="/voyages"><b>Where in the world did my boat go?</b></a> Pick a boat and watch her stops drop onto
+the map, oldest first, from AIS.</p>"#;
     h += r#"<h2 id="classes">The classes</h2><p class="muted">The best represented, with Morris and Grand Banks, by yard, shortest boat first. Free Class Profiles. Each lists the hulls on file; a full Hull Dossier on any boat is available to buy.</p>"#;
     for (kind, title, all) in [("sail", "Sailing yachts", "/sail"), ("power", "Power yachts", "/power")] {
         let (n, list) = class_cards(conn, kind, 24, None).await?;
