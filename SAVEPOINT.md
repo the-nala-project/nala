@@ -14,8 +14,12 @@ LIVE: 65959fd (point release, 00:50 Dec 3, BJ: "Yes, show it"): AIS map open to 
   a boat's map 200. Before-backup flashback_2026-12-03_0039 + dev_2026-12-03_0039_before COMPLETE; after-backup flashback_2026-12-03_0051 + dev_2026-12-03_0051_after COMPLETE 00:56. Before that 9693e92 (home page yards + page check). Migrations 86.
 - SOP GUARD (CLAUDE.md): hook active; scripts wired (guard_check passes). NOT checked against the real live database that it opens
   read-only (hook/permissions refused my check; don't work around it). 14 GB free: next release needs 12 to start.
-- MAP TWEAKS (BJ Dec 3), on staging 8099, NOT RELEASED: /voyages = Sail and Power lists, A to Z, sub-lists Motor sailors / Trawlers;
-  bronze motorboat icon for power. Same 720 boats as live; 12 with no class sit under Sail "Class not settled yet".
+- IN PROGRESS (Dec 3, 01:11): POINT release of 7948d7f (BJ: "Yes, release it"): Sail and Power map lists A to Z, bronze motorboat icon.
+  Before-backup COMPLETE 01:05 (flashback_2026-12-03_0101 + dev_2026-12-03_0101_before); up.sh done, web app deploying. STILL TO SEE:
+  RELEASED, home yards none lost, after-backup COMPLETE, live /voyages (720 boats, two lists). Output: tasks/bdb5ys4u2.output.
+- NEXT RELEASE (BJ: "push it to prod", word given): 8d19746, BJ's home page text above the classes; seen on staging 8099. Start only
+  after the one above ends, its after-backup is COMPLETE and 12 GB is free (20 GB at 01:05): POINT=1 bash infra/envs/live/release.sh.
+- code/target/debug cleared on BJ's word (leave code/target/chk). This is the backup guard's first real run. Do not work around the hook.
 - UNRELEASED code: only next/reports cd8f0e5 (untested report foundations, migration 46 number is stale). Staging-only rows: about
   1,000 proposed (unreviewed) facts plus a few accepted broker facts; BJ decides. AIS rows equal live/staging (454,838).
 - WHY THE MAP WAS LATE: built Dec 1, switched off on live behind NALA_VOYAGES and decision 78's limit; never put back to BJ.
