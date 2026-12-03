@@ -5,6 +5,7 @@
 # A row replaces that class's earlier value for the trait. Unknown class names are listed and skipped. Safe to re-run.
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
+[ "${LIVE:-0}" != 1 ] || mutate_guard "$@"   # SOP: backup before and after
 cd "$ROOT"
 DB=$(admin_url "$([ "${LIVE:-0}" = 1 ] && echo nala || echo nala_stage)")
 TMP=$(mktemp -t traits).csv; grep -v '^#' data/curation/design_traits.csv > "$TMP"

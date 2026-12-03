@@ -5,6 +5,7 @@
 # Load that month's USCG and Canada files first. Corrections later: INSERT INTO gold.fleet_erratum (edition, text).
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
+[ "${LIVE:-0}" != 1 ] || mutate_guard "$@"   # SOP: backup before and after
 [ $# -ge 2 ] || die "usage: publish_fleet.sh YEAR SOURCES [HEADLINE]"
 DB=$(admin_url "$([ "${LIVE:-0}" = 1 ] && echo nala || echo nala_stage)")
 say "State of the Fleet $1 -> $([ "${LIVE:-0}" = 1 ] && echo LIVE || echo staging)"

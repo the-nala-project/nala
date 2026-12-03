@@ -11,6 +11,7 @@
 #   - running it again updates credits, captions and order (a picture is recognized by its contents, not its name).
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
+[ "${LIVE:-0}" != 1 ] || mutate_guard "$@"   # SOP: backup before and after
 DIR=${1:?usage: add_images.sh <folder> "<class name>"}; CLASS=${2:?usage: add_images.sh <folder> "<class name>"}
 [ -d "$DIR" ] || die "no folder $DIR"
 DB=$(admin_url "$([ "${LIVE:-0}" = 1 ] && echo nala || echo nala_stage)")

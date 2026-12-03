@@ -8,6 +8,7 @@
 # Needs once: `az login`. Log: ~/nala-backups/up_<time>.log
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
+mutate_guard "$@"   # SOP: backup before and after
 TS=$(date +%Y-%m-%d_%H%M); LOG="$BK/up_$TS.log"
 exec > >(tee -a "$LOG") 2>&1
 cd "$ROOT"

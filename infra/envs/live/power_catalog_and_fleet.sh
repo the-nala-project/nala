@@ -5,6 +5,7 @@
 #   infra/envs/live/power_catalog_and_fleet.sh       Log: ~/nala-backups/power_fleet_<time>.log
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
+mutate_guard "$@"   # SOP: backup before and after
 LOG="$BK/power_fleet_$(date +%Y-%m-%d_%H%M).log"; exec > >(tee -a "$LOG") 2>&1
 cd "$ROOT"
 export DATABASE_URL; DATABASE_URL=$(admin_url nala)

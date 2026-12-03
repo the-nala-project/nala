@@ -5,7 +5,9 @@
 # Order matters: sign-in is switched on BEFORE the app gets an address; then a forged sign-in header must be refused, or the
 # address is taken away again. Scales to zero when nobody is using it.
 set -euo pipefail
-. "$(dirname "$0")/lib.sh"; cd "$ROOT"
+. "$(dirname "$0")/lib.sh"
+mutate_guard "$@"   # SOP: backup before and after
+cd "$ROOT"
 GROUP="Nala Curators"; APP=ca-curators-nala-live; NAMES="$HOME/.nala_curators"
 RG=$(out resource_group); [ -n "$RG" ] || die "no terraform outputs"
 TENANT=$(az account show --query tenantId -o tsv)

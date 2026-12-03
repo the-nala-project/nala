@@ -6,6 +6,7 @@
 #   infra/envs/live/db.sh cargo run -q --release --manifest-path code/Cargo.toml -p console -- --addr 127.0.0.1:3002
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
+[ "${WRITE:-0}" != 1 ] || mutate_guard "$@"   # SOP: live is read-only here; WRITE=1 takes the backups
 allow_my_ip
 export DATABASE_URL; DATABASE_URL=$(admin_url nala)
 cd "$ROOT"

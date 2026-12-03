@@ -11,7 +11,7 @@ H=$(out db_host)
 if [ "${REFRESH:-0}" = 1 ]; then
   say "refresh nala_stage from live"
   F="$BK/nala_for_stage_$(date +%Y-%m-%d_%H%M).dump"; pg_dump "$(admin_url nala)" -Fc --no-owner -f "$F"
-  psql "$(admin_url postgres)" -X -q -c "DROP DATABASE IF EXISTS nala_stage WITH (FORCE)" -c "CREATE DATABASE nala_stage"
+  psql "$(admin_url nala_stage | sed s,/nala_stage,/postgres,)" -X -q -c "DROP DATABASE IF EXISTS nala_stage WITH (FORCE)" -c "CREATE DATABASE nala_stage"
   pg_restore --no-owner -d "$(admin_url nala_stage)" "$F" 2>&1 | grep -v "already exists" | tail -2 || true
 fi
 DATABASE_URL="$(admin_url nala_stage)" sqlx migrate run --source db/migrations

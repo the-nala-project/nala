@@ -10,6 +10,7 @@
 # (BJ: accepting it replaces the old value). BJ decides on the console's AIS tab. Safe to re-run.
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
+[ "${LIVE:-0}" != 1 ] || mutate_guard "$@"   # SOP: backup before and after
 cd "$ROOT"
 [ -f bronze_local/fcc/dl/l_ship.zip ] || die "no bronze_local/fcc/dl/l_ship.zip (see the curl line at the top)"
 DB=$(admin_url "$([ "${LIVE:-0}" = 1 ] && echo nala || echo nala_stage)")

@@ -2,6 +2,7 @@
 # Complete backup of the ENTIRE environment (BJ's standing rule, Dec 3 2026: one before and one after every push).
 #   infra/envs/live/backup_all.sh [before|after|...]     -> ~/nala-backups/flashback_<time>/ + ~/nala-backups/dev_<time>_<word>/
 # flashback.sh: live database, code bundle, running app image, Azure configuration, Terraform state, secrets, DNS, bronze (also in Azure).
+# (bronze_local is in the flashback half, so the project archive does not hold it twice.)
 # dev_: staging database, the whole project folder, Claude's memory and settings. Then everything is read back and checked.
 # Any failure stops with a non-zero exit, so release.sh stops too.
 set -euo pipefail
@@ -16,7 +17,7 @@ say "staging database, project folder, Claude memory"
 pg_dump "$(admin_url nala_stage)" -Fc --no-owner -f "$X/nala_stage.dump"
 psql "$(admin_url nala_stage)" -X -qAt -F'|' -c "SELECT 'entity',count(*) FROM core.entity UNION ALL SELECT 'claims',count(*) FROM core.claim UNION ALL SELECT 'relationships',count(*) FROM core.relationship UNION ALL SELECT 'migrations',count(*) FROM _sqlx_migrations" > "$X/stage_counts.txt"
 arch() { local rc=0; tar "$@" || rc=$?; [ $rc -le 1 ] || die "tar failed ($rc)"; }   # 1 = a file changed while read
-arch -czf "$X/nala-project.tgz" --exclude nala-project/code/target -C "$(dirname "$ROOT")" "$(basename "$ROOT")"
+arch -czf "$X/nala-project.tgz" --exclude nala-project/code/target --exclude nala-project/bronze_local -C "$(dirname "$ROOT")" "$(basename "$ROOT")"
 arch -czf "$X/claude_memory_and_hooks.tgz" -C "$HOME" .claude/projects/-Users-bj-nala-project/memory .claude/settings.json
 say "check"
 pg_restore -f /dev/null "$D/db/nala.dump";       echo "live database: reads back"

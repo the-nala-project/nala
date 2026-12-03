@@ -7,6 +7,7 @@
 # alcohol, BAC or the narrative. Replaces the whole table each run (one transaction), so it is safe to re-run.
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
+[ "${LIVE:-0}" != 1 ] || mutate_guard "$@"   # SOP: backup before and after
 cd "$ROOT"
 DIR=bronze_local/bard
 ls "$DIR"/vessels_*.csv "$DIR"/accidents_*.csv >/dev/null 2>&1 || die "no CSVs in $DIR: export them first (mdb-export <file>.accdb ReleasableVessels > vessels_<years>.csv)"

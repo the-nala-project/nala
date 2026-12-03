@@ -1,7 +1,7 @@
 //! "Where in the world has she been?" (4.0 #1b, BACKLOG "THE LOOK"): a world map of a boat's stops from AIS.
 //!
 //!   /dossier/<hull>/voyages?from=2024-06-01&to=2025-09-30&region=caribbean   the map for one boat, optionally narrowed
-//!   /voyages                  the boats we have position history for (most stops first), to pick one
+//!   /voyages                  the boats we have position history for (sail and power lists, A to Z), to pick one
 //! Open to everyone, free (BJ Dec 3 2026, decision 81; before that it came only with a bought dossier, decision 78).
 //! Data: bronze.ais_position (migration 51, one row per boat per day) for her accepted MMSI(s) and an owner-given MMSI.
 //! A stop = days in a row whose night spot is within 3 nautical miles of the first; positions rounded to 0.01° (~0.6 nm). BJ: nautical miles only.
@@ -14,7 +14,20 @@ use crate::esc;
 
 /// BJ's "festive" little brass boat (Dec 1 2026: "we are voyaging to the Caribbean"): the map's stop marker and its links.
 /// The home page uses the classic yawl instead (public::sloop).
-const BOAT: &str = r#"<span class="vy-icon" style="color:var(--brass);display:inline-block;vertical-align:-4px"><svg viewBox="0 0 32 28" width="22" height="19" aria-hidden="true" fill="currentColor"><path d="M15 2v19h1V2z"/><path d="M14 4 4.5 20H14z"/><path d="M17 6.5 25 20h-8z"/><path d="M2 22h28l-3.2 4.2H5.6z"/></svg></span>"#;
+/// Power boats get a classic motorboat in the same bronze (BJ Dec 3 2026); motor sailors keep the sails.
+const SAIL_PATHS: &str = r#"<path d="M15 2v19h1V2z"/><path d="M14 4 4.5 20H14z"/><path d="M17 6.5 25 20h-8z"/><path d="M2 22h28l-3.2 4.2H5.6z"/>"#;
+const POWER_PATHS: &str = r#"<path d="M10.5 1h1v6h-1z"/><path d="M11.5 1.2 16.5 2.8 11.5 4.4z"/><path d="M7 10.4V7.2h8.6l1.8 3.2z"/><path fill-rule="evenodd" d="M4.5 18.2v-7h14.2l4 6.2zM7 12.8v2.8h3.6v-2.8zM12.2 12.8v2.8h6.6l-1.8-2.8z"/><path d="M1 18.8 31 16.6Q28.6 23.4 24.6 26.2H4Q1.8 23 1 18.8z"/>"#;
+fn paths(power: bool) -> &'static str { if power { POWER_PATHS } else { SAIL_PATHS } }
+fn icon(power: bool) -> String {
+    format!(r#"<span class="vy-icon" style="color:var(--brass);display:inline-block;vertical-align:-4px"><svg viewBox="0 0 32 28" width="22" height="19" aria-hidden="true" fill="currentColor">{}</svg></span>"#, paths(power))
+}
+
+/// A power boat by her class (gold.design_kind); no accepted class = not power
+async fn is_power(conn: &mut PgConnection, hull: &str) -> Result<bool> {
+    Ok(sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM core.relationship r WHERE r.from_entity::text = $1 AND r.rel_type = 'instance_of_design'
+                             AND r.recorded_to IS NULL AND r.status = 'accepted' AND gold.design_kind(r.to_entity) = 'power')")
+        .bind(hull).fetch_one(&mut *conn).await?)
+}
 
 pub const SOURCE: &str = "NOAA / BOEM Marine Cadastre AIS (US receivers)";
 
@@ -130,6 +143,7 @@ pub async fn page(conn: &mut PgConnection, hull: &str, ask: &Ask) -> Result<Opti
     let Some(label): Option<String> = sqlx::query_scalar(
         "SELECT label FROM core.entity WHERE entity_id::text = $1 AND entity_type = 'hull' AND merged_into IS NULL")
         .bind(hull).fetch_optional(&mut *conn).await? else { return Ok(None) };
+    let power = is_power(conn, hull).await?;
     let (mmsi, stops, held) = stops(conn, hull, ask).await?;
     let name = esc(label.split(" [").next().unwrap_or(&label));
     let region = REGIONS.iter().find(|r| r.0 == ask.region);
@@ -157,7 +171,7 @@ pub async fn page(conn: &mut PgConnection, hull: &str, ask: &Ask) -> Result<Opti
         format!(r#"<p><b>Not seen{place} {period}.</b> <span class="muted">That means no US-receiver AIS night position there on the days we hold;
 she may have been out of receiver range, her AIS off, or the days not yet loaded.</span></p>"#)
     } else {
-        format!(r#"<p><b>{} stops{place} {period}</b>, seen on {days} days. One sailboat per stop, oldest first; click one for its dates and place.</p>"#, stops.len())
+        format!(r#"<p><b>{} stops{place} {period}</b>, seen on {days} days. One {} per stop, oldest first; click one for its dates and place.</p>"#, stops.len(), if power { "motorboat" } else { "sailboat" })
     };
     let pts: Vec<serde_json::Value> = stops.iter().enumerate().map(|(i, s)| serde_json::json!({
         "n": i + 1, "from": s.from, "to": s.to, "days": s.days,
@@ -196,7 +210,7 @@ function txt(p){{return '<b>Stop '+p.n+'</b><br>'+(p.from===p.to?p.from:p.from+'
   (p.days>1?' ('+p.days+' days seen)':'')+'<br>'+p.lat.toFixed(2)+', '+p.lon.toFixed(2)+
   '<br><small>{SOURCE}</small>';}}
 function add(p,anim){{
-  L.marker([p.lat,p.lon],{{icon:L.divIcon({{className:'',html:'<div class="vy-boat'+(anim?' drop':'')+'"><svg viewBox="0 0 32 28" width="26" height="23" aria-hidden="true" fill="currentColor"><path d="M15 2v19h1V2z"/><path d="M14 4 4.5 20H14z"/><path d="M17 6.5 25 20h-8z"/><path d="M2 22h28l-3.2 4.2H5.6z"/></svg></div>',iconSize:[26,23],iconAnchor:[13,21]}})}})
+  L.marker([p.lat,p.lon],{{icon:L.divIcon({{className:'',html:'<div class="vy-boat'+(anim?' drop':'')+'"><svg viewBox="0 0 32 28" width="26" height="23" aria-hidden="true" fill="currentColor">{boat}</svg></div>',iconSize:[26,23],iconAnchor:[13,21]}})}})
    .bindPopup(txt(p)).addTo(layer);
   line.addLatLng([p.lat,p.lon]); now.textContent=p.from;
 }}
@@ -211,11 +225,12 @@ document.getElementById('vy-skip').onclick=skip; document.getElementById('vy-rep
 start();
 }})();</script>"#, esc(&mmsi.join(", ")),
         back = if ask.pass().is_empty() { String::new() } else { format!("?cs={}", esc(&ask.cs)) },
+        boat = paths(power),
         others = r#" · <a href="/voyages">Other boats</a>"#);
     Ok(Some(h))
 }
 
-/// The boats we hold position history for, most places first; ?region= lists boats seen there
+/// The boats we hold position history for: Sail and Power, each A to Z (BJ Dec 3 2026), motor sailors and trawlers under their own heading; ?region= lists boats seen there
 pub async fn index(conn: &mut PgConnection, ask: &Ask) -> Result<String> {
     let region = REGIONS.iter().find(|r| r.0 == ask.region);
     let bx = region.map(|r| (r.2, r.3, r.4, r.5)).unwrap_or((-90.0, 90.0, -180.0, 180.0));
@@ -231,21 +246,43 @@ pub async fn index(conn: &mut PgConnection, ask: &Ask) -> Result<String> {
           p AS MATERIALIZED (
             SELECT mmsi, round(night_lat, 1) AS la, round(night_lon, 1) AS lo, count(*) AS n FROM bronze.ais_position
              WHERE mmsi IN (SELECT mmsi FROM c) AND night_lat BETWEEN $1 AND $2 AND night_lon BETWEEN $3 AND $4 GROUP BY 1, 2, 3)
-          SELECT c.entity_id::text, c.label, sum(p.n)::bigint AS days, count(DISTINCT (p.la, p.lo)) AS spots
-            FROM c JOIN p USING (mmsi) GROUP BY c.entity_id, c.label ORDER BY spots DESC, days DESC, c.label LIMIT 3000")
+          SELECT c.entity_id::text, c.label, sum(p.n)::bigint AS days, count(DISTINCT (p.la, p.lo)) AS spots,
+                 (SELECT max(CASE WHEN gold.design_kind(r.to_entity) = 'power' AND EXISTS (SELECT 1 FROM core.claim s WHERE s.entity_id = r.to_entity
+                                        AND s.attribute = 'power_style' AND s.value_text = 'trawler' AND s.status = 'accepted' AND s.recorded_to IS NULL) THEN 'trawler'
+                                  ELSE gold.design_kind(r.to_entity) END)
+                    FROM core.relationship r WHERE r.from_entity = c.entity_id AND r.rel_type = 'instance_of_design'
+                     AND r.recorded_to IS NULL AND r.status = 'accepted') AS kind
+            FROM c JOIN p USING (mmsi) GROUP BY c.entity_id, c.label ORDER BY upper(regexp_replace(c.label, '^[^A-Za-z0-9]+', '')), c.entity_id LIMIT 3000")
         .bind(bx.0).bind(bx.1).bind(bx.2).bind(bx.3).fetch_all(&mut *conn).await?;
     let mut opts = String::from(r#"<option value="">Anywhere</option>"#);
     for r in REGIONS { opts += &format!(r#"<option value="{}"{}>{}</option>"#, r.0, if ask.region == r.0 { " selected" } else { "" }, r.1); }
     let q = region.map(|r| format!("?region={}", r.0)).unwrap_or_default();
     let mut h = format!(r#"<article class="report"><p class="kicker">Where in the world has she been?</p><h1>Boats with AIS history{}</h1>
 <form method="get" action="/voyages"><label>Seen in <select name="region" onchange="this.form.submit()">{opts}</select></label></form>
-<p class="muted">{} boats shown (most places first). Source: {SOURCE}, sample days.</p><table><tr><th>Boat</th><th>Days seen</th><th>Places (~6 nm apart)</th></tr>"#,
+<p class="muted">{} boats shown, A to Z. Source: {SOURCE}, sample days.</p>"#,
         region.map(|r| format!(": {}", r.1)).unwrap_or_default(), rows.len());
-    for r in rows {
-        let (id, label, days, spots): (String, String, i64, i64) = (r.get(0), r.get(1), r.get(2), r.get(3));
-        h += &format!(r#"<tr><td><a href="/dossier/{id}/voyages{q}">{}</a></td><td>{days}</td><td>{spots}</td></tr>"#, esc(&label));
+    // (heading, power icon, the sub-lists: kind, sub-heading)
+    let lists: [(&str, bool, &[(&str, &str)]); 2] = [("Sail", false, &[("sail", "Sailboats"), ("motorsailer", "Motor sailors"), ("", "Class not settled yet")]),
+                                                      ("Power", true, &[("power", "Power boats"), ("trawler", "Trawlers")])];
+    h += r#"<style>.vy-two{display:grid;grid-template-columns:1fr 1fr;gap:0 32px;align-items:start}.vy-two>section{min-width:0}@media(max-width:860px){.vy-two{grid-template-columns:1fr}}</style><div class="vy-two">"#;
+    for (head, power, subs) in lists {
+        let (mut body, mut n) = (String::new(), 0);
+        for (kind, sub) in subs {
+            let mut t = String::new();
+            let mut k = 0;
+            for r in &rows {
+                if r.get::<Option<String>, _>("kind").unwrap_or_default() != *kind { continue; }
+                let (id, label, days, spots): (String, String, i64, i64) = (r.get(0), r.get(1), r.get(2), r.get(3));
+                k += 1;
+                t += &format!(r#"<tr><td><a href="/dossier/{id}/voyages{q}">{}</a></td><td>{days}</td><td>{spots}</td></tr>"#, esc(&label));
+            }
+            if k == 0 { continue; }
+            n += k;
+            body += &format!("<h3>{sub} ({k})</h3><table><tr><th>Boat</th><th>Days seen</th><th>Places (~6 nm apart)</th></tr>{t}</table>");
+        }
+        h += &format!(r#"<section id="{}"><h2>{} {head} ({n})</h2>{body}</section>"#, head.to_lowercase(), icon(power));
     }
-    Ok(h + "</table></article>")
+    Ok(h + "</div></article>")
 }
 
 /// Link at the top of a boat's page when she has history
@@ -253,7 +290,8 @@ pub async fn dossier_link(conn: &mut PgConnection, hull: &str) -> Result<String>
     if hull.len() != 36 { return Ok(String::new()); }
     let has: bool = sqlx::query_scalar(sqlx::AssertSqlSafe(format!("SELECT EXISTS (SELECT 1 FROM bronze.ais_position WHERE mmsi IN ({MMSI_SQL}))")))
         .bind(hull).fetch_one(&mut *conn).await?;
-    Ok(if has { format!(r#"<section class="report"><p>{BOAT} <a href="/dossier/{hull}/voyages"><b>Where in the world has she been?</b></a> Her stops on a map, from AIS.</p></section>"#) }
+    let boat = icon(is_power(conn, hull).await?);
+    Ok(if has { format!(r#"<section class="report"><p>{boat} <a href="/dossier/{hull}/voyages"><b>Where in the world has she been?</b></a> Her stops on a map, from AIS.</p></section>"#) }
        else { String::new() })
 }
 
@@ -283,7 +321,8 @@ pub async fn teaser(conn: &mut PgConnection, hull: &str) -> Result<String> {
     let days: i64 = s.iter().flat_map(|x| x.1.iter().map(|r| r.1)).sum();
     let mut regions: Vec<&str> = s.iter().flat_map(|x| x.1.iter().map(|r| r.0.as_str())).collect();
     regions.sort(); regions.dedup();
-    Ok(format!(r#"<p>{BOAT} <b>Where she has been:</b> AIS saw her on {days} days in {} season{}, in {} region{}. <a href="/dossier/{hull}/voyages">See her stops on the map</a>;
+    let boat = icon(is_power(conn, hull).await?);
+    Ok(format!(r#"<p>{boat} <b>Where she has been:</b> AIS saw her on {days} days in {} season{}, in {} region{}. <a href="/dossier/{hull}/voyages">See her stops on the map</a>;
 the season-by-season table is in the dossier.</p>"#, s.len(), if s.len() == 1 { "" } else { "s" }, regions.len(), if regions.len() == 1 { "" } else { "s" }))
 }
 
@@ -296,7 +335,8 @@ pub async fn dossier_section(conn: &mut PgConnection, hull: &str, cs: Option<&st
         return Ok(h);
     }
     let ask = Ask { cs: cs.unwrap_or_default().to_string(), ..Default::default() };
-    h += &format!(r#"<p>{BOAT} <a href="/dossier/{hull}/voyages?x=1{}"><b>Open the map</b></a>: her stops, oldest first; ask where she was in a region or between two dates.</p>
+    let boat = icon(is_power(conn, hull).await?);
+    h += &format!(r#"<p>{boat} <a href="/dossier/{hull}/voyages?x=1{}"><b>Open the map</b></a>: her stops, oldest first; ask where she was in a region or between two dates.</p>
 <table><tr><th>Season</th><th>Where AIS saw her (nights)</th></tr>"#, ask.pass());
     for (label, regs) in &s {
         h += &format!("<tr><td>{}</td><td>{}</td></tr>", esc(label),

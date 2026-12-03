@@ -11,10 +11,11 @@ video links, 7 Swan hulls, 8 phone polish (B-40 page 401 px wide at 375), 9 blan
 - HOME PAGE FIX (Dec 3, RELEASED in 9693e92): the 1999 split (live 10:08 Dec 2) pushed Morris Yachts and Grand Banks off the home page (top 24 by hulls). ALWAYS_HOME in public.rs shows both always (top 3 classes); release.sh now dies loudly at the end if a yard leaves the home page. Audit: 83 live dumps since Nov 30 vs newest: no entity/claim/relationship/source/image rows deleted. Split also sets aside 201 modern classes. The Paine link (/class/morris-frances) works, 14 hulls.
 - DEC 3, RELEASED: new code on live data loses no link or yard on 11 public pages; home gains 6 (Morris Frances, Leigh 30, Linda; Grand Banks 37, 38, 43). The 31 links absent on staging are staging data, not the code. release.sh step 0 = page_check.sh: stops before the push if anything would drop (tested: it stops). Compared with 15:06 UTC Dec 2, before the split: of 347 classes with hulls, none lost except Swan 98 (BJ's over-70 rule) and Sabre 38 Express, whose 90 hulls are on Sabre 38 Express (2000 on). 8 cards left the home page: Viking 62, 56, Grand Banks 43 (returns), Hatteras 66, Sabre 42 Salon Express, Valiant 42, Morris M36 (2000 on), Ta Shing 58; BJ has not decided on the other 7.
 LIVE: 65959fd (point release, 00:50 Dec 3, BJ: "Yes, show it"): AIS map open to everyone, free (decision 81); /voyages, home link and
-  a boat's map 200. Before-backup flashback_2026-12-03_0039 + dev_2026-12-03_0039_before COMPLETE; after-backup was running at 00:51,
-  confirm "BACKUP COMPLETE (after)". Before that 9693e92 (home page yards + page check). Migrations 86.
-- SOP GUARD (CLAUDE.md): hook active. guard.sh/mutate.sh/guard_check.sh written and tested, NOT YET WIRED into live scripts: after the
-  release ends run scratchpad wire.py infra/envs/live, bash -n, guard_check.sh, one read-only live select, then commit.
+  a boat's map 200. Before-backup flashback_2026-12-03_0039 + dev_2026-12-03_0039_before COMPLETE; after-backup flashback_2026-12-03_0051 + dev_2026-12-03_0051_after COMPLETE 00:56. Before that 9693e92 (home page yards + page check). Migrations 86.
+- SOP GUARD (CLAUDE.md): hook active; scripts wired (guard_check passes). NOT checked against the real live database that it opens
+  read-only (hook/permissions refused my check; don't work around it). 14 GB free: next release needs 12 to start.
+- MAP TWEAKS (BJ Dec 3), on staging 8099, NOT RELEASED: /voyages = Sail and Power lists, A to Z, sub-lists Motor sailors / Trawlers;
+  bronze motorboat icon for power. Same 720 boats as live; 12 with no class sit under Sail "Class not settled yet".
 - UNRELEASED code: only next/reports cd8f0e5 (untested report foundations, migration 46 number is stale). Staging-only rows: about
   1,000 proposed (unreviewed) facts plus a few accepted broker facts; BJ decides. AIS rows equal live/staging (454,838).
 - WHY THE MAP WAS LATE: built Dec 1, switched off on live behind NALA_VOYAGES and decision 78's limit; never put back to BJ.

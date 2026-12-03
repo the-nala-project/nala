@@ -9,6 +9,7 @@
 # picture of the crest or sail insignia; racing numbers are a boat's, not a class's, so they go in that boat's photos instead.
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
+[ "${LIVE:-0}" != 1 ] || mutate_guard "$@"   # SOP: backup before and after
 KIND=${1:?usage: see the top of this file}; FILE=${2:?file}; NAME=${3:?name}; LIC=${4:?license}; AUTH=${5:-}; URL=${6:-}; CAP=${7:-}
 [ -f "$FILE" ] || die "no file $FILE"
 DB=$(admin_url "$([ "${LIVE:-0}" = 1 ] && echo nala || echo nala_stage)")

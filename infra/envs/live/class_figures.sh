@@ -11,6 +11,7 @@
 #   LIVE=1 infra/envs/live/class_figures.sh    -> live (only on BJ's word)
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
+[ "${LIVE:-0}" != 1 ] || mutate_guard "$@"   # SOP: backup before and after
 cd "$ROOT"
 DB=$(admin_url "$([ "${LIVE:-0}" = 1 ] && echo nala || echo nala_stage)")
 psql "$DB" -X -q -v ON_ERROR_STOP=1 <<'SQL'

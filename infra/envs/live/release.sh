@@ -9,7 +9,7 @@
 #   infra/envs/live/release.sh            Log: ~/nala-backups/release_<time>.log
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
-LOG="$BK/release_$(date +%Y-%m-%d_%H%M).log"; exec > >(tee -a "$LOG") 2>&1
+if [ -z "${NALA_RELEASE_LOG:-}" ]; then export NALA_RELEASE_LOG="$BK/release_$(date +%Y-%m-%d_%H%M).log"; exec > >(tee -a "$NALA_RELEASE_LOG") 2>&1; fi; LOG=$NALA_RELEASE_LOG
 cd "$ROOT"
 BR=$(git rev-parse --abbrev-ref HEAD); SHA=$(git rev-parse HEAD)
 [ -z "$(git status --porcelain --untracked-files=no -- code db infra/docker .github data/curation)" ] || die "uncommitted changes in code/db/data: commit them first"
@@ -19,8 +19,8 @@ say "release $SHA ($BR)"
 home_yards() { curl -s --max-time 60 "https://yachtpedigree.com/?r=$RANDOM" | grep -o 'class="yard">[^<]*' | sort -u; }
 YARDS_BEFORE=$(home_yards)
 [ -n "$YARDS_BEFORE" ] || die "home page yards could not be read"
-say "0 page check: stops here, before anything changes, if anything would drop off a public page"; "$HERE/page_check.sh"
-say "3 complete backup BEFORE the push"; "$HERE/backup_all.sh" before
+if ! guarded; then say "0 page check: stops here, before anything changes, if anything would drop off a public page"; "$HERE/page_check.sh"; fi
+mutate_guard "$@"   # SOP: complete backup now, and again when this ends (even if it fails)
 say "1 push";                    git push origin "$BR"
 say "2 build images on GitHub (several minutes)"
 gh workflow run images --ref "$BR"; sleep 15
@@ -62,7 +62,6 @@ say "RELEASED $SHA"
 psql "$DATABASE_URL" -X -c "SELECT (SELECT count(*) FROM core.entity WHERE entity_type='hull' AND merged_into IS NULL) AS hulls, (SELECT count(*) FROM core.entity WHERE entity_type='design' AND merged_into IS NULL) AS designs, (SELECT max(version) FROM _sqlx_migrations) AS last_migration"
 for p in / /pricing /healthz; do printf '%-10s %s\n' "$p" "$(curl -s -o /dev/null -w '%{http_code}' --max-time 30 https://yachtpedigree.com$p)"; done
 GONE=$(comm -23 <(echo "$YARDS_BEFORE") <(home_yards))
-say "9 complete backup AFTER the push"; "$HERE/backup_all.sh" after || die "RELEASED, but the AFTER backup failed: run infra/envs/live/backup_all.sh after"
 echo "Log: $LOG"
 [ -z "$GONE" ] || die "YARDS GONE FROM THE HOME PAGE: $GONE"
 echo "home page yards: none lost"
