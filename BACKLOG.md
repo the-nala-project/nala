@@ -453,6 +453,10 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
 - BJ (Dec 3): LAMLASH "needs to be" in: Ted Hood, Little Harbor 59, 1990, 59' x 16'2", hull from Taiwan (exact yard not confirmed). Our research:
   research/hulls/lamlash.md (a Little Harbor 58/60 with 1 ft added aft and a shorter mast: one of a kind as built, from a series).
   Not in the Coast Guard file under that name; hull id unknown.
+- BJ sent (Dec 3) youtube.com/watch?v=tspQn9_1zW4: Wellington, "1986 Little Harbor 50 Endeavor": NOT Lamlash. ENDEAVOR is on file twice (Curtis
+  Stokes 2861321 and Wellington 1986-little-harbor-50-endeavor), likely one boat: merge only on BJ's yes. The seller's 2025 refit and new
+  2026 engine are the broker's claims. Video to add to her once BJ confirms.
+- Other Little Harbors on file twice, likely one boat each: Beau Geste (60), Brise de Mer (53), L'Equipe (53), Malamok (46), Tumblehome (51).
 - Lyman-Morse: 32 hulls on file; the Coast Guard file holds more (Hoatzin, Kiwi Spirit, Nala 52, Pyxis, Ringleader, Seaborn, Windwalker,
   Yonder spelled "Lyman-Mores" and others; sail or power not checked one by one). Make the list for BJ first. Look at: Sarah Jane and
   Mystery twice (two brokers), two Fontaine 63 designs.
