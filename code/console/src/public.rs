@@ -82,6 +82,7 @@ and Bertram sportfishermen, Grand Banks trawlers, Burger motor yachts. They are 
         h += &format!(r#"<h3 id="{kind}">{title} <small class="muted">· {n} classes</small></h3>{list}<p><a href="{all}">See all {n} {} classes →</a></p>"#,
             if kind == "sail" { "sailing" } else { "power" });
     }
+    h += r#"<p>Curated by a Maine-coast sailor. <a href="/about">His story →</a></p>"#;
     h += r#"<p class="foot">Pedigreed Yacht Guide, powered by Nala. Facts are cited to their sources; broker-claimed facts are marked until verified. Owner names are never published.</p></article>"#;
     Ok(h)
 }

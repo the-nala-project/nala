@@ -148,11 +148,14 @@ published. We check every report against its source and correct the record; the 
 pub const LEGAL_PAGES: &[(&str, &str)] = &[("terms", "Terms"), ("privacy", "Privacy"), ("refunds", "Refunds"),
     ("disclaimer", "Disclaimer"), ("credits", "Credits"), ("corrections", "Corrections")];
 
+/// The curator's own story (BJ Dec 2)
+pub const ABOUT: &str = include_str!("../editorial/about.html");
+
 /// Footer on every public page
 pub fn footer() -> String {
     let links: Vec<String> = LEGAL_PAGES.iter().map(|(p, t)| format!(r#"<a href="/legal/{p}">{t}</a>"#)).collect();
     format!(r#"<footer style="padding:18px 28px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap">
-<span>Pedigreed Yacht Guide · Powered by Nala</span><a href="/pricing">Pricing</a>{}{}</footer>"#, links.join(""), curators_link())
+<span>Pedigreed Yacht Guide · Powered by Nala</span><a href="/about">About</a><a href="/pricing">Pricing</a>{}{}</footer>"#, links.join(""), curators_link())
 }
 
 /// The discreet Curators link (BJ Dec 2): only once the curators app has an address
@@ -168,7 +171,7 @@ pub fn robots() -> String {
 /// Sitemap: the landing page, pricing, legal pages and every Class Profile
 pub async fn sitemap(conn: &mut PgConnection) -> Result<String> {
     let base = crate::stripe::public_url();
-    let mut urls = vec![format!("{base}/"), format!("{base}/pricing"), format!("{base}/builders"), format!("{base}/designers")];
+    let mut urls = vec![format!("{base}/"), format!("{base}/about"), format!("{base}/pricing"), format!("{base}/builders"), format!("{base}/designers")];
     urls.extend(LEGAL_PAGES.iter().map(|(p, _)| format!("{base}/legal/{p}")));
     urls.push(format!("{base}/sail")); urls.push(format!("{base}/power")); urls.push(format!("{base}/sail/motor-sailors")); urls.push(format!("{base}/power/trawlers"));
     urls.extend(crate::editorial::guide_slugs().map(|g| format!("{base}/guide/{g}")));

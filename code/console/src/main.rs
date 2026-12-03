@@ -161,6 +161,7 @@ async fn main() -> Result<()> {
             .route("/power/trawlers", get(public_trawlers))
             .route("/legal/{page}", get(public_legal))
             .route("/guide/{page}", get(public_guide))
+            .route("/about", get(|| async { Html(public::page("About the curator", site::ABOUT)) }))
             .route("/services", get(|| async { Html(public::page("Services", &services::overview())) }))
             .route("/services/{page}", get(services_get).post(services_post))
             .route("/robots.txt", get(|| async { ([(axum::http::header::CONTENT_TYPE, "text/plain")], site::robots()) }))
