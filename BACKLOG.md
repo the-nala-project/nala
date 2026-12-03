@@ -444,7 +444,7 @@ Who sees it and what it costs: decided AFTER we know each feed's effort, quality
   To do as its own point release. ASK BJ before building: show Theodora on the Lyman-Morse page as sold by Lyman-Morse (she was not built there).
 - BJ (Dec 3), RULE FOR CUSTOM BOATS: one-offs, one of each, and the work can be split: designed by one architect, hull built at one yard,
   interior and deck at another (Hinckley, Lyman-Morse, Derecktor). The database already has separate links hull_built_by,
-  hull_completed_by, refit_by, designed (hull_completed_by: no rows yet; not shown on pages). To build: show each on the dossier and
+  hull_completed_by, refit_by, designed (hull_completed_by: no rows yet; report.rs already reads it, class and builder pages do not). To build: show each on the dossier and
   class page, and list a boat under every yard that worked on it, with what it did. Each role needs its own source; unsure = pending.
   BJ says Theodora is an S&S design built by Lyman-Morse; the three sources say Franklin, NZ: open, pending.
 - Lyman-Morse: 32 hulls on file; the Coast Guard file holds more (Hoatzin, Kiwi Spirit, Nala 52, Pyxis, Ringleader, Seaborn, Windwalker,
