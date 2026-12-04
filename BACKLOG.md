@@ -111,7 +111,7 @@ Tags: **[D]** demo, **[P]** product, **[B]** both. Status: todo / doing / done /
 | todo | [P] | Physical security: never publish a boat's live location or owner + location together; no AIS tracking in v1 |
 | todo | [P] | Operating cost model: AI/agent API costs, hosting, human review hours vs subscription revenue |
 | todo | [P] | IP ownership: keep project separate from any employer; check IP clauses before signing a new job |
-| todo | [B] | Cold-start data: approach Bermuda 40 owners' association / class registry as first data partner |
+| todo | [B] | Cold-start data: approach Bermuda 40 owners' association / class registry as first data partner. Draft letter + later asks (restoration records, retrofit-choices discussions, AIS opt-in): business/B40_ASSOCIATION_OUTREACH.md (Dec 4) |
 
 ## Parked (post-v1)
 | Status | Tag | Task |
