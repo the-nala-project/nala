@@ -40,5 +40,8 @@ A Brooklin, Maine office known for spirit-of-tradition yachts: mid-century profi
 ## McCurdy & Rhodes
 Designers of the Hinckley Sou'wester 42, 51 and 59, the Seafarer 37 to 46, the Intrepid 35, and the Navy 44 sail-training yachts that Tillotson-Pearson built for the US Naval Academy. Their custom ocean racers keep winning: the 1971 Froya, a McCurdy & Rhodes 46, finished the 2022 Newport to Bermuda Race second in class, as her broker reports.
 
+## Ron Holland
+The New Zealand-born naval architect who joined Nautor's Swan in 1978 with the Swan 39. Through the 1980s he drew performance cruisers and racers for the yard, blending IOR racing speed with Nautor's cruising build quality: the Swan 371, 391, 42, 43 and 441. In 1986 he and Jon Bannenberg designed Garuda, the Swan 100, the first maxi custom Swan Nautor built.
+
 ## German Frers
 The Buenos Aires office behind many Nautor's Swans and Hallberg-Rassys.

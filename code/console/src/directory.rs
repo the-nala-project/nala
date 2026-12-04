@@ -126,6 +126,8 @@ molds and plans went. An owner of an older boat often needs exactly this: who ca
             match status.as_str() { "active" => "Still in business", "defunct" => "Closed", _ => "Status not on file" },
             if loc.is_empty() { String::new() } else { format!(" · {}", esc(&loc)) });
         card += &crate::editorial::builder_bio(&name);
+        let read = crate::editorial::reading(&name);   // the yard's further-reading links (editorial/reading.csv)
+        if !read.is_empty() { card += &format!(r#"<p><b>Further reading</b></p><ul>{read}</ul>"#); }
         if !svc.is_empty() { card += &format!("<p><b>Today:</b> {}</p>", esc(&svc.replace(';', ","))); }
         if !web.is_empty() { card += &format!("<p><b>Website:</b> {}</p>", site(&web)); }
         if !built.is_empty() { card += &format!("<p><b>Classes on file:</b> {built}</p>"); }
