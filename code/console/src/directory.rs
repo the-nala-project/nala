@@ -158,6 +158,8 @@ pub async fn designers(conn: &mut PgConnection) -> Result<String> {
               OR EXISTS (SELECT 1 FROM core.relationship r WHERE r.from_entity = p.entity_id AND r.rel_type = 'designed' AND r.status = 'accepted' AND r.recorded_to IS NULL))
           ORDER BY p.label", fact("website"))))
         .fetch_all(&mut *conn).await?;
+    let mut rows = rows;
+    rows.sort_by_cached_key(|r| { let l: String = r.get(1); (surname_key(&l), l) });   // BJ Dec 3: by last name
     let mut h = String::from(r#"<article class="report"><p class="kicker">Pedigreed Yacht Guide</p><h1>The designers</h1>
 <p class="lede">The naval architects behind the classes, with the boats of theirs we keep, and where to read more about their work.</p>"#);
     h += DIR_CSS;
@@ -178,6 +180,18 @@ pub async fn designers(conn: &mut PgConnection) -> Result<String> {
 }
 
 const DIR_CSS: &str = r#"<style>.dir::after{content:"";display:block;clear:both}.dir img.mark{float:right;margin:4px 0 8px 16px;border-radius:4px}.dir{border-top:1px solid var(--line);padding:10px 0 4px}.dir h3{margin:0 0 2px}.dir p{margin:4px 0}.dir ul{margin:4px 0 8px 18px}</style>"#;
+
+/// Sort key for a designer: the family name. "Bill Tripp Jr." -> tripp, "Ted Hood Design Group" -> hood, "G. H. Stadel & Son" -> stadel,
+/// "McCurdy & Rhodes" -> mccurdy (a partnership goes by its first name), "Van de Stadt" -> stadt.
+pub fn surname_key(label: &str) -> String {
+    match label { "Stephens Waring Yacht Design" => return "stephens".into(), _ => {} }
+    let mut s = label.trim().to_string();
+    for tail in [" Design Group", " Yacht Design", " Design", " & Son", " Jr.", " Jr", " Sr."] {
+        if let Some(x) = s.strip_suffix(tail) { s = x.to_string(); }
+    }
+    let s = s.split('&').next().unwrap_or("").trim();
+    s.split_whitespace().last().unwrap_or("").to_lowercase()
+}
 
 /// For a class page: each builder's status today and the molds stories, one table row each (empty when nothing accepted)
 pub async fn class_rows(conn: &mut PgConnection, design: &str, builder_names: &[String]) -> Result<String> {
@@ -239,4 +253,18 @@ first draft from memory: check them. Accepted ones appear on the public <a href=
             esc(&p), esc(&crate::friendly(&a)), esc(&v), esc(&note), esc(&by), if loc.is_empty() { String::new() } else { format!("<br>{}", site(&loc)) });
     }
     Ok(h + "</table></div>")
+}
+
+#[cfg(test)]
+mod surname_tests {
+    #[test]
+    fn by_last_name() {
+        let mut v = vec!["Bill Tripp Jr.", "Chuck Paine", "Fontaine Design Group", "G. H. Stadel & Son", "McCurdy & Rhodes", "Ron Holland",
+            "Sparkman & Stephens", "Stephens Waring Yacht Design", "Ted Hood Design Group", "Van de Stadt", "Vince Lazzara",
+            "Richard C. Lazzara", "Wilho Aarnipalo"];
+        v.sort_by_key(|l| (super::surname_key(l), l.to_string()));
+        assert_eq!(v, ["Wilho Aarnipalo", "Fontaine Design Group", "Ron Holland", "Ted Hood Design Group", "Richard C. Lazzara", "Vince Lazzara",
+            "McCurdy & Rhodes", "Chuck Paine", "Sparkman & Stephens", "G. H. Stadel & Son", "Van de Stadt", "Stephens Waring Yacht Design",
+            "Bill Tripp Jr."]);
+    }
 }
