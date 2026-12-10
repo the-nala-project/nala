@@ -9,12 +9,12 @@
 **Environment**
 - Cloud environment "nala" (personal) now exists: allows management.azure.com, graph.microsoft.com,
   kv-nala-prod-csn8 and kv-nala-dev-csn8 vaults. Use it for any Azure work (the Default environment blocks Azure).
-- Azure CLI is not preinstalled: `pip install -q --ignore-installed argcomplete azure-cli`, then
+- Azure CLI installs automatically in nala sessions (environment setup script). Then run
   `az login --use-device-code` (BJ enters the code at login.microsoft.com/device).
 - Not signed in to Azure. The login was stopped at BJ's request.
 
 **Resume prompt**
-> Read SESSION_SAVEPOINT.md. Install Azure CLI, run `az login --use-device-code`, give me the code,
+> Read SESSION_SAVEPOINT.md. Run `az login --use-device-code`, give me the code,
 > then ask me which task we were on (probably the Stripe test switch-on in prod).
 
 **Open questions for BJ**
