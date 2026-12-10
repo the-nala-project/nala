@@ -1,0 +1,29 @@
+# Compiles and tests the Rust code on every push, on GitHub's machines (no Mac needed).
+# Read-only: no secrets, no deploy, nothing touches live.
+name: test
+
+on:
+  push:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  cargo:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: code
+    steps:
+      - uses: actions/checkout@v4
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: code
+      - name: Build
+        run: cargo build --workspace --locked
+      - name: Test console
+        run: cargo test -p console --locked
+      - name: Test collector
+        run: cargo test -p collector --locked

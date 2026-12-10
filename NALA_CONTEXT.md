@@ -1,0 +1,55 @@
+# NALA: compact context (read this first, then SAVEPOINT.md for detail)
+Written Dec 9 2026 23:55 EST from SAVEPOINT.md (0ba9c16) + CLAUDE.md. Current state only.
+
+## What it is
+yachtpedigree.com: classic yacht hull dossiers ($29, Stripe live). Rust app (code/console: public site, curator console, curators web app),
+Postgres on Azure (rg-nala-live), Cloudflare DNS, Resend mail. Owner: BJ (Bernard Lachance).
+
+## Standing rules (CLAUDE.md, mandatory)
+1. Every live change: ONLY via infra/envs/live/mutate.sh or a live script; complete backup AFTER (not before, since Dec 9). Done = "BACKUP COMPLETE" seen and reported.
+2. No push, image build or live change without BJ's word.
+3. Nothing leaves a public page unless BJ saw the list and said yes.
+4. Never wipe/reload/refresh/replay data without BJ's exact permission. Releases are POINT=1.
+5. Don't raise picture credits/licences: load "Credit pending" and carry on. Never invent a credit.
+6. Don't go around the guard hook (.claude/hooks/live_guard.py). Never delete a backup without BJ's yes.
+
+## Live now
+a07e309 (Dec 3, Release 1: shorter class pages). 88 migrations, 11,356 hulls, 601 designs. Migration 89 (Little Harbor 58) HELD in db/held.
+
+## Branches (all local, nothing pushed since a07e309)
+- next/sell (checked out, 0ba9c16): buy box + price on boat pages, dossier titles/canonical, sitemap of sellable boats (~11k), /sample = SKIMMER 1966 Bermuda 40. NOT compiled (reviewed by reading only).
+- release/ais-history (cef66a9) = NEXT PUSH, AIS only: migration 90, scrape.sh, ais_positions.py (history back to 2015, ~20 runs/day catch-up then daily).
+- cleanup/rel-1.0: A-to-Z ordering of every public list (59364d2) + Dec 3-4 staged items (Ron Holland, Nautor link, designers by surname, B40 Association link) + the AIS change.
+- next/reports: old, untested.
+
+## At the Mac, in order, each on BJ's word
+1. git checkout release/ais-history; cargo test -p console; infra/envs/live/stage.sh; one AIS run on staging; then POINT=1 infra/envs/live/release.sh. Savepoint after; git checkout cleanup/rel-1.0.
+2. A-to-Z release from cleanup/rel-1.0: cargo test, stage.sh, check :8099 home, /sail, a class page, /builders, /designers; then release.
+3. next/sell: cargo test -p console, stage.sh, time the sitemap; then release.
+Needs the USB drive /Volumes/yachtpedigree (build target + backups).
+
+## Waiting on BJ
+- Live AIS source (NOAA posts months late; aisstream.io closes Dec 31 2026; AISHub needs your own receiver; VesselFinder too costly).
+- Designers by surname or first name. Actaea article links: paid only or free. Split Hallberg-Rassy groups by year on live?
+- Release migration 89 (Little Harbor 58). The 7 home-page cards that dropped. "Hulls on file"/"Known survivors" wording draft owed.
+- Traffic ideas: honest people count, why /signin is hammered, robots.txt for Ahrefs/Semrush/AI scrapers, hull pages in Google, sample on /pricing.
+- Add github.com to the network allowlist so Claude can fetch/push (takes effect in a NEW chat only).
+
+## Facts worth having
+- Sales: Brad Rodgers and Captain Q (Boat Fools) both passed Dec 9. No more broker pitches for now.
+- Traffic (30 days): ~1,000 real human visits/month, mostly bots; 2 sign-ins, 0 purchases.
+- Azure Dec to date $82.45 (demo now deleted); left: rg-nala-live, rg-nala-prod, rg-nala-tfstate. Budget $200/mo.
+- Backups: /Volumes/yachtpedigree/nala-backups, second copy ~/nala-backups.
+- Uncommitted on purpose: infra/envs/prod edits, rule-change edits, business/ drafts, infra/envs/demo (holds tfstate: NEVER commit).
+- tools/site_policy_check.py fixed Dec 9 23:15 (committed 0ba9c16).
+
+## Limits of a cloud/phone session
+No cargo, no GitHub (proxy 403), file deletion off by default. Builds, pushes and releases happen at the Mac.
+
+## GitHub sandbox (Dec 9 23:58, not committed, not pushed)
+- .github/workflows/test.yml: cargo build + test on every push (no secrets, nothing live).
+- .devcontainer/devcontainer.json: Codespaces with Rust + psql, so you can build from a browser or phone.
+- Both only work once the branches are on GitHub. Pushing needs your word plus either the Mac or a chat where Claude can reach github.com.
+- Building in Claude's cloud workspace failed: no network, and ~30 Linux-only crates (core_detect, zerocopy-derive, etcetera...) aren't in the Mac's cache.
+  Fix: allow package registries + github.com in Claude's network settings, then start a new chat.
+- Temp files: ~/nala-backups/claude_build_tmp (49 MB, code + crate cache copies). Safe to delete.

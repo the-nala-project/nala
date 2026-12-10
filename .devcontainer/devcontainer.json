@@ -1,0 +1,9 @@
+{
+  "name": "nala dev sandbox",
+  "image": "mcr.microsoft.com/devcontainers/rust:1-bookworm",
+  "features": {
+    "ghcr.io/devcontainers/features/postgresql-client:1": {}
+  },
+  "postCreateCommand": "cd code && cargo build --workspace",
+  "customizations": { "vscode": { "extensions": ["rust-lang.rust-analyzer"] } }
+}
