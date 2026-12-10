@@ -12,6 +12,10 @@ Postgres on Azure (rg-nala-live), Cloudflare DNS, Resend mail. Owner: BJ (Bernar
 - Step in progress: Azure sign-in from the cloud session. BJ is turning off Entra security defaults (do NOT suggest 2-step sign-in).
   Run: az login --use-device-code --allow-no-subscriptions ; give BJ the URL + code; he signs in on his phone.
   Then check: az account show ; az group list -o table (expect rg-nala-live).
+- Savepoint 08:10 UTC: az CLI is installed and Azure hosts are reachable from the cloud session. A device sign-in was started
+  (code FZRNGMKLX, expires ~08:25 UTC); NOT completed yet. If expired: start a new one with the run_in_background Bash option
+  (a plain "&" background dies when the command ends), then give BJ the code in a code block AND the link
+  https://login.microsoftonline.com/common/oauth2/deviceauth?otc=<CODE> (he can't copy text from chat otherwise).
 - Still to decide (ask BJ once): which branch goes out first (release/ais-history = AIS only, or next/sell = everything),
   and where the after-push backup goes (USB is unreachable; proposal: Azure storage account in rg-nala-live).
 - Release scripts are Mac-specific (sed -i '', df -g, /Volumes, .env.live): adapt them for Linux/Key Vault before running.
