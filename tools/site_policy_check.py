@@ -97,19 +97,59 @@ def check(row):
 
 
 def main():
-    rows = list(csv.DictReader(open(ROSTER)))
-    results = []
+    """site_policy_check.py [--print] [--force] [SITE ...]
+
+    SITE: part of a firm name or website (case ignored); none = every site on the roster.
+    Results are MERGED into data/site_policy.csv by website: rows not checked this run are kept as they are, and a row
+    with reviewed_by filled in (a human's verdict) is never overwritten unless --force. --print writes nothing.
+    (Fixed Dec 9 2026: it used to ignore its arguments and rewrite the whole file, losing hand-reviewed rows.)"""
+    args = sys.argv[1:]
+    dry, force = "--print" in args, "--force" in args
+    unknown = [a for a in args if a.startswith("--") and a not in ("--print", "--force")]
+    if unknown:
+        print(f"unknown option {' '.join(unknown)}\n{main.__doc__}", file=sys.stderr)
+        return 2
+    terms = [a.lower() for a in args if not a.startswith("--")]
+    rows = [r for r in csv.DictReader(open(ROSTER)) if r.get("website")]
+    if terms:
+        rows = [r for r in rows if any(t in r["firm"].lower() or t in r["website"].lower() for t in terms)]
+        if not rows:
+            print(f"no roster site matches {' '.join(terms)}", file=sys.stderr)
+            return 1
+
+    old, fields = [], []
+    if OUT.exists():
+        with open(OUT, newline="") as f:
+            rd = csv.DictReader(f)
+            fields, old = list(rd.fieldnames or []), list(rd)
+    key = lambda w: w.rstrip("/").lower()
+    by_site = {key(r["website"]): i for i, r in enumerate(old)}
+
+    kept = 0
     for row in rows:
-        if not row.get("website"):
-            continue
         r = check(row)
-        results.append(r)
         print(f"{r['verdict']:<11} {r['firm']:<42} robots={r['robots']:<12} bot={r['bot_protection']}")
+        i = by_site.get(key(r["website"]))
+        if i is not None and old[i].get("reviewed_by") and not force:
+            kept += 1
+            print(f"            kept the reviewed row ({old[i]['verdict']}, {old[i]['reviewed_by']}); --force to replace")
+            continue
+        if i is None:
+            by_site[key(r["website"])] = len(old)
+            old.append(r)
+        else:
+            old[i] = {**old[i], **r, "reviewed_by": ""}
+    for k in (k for r in old for k in r):
+        if k not in fields:
+            fields.append(k)
+    if dry:
+        print(f"\n--print: nothing written ({len(rows)} checked, {kept} reviewed rows would be kept)")
+        return 0
     with open(OUT, "w", newline="") as f:
-        w = csv.DictWriter(f, fieldnames=list(results[0].keys()))
+        w = csv.DictWriter(f, fieldnames=fields, restval="", lineterminator="\n")
         w.writeheader()
-        w.writerows(results)
-    print(f"\nWrote {OUT} ({len(results)} sites)")
+        w.writerows(old)
+    print(f"\nUpdated {OUT}: {len(rows)} checked, {kept} reviewed rows kept, {len(old)} rows in all")
 
 
 if __name__ == "__main__":

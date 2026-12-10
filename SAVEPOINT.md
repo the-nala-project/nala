@@ -379,7 +379,7 @@ bucket = Bermuda 40s: 31 hulls moved to Hinckley Bermuda 40 (now 116), group spl
 
 **Open:** email service for journal sign-in (DNS by BJ) · Southpaw blocks our bot (RED_MANUAL: ask them, or IYBA feed) ·
 Crusader not schedulable (no listing sitemap) · more donation programs (Maine Maritime in policy list) + outreach list ·
-`tools/site_policy_check.py` ignores args and rewrites data/site_policy.csv (restored once; fix the tool) · photos: BJ to pick replacements.
+`tools/site_policy_check.py` FIXED Dec 9 23:15 (takes SITE args, merges by website, never overwrites a reviewed_by row without --force, --print = dry run; tested offline on a copy: reviewed rows kept, 5 rows only re-quoted) · photos: BJ to pick replacements.
 
 ## Dev / product backlog (reviewed 2026-11-30; BACKLOG.md is stale)
 - Before live money: dossier must not be lost (email link or sign-in) · lawyer review of /legal drafts · LLC, Stripe live, Stripe name "BERNARD"→Nala · rate limits · hide error text on public 500s.
