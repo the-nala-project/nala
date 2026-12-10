@@ -1,5 +1,6 @@
 # Nala Project savepoint
 
+AZURE CLEANUP (Dec 9 evening, BJ from his phone, cloud browser): Dec to date $82.45, of which rg-dba-demo $78.06 (prod-dem-db, the big demo server, already gone), rg-nala-live $4.27, rg-nala-prod $0.12; Nov total $13.72; budget $200/mo. Both demo Postgres servers were already deleted. BJ: "clean everything but nala ... do not delete anything nala related": rg-dba-demo (storage, key vault, 2 alert rules, 2 action groups) DELETED, confirmed gone. Left: rg-nala-live, rg-nala-prod, rg-nala-tfstate, NetworkWatcherRG (Azure's own, free). No rg-nala-dev exists. Old azureora/azuretest777/azureoratst groups already gone. The DBA TUNING DEMO notes below are history: its databases no longer exist.
 RULE CHANGE (BJ, Dec 9 2026): live changes get a complete backup AFTER only; no backup before. mutate.sh, release.sh, the guard hook and CLAUDE.md updated (not committed).
 
 Current state only; history goes in DECISIONS.md. Loaded at session start by `~/certification_path/.claude/hooks/nala_savepoint.sh`.
