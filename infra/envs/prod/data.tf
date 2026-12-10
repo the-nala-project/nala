@@ -16,9 +16,9 @@ resource "azurerm_key_vault" "main" {
   rbac_authorization_enabled    = true
   soft_delete_retention_days    = 90
   purge_protection_enabled      = true # prod: a deleted vault or secret can be recovered for 90 days
-  public_network_access_enabled = true # but the firewall below lets in only the web tier and BJ's IP
+  public_network_access_enabled = true # firewall open to all IPs (BJ, Dec 10, 2026); access still needs an Azure login with vault rights
   network_acls {
-    default_action             = "Deny"
+    default_action             = "Allow"
     bypass                     = "AzureServices"
     ip_rules                   = var.admin_ip_addresses
     virtual_network_subnet_ids = [azurerm_subnet.apps.id]
