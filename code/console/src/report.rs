@@ -62,7 +62,9 @@ pub(crate) async fn linked(conn: &mut PgConnection, entity: &str, rel: &str, out
           WHERE r.to_entity = $1::uuid AND r.rel_type = $2 AND r.recorded_to IS NULL AND r.status <> 'rejected' ORDER BY e.label"
     };
     let rows = sqlx::query(sql).bind(entity).bind(rel).fetch_all(&mut *conn).await?;
-    Ok(rows.iter().map(|r| (r.get(0), r.get(1), r.get(2))).collect())
+    let mut out: Vec<(String, String, String)> = rows.iter().map(|r| (r.get(0), r.get(1), r.get(2))).collect();
+    out.sort_by(|a, b| crate::order::natural_cmp(&a.1, &b.1));   // A to Z, numbers by value (BJ Dec 9)
+    Ok(out)
 }
 
 pub(crate) fn badge(status: &str) -> &'static str {
@@ -176,6 +178,8 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
             "SELECT DISTINCT e.label FROM core.relationship r JOIN core.entity e ON e.entity_id = r.to_entity
               WHERE r.from_entity = $1::uuid AND r.rel_type = 'designed' AND r.status <> 'rejected' AND r.recorded_to IS NULL ORDER BY 1")
             .bind(pid).fetch_all(&mut *conn).await?;
+        let mut other = other;
+        crate::order::sort_by_name(&mut other, |s| s.as_str());
         let mut line = String::new();
         if !aliases.is_empty() { line += &format!("also written as: {}. ", esc(&aliases.join("; "))); }
         if other.len() > 1 { line += &format!("Designs on file: {}.", esc(&other.join(", "))); }

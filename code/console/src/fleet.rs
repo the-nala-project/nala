@@ -86,7 +86,7 @@ The first edition is published in January 2027. Below, a preview counted today; 
         }
     };
     h += "<h2>Sailing yachts</h2>";
-    // the tables by yard, shortest boat first (BJ Dec 2)
+    // the tables by yard, then class A to Z (BJ Dec 9)
     let mut rows = rows;
     let keys: Vec<(String, String)> = rows.iter().map(|r| (r.id.clone(), r.design.clone())).collect();
     let at = crate::public::yard_and_length(conn, &keys).await?;

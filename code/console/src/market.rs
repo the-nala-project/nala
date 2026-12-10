@@ -105,7 +105,9 @@ boats it rests on; under {MIN_N} boats we say "too few to say". Not a valuation 
         let range = if l.len() > 1 { format!("; from {} to {}", money(l.first().unwrap().today), money(l.last().unwrap().today)) } else { String::new() };
         h += &format!("<p><b>{} listed</b>, asking {}{range}.</p>", l.len(), med(&mut all));
         h += r#"<table class="facts"><tr><th>Boat</th><th>Built</th><th>Asking (today's $)</th><th>Seen</th></tr>"#;
-        for x in &l {
+        let mut by_name: Vec<&Listed> = l.iter().collect();   // the table A to Z (BJ Dec 9); l stays cheapest first for the range
+        by_name.sort_by(|a, b| crate::order::boat_cmp(&a.name, &b.name));
+        for x in by_name {
             h += &format!(r#"<tr><td><a href="/dossier/{}">{}</a></td><td>{}</td><td>{}</td><td>{}</td></tr>"#, x.hull, esc(&x.name),
                 x.built.map(|y| y.to_string()).unwrap_or_else(|| "?".into()), money(x.today), x.seen);
         }

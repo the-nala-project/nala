@@ -254,6 +254,8 @@ pub async fn index(conn: &mut PgConnection, ask: &Ask) -> Result<String> {
                      AND r.recorded_to IS NULL AND r.status = 'accepted') AS kind
             FROM c JOIN p USING (mmsi) GROUP BY c.entity_id, c.label ORDER BY upper(regexp_replace(c.label, '^[^A-Za-z0-9]+', '')), c.entity_id LIMIT 3000")
         .bind(bx.0).bind(bx.1).bind(bx.2).bind(bx.3).fetch_all(&mut *conn).await?;
+    let mut rows = rows;   // A to Z, numbers by value (BJ Dec 9)
+    rows.sort_by(|a, b| crate::order::boat_cmp(&a.get::<String, _>(1), &b.get::<String, _>(1)));
     let mut opts = String::from(r#"<option value="">Anywhere</option>"#);
     for r in REGIONS { opts += &format!(r#"<option value="{}"{}>{}</option>"#, r.0, if ask.region == r.0 { " selected" } else { "" }, r.1); }
     let q = region.map(|r| format!("?region={}", r.0)).unwrap_or_default();

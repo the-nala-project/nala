@@ -318,6 +318,8 @@ The design's own published figure is shown beside it, with its source.</p><table
            FROM core.entity e LEFT JOIN gold.hull_survival s ON s.hull_id = e.entity_id
           WHERE e.entity_id IN ({HULLS}) ORDER BY 3 NULLS LAST, 2")))
         .bind(design).fetch_all(&mut *conn).await?;
+    let mut hulls = hulls;   // A to Z by boat name, numbers by value, unnamed last (BJ Dec 9)
+    hulls.sort_by(|a, b| crate::order::boat_cmp(&a.get::<String, _>(1), &b.get::<String, _>(1)));
     h += &format!("<h2>Hulls on file ({})</h2><table><tr><th>Boat</th><th>Year</th><th>Known survivor status</th><th>Asking</th></tr>", hulls.len());
     for r in &hulls {
         let (id, name, year, surv, ask): (String, String, Option<i32>, String, Option<f64>) = (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4));

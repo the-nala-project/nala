@@ -32,15 +32,14 @@ async fn class_links(conn: &mut PgConnection, rows: &[(String, String)], by_name
     let with: std::collections::HashSet<String> = sqlx::query_scalar("SELECT DISTINCT r.to_entity::text FROM core.relationship r JOIN core.entity e ON e.entity_id = r.from_entity AND e.merged_into IS NULL
           WHERE r.rel_type = 'instance_of_design' AND r.recorded_to IS NULL AND r.status <> 'rejected' AND r.to_entity = ANY($1::text[]::uuid[])").bind(&ids).fetch_all(&mut *conn).await?.into_iter().collect();
     let link = |l: &str| format!(r#"<a href="/class/{}">{}</a>"#, crate::public::slug(l), esc(l));
-    // by yard (a designer's list spans several), shortest boat first (BJ Dec 2)
+    // by yard (a designer's list spans several), then A to Z (BJ Dec 9: every list alphanumeric)
     let at = crate::public::yard_and_length(conn, rows).await?;
     let mut rows = rows.to_vec();
     rows.sort_by(|a, b| { let k = |r: &(String, String)| at.get(&r.0).cloned().unwrap_or(("~".into(), 999.0)); let (x, y) = (k(a), k(b));
         crate::public::listing_order((&x.0, x.1, &a.1), (&y.0, y.1, &b.1)) });
-    if by_name {   // a designer's list: the builder names as shown, A to Z, shortest boat first within each (BJ Dec 3)
+    if by_name {   // a designer's list: the builder names as shown, A to Z, then the class A to Z within each (BJ Dec 3, Dec 9)
         let brand = |l: &str| { let w = l.split_whitespace().next().unwrap_or("").to_lowercase(); if w == "swan" { "nautor".to_string() } else { w } };
-        let len = |r: &(String, String)| at.get(&r.0).map(|x| x.1.floor()).unwrap_or(999.0);
-        rows.sort_by(|a, b| brand(&a.1).cmp(&brand(&b.1)).then(len(a).total_cmp(&len(b))).then_with(|| a.1.cmp(&b.1)));
+        rows.sort_by(|a, b| crate::order::natural_cmp(&brand(&a.1), &brand(&b.1)).then_with(|| crate::order::natural_cmp(&a.1, &b.1)));
     }
     let have: Vec<String> = rows.iter().filter(|r| with.contains(&r.0)).map(|r| link(&r.1)).collect();
     let none: Vec<String> = rows.iter().filter(|r| !with.contains(&r.0)).map(|r| link(&r.1)).collect();
@@ -111,6 +110,8 @@ pub async fn builders(conn: &mut PgConnection, kind: &str) -> Result<String> {
 <p class="lede">The yards behind the classes: the ones still building and servicing their boats, and the ones that closed, with where their
 molds and plans went. An owner of an older boat often needs exactly this: who can still work on her, and who holds her drawings.</p>"#);
     let (mut open, mut closed) = (String::new(), String::new());
+    let mut rows = rows;   // A to Z, numbers by value (BJ Dec 9)
+    rows.sort_by(|a, b| crate::order::natural_cmp(&a.get::<String, _>(1), &b.get::<String, _>(1)));
     for r in rows {
         let (id, name, status, loc, web, svc): (String, String, String, String, String, String) = (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4), r.get(5));
         let built = built_of_kind(conn, &id, false, Some(kind)).await?;
@@ -159,7 +160,8 @@ pub async fn designers(conn: &mut PgConnection) -> Result<String> {
           ORDER BY p.label", fact("website"))))
         .fetch_all(&mut *conn).await?;
     let mut rows = rows;
-    rows.sort_by_cached_key(|r| { let l: String = r.get(1); (surname_key(&l), l) });   // BJ Dec 3: by last name
+    rows.sort_by(|a, b| { let (x, y): (String, String) = (a.get(1), b.get(1));   // BJ Dec 3: by last name; then A to Z
+        surname_key(&x).cmp(&surname_key(&y)).then_with(|| crate::order::natural_cmp(&x, &y)) });
     let mut h = String::from(r#"<article class="report"><p class="kicker">Pedigreed Yacht Guide</p><h1>The designers</h1>
 <p class="lede">The naval architects behind the classes, with the boats of theirs we keep, and where to read more about their work.</p>"#);
     h += DIR_CSS;

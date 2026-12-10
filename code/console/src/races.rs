@@ -67,6 +67,8 @@ pub async fn class_line(conn: &mut PgConnection, design: &str) -> Result<String>
         WHERE h.status = 'accepted' AND EXISTS (SELECT 1 FROM core.relationship r WHERE r.from_entity = h.hull_id AND r.to_entity = $1::uuid
                AND r.rel_type = 'instance_of_design' AND r.recorded_to IS NULL AND r.status <> 'rejected')
         ORDER BY 2, 1, 3, 4").bind(design).fetch_all(&mut *conn).await?;
+    let mut rows = rows;   // boats A to Z, numbers by value (BJ Dec 9); grouping below needs each boat's rows together
+    rows.sort_by(|a, b| crate::order::boat_cmp(&a.1, &b.1).then_with(|| a.0.cmp(&b.0)).then_with(|| crate::order::natural_cmp(&a.2, &b.2)).then(a.3.cmp(&b.3)));
     if rows.is_empty() { return Ok(String::new()) }
     let mut lines: Vec<(String, String, String, Vec<String>)> = Vec::new();
     for (id, name, race, year) in &rows {

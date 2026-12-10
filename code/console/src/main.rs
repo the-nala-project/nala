@@ -41,6 +41,7 @@ mod services;
 mod myboat;
 mod ais;
 mod voyages;
+mod order;
 
 use anyhow::Result;
 use axum::Router;

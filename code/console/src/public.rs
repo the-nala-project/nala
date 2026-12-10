@@ -183,13 +183,14 @@ pub async fn yard_and_length(conn: &mut PgConnection, classes: &[(String, String
     }).collect())
 }
 
-/// Yard A to Z ("Other yards" last), then length by the foot, then name, so a Mark follows her base boat
+/// Yard A to Z ("Other yards" last), then the class name A to Z, numbers by value (BJ Dec 9 2026: every list alphanumeric; the length
+/// is no longer used, so a Mark still follows her base boat by name)
 pub fn listing_order(a: (&str, f64, &str), b: (&str, f64, &str)) -> std::cmp::Ordering {
-    (a.0 == "Other yards").cmp(&(b.0 == "Other yards")).then(a.0.to_lowercase().cmp(&b.0.to_lowercase()))
-        .then(a.1.floor().total_cmp(&b.1.floor())).then(a.2.cmp(b.2))
+    use crate::order::natural_cmp;
+    (a.0 == "Other yards").cmp(&(b.0 == "Other yards")).then_with(|| natural_cmp(a.0, b.0)).then_with(|| natural_cmp(a.2, b.2))
 }
 
-/// Cards under a heading for each yard, A to Z ("Other yards" last); within a yard shortest first
+/// Cards under a heading for each yard, A to Z ("Other yards" last); within a yard A to Z by class name
 async fn by_yard(conn: &mut PgConnection, list: Vec<(String, String, String)>) -> Result<String> {
     let keys: Vec<(String, String)> = list.iter().map(|x| (x.0.clone(), x.1.clone())).collect();
     let at = yard_and_length(conn, &keys).await?;
@@ -251,7 +252,7 @@ pub async fn class_list(conn: &mut PgConnection, kind: &str) -> Result<String> {
     let sub = if kind == "power" { r#"<p class="subcats"><b>Within power:</b> <a href="/power/trawlers">Trawlers →</a></p>"# }
               else { r#"<p class="subcats"><b>Within sail:</b> <a href="/sail/motor-sailors">Classic Motor Sailors →</a></p>"# };
     Ok(format!(r#"<article class="report"><p class="kicker">Pedigreed Yacht Guide</p><h1>{title}</h1><p class="muted">{n} classes with hulls on file,
-by yard, shortest boat first. Free Class Profiles; a full Hull Dossier on any boat is available to buy. Not sure where to start? Try the <a href="/finder">Classic Buyer's Guide</a>. Looking for <a href="{other}">{other_t}</a>?</p>{sub}{list}{modern}</article>"#))
+by yard, A to Z. Free Class Profiles; a full Hull Dossier on any boat is available to buy. Not sure where to start? Try the <a href="/finder">Classic Buyer's Guide</a>. Looking for <a href="{other}">{other_t}</a>?</p>{sub}{list}{modern}</article>"#))
 }
 
 /// /sail/motor-sailors: the Classic Motor Sailors (BJ Dec 2 2026), built up to and including 2010; every class, hulls on file or not
@@ -287,7 +288,7 @@ pub async fn trawlers(conn: &mut PgConnection) -> Result<String> {
     let modern = if m == 0 { String::new() } else {
         format!(r#"<h2 id="post-millennial">{POST_MILLENNIAL}</h2><p class="muted">{POST_MILLENNIAL_LEAD} {m} classes.</p>{cards}"#) };
     Ok(format!(r#"<article class="report"><p class="kicker"><a href="/power">Power</a> › Trawlers</p><h1>Trawlers</h1>
-<p class="muted">{n} classes with hulls on file, by yard, shortest boat first. Free Class Profiles; a full Hull Dossier on any boat is available to buy.
+<p class="muted">{n} classes with hulls on file, by yard, A to Z. Free Class Profiles; a full Hull Dossier on any boat is available to buy.
 See all <a href="/power">power yachts</a>.</p>{list}{modern}</article>"#))
 }
 

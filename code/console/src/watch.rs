@@ -43,6 +43,8 @@ pub fn button(entity: &str, back: &str, watching: Option<bool>, what: &str) -> S
 pub async fn account_list(conn: &mut PgConnection, member: &str) -> Result<String> {
     let rows = sqlx::query("SELECT w.kind, e.entity_id::text, e.label FROM member.watch_item w JOIN core.entity e ON e.entity_id = w.entity_id
                              WHERE w.customer_id = $1::uuid ORDER BY w.kind, e.label").bind(member).fetch_all(&mut *conn).await?;
+    let mut rows = rows;   // A to Z within each kind, numbers by value (BJ Dec 9)
+    rows.sort_by(|a, b| a.get::<String, _>(0).cmp(&b.get::<String, _>(0)).then_with(|| crate::order::natural_cmp(&a.get::<String, _>(2), &b.get::<String, _>(2))));
     let mut h = String::from("<h2>Your watchlist</h2>");
     if rows.is_empty() { return Ok(h + r#"<p class="muted">Nothing yet. Open a class or a boat and press "Watch".</p>"#) }
     h += "<ul>";
