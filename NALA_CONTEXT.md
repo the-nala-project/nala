@@ -5,6 +5,17 @@ Written Dec 9 2026 23:55 EST from SAVEPOINT.md (0ba9c16) + CLAUDE.md. Current st
 yachtpedigree.com: classic yacht hull dossiers ($29, Stripe live). Rust app (code/console: public site, curator console, curators web app),
 Postgres on Azure (rg-nala-live), Cloudflare DNS, Resend mail. Owner: BJ (Bernard Lachance).
 
+## >>> RESUME HERE (Dec 10 2026 ~08:00 UTC) <<<
+- main on GitHub = next/sell (3f08a69 + this note). Nothing was lost: every Mac push was a fast-forward. next/reports (1 untested commit) left alone.
+- BJ CANNOT reach the Mac. Do NOT tell him to go to the Mac; do everything from GitHub + the cloud session.
+- GOAL NOW: an ad hoc push (release) done from the cloud session.
+- Step in progress: Azure sign-in from the cloud session. BJ is turning off Entra security defaults (do NOT suggest 2-step sign-in).
+  Run: az login --use-device-code --allow-no-subscriptions ; give BJ the URL + code; he signs in on his phone.
+  Then check: az account show ; az group list -o table (expect rg-nala-live).
+- Still to decide (ask BJ once): which branch goes out first (release/ais-history = AIS only, or next/sell = everything),
+  and where the after-push backup goes (USB is unreachable; proposal: Azure storage account in rg-nala-live).
+- Release scripts are Mac-specific (sed -i '', df -g, /Volumes, .env.live): adapt them for Linux/Key Vault before running.
+
 ## Standing rules (CLAUDE.md, mandatory)
 1. Every live change: ONLY via infra/envs/live/mutate.sh or a live script; complete backup AFTER (not before, since Dec 9). Done = "BACKUP COMPLETE" seen and reported.
 2. No push, image build or live change without BJ's word.
