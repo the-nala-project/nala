@@ -6,7 +6,7 @@
 # Made from the published results (tools/race_pdf.py turns the bermudarace.com PDFs into this). No skippers or crew.
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
-[ "${LIVE:-0}" != 1 ] || mutate_guard "$@"   # SOP: backup before and after
+[ "${LIVE:-0}" != 1 ] || mutate_guard "$@"   # SOP: backup after
 cd "$ROOT"
 [ -f "${1:-}" ] || die "usage: load_race_results.sh FILE.csv"
 DB=$(admin_url "$([ "${LIVE:-0}" = 1 ] && echo nala || echo nala_stage)")

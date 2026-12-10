@@ -1,5 +1,5 @@
-# Sourced by lib.sh. BJ's SOP (Dec 3 2026, mandatory): every change to live has a complete backup before AND after.
-# A run is "guarded" only while mutate.sh (which takes both backups) is the parent run that is still alive.
+# Sourced by lib.sh. BJ's SOP (Dec 3 2026, mandatory): every change to live has a complete backup after it (BJ Dec 9 2026: no backup before).
+# A run is "guarded" only while mutate.sh (which takes the after backup) is the parent run that is still alive.
 guarded() {
   local id="${NALA_BACKUP_RUN:-}" p=$$
   [[ "$id" =~ ^[0-9]+$ ]] && [ -f "$BK/.mutation_$id" ] || return 1

@@ -7,7 +7,7 @@
 #        molds/plans). Re-running adds only what is not on file yet. Classes are never created here; builders and designers are.
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
-[ "${LIVE:-0}" != 1 ] || mutate_guard "$@"   # SOP: backup before and after
+[ "${LIVE:-0}" != 1 ] || mutate_guard "$@"   # SOP: backup after
 cd "$ROOT"
 DB=$(admin_url "$([ "${LIVE:-0}" = 1 ] && echo nala || echo nala_stage)")
 say "reference facts -> $([ "${LIVE:-0}" = 1 ] && echo LIVE || echo staging) (proposed; BJ accepts them on the References tab)"

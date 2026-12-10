@@ -8,7 +8,7 @@
 # 4. runs up.sh, which gives them to the app with NALA_STRIPE_LIVE=1 and puts the live price on the dossier product
 # Back to test mode: delete the three STRIPE_LIVE_* lines from .env.live and run up.sh.
 set -euo pipefail
-. "$(dirname "$0")/lib.sh"; mutate_guard "$@"   # SOP: backup before and after
+. "$(dirname "$0")/lib.sh"; mutate_guard "$@"   # SOP: backup after
 cd "$(dirname "$0")/../../.."
 ENVF=.env.live
 [ -f "$ENVF" ] || { echo "STOP: $ENVF not found"; exit 1; }

@@ -6,7 +6,7 @@
 #   LIVE=1 infra/envs/live/egg_harbor.sh   -> live (only on BJ's word)
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
-[ "${LIVE:-0}" != 1 ] || mutate_guard "$@"   # SOP: backup before and after
+[ "${LIVE:-0}" != 1 ] || mutate_guard "$@"   # SOP: backup after
 cd "$ROOT"
 export DATABASE_URL; DATABASE_URL=$(admin_url "$([ "${LIVE:-0}" = 1 ] && echo nala || echo nala_stage)")
 C() { cargo run -q --release --manifest-path code/Cargo.toml -p collector -- "$@"; }

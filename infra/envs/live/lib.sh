@@ -33,7 +33,7 @@ if ! grep -q '^LOADER_PASSWORD=' "$ENVF"; then
 fi
 out() { (cd "$HERE" && terraform output -raw "$1" 2>/dev/null) || true; }
 . "$HERE/guard.sh"
-admin_url() {   # live opens READ-ONLY unless mutate.sh is running (SOP: backup before and after every change); staging is writable
+admin_url() {   # live opens READ-ONLY unless mutate.sh is running (SOP: backup after every change); staging is writable
   local ro=""; [ "${1:-nala}" = nala_stage ] || guarded || ro="&options=-c%20default_transaction_read_only%3Don"
   echo "postgres://nalaadmin:${DB_ADMIN_PASSWORD}@$(out db_host):5432/${1:-nala}?sslmode=require&connect_timeout=15$ro"; }
 allow_my_ip() { :; }   # no-op: the database firewall is open to all addresses (TLS + passwords)

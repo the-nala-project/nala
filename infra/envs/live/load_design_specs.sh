@@ -6,7 +6,7 @@
 # A row retires that class's earlier loaded value for the spec. Unknown class names are listed and skipped. Safe to re-run.
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
-[ "${LIVE:-0}" != 1 ] || mutate_guard "$@"   # SOP: backup before and after
+[ "${LIVE:-0}" != 1 ] || mutate_guard "$@"   # SOP: backup after
 cd "$ROOT"
 DB=$(admin_url "$([ "${LIVE:-0}" = 1 ] && echo nala || echo nala_stage)")
 TMP=$(mktemp -t specs).csv; grep -v '^#' data/curation/design_specs.csv > "$TMP"

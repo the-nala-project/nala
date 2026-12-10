@@ -1,5 +1,7 @@
 # Nala Project savepoint
 
+RULE CHANGE (BJ, Dec 9 2026): live changes get a complete backup AFTER only; no backup before. mutate.sh, release.sh, the guard hook and CLAUDE.md updated (not committed).
+
 Current state only; history goes in DECISIONS.md. Loaded at session start by `~/certification_path/.claude/hooks/nala_savepoint.sh`.
 
 RULE (BJ, Dec 2 2026): NEVER wipe, fully reload, refresh or replay data without BJ's exact permission, ever. "Data" in a release = the incremental rows for the tables and features being added. So: always POINT=1; never release.sh step 6, `uscg load --replace` or `replay.sh import` on live without it.

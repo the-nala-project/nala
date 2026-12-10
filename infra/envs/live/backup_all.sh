@@ -1,5 +1,5 @@
 #!/bin/bash
-# Complete backup of the ENTIRE environment (BJ's standing rule, Dec 3 2026: one before and one after every push).
+# Complete backup of the ENTIRE environment (BJ's standing rule, Dec 3 2026: one after every push; Dec 9 2026: no longer one before).
 #   infra/envs/live/backup_all.sh [before|after|...]     -> /Volumes/yachtpedigree/nala-backups (or ~/nala-backups)/flashback_<time>/ + dev_<time>_<word>/
 # flashback.sh: live database, code bundle, running app image, Azure configuration, Terraform state, secrets, DNS, bronze (also in Azure).
 # (bronze_local is in the flashback half, so the project archive does not hold it twice.)

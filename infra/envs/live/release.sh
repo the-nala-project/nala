@@ -1,13 +1,12 @@
 #!/bin/bash
 # Ship the committed release to live, non-interactively (the 8 release steps in SAVEPOINT.md):
-#   0 rehearsal + page check  1 git push  2 build images on GitHub (web + collector)  3 complete backup (runs before 1)
+#   0 rehearsal + page check  1 git push  2 build images on GitHub (web + collector)  3 complete backup (when the release ends)
 #   4+5 up.sh, once (scraper image; refuses any plan that destroys something; new migrations; logins; no restart of the web app)
 #   6 data steps on live  7 deploy the new web image (the only restart)  8 every public page compared with before.
 # The site is watched all through, and the release fails out loud if it did not answer.
 # Deliberately NOT run: uscg/canada FLEET (waits on BJ's decision about the mixed sail/power "C" groups).
 #   POINT=1 infra/envs/live/release.sh    point release (code + migrations only): skips step 6 (data)
-# BJ's standing rule (Dec 3 2026): a complete backup of the entire environment before AND after every push, never skipped.
-# The "before" one must succeed or nothing is pushed.
+# BJ's standing rule (Dec 3 2026, changed Dec 9 2026): a complete backup of the entire environment after every push, never skipped.
 #   infra/envs/live/release.sh            Log: ~/nala-backups/release_<time>.log
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
@@ -23,7 +22,7 @@ home_yards() { curl -s --max-time 60 "https://yachtpedigree.com/?r=$RANDOM" | gr
 YARDS_BEFORE=$(home_yards)
 [ -n "$YARDS_BEFORE" ] || die "home page yards could not be read"
 if ! guarded; then say "0 page check: stops here, before anything changes, if anything would drop off a public page"; "$HERE/page_check.sh"; fi
-mutate_guard "$@"   # SOP: complete backup now, and again when this ends (even if it fails)
+mutate_guard "$@"   # SOP: complete backup when this ends (even if it fails)
 SNAP="$BK/pages_$(date +%Y-%m-%d_%H%M)"; mkdir -p "$SNAP"
 say "every public page as it is now, for step 8"; python3 -I tools/page_snap.py snap https://yachtpedigree.com "$SNAP/before.json"
 python3 -I tools/page_snap.py watch https://yachtpedigree.com "$SNAP/down.log" 7200 & WATCH=$!; trap 'kill $WATCH 2>/dev/null || true' EXIT

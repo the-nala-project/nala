@@ -9,7 +9,7 @@ if lsof -nP -iTCP:3099 -sTCP:LISTEN >/dev/null 2>&1; then
   say "console already running: opening http://127.0.0.1:3099/${1:-references}"
   open "http://127.0.0.1:3099/${1:-references}"; exit 0
 fi
-mutate_guard "$@"   # SOP: backup before it opens and after it closes
+mutate_guard "$@"   # SOP: backup after it closes
 [ -x code/target/release/console ] || cargo build -q --release --manifest-path code/Cargo.toml -p console
 export DATABASE_URL; DATABASE_URL=$(admin_url nala)
 psql "$DATABASE_URL" -X -qAt -c "SELECT 1" >/dev/null || die "cannot reach the live database (password or network)"

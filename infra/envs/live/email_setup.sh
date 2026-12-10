@@ -7,7 +7,7 @@
 # Then: infra/envs/live/up.sh passes them to the app and sign-in opens.
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
-mutate_guard "$@"   # SOP: backup before and after
+mutate_guard "$@"   # SOP: backup after
 FROM='Pedigreed Yacht Guide <signin@yachtpedigree.com>'
 
 read -r -s -p "Resend API key (starts with re_; typing is hidden): " KEY; echo

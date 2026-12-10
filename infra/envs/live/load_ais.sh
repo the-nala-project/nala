@@ -10,7 +10,7 @@
 # BJ accepts or rejects them on the console's AIS tab. Replaces bronze.ais_vessel each run (one transaction): safe to re-run.
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
-[ "${LIVE:-0}" != 1 ] || mutate_guard "$@"   # SOP: backup before and after
+[ "${LIVE:-0}" != 1 ] || mutate_guard "$@"   # SOP: backup after
 cd "$ROOT"
 ls bronze_local/ais/AIS_*.zip >/dev/null 2>&1 || die "no NOAA day files in bronze_local/ais (AIS_<yyyy>_<mm>_<dd>.zip)"
 DB=$(admin_url "$([ "${LIVE:-0}" = 1 ] && echo nala || echo nala_stage)")

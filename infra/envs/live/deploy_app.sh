@@ -3,7 +3,7 @@
 #   infra/envs/live/deploy_app.sh <git sha>      (an image the GitHub "images" workflow has built)
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
-mutate_guard "$@"   # SOP: backup before and after
+mutate_guard "$@"   # SOP: backup after
 [ $# -eq 1 ] || die "usage: deploy_app.sh <git sha or full image>"
 IMG="$1"; [[ "$IMG" == *:* ]] || IMG="ghcr.io/the-nala-project/nala-web:$IMG"
 say "deploying $IMG"

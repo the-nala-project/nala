@@ -5,7 +5,7 @@
 # Upserts by (mmsi, day): safe to re-run. Then prints how many days / distinct night spots our boats have.
 set -euo pipefail
 . "$(dirname "$0")/lib.sh"
-[ "${LIVE:-0}" != 1 ] || mutate_guard "$@"   # SOP: backup before and after
+[ "${LIVE:-0}" != 1 ] || mutate_guard "$@"   # SOP: backup after
 cd "$ROOT"
 [ $# -ge 1 ] || die "give the CSV file(s) from tools/ais_positions.py"
 DB=$(admin_url "$([ "${LIVE:-0}" = 1 ] && echo nala || echo nala_stage)")

@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """PreToolUse hook: refuses direct changes to live. They go through infra/envs/live/mutate.sh or a script that calls
-mutate_guard (complete backup before and after; BJ's SOP, Dec 3 2026). Any error here blocks (exit 2)."""
+mutate_guard (complete backup after; BJ's SOP, Dec 3 2026). Any error here blocks (exit 2)."""
 import json, re, sys
 try:
     cmd = json.load(sys.stdin).get("tool_input", {}).get("command", "") or ""
@@ -28,6 +28,6 @@ try:
         if not why and re.search(lead + r"(psql|pg_restore)\b", seg) and live_db and writes: why = "write to the live database"
     if why:
         print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny",
-          "permissionDecisionReason": f"BJ's SOP: {why} on live needs a complete backup before and after. Run it as: infra/envs/live/mutate.sh <command> (and only on BJ's word)."}}))
+          "permissionDecisionReason": f"BJ's SOP: {why} on live needs a complete backup after it. Run it as: infra/envs/live/mutate.sh <command> (and only on BJ's word)."}}))
 except Exception as e:
     print(f"live_guard hook error, blocked: {e}", file=sys.stderr); sys.exit(2)

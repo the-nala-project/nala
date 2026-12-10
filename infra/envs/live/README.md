@@ -20,8 +20,8 @@ Rules: app releases go through `deploy_app.sh`, never Terraform. Never delete `.
 ## SOP: every change to live (BJ, Dec 3 2026, mandatory)
 Complete backup before, the change, complete backup after. See `CLAUDE.md`.
 
-| `mutate.sh <command>` | the only way to run a one-off change on live; takes both backups (about 4 GB each; needs 12 GB free) |
+| `mutate.sh <command>` | the only way to run a one-off change on live; takes the after backup (about 4 GB; needs 6 GB free); no backup before (BJ Dec 9 2026) |
 |---|---|
 | `backup_all.sh` | one complete backup by itself |
-| `WRITE=1 db.sh` | live database with writing allowed (both backups); plain `db.sh` is read-only |
+| `WRITE=1 db.sh` | live database with writing allowed (after backup); plain `db.sh` is read-only |
 | `guard_check.sh` | fails if a script that changes live has no guard |
