@@ -10,6 +10,8 @@
 #   AZURE_CLIENT_ID; or STORAGE_DIR=<folder> instead of Azure (staging test on the Mac).
 set -uo pipefail
 LIMIT=${LIMIT:-1000}; AIS_DAYS=${AIS_DAYS:-20}; AIS_FROM=${AIS_FROM:-2015}; AIS_EVERY=${AIS_EVERY:-1}
+AIS_CATCHUP_MIN=${AIS_CATCHUP_MIN:-60}   # BJ Dec 9 2026, "20 crawls a day": while days are left, the next AIS run is due this many
+                                         # minutes on (the job wakes every 30, so about 20 runs a day); caught up, back to daily
 cd "${APP_DIR:-/app}" || exit 1
 WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT
 log() { echo "$(date -u +%H:%M:%S) $*"; }
@@ -80,6 +82,10 @@ COMMIT;
 SQL
 ) || { MSG="the positions did not load"; return 1; }
   MSG="$FETCHED days, $ADDED positions added; $((LEFT - FETCHED)) days still to catch up; NOAA's newest day is $NEWEST"
+  if [ $((LEFT - FETCHED)) -gt 0 ]; then
+    sql -c "UPDATE ref.scrape_schedule SET next_run = LEAST(next_run, now() + interval '$AIS_CATCHUP_MIN minutes')
+             WHERE scraper = 'ais-noaa' AND deleted_at IS NULL AND NOT paused" >/dev/null || MSG="$MSG; could not book the next catch-up run"
+  fi
   [ $RC = 0 ] || { MSG="$MSG; some days failed: $(grep -m1 failed "$WORK/log")"; return 1; }
 }
 
