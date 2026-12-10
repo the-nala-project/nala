@@ -349,7 +349,7 @@ pub async fn dossier(conn: &mut PgConnection, hull: &str, checkout: Option<&str>
 
 /// The boat shown whole at /sample, so a buyer sees what the dossier holds before paying (BJ Dec 9 2026). BJ picks it:
 /// the hull's id, as in its /dossier/<id> address. None = no sample page and no sample links.
-pub const SAMPLE_HULL: Option<&str> = None;
+pub const SAMPLE_HULL: Option<&str> = Some("44af8e63-d609-451b-b7d0-7f3042412ac5");   // SKIMMER, 1966 Hinckley Bermuda 40 (66%, 3 sources; picked Dec 9)
 
 /// "Buy this Hull Dossier" with the price, what it holds and the sample; shown twice on a boat page (top and bottom)
 fn buy_box(hull: &str, price: Option<&str>) -> String {
