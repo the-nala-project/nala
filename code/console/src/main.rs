@@ -149,6 +149,7 @@ async fn main() -> Result<()> {
             .route("/buy/{product}", get(buy))
             .route("/stripe/webhook", axum::routing::post(stripe_webhook))
             .route("/pricing", get(public_pricing))
+            .route("/sample", get(public_sample))
             .route("/finder", get(public_finder))
             .route("/watch/{id}", post(watch_post))
             .route("/costs/share", get(costs_page).post(costs_post))
@@ -336,10 +337,32 @@ async fn class_parts(conn: &mut sqlx::PgConnection, id: &str) -> Result<pagecach
 #[derive(serde::Deserialize)]
 struct PaidLink { cs: Option<String> }
 
-/// "SKIMMER" from the dossier's heading, for the browser tab and a texted link
+/// "SKIMMER, 1971 Hinckley Bermuda 40 · Hull Dossier" from the dossier's heading and class line, for the browser tab,
+/// search results and a texted link (BJ Dec 9 2026: people search a boat by name and class)
 fn dossier_title(body: &str) -> String {
-    body.split("<h1>").nth(1).and_then(|t| t.split("</h1>").next()).filter(|t| t.len() < 80 && !t.contains('<'))
-        .map(|t| format!("{} · Hull Dossier", t.replace("&amp;", "&").replace("&#39;", "'"))).unwrap_or_else(|| "Hull Dossier".into())
+    let name = body.split("<h1>").nth(1).and_then(|t| t.split("</h1>").next()).filter(|t| t.len() < 80 && !t.contains('<'))
+        .map(|t| t.replace("&amp;", "&").replace("&#39;", "'"));
+    match (name, dossier_sub(body)) {
+        (Some(n), Some((class, year))) => format!("{n}, {year} {class} · Hull Dossier"),
+        (Some(n), None) => format!("{n} · Hull Dossier"),
+        _ => "Hull Dossier".into(),
+    }
+}
+/// The class and year from the line under the heading ("Hinckley Bermuda 40", "1971"); None when either is not on file
+fn dossier_sub(body: &str) -> Option<(String, String)> {
+    let sub = body.split(r#"<p class="sub">"#).nth(1)?.split("</p>").next()?;
+    let mut text = String::new(); let mut tag = false;
+    for c in sub.chars() { match c { '<' => tag = true, '>' => tag = false, _ if !tag => text.push(c), _ => {} } }
+    let text = text.replace("&amp;", "&").replace("&#39;", "'");
+    let (class, year) = text.split_once(" · ")?;
+    let (class, year) = (class.trim(), year.trim());
+    if class.contains("not on file") || !year.chars().all(|c| c.is_ascii_digit()) || year.is_empty() { return None }
+    Some((class.to_string(), year.to_string()))
+}
+/// The search-engine description of a boat page
+fn dossier_description(body: &str) -> String {
+    let t = dossier_title(body); let t = t.trim_end_matches(" · Hull Dossier");
+    format!("{t}. Her sourced history and pedigree: lineage, registry record, sister ships, survival and market record. Free preview; full Hull Dossier for sale.")
 }
 
 async fn public_dossier(State(app): State<App>, Path(id): Path<String>, axum::extract::Query(q): axum::extract::Query<PaidLink>, headers: HeaderMap)
@@ -352,7 +375,8 @@ async fn public_dossier(State(app): State<App>, Path(id): Path<String>, axum::ex
     let watching = match &member { Some(m) => Some(watch::is_watching(&mut conn, &m.id, &id).await?), None => None };
     let journal = videos::dossier_block(&mut conn, &id).await? + &watch::button(&id, &format!("/dossier/{id}"), watching, "boat")
         + &journal::boat_teaser(&mut conn, &body).await?;
-    Ok(Html(public::page(&dossier_title(&body), &(public::crumbs(&body) + &voyages::dossier_link(&mut conn, &id).await? + &body + &journal
+    let canonical = format!("{}/dossier/{}", crate::stripe::public_url().trim_end_matches('/'), id.to_lowercase());
+    Ok(Html(public::page_meta(&dossier_title(&body), Some(&dossier_description(&body)), Some(&canonical), &(public::crumbs(&body) + &voyages::dossier_link(&mut conn, &id).await? + &body + &journal
         + &myboat::dossier_section(&mut conn, &id).await?))).into_response())
 }
 /// 4.0 #1b world map of a boat's AIS stops, open to everyone (BJ Dec 3, decision 81)
@@ -635,6 +659,14 @@ async fn public_finder(State(app): State<App>, axum::extract::Query(ask): axum::
     Ok(Html(public::page("Classic Buyer's Guide", &finder::page(&mut conn, &ask).await?)))
 }
 
+/// One whole dossier, free, so a buyer sees what $29 buys (BJ Dec 9 2026); 404 until BJ picks the boat (public::SAMPLE_HULL)
+async fn public_sample(State(app): State<App>) -> Result<Response, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    Ok(match public::sample(&mut conn).await? {
+        Some(h) => Html(public::page("Sample Hull Dossier", &h)).into_response(),
+        None => (StatusCode::NOT_FOUND, Html(public::missing())).into_response(),
+    })
+}
 async fn public_pricing(State(app): State<App>) -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;
     Ok(Html(public::page("Pricing", &site::pricing(&mut conn).await?)))

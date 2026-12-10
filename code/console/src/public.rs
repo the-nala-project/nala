@@ -23,9 +23,14 @@ pub fn missing() -> String {
 }
 
 /// A full public page: the same mahogany look, a slim public header, no curator tabs
-pub fn page(title: &str, body: &str) -> String {
+pub fn page(title: &str, body: &str) -> String { page_meta(title, None, None, body) }
+
+/// The same page with its own search-engine description and canonical address (boat pages, BJ Dec 9 2026: "sell")
+pub fn page_meta(title: &str, description: Option<&str>, canonical: Option<&str>, body: &str) -> String {
+    let description = esc(description.unwrap_or("Pedigreed Yacht Guide: the sourced pedigree of classic American and heirloom sailing and power yachts, class by class and hull by hull."));
+    let canonical = canonical.map(|c| format!(r#"<link rel="canonical" href="{}">"#, esc(c))).unwrap_or_default();
     format!(r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<meta name="description" content="Pedigreed Yacht Guide: the sourced pedigree of classic American and heirloom sailing and power yachts, class by class and hull by hull.">
+<meta name="description" content="{description}">{canonical}
 <title>{} · Pedigreed Yacht Guide</title>
 <meta property="og:type" content="website"><meta property="og:site_name" content="Pedigreed Yacht Guide"><meta property="og:title" content="{}">
 <meta property="og:description" content="The sourced pedigree of classic American and heirloom yachts, class by class and hull by hull.">
@@ -329,20 +334,39 @@ pub async fn dossier(conn: &mut PgConnection, hull: &str, checkout: Option<&str>
         .bind(hull).fetch_one(&mut *conn).await?;
     let sections: Vec<String> = sqlx::query_scalar("SELECT section FROM gold.dossier_sections($1::uuid) WHERE filled")
         .bind(hull).fetch_all(&mut *conn).await?;
+    let can_buy = (pct as f64) >= min;
+    let price = if can_buy { crate::site::dossier_price(conn).await? } else { None };
     let mut h = full[..cut].to_string();
+    if can_buy { h = h.replacen("<!--buy-->", &buy_box(hull, price.as_deref()), 1); }   // the first one near the top, above the photos
     h += &format!(r#"<h2>The full Hull Dossier</h2><p class="locked">Includes: {}. Every fact with its source.</p>"#, esc(&sections.join(" · ")));
     // never a count or a "none" in public (BJ Dec 3): the same line on every boat, so it says nothing about this one
     h += r#"<p class="locked"><b>USCG accidents reported</b>: the U.S. Coast Guard accident record is checked in every full dossier.</p>"#;
     h += &crate::races::teaser(conn, hull).await?;
     h += &crate::voyages::teaser(conn, hull).await?;
-    if (pct as f64) < min {
-        h += &crate::stripe::sparse_message(pct, min);
-    } else {
-        h += &format!(r#"<div class="buy"><form action="/buy/dossier_1" method="get"><input type="hidden" name="hull" value="{hull}">
-            <p><b>Buy this Hull Dossier</b> · one boat, yours to keep. Payment is handled by Stripe; Nala never sees your card.</p>
-            <input name="email" type="email" placeholder="your email, for the receipt" required> <button class="ok">Continue to payment</button></form></div>"#);
-    }
+    if can_buy { h += &buy_box(hull, price.as_deref()); } else { h += &crate::stripe::sparse_message(pct, min); }
     Ok(h + "</article>")
+}
+
+/// The boat shown whole at /sample, so a buyer sees what the dossier holds before paying (BJ Dec 9 2026). BJ picks it:
+/// the hull's id, as in its /dossier/<id> address. None = no sample page and no sample links.
+pub const SAMPLE_HULL: Option<&str> = None;
+
+/// "Buy this Hull Dossier" with the price, what it holds and the sample; shown twice on a boat page (top and bottom)
+fn buy_box(hull: &str, price: Option<&str>) -> String {
+    let price = price.map(|p| format!(" · <b>{}</b>", esc(p))).unwrap_or_default();
+    let sample = if SAMPLE_HULL.is_some() { r#" <a href="/sample">See a sample dossier</a>."# } else { "" };
+    format!(r#"<div class="buy"><form action="/buy/dossier_1" method="get"><input type="hidden" name="hull" value="{hull}">
+            <p><b>Buy this Hull Dossier</b>{price} · one boat, yours to keep: lineage, registry record, sister ships, survival record,
+            and the source of every fact.{sample} Payment is handled by Stripe; Nala never sees your card.</p>
+            <input name="email" type="email" placeholder="your email, for the receipt" required> <button class="ok">Continue to payment</button></form></div>"#)
+}
+
+/// /sample: one whole dossier, free, under a line saying it is the sample. None when BJ has not picked a boat.
+pub async fn sample(conn: &mut PgConnection) -> Result<Option<String>> {
+    let Some(hull) = SAMPLE_HULL else { return Ok(None) };
+    let full = full_dossier(conn, hull, None).await?;
+    Ok(Some(format!(r#"<div class="buy"><p><b>This is a sample Hull Dossier</b>: everything a buyer gets for one boat, shown free. Every other
+        boat on file has the same dossier for sale on its page. <a href="/#classes">Find your boat</a>.</p></div>{full}"#)))
 }
 
 /// After a purchase that was not for one boat (a 3-pack, a membership)

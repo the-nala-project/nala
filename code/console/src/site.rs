@@ -37,6 +37,20 @@ async fn stripe_price(price_id: &str) -> Option<String> {
     Some(match v["recurring"]["interval"].as_str() { Some(i) => format!("{amount} a {i}"), None => amount })
 }
 
+/// The Hull Dossier's price for boat pages ("$29"), asked of Stripe at most once an hour; None when Stripe doesn't answer
+static DOSSIER_PRICE: std::sync::Mutex<Option<(std::time::Instant, String)>> = std::sync::Mutex::new(None);
+pub async fn dossier_price(conn: &mut PgConnection) -> Result<Option<String>> {
+    if let Some((at, p)) = DOSSIER_PRICE.lock().map(|g| g.clone()).unwrap_or(None) {
+        if at.elapsed() < std::time::Duration::from_secs(3600) { return Ok(Some(p)) }
+    }
+    let id: Option<String> = sqlx::query_scalar::<_, Option<String>>(
+        "SELECT stripe_price_id FROM member.product WHERE product = 'dossier_1' AND active").fetch_optional(&mut *conn).await?.flatten();
+    let Some(id) = id else { return Ok(None) };
+    let p = stripe_price(&id).await;
+    if let (Some(p), Ok(mut g)) = (&p, DOSSIER_PRICE.lock()) { *g = Some((std::time::Instant::now(), p.clone())); }
+    Ok(p)
+}
+
 /// The pricing page: live products with their Stripe price; the rest shown as "with member sign-in"
 pub async fn pricing(conn: &mut PgConnection) -> Result<String> {
     let mut h = String::from(r#"<article class="report"><p class="kicker">Pricing</p><h1>What Nala offers</h1>
@@ -58,6 +72,9 @@ pub async fn pricing(conn: &mut PgConnection) -> Result<String> {
              You are never charged for a dossier with too little on file."
         } else { "" };
         h += &format!(r#"<a href="/#classes"><b>{}</b><small>{}</small><small>{}{}</small></a>"#, esc(&title), esc(&price), esc(how), esc(what));
+    }
+    if crate::public::SAMPLE_HULL.is_some() {
+        h += r#"</div><p><a href="/sample"><b>See a sample Hull Dossier</b></a>: one whole dossier, free, so you know what you are buying.</p><div>"#;
     }
     h += r#"</div><h2>Planned, not on sale yet</h2><ul>
 <li><b>Hull Dossier 3-pack</b>: three dossiers, used when you choose.</li>
@@ -180,6 +197,13 @@ pub async fn sitemap(conn: &mut PgConnection) -> Result<String> {
         .fetch_all(&mut *conn).await? {
         urls.push(format!("{base}/class/{}", crate::public::slug(&name)));
     }
+    // every boat whose dossier is for sale, at its one address (BJ Dec 9 2026: boats findable by name, to sell dossiers)
+    for id in sqlx::query_scalar::<_, String>("SELECT entity_id::text FROM core.entity WHERE entity_type = 'hull'
+            AND gold.dossier_completeness(entity_id) >= (SELECT value FROM member.setting WHERE name = 'min_dossier_pct') ORDER BY 1")
+        .fetch_all(&mut *conn).await? {
+        urls.push(format!("{base}/dossier/{id}"));
+    }
+    if crate::public::SAMPLE_HULL.is_some() { urls.push(format!("{base}/sample")); }
     let mut x = String::from("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<urlset xmlns=\"http://www.sitemaps.org/schemas/sitemap/0.9\">\n");
     for u in urls { x += &format!("<url><loc>{}</loc></url>\n", esc(&u)); }
     Ok(x + "</urlset>\n")

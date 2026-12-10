@@ -139,7 +139,7 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
 
     let mut h = format!(
         r#"<article class="report"><p class="kicker">Nala Hull Dossier · Pedigree Report</p><h1>{}</h1>
-        <p class="sub">{} · {}</p>@@METER@@@@KPIS@@@@BANNER@@"#,
+        <p class="sub">{} · {}</p>@@METER@@@@KPIS@@@@BANNER@@<!--buy-->"#,
         esc(&name), designs.first().map(|d| format!(r#"<a href="/class/{}">{}</a>"#, d.0, esc(&d.1))).unwrap_or_else(|| esc(&design_label)),
         f.get("year_built").map(|y| y.text.clone()).unwrap_or_else(|| "year not on file".into()));
 
