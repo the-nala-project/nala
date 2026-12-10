@@ -4,11 +4,12 @@
 # A schedule holds only a scraper id and its timing. What a scraper is: code/scrapers.txt and the functions below.
 #   broker  fetch listings in scope (site policy, polite fetching) -> blob scrape/incoming/<run>/<site>/ -> load (PROPOSED facts)
 #           -> only when loaded: scrape/loaded/<run>/<site>/ (lifecycle rule deletes after 10 days). Not loaded: stays in incoming/.
-#   ais     NOAA day files not on file yet (every third day since 2025), newest first, AIS_DAYS per run; only adds rows
+#   ais     NOAA day files not read yet (bronze.ais_day; every AIS_EVERY-th day since AIS_FROM), newest first, AIS_DAYS per run;
+#           before 2025 only our matched boats are kept (tools/ais_positions.py); only adds rows. BJ Dec 9 2026: 2015, every day, 20.
 # Environment: DATABASE_URL (loader login), LIMIT (pages per site), STORAGE_ACCOUNT + IDENTITY_ENDPOINT/IDENTITY_HEADER/
 #   AZURE_CLIENT_ID; or STORAGE_DIR=<folder> instead of Azure (staging test on the Mac).
 set -uo pipefail
-LIMIT=${LIMIT:-1000}; AIS_DAYS=${AIS_DAYS:-10}
+LIMIT=${LIMIT:-1000}; AIS_DAYS=${AIS_DAYS:-20}; AIS_FROM=${AIS_FROM:-2015}; AIS_EVERY=${AIS_EVERY:-1}
 cd "${APP_DIR:-/app}" || exit 1
 WORK=$(mktemp -d); trap 'rm -rf "$WORK"' EXIT
 log() { echo "$(date -u +%H:%M:%S) $*"; }
@@ -50,19 +51,19 @@ run_ais() {
   local HOST=https://noaaocm.blob.core.windows.net/ais Y D DAYS LEFT NEWEST RC
   sql -c "SELECT DISTINCT value_text FROM core.claim WHERE attribute = 'mmsi' AND status = 'accepted' AND recorded_to IS NULL" > "$WORK/mmsi" || { MSG="could not read our boats"; return 1; }
   [ -s "$WORK/mmsi" ] || { MSG="no boats with an MMSI"; return 1; }
-  sql -c "SELECT DISTINCT day FROM bronze.ais_position" > "$WORK/have" || { MSG="could not read the days on file"; return 1; }
+  sql -c "SELECT day FROM bronze.ais_day" > "$WORK/have" || { MSG="could not read the days on file"; return 1; }
   : > "$WORK/noaa"
-  for Y in $(seq 2025 "$(date -u +%Y)"); do
+  for Y in $(seq "$AIS_FROM" "$(date -u +%Y)"); do
     curl -sf -m 120 "$HOST?restype=container&comp=list&prefix=csv2/csv$Y/ais-" | grep -oE "ais-$Y-[0-9]{2}-[0-9]{2}\.csv\.zst" | cut -c5-14 >> "$WORK/noaa"
   done
   NEWEST=$(sort -r "$WORK/noaa" | head -1)
   [ -n "$NEWEST" ] || { MSG="NOAA's file list did not answer (moved again?)"; return 1; }
-  sort -ru "$WORK/noaa" | grep -vxFf "$WORK/have" | while read -r D; do if [ $(($(epoch "$D") / 86400 % 3)) = 0 ]; then echo "$D"; fi; done > "$WORK/todo"
+  sort -ru "$WORK/noaa" | grep -vxFf "$WORK/have" | while read -r D; do if [ "$AIS_EVERY" = 1 ] || [ $(($(epoch "$D") / 86400 % AIS_EVERY)) = 0 ]; then echo "$D"; fi; done > "$WORK/todo"
   LEFT=$(wc -l < "$WORK/todo" | tr -d ' '); FETCHED=0; ADDED=0
   [ "$LEFT" -gt 0 ] || { MSG="nothing new; NOAA's newest day is $NEWEST"; return 0; }
-  DAYS=$(head -"$AIS_DAYS" "$WORK/todo"); rm -f "$WORK/out.csv"; : > "$WORK/out.csv"
+  DAYS=$(head -"$AIS_DAYS" "$WORK/todo"); rm -f "$WORK/out.csv" "$WORK/out.csv.days"; : > "$WORK/out.csv"; : > "$WORK/out.csv.days"
   python3 -I "${AIS_TOOL:-/app/ais_positions.py}" "$WORK/out.csv" "$WORK/mmsi" "$WORK" $DAYS 2> "$WORK/log"; RC=$?
-  FETCHED=$(cut -d, -f2 "$WORK/out.csv" | sort -u | wc -l | tr -d ' ')
+  FETCHED=$(wc -l < "$WORK/out.csv.days" | tr -d ' ')
   [ "$FETCHED" -gt 0 ] || { MSG="no day could be read: $(tail -2 "$WORK/log")"; return 1; }
   ADDED=$(sql <<SQL
 BEGIN;
@@ -72,6 +73,9 @@ CREATE TEMP TABLE p (LIKE bronze.ais_position) ON COMMIT DROP;
 WITH i AS (INSERT INTO bronze.ais_position (mmsi, day, fixes, first_at, first_lat, first_lon, last_at, last_lat, last_lon, night_lat, night_lon, max_sog, ours)
   SELECT mmsi, day, fixes, first_at, first_lat, first_lon, last_at, last_lat, last_lon, night_lat, night_lon, max_sog, ours
     FROM p WHERE mmsi ~ '^[0-9]{9}$' ON CONFLICT (mmsi, day) DO NOTHING RETURNING 1) SELECT count(*) FROM i;
+CREATE TEMP TABLE d (day date, positions int, ours_only int) ON COMMIT DROP;
+\copy d FROM '$WORK/out.csv.days' WITH (FORMAT csv)
+INSERT INTO bronze.ais_day (day, positions, ours_only) SELECT day, positions, ours_only = 1 FROM d ON CONFLICT (day) DO NOTHING;
 COMMIT;
 SQL
 ) || { MSG="the positions did not load"; return 1; }
