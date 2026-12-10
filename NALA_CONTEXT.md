@@ -13,6 +13,23 @@ Postgres on Azure (rg-nala-live), Cloudflare DNS, Resend mail. Owner: BJ (Bernar
 5. Don't raise picture credits/licences: load "Credit pending" and carry on. Never invent a credit.
 6. Don't go around the guard hook (.claude/hooks/live_guard.py). Never delete a backup without BJ's yes.
 
+## Update Dec 10 2026 ~07:00 UTC (phone, cloud sessions)
+- CLOUD SESSIONS CAN NOW BUILD AND REACH GITHUB (fetch + push to claude/* branches; deleting branches is refused). The "no cargo, no GitHub" limit above is gone for testing.
+- cargo test, all green, nothing pushed or live:
+  | branch | console | collector |
+  | release/ais-history cef66a9 | 19/19 | 27/27 |
+  | cleanup/rel-1.0 5b1cf8a | 23/23 | 27/27 |
+  | next/sell 4c8918b | 23/23 | 27/27 (first compile ever: clean) |
+  So the Mac list's "cargo test" step is done for all three; stage.sh, page checks, sitemap timing and release.sh still at the Mac.
+- A session crashed ~06:00 UTC while BJ was in an Azure device login; the task it was for is unknown.
+  Azure from a cloud session is BLOCKED by Entra "security defaults" (AADSTS530035) even after BJ signs in.
+  Options: turn security defaults off (+ per-user MFA on BJ) or keep Azure work at the Mac. BJ has not decided.
+- Cloud environment "nala" (personal) exists: allows management.azure.com, graph.microsoft.com, kv-nala-prod-csn8 and
+  kv-nala-dev-csn8 vaults; its setup script installs Azure CLI. Sessions started by a crash land on Default (no Azure).
+- Stale branches from those sessions: claude/great-dijkstra-7yxmxj (SESSION_SAVEPOINT.md built on old main, superseded
+  by this file) and claude/kind-ritchie-2vp9iy (reset to main, empty). Both can be deleted on GitHub.
+- The Stripe "test mode on rg-nala-prod" thread (stripe_test_setup.sh on main) is OLD: Stripe is live on rg-nala-live.
+
 ## Live now
 a07e309 (Dec 3, Release 1: shorter class pages). 88 migrations, 11,356 hulls, 601 designs. Migration 89 (Little Harbor 58) HELD in db/held.
 
