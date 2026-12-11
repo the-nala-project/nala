@@ -9,8 +9,9 @@ Postgres on Azure (rg-nala-live), Cloudflare DNS, Resend mail. Owner: BJ (Bernar
 - DEV IS BACK ON THE MAC ONLY (BJ, Dec 11). No more phone / cloud-session dev. Builds, stage, release, backups all at the Mac.
 - The Dec 9-10 phone sessions changed nothing live and lost no code. They added notes, .github/workflows/test.yml
   (cargo build + test on every push, read-only, keep it) and .devcontainer/ (Codespaces; no longer needed).
-- main on GitHub was fast-forwarded to next/sell, so main holds UNRELEASED code. What is live = tag live-2026-12-03 (a07e309).
-- Next: release 1 below (AIS history), on BJ's word. aisstream.io closes Dec 31 2026.
+- main on GitHub was fast-forwarded to next/sell, so main holds UNRELEASED code. What is live = tag live-2026-12-11 (cef66a9, AIS history; previous live-2026-12-03 a07e309).
+- Dec 11 15:05: AIS history RELEASED (cef66a9, POINT=1, migration 90). Next: release 2 (A-to-Z, cleanup/rel-1.0), on BJ's word.
+- BJ collecting ~30-40 sailboat review videos (mostly Boat Fools) into a YouTube playlist from youtube.com/feed/history; when he sends the link: read metadata only (titles/descriptions, no video download), match to hulls, unsure = pending, load to staging first.
 
 ## Standing rules (CLAUDE.md, mandatory)
 1. Every live change: ONLY via infra/envs/live/mutate.sh or a live script; complete backup AFTER (not before, since Dec 9). Done = "BACKUP COMPLETE" seen and reported.
@@ -21,11 +22,12 @@ Postgres on Azure (rg-nala-live), Cloudflare DNS, Resend mail. Owner: BJ (Bernar
 6. Don't go around the guard hook (.claude/hooks/live_guard.py). Never delete a backup without BJ's yes.
 
 ## Live now
-a07e309 (Dec 3, Release 1: shorter class pages), tag live-2026-12-03. 88 migrations, 11,356 hulls, 601 designs.
+cef66a9 (Dec 11, AIS history on top of Dec 3 Release 1), tag live-2026-12-11. Migrations through 90, 11,523 hulls, 661 designs.
+AIS catch-up: 4,236 NOAA days left at Dec 11 (staging run), ~20 days/run, ~20 runs/day -> ~11 days. NOAA newest day Sep 30 2026.
 Migration 89 (Little Harbor 58) HELD in db/held. Azure: only psql-nala-live-20da7d left as a database (demo + old prod servers deleted).
 
 ## Releases, in order, at the Mac, each on BJ's word (cargo test already green on all three, GitHub Actions Dec 10)
-1. release/ais-history (cef66a9), AIS only: migration 90, scrape.sh, ais_positions.py (history to 2015, ~20 runs/day catch-up then daily).
+1. DONE Dec 11: release/ais-history (cef66a9), AIS only: migration 90, scrape.sh, ais_positions.py (history to 2015, ~20 runs/day catch-up then daily).
    infra/envs/live/stage.sh; one AIS run on staging; POINT=1 infra/envs/live/release.sh. Savepoint after.
 2. cleanup/rel-1.0: A-to-Z ordering of every public list + Dec 3-4 staged items. stage.sh, check :8099 home, /sail, a class page,
    /builders, /designers; then release.
