@@ -10,6 +10,22 @@ Matched by USCG build year first (BJ's rule). Lists: entity_videos.csv (class/bu
   The page's builders line shows only Goetz.
 - Hinckley 38 (sail, 1969-71): class already exists, 0 hulls, no video yet. Nothing to load.
 
+## Batch 3 (BJ Dec 11, load_batch3_2026-12-11.sql)
+- New classes: Alden 45, 50, 54, 58, 64 (designer John G. Alden), Alden 56 power (designer C. Raymond Hunt Associates),
+  Tartan 37 (S&S) and Tartan 40 (designer not set), Little Harbor 44 and 58 (Ted Hood Design Group). No hulls assigned yet.
+  Alden class builder not set (Alden Yachts, Portsmouth RI, is not a party yet).
+- "Alden 70 (Alden Palmer Johnson)": the video says Alden Palmer Johnson 78, so it went on that existing class.
+- Alden 47 Custom "Aurora" (1973 custom ketch): a one-off, so the video is on John G. Alden's page (one-offs go by designer).
+- Beau Geste: the video is a 1994 Little Harbor 60 (BJ listed it under LH50). On the LH60 page and her boat page
+  (e9de555c). Her duplicate hull 45537239 still needs a merge.
+- Held: 6sbsN1m1SF4 listed under Alden 50 is Verissimo (Alden 63); kept on Alden 63 only.
+- Held: Alden 44 Salon Express "Tumbler" X2HQwvzaeYc (2001): same 2000-on question as the Picnic Boat.
+- Held: Alden Caravelle 42 class. "Bounding Home" is USCG 971201, Hinckley 1991, 42.8 ft, and the archive has her as a
+  Sou'wester 42. Video nq7gkfpbAjw is on her boat page; which class is she?
+- No archive match: Mithrandir, Pride, Ishara, La Difference, Zephyr (LH53), Kahuna (archive Kahuna is a Grand Banks),
+  Surprise (USCG Surprise is a 1975 Hinckley), Endless Love (archive one is a Hatteras), Imagine and Sunshine (other builders),
+  Nirvana I (USCG Nirvana is a 1999 Palmer Johnson 76).
+
 ## Not in the archive (USCG has no boat of that name from that builder), so class page only
 Courtship (LH42), Dark Horse (Pilot 35), Mirage (SW42), Patience (Ted Hood 51), Harmony (Bristol 35.5C), Zanetia,
 Theodora, Stephanie Gaye, Double Espresso, Patrician Tiger.
