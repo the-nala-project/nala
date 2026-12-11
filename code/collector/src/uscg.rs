@@ -64,6 +64,7 @@ struct Vessel {
     owner_org_type: Option<String>,
     endorsements: Option<String>,
     propulsion_type: Option<String>,
+    hull_shape: Option<String>,
     hull_material: Option<String>,
     cod_status: Option<String>,
 }
@@ -108,7 +109,7 @@ async fn tracked_builders(conn: &mut PgConnection) -> Result<Vec<String>> {
     Ok(rows.iter().map(|r| norm(&r.get::<String, _>(0))).filter(|a| a.len() >= 4).collect())
 }
 
-pub async fn load(file: &str, snapshot: Option<String>, replace: bool, commit: bool) -> Result<()> {
+pub async fn load(file: &str, snapshot: Option<String>, replace: bool, add: bool, commit: bool) -> Result<()> {
     let name = std::path::Path::new(file).file_name().and_then(|n| n.to_str()).unwrap_or(file).to_string();
     let Some(snapshot) = snapshot.or_else(|| snapshot_from_name(&name)) else {
         bail!("can't tell the month from '{name}': add --snapshot YYYY-MM");
@@ -121,11 +122,15 @@ pub async fn load(file: &str, snapshot: Option<String>, replace: bool, commit: b
 
     let mut conn = connect().await?;
     let mut tx = sqlx::Connection::begin(&mut conn).await?;
-    if sqlx::query("SELECT 1 FROM bronze.uscg_snapshot WHERE snapshot = $1").bind(&snapshot).fetch_optional(&mut *tx).await?.is_some() {
-        if !replace {
-            println!("snapshot {snapshot} is already loaded: nothing to do (use --replace to load it again)");
-            return Ok(());
-        }
+    let loaded = sqlx::query("SELECT 1 FROM bronze.uscg_snapshot WHERE snapshot = $1").bind(&snapshot).fetch_optional(&mut *tx).await?.is_some();
+    // --add on a loaded month: keep every row, add the vessels missing from it (nothing is deleted)
+    let existing_snapshot = loaded && add;
+    if existing_snapshot {
+        println!("snapshot {snapshot} is already loaded: adding only the vessels missing from it (nothing deleted)");
+    } else if loaded && !replace {
+        println!("snapshot {snapshot} is already loaded: nothing to do (--add for missing vessels, --replace to load it again)");
+        return Ok(());
+    } else if loaded {
         // Only the staging copy of THIS month is replaced; bronze.source and claims are untouched
         let gone = sqlx::query("DELETE FROM bronze.uscg_vessel WHERE snapshot = $1").bind(&snapshot).execute(&mut *tx).await?;
         sqlx::query("DELETE FROM bronze.uscg_snapshot WHERE snapshot = $1").bind(&snapshot).execute(&mut *tx).await?;
@@ -164,9 +169,11 @@ pub async fn load(file: &str, snapshot: Option<String>, replace: bool, commit: b
                 .filter(|s| !s.is_empty() && !["N/A", "UNSPECIFIED", "Privacy"].contains(&s.as_str()))
         };
         let propulsion = get("Propulsion Type");
+        let hull_shape = get("Hull Shape");
         let builder = get("Builder");
         let shipyard = get("Shipyard");
-        let is_sail = propulsion.as_deref().map(|p| p.to_uppercase().contains("SAIL")).unwrap_or(false);
+        // USCG marks sail in Hull Shape ("Sail (Faired Keel)"); Propulsion Type is mostly blank (migration 93)
+        let is_sail = is_sail(propulsion.as_deref(), hull_shape.as_deref());
         let who = norm(&format!("{} {}", builder.as_deref().unwrap_or(""), shipyard.as_deref().unwrap_or("")));
         let is_tracked = !who.is_empty() && tracked.iter().any(|t| who.contains(t.as_str()));
         if !(is_sail || is_tracked) {
@@ -204,6 +211,7 @@ pub async fn load(file: &str, snapshot: Option<String>, replace: bool, commit: b
             owner_org_type: get("Organization Type"),
             endorsements: Some(endorsements.join(", ")).filter(|s| !s.is_empty()),
             propulsion_type: propulsion,
+            hull_shape,
             hull_material: get("Hull Material"),
             cod_status: get("COD Status"),
         });
@@ -229,15 +237,21 @@ pub async fn load(file: &str, snapshot: Option<String>, replace: bool, commit: b
             .context("recording the source row")?
             .get(0),
     };
-    sqlx::query("INSERT INTO bronze.uscg_snapshot (snapshot, file_name, sha256, rows_read, rows_kept, source_id) VALUES ($1,$2,$3,$4,$5,$6)")
-        .bind(&snapshot).bind(&name).bind(&sha).bind(read as i32).bind(kept.len() as i32).bind(source_id)
-        .execute(&mut *tx).await?;
+    if existing_snapshot {
+        sqlx::query("UPDATE bronze.uscg_snapshot SET rows_kept = $2 WHERE snapshot = $1 AND sha256 = $3")
+            .bind(&snapshot).bind(kept.len() as i32).bind(&sha).execute(&mut *tx).await?;
+    } else {
+        sqlx::query("INSERT INTO bronze.uscg_snapshot (snapshot, file_name, sha256, rows_read, rows_kept, source_id) VALUES ($1,$2,$3,$4,$5,$6)")
+            .bind(&snapshot).bind(&name).bind(&sha).bind(read as i32).bind(kept.len() as i32).bind(source_id)
+            .execute(&mut *tx).await?;
+    }
+    let before: i64 = sqlx::query_scalar("SELECT count(*) FROM bronze.uscg_vessel WHERE snapshot = $1").bind(&snapshot).fetch_one(&mut *tx).await?;
 
     for chunk in kept.chunks(500) {
         let mut q = QueryBuilder::new(
             "INSERT INTO bronze.uscg_vessel (snapshot, vessel_id, official_number, vessel_name, call_sign, hull_number, hin, service,
                length_ft, breadth_ft, depth_ft, gross_ton, builder, shipyard, build_year, build_state, build_country,
-               hailing_port, hailing_port_state, owner_org_name, owner_org_type, endorsements, propulsion_type, hull_material, cod_status) ",
+               hailing_port, hailing_port_state, owner_org_name, owner_org_type, endorsements, propulsion_type, hull_shape, hull_material, cod_status) ",
         );
         q.push_values(chunk, |mut b, v| {
             b.push_bind(&snapshot).push_bind(&v.vessel_id).push_bind(&v.official_number).push_bind(&v.vessel_name)
@@ -249,13 +263,17 @@ pub async fn load(file: &str, snapshot: Option<String>, replace: bool, commit: b
                 .push_bind(&v.builder).push_bind(&v.shipyard).push_bind(v.build_year)
                 .push_bind(&v.build_state).push_bind(&v.build_country).push_bind(&v.hailing_port)
                 .push_bind(&v.hailing_port_state).push_bind(&v.owner_org_name).push_bind(&v.owner_org_type)
-                .push_bind(&v.endorsements).push_bind(&v.propulsion_type).push_bind(&v.hull_material).push_bind(&v.cod_status);
+                .push_bind(&v.endorsements).push_bind(&v.propulsion_type).push_bind(&v.hull_shape).push_bind(&v.hull_material).push_bind(&v.cod_status);
         });
-        q.push(" ON CONFLICT DO NOTHING");
+        // Rows already there stay as they are; only a missing hull shape is filled in
+        q.push(" ON CONFLICT (snapshot, vessel_id) DO UPDATE SET hull_shape = EXCLUDED.hull_shape
+                 WHERE bronze.uscg_vessel.hull_shape IS NULL AND EXCLUDED.hull_shape IS NOT NULL");
         q.build().execute(&mut *tx).await?;
     }
-    let sail = kept.iter().filter(|v| v.propulsion_type.as_deref().map(|p| p.to_uppercase().contains("SAIL")).unwrap_or(false)).count();
-    println!("snapshot {snapshot}: {read} vessels read, {} kept ({sail} sail, {} by tracked builders)", kept.len(), kept.len() - sail);
+    let sail = kept.iter().filter(|v| is_sail(v.propulsion_type.as_deref(), v.hull_shape.as_deref())).count();
+    let after: i64 = sqlx::query_scalar("SELECT count(*) FROM bronze.uscg_vessel WHERE snapshot = $1").bind(&snapshot).fetch_one(&mut *tx).await?;
+    println!("snapshot {snapshot}: {read} vessels read, {} kept ({sail} sail, {} other boats by tracked builders); rows {before} -> {after} (+{})",
+             kept.len(), kept.len() - sail, after - before);
     finish(tx, commit).await
 }
 
@@ -466,8 +484,11 @@ const FLEET_SELECT: &str = "SELECT v.vessel_id, v.official_number, v.vessel_name
  WHERE v.snapshot = (SELECT s FROM snap) AND p.plen IS NOT NULL AND p.builders IS NOT NULL AND v.official_number IS NOT NULL
    AND abs(v.length_ft - p.plen) <= 1.0
    -- a registered sailboat only fits a sail design, a motor yacht only a power design; no propulsion on file: either
-   AND (v.propulsion_type IS NULL OR (p.vtype = 'power') = (v.propulsion_type !~* 'sail'))
-   AND (v.propulsion_type IS NOT NULL OR coalesce(v.build_year, 0) BETWEEN coalesce(p.yfrom, 0) AND coalesce(p.yto, 9999))
+   -- sail on file = Hull Shape 'Sail (...)' or Propulsion 'Sail' (migration 93); an engine with a sail hull shape is a sailboat
+   AND ((v.propulsion_type IS NULL AND v.hull_shape !~* 'sail' IS NOT FALSE)
+        OR (p.vtype = 'power') = NOT (coalesce(v.propulsion_type, '') ~* 'sail' OR coalesce(v.hull_shape, '') ~* 'sail'))
+   AND (v.propulsion_type IS NOT NULL OR coalesce(v.hull_shape, '') ~* 'sail'
+        OR coalesce(v.build_year, 0) BETWEEN coalesce(p.yfrom, 0) AND coalesce(p.yto, 9999))
    -- a boat from a power-only builder (Talaria, Sabreline, Grand Banks …: ref.power_builder, migration 44) is power whatever
    -- the registry's propulsion says; it never lands on a sail design by size alone
    AND (p.vtype = 'power' OR NOT EXISTS (SELECT 1 FROM ref.power_builder pb
@@ -655,6 +676,11 @@ fn nearest(cands: &[sqlx::postgres::PgRow]) -> Option<&sqlx::postgres::PgRow> {
     }
 }
 
+/// A sailboat by either USCG column: Hull Shape "Sail (...)" or Propulsion Type "Sail" / "Auxiliary Sail"
+fn is_sail(propulsion: Option<&str>, hull_shape: Option<&str>) -> bool {
+    [propulsion, hull_shape].iter().flatten().any(|s| s.to_uppercase().contains("SAIL"))
+}
+
 fn c_blank(s: &str) -> bool {
     s.trim().is_empty()
 }
@@ -714,5 +740,10 @@ mod tests {
         assert_eq!(owner_type("Trust").as_deref(), Some("private"));
         assert_eq!(owner_type("U.S. State Agency").as_deref(), Some("institution"));
         assert_eq!(owner_type("Unknown"), None);
+        assert!(is_sail(None, Some("Sail (Faired Keel)")));
+        assert!(is_sail(Some("Auxiliary Sail"), Some("Ship")));
+        assert!(!is_sail(Some("Diesel"), Some("Ship")));
+        assert!(!is_sail(None, None));
+        assert_eq!(FIELDS[73], "Hull Shape");
     }
 }

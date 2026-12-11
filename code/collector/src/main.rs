@@ -135,6 +135,8 @@ enum UscgCmd {
         #[arg(long)] snapshot: Option<String>,
         /// Load a month again (replaces only that month's staging rows)
         #[arg(long)] replace: bool,
+        /// Keep this month's rows and add only the vessels missing from it (fills new columns on the rest); deletes nothing
+        #[arg(long, conflicts_with = "replace")] add: bool,
         #[arg(long)] commit: bool,
     },
     /// Match Nala hulls to the newest snapshot and propose registry claims
@@ -180,7 +182,7 @@ async fn main() -> Result<()> {
     }
     if let Cmd::Uscg { action } = &cli.cmd {
         return match action {
-            UscgCmd::Load { file, snapshot, replace, commit } => uscg::load(file, snapshot.clone(), *replace, *commit).await,
+            UscgCmd::Load { file, snapshot, replace, add, commit } => uscg::load(file, snapshot.clone(), *replace, *add, *commit).await,
             UscgCmd::Match { commit } => uscg::matcher(*commit).await,
             UscgCmd::Fleet { commit } => uscg::fleet(*commit).await,
         };
