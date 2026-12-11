@@ -32,7 +32,7 @@ Migration 89 (Little Harbor 58) HELD in db/held. Azure: only psql-nala-live-20da
 3. next/sell: buy box + price on boat pages, dossier titles/canonical, sitemap of sellable boats (~11k), /sample = SKIMMER 1966 Bermuda 40.
    stage.sh, time the sitemap; then release.
 - next/reports, next/images, next/alpha-order: older side branches, untested.
-Needs the USB drive /Volumes/yachtpedigree (build target + backups). Mac internal disk is low (3 GB free Dec 11).
+Needs the SSD /Volumes/yachtpedigree (build target + all backups). Mac internal disk 28 GB free after Dec 11 move; Trash holds 55 GB.
 
 ## Dev-env cleanup still open (BJ, in the websites / on his yes)
 - Entra security defaults: phone session had BJ turning them off; check they are back ON.
@@ -52,5 +52,5 @@ Needs the USB drive /Volumes/yachtpedigree (build target + backups). Mac interna
 - Sales: Brad Rodgers and Captain Q (Boat Fools) both passed Dec 9. No more broker pitches for now.
 - Traffic (30 days): ~1,000 real human visits/month, mostly bots; 2 sign-ins, 0 purchases.
 - Azure: rg-nala-live, rg-nala-prod, rg-nala-tfstate left. Budget $200/mo.
-- Backups: /Volumes/yachtpedigree/nala-backups, second copy ~/nala-backups.
+- Backups: all on the SSD /Volumes/yachtpedigree/nala-backups (Dec 11: ~/nala-backups moved to .../mac_copy and is now a link to it; SSD must be mounted). No second copy off the SSD.
 - Uncommitted on purpose: infra/envs/prod edits, business/ drafts, infra/envs/demo (holds tfstate: NEVER commit).
