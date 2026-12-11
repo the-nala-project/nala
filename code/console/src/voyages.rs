@@ -291,8 +291,16 @@ pub async fn dossier_link(conn: &mut PgConnection, hull: &str) -> Result<String>
     let has: bool = sqlx::query_scalar(sqlx::AssertSqlSafe(format!("SELECT EXISTS (SELECT 1 FROM bronze.ais_position WHERE mmsi IN ({MMSI_SQL}))")))
         .bind(hull).fetch_one(&mut *conn).await?;
     let boat = icon(is_power(conn, hull).await?);
-    Ok(if has { format!(r#"<section class="report"><p>{boat} <a href="/dossier/{hull}/voyages"><b>Where in the world has she been?</b></a> Her stops on a map, from AIS.</p></section>"#) }
-       else { String::new() })
+    if has {
+        return Ok(format!(r#"<section class="report"><p>{boat} <a href="/dossier/{hull}/voyages"><b>Where in the world has she been?</b></a> Her stops on a map, from AIS.</p></section>"#));
+    }
+    // She has a radio identity (MMSI) but no AIS set has been seen: say so plainly instead of an empty map (BJ Dec 11, 2026)
+    let mmsi: Vec<String> = sqlx::query_scalar(MMSI_SQL).bind(hull).fetch_all(&mut *conn).await?;
+    Ok(if mmsi.is_empty() { String::new() } else {
+        format!(r#"<section class="report"><p>{boat} <b>No AIS on record.</b> She has a radio identity (MMSI {}), but no AIS transponder has picked her up
+on the days we hold. Many good older boats carry a VHF radio and no AIS set. If she has one, <a href="/dossier/{hull}/mine">tell us</a>.</p></section>"#,
+            esc(&mmsi.join(", ")))
+    })
 }
 
 /// Her AIS days, grouped by season and region (for the dossier and the teaser)
