@@ -326,6 +326,14 @@ centerboard explainer, founder page (Tartan 34C + Froya stories; no owner names)
 (needs a derived_from/twin link in load_refs). To check before use: Hood 1,600 designs/6,000 boats, Morris Leigh/Justine sizes,
 HR "465", Swan 44 (S&S original, Frers Mk II), Tartan 34C 38'8", race-results table year/source.
 
+## Dec 12 2026, afternoon: Seguin and Pacific Seacraft 37 LIVE; C&C and the video look wait for BJ's yes
+- LIVE: Seguin classes (BACKUP COMPLETE 14:45:47) and Pacific Seacraft 37 (BACKUP COMPLETE 14:52:37). Pages answer 200.
+- DRAFTED, not live: C&C Yachts as builder and designer, linked to Baltic 39 and 37 (`data/curation/cc_yachts_live.sh`, rehearsed twice on a
+  local copy); Baltic 39 curator's note; our own brass play mark instead of YouTube's boxes. Text and code are in
+  `data/curation/next_site_release_2026-12-12.patch`. Order: the C&C load first, then the website release.
+- PENDING: our eight Baltic 42s are all 1982-1985, after C&C's 42 ended (1980), so they look like the 42 DP by Doug Peterson.
+  Two Baltic 39s carry years (1987, 1992) after the class ended in 1983.
+
 ## LIVE STATE — 2026-11-30 end of night
 **Live:** https://yachtpedigree.com on **rg-nala-live**, app = **Release 2.3 (87a9410, tag rel-2.3, pushed)**. DB 45 migrations,
 10,056 hulls / 382 designs / 69,380 claims / 20,712 relationships. Stripe LIVE ($29 dossier).

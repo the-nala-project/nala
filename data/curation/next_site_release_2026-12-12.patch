@@ -1,7 +1,7 @@
 diff -ru -x target code/console/editorial/builders.md /private/tmp/claude-501/s/869936777946/scratchpad/ps37/code/console/editorial/builders.md
 --- code/console/editorial/builders.md	2026-12-12 07:28:01
-+++ /private/tmp/claude-501/s/869936777946/scratchpad/ps37/code/console/editorial/builders.md	2026-12-12 14:30:00
-@@ -23,3 +23,12 @@
++++ /private/tmp/claude-501/s/869936777946/scratchpad/ps37/code/console/editorial/builders.md	2026-12-12 14:49:18
+@@ -23,3 +23,21 @@
  That September Steve Brodie, a marine archaeologist from North Carolina, bought the assets at the bankruptcy auction for $85,000: the name, the trademarks, the molds and the unfinished hulls. It took 21 tractor-trailers to haul it all from Fullerton, California, to Washington, North Carolina. The Dana 24 molds did not make the trip. They had been sold to another buyer before the auction.
  
  In 2024 Brodie told Cruising World that the yard was building new boats from 31 to 61 feet and doing a good deal of refit work on the older ones.
@@ -14,6 +14,15 @@ diff -ru -x target code/console/editorial/builders.md /private/tmp/claude-501/s/
 +The first boat was the Baltic 46 Diva, a C&C design with a balsa core, launched in 1974 and picked for Canada's Admiral's Cup team the next year. The Baltic 39 of 1977, also by C&C, was the one that sold: 74 were built in about six years. Carbon fiber parts came in from 1979.
 +
 +The Finnish company Hollming bought the yard in the late 1970s, and in 1990 the managers and workers bought it back. In 2013 the German company Ottobock, run by Hans Georg Näder, a repeat Baltic customer, took 80 percent. Today the yard builds large custom yachts, one at a time, in Jakobstad. The boats from 35 to 48 feet on this site come from its earlier life as a builder of cruiser-racers.
++
++## C&C Yachts
++Every C&C I have been on was fast as hell: a regatta boat first, with a Clorox bottle interior to save weight. Some have been done up quite nicely since. Look below before you decide.
++
++C&C began as a design office, opened in Ontario by George Cuthbertson and George Cassian in 1961. In September 1969 it merged with three boatyards, Hinterhoeller, Bruckmann and Belleville Marine, and went public in Toronto as C&C Yachts. By 1981 it was selling $40 million of boats a year, with a second plant in Middletown, Rhode Island.
++
++It did not last. The company was sold in 1981, went bankrupt in 1986, changed hands again and shut in 1990. New owners brought it back in 1992, and a fire destroyed the Niagara-on-the-Lake plant in April 1994. The company that owned Tartan bought the name in 1996 and moved the building to Fairport, Ohio.
++
++C&C also drew boats for other yards. The Baltic 39 is the one to know here: designed by C&C in 1977, built by Baltic in Finland, 74 of them, and one of the first production boats worked out on a computer.
 diff -ru -x target code/console/editorial/buyers_guide.md /private/tmp/claude-501/s/869936777946/scratchpad/ps37/code/console/editorial/buyers_guide.md
 --- code/console/editorial/buyers_guide.md	2026-12-12 12:26:25
 +++ /private/tmp/claude-501/s/869936777946/scratchpad/ps37/code/console/editorial/buyers_guide.md	2026-12-12 13:14:23
@@ -53,8 +62,8 @@ diff -ru -x target code/console/editorial/buyers_guide.md /private/tmp/claude-50
  
 diff -ru -x target code/console/editorial/class_notes.md /private/tmp/claude-501/s/869936777946/scratchpad/ps37/code/console/editorial/class_notes.md
 --- code/console/editorial/class_notes.md	2026-12-12 01:01:34
-+++ /private/tmp/claude-501/s/869936777946/scratchpad/ps37/code/console/editorial/class_notes.md	2026-12-12 13:14:23
-@@ -225,3 +225,29 @@
++++ /private/tmp/claude-501/s/869936777946/scratchpad/ps37/code/console/editorial/class_notes.md	2026-12-12 14:49:36
+@@ -225,3 +225,36 @@
  At least one boat has had her stern modified and a deeper spade rudder fitted, to make her easier downwind and less prone to broaching.
  
  Source: Wikipedia, Swan 44 (which draws on sailboatdata.com and sailboat.guide).
@@ -84,6 +93,37 @@ diff -ru -x target code/console/editorial/class_notes.md /private/tmp/claude-501
 +So if she's too dark, too narrow and too serious for you, please leave her for someone who is going somewhere. The Hunter dock is that way, and it has shore power.
 +
 +Frankly, I'm surprised nobody complained that the mooring field doesn't have an HOA.
++
++## Baltic 39
++A cutlass flying through the water. She draws close to 7 feet (2.11 m) on a 39 foot boat, with a tall, narrow fin keel and about 42 percent of her weight in ballast. C&C drew her in 1977 to go upwind.
++
++Baltic built 74 of them in Finland between 1977 and 1983. She was one of the first production boats designed and checked on a computer. Below she has a private owner's cabin aft, generous for her length.
++
++Know where that keel fits before you buy: it rules out some harbors and slips.
+diff -ru -x target code/console/editorial/designers.md /private/tmp/claude-501/s/869936777946/scratchpad/ps37/code/console/editorial/designers.md
+--- code/console/editorial/designers.md	2026-12-11 19:55:43
++++ /private/tmp/claude-501/s/869936777946/scratchpad/ps37/code/console/editorial/designers.md	2026-12-12 14:49:18
+@@ -45,3 +45,8 @@
+ 
+ ## German Frers
+ The Buenos Aires office behind many Nautor's Swans and Hallberg-Rassys.
++
++## C&C Yachts
++George Cuthbertson and George Cassian opened their design office in Ontario in 1961. Red Jacket, launched in 1966 with a balsa-cored hull, made their name by winning the Southern Ocean Racing Conference. Manitou took the Canada's Cup in 1969. Rob Ball was chief designer from 1973 until he left in 1989.
++
++They drew for other yards as well as their own. The Baltic 39, Baltic's best seller, is a C&C design, and so was the first Baltic, the 46.
+diff -ru -x target code/console/src/directory.rs /private/tmp/claude-501/s/869936777946/scratchpad/ps37/code/console/src/directory.rs
+--- code/console/src/directory.rs	2026-12-12 07:28:30
++++ /private/tmp/claude-501/s/869936777946/scratchpad/ps37/code/console/src/directory.rs	2026-12-12 14:49:18
+@@ -133,6 +133,8 @@
+         if !svc.is_empty() { card += &format!("<p><b>Today:</b> {}</p>", esc(&svc.replace(';', ","))); }
+         if !web.is_empty() { card += &format!("<p><b>Website:</b> {}</p>", site(&web)); }
+         if !built.is_empty() { card += &format!("<p><b>Classes on file:</b> {built}</p>"); }
++        let drew = classes(conn, &id, true).await?;   // a yard that also drew boats for others: C&C and the Baltic 39 (BJ Dec 12)
++        if !drew.is_empty() { card += &format!("<p><b>Designed for other yards:</b> {drew}</p>"); }
+         card += &crate::videos::entity_block(conn, &id).await?;
+         if !st.is_empty() { card += &format!("<p><b>Where the molds and plans went</b></p><ul>{}</ul>", st.join("")); }
+         card += "</section>";
 diff -ru -x target code/console/src/editorial.rs /private/tmp/claude-501/s/869936777946/scratchpad/ps37/code/console/src/editorial.rs
 --- code/console/src/editorial.rs	2026-12-12 12:25:49
 +++ /private/tmp/claude-501/s/869936777946/scratchpad/ps37/code/console/src/editorial.rs	2026-12-12 13:14:23
@@ -371,6 +411,52 @@ diff -ru -x target code/console/src/public.rs /private/tmp/claude-501/s/86993677
      let (m, cards) = modern_cards(conn, "power", Some("trawler")).await?;
      let modern = if m == 0 { String::new() } else {
          format!(r#"<h2 id="post-millennial">{POST_MILLENNIAL}</h2><p class="muted">{POST_MILLENNIAL_LEAD} {m} classes.</p>{cards}"#) };
+diff -ru -x target code/console/src/videos.rs /private/tmp/claude-501/s/869936777946/scratchpad/ps37/code/console/src/videos.rs
+--- code/console/src/videos.rs	2026-12-03 02:14:21
++++ /private/tmp/claude-501/s/869936777946/scratchpad/ps37/code/console/src/videos.rs	2026-12-12 14:52:15
+@@ -6,6 +6,13 @@
+ 
+ use crate::esc;
+ 
++/// Our own play mark, a thin brass ring and triangle, in place of YouTube's red button and the phone's blue emoji (BJ Dec 12 2026)
++const PLAY: &str = r##"<svg class="play" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="flex:none;vertical-align:-5px;margin-right:8px"><circle cx="12" cy="12" r="11" fill="none" stroke="var(--brass, #b08d57)" stroke-width="1.3"/><path d="M9.8 7.8v8.4l6.6-4.2z" fill="var(--brass, #b08d57)"/></svg>"##;
++const FILM_CSS: &str = r#"<style>.films { margin:2px 0 12px; max-width:640px; } .film { border-top:1px solid var(--line, #e2d6c3); } .film:last-child { border-bottom:1px solid var(--line, #e2d6c3); }
++.film summary { display:flex; align-items:center; gap:4px; padding:9px 2px; cursor:pointer; list-style:none; } .film summary::-webkit-details-marker { display:none; }
++.film summary:hover span { text-decoration:underline; text-decoration-color:var(--brass, #b08d57); text-underline-offset:3px; } .film small { display:inline; }
++.film iframe { display:block; width:100%; aspect-ratio:16/9; border:0; margin:2px 0 6px; } .film > small { display:block; padding-bottom:10px; }</style>"#;
++
+ /// The free block on a dossier
+ pub async fn dossier_block(conn: &mut PgConnection, hull: &str) -> Result<String> {
+     let have: bool = sqlx::query_scalar("SELECT to_regclass('gold.hull_video') IS NOT NULL").fetch_one(&mut *conn).await?;
+@@ -15,7 +22,7 @@
+     if rows.is_empty() { return Ok(String::new()) }
+     let items: String = rows.iter().map(|r| {
+         let (url, ch, t, p): (String, String, String, Option<String>) = (r.get(0), r.get(1), r.get(2), r.get(3));
+-        format!(r#"<li>▶ <a href="{}" target="_blank" rel="noopener">{}</a> <small class="muted">on {}{}</small></li>"#, esc(&url), esc(&t), esc(&ch),
++        format!(r#"<li style="list-style:none">{PLAY}<a href="{}" target="_blank" rel="noopener">{}</a> <small class="muted">on {}{}</small></li>"#, esc(&url), esc(&t), esc(&ch),
+             p.map(|p| format!(", {p}")).unwrap_or_default())
+     }).collect();
+     Ok(format!(r#"<div class="buy"><p><b>Featured on video</b></p><ul>{items}</ul><p class="muted"><small>Opens on the creator's channel.</small></p></div>"#))
+@@ -31,13 +38,16 @@
+     for (url, ch, t) in &rows {
+         let (u, t, ch) = (esc(url), esc(t), esc(ch));
+         match youtube_id(url) {
+-            Some(v) => vids += &format!(r#"<div style="flex:1 1 280px;max-width:440px"><iframe src="https://www.youtube-nocookie.com/embed/{v}" title="{t}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0"></iframe>
+-<small><a href="{u}" target="_blank" rel="noopener">{t}</a> <span class="muted">on {ch}</span></small></div>"#),
++            // title with a brass play mark; YouTube's own preview box stays out of sight until she is clicked (BJ Dec 12). No script:
++            // a lazy frame inside a closed <details> is not fetched, so nothing loads from YouTube before the click either
++            Some(v) => vids += &format!(r#"<details class="film"><summary>{PLAY}<span>{t} <small class="muted">{ch}</small></span></summary>
++<iframe src="https://www.youtube-nocookie.com/embed/{v}?autoplay=1&amp;rel=0" title="{t}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
++<small><a href="{u}" target="_blank" rel="noopener">Open it on {ch}'s channel</a></small></details>"#),
+             None => links += &format!(r#"{}<a href="{u}" target="_blank" rel="noopener">{t}</a>"#, if links.is_empty() { "" } else { " · " }),
+         }
+     }
+     if !links.is_empty() { links = format!("<p><b>More:</b> {links}</p>") }
+-    if !vids.is_empty() { vids = format!(r#"<p><b>Watch</b></p><div style="display:flex;flex-wrap:wrap;gap:14px;margin:4px 0 10px">{vids}</div>"#) }
++    if !vids.is_empty() { vids = format!(r#"{FILM_CSS}<p><b>Watch</b></p><div class="films">{vids}</div>"#) }
+     Ok(links + &vids)
+ }
+ 
 diff -ru -x target code/console/src/voyages.rs /private/tmp/claude-501/s/869936777946/scratchpad/ps37/code/console/src/voyages.rs
 --- code/console/src/voyages.rs	2026-12-12 07:22:00
 +++ /private/tmp/claude-501/s/869936777946/scratchpad/ps37/code/console/src/voyages.rs	2026-12-12 13:49:16
