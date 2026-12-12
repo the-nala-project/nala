@@ -66,3 +66,11 @@ Windwalker II: USCG WINDWALKER, Lyman-Morse 1999, 60 ft. That is her, but she is
 - Xw4ttlU8gcQ "Morris Yachts Production" (MorrisYachts' own channel; BJ Dec 12): builder's own factory film -> Morris Yachts BUILDER page first.
   Not shown to be a Morris 38, so not on the class page unless the boat in it is identified as one.
 - mLodJXEq43Q "Morris Yachts Owners at the Vineyard Cup" (MorrisYachts' own channel; BJ Dec 12: "another promo for the Morris yard builder page") -> Morris Yachts BUILDER page.
+
+## LIVE Dec 12 2026 (BJ: "ready for the push", "and the tartan stuff too")
+- Morris Yachts BUILDER: Xw4ttlU8gcQ (factory film), mLodJXEq43Q (Vineyard Cup promo). Morris 38 CLASS: sOPG6UuKzrQ (EVENTIDE listing film).
+- Tartan Marine BUILDER: W9P2GE7ev8Y (own film), vKA7HrxLxXw, zA5xlRp2WbM, m2gcraNHSrY (on the builder page only: no Tartan 3700 class yet).
+- Tartan 37 CLASS: 92HUthN4HMo "Tartan 37 Walkthrough" (BJ: "it is an S&S, it has a centerboard").
+- Files: morris_tartan_videos_2026-12-12.sql, tartan37_video_2026-12-12.sql.
+- Still held: Short qg6MUQQrwy8 (names the owner in a single listing; owner identity stays private); 11pxm0Y1apE (same film as W9P2GE7ev8Y).
+- Still pending: Morris 38 article; hull videos for ACADIEN, SALTY, SECOND WIND, WINGS.
