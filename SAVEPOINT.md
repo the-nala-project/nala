@@ -1,4 +1,11 @@
 # Nala Project savepoint
+NOW Dec 12 2026, afternoon: Seguin and Pacific Seacraft 37 LIVE; C&C and the video look wait for BJ's yes
+- LIVE: Seguin classes (BACKUP COMPLETE 14:45:47) and Pacific Seacraft 37 (BACKUP COMPLETE 14:52:37). Pages answer 200.
+- DRAFTED, not live: C&C Yachts as builder and designer, linked to Baltic 39 and 37 (`data/curation/cc_yachts_live.sh`, rehearsed twice on a
+  local copy); Baltic 39 curator's note; our own brass play mark instead of YouTube's boxes. Text and code are in
+  `data/curation/next_site_release_2026-12-12.patch`. Order: the C&C load first, then the website release.
+- PENDING: our eight Baltic 42s are all 1982-1985, after C&C's 42 ended (1980), so they look like the 42 DP by Doug Peterson.
+  Two Baltic 39s carry years (1987, 1992) after the class ended in 1983.
 RELEASED Dec 12 14:32:01 (BJ: "Yes, release it"): 49ac47a next/sell, POINT=1 (builders page groups, two yard histories, designer videos, "Where is she?" link, Duesenberg essay on the Buyer's Guide, renamed classes keep their old address). 613 public pages compared: nothing lost beyond the nine builders lines BJ approved. BACKUP COMPLETE (after) 14:37:42 flashback_2026-12-12_1432 + dev_2026-12-12_1432_after.
 BACKUPS Dec 12 (BJ: "Yes, delete and roll"): tools/roll_backups.py keeps majors for good in archive/, the newest 10, the last of each day for 14 days and the last of each month. It runs by itself after each backup (backup_all.sh). No more second copies: ~/nala-backups is on the same drive. One-time cleanup done 14:5x: 94 folders removed (list: data/curation/backups_to_remove_2026-12-12.txt), 12 backups + 8 majors in archive/, all checksums good, 354 GB free.
 NEXT, approved by BJ, in this order: Seguin load (data/curation/seguin_live.sh), Pacific Seacraft 37 load (pacific_seacraft37_live.sh), then one website release from data/curation/next_site_release_2026-12-12.patch (PS37 note, two Buyer's Guide sections, builders-only front page, crew questions, faster AIS map with search box, Baltic Yachts history). Waits on BJ: C&C as designer (cc_designer_draft.md); C&C as builder undecided.
@@ -325,14 +332,6 @@ reading.csv), console token fix, console.sh opens an already-running console. Ne
 centerboard explainer, founder page (Tartan 34C + Froya stories; no owner names), B-40 vs Ocean Cruising 40 twin comparison
 (needs a derived_from/twin link in load_refs). To check before use: Hood 1,600 designs/6,000 boats, Morris Leigh/Justine sizes,
 HR "465", Swan 44 (S&S original, Frers Mk II), Tartan 34C 38'8", race-results table year/source.
-
-## Dec 12 2026, afternoon: Seguin and Pacific Seacraft 37 LIVE; C&C and the video look wait for BJ's yes
-- LIVE: Seguin classes (BACKUP COMPLETE 14:45:47) and Pacific Seacraft 37 (BACKUP COMPLETE 14:52:37). Pages answer 200.
-- DRAFTED, not live: C&C Yachts as builder and designer, linked to Baltic 39 and 37 (`data/curation/cc_yachts_live.sh`, rehearsed twice on a
-  local copy); Baltic 39 curator's note; our own brass play mark instead of YouTube's boxes. Text and code are in
-  `data/curation/next_site_release_2026-12-12.patch`. Order: the C&C load first, then the website release.
-- PENDING: our eight Baltic 42s are all 1982-1985, after C&C's 42 ended (1980), so they look like the 42 DP by Doug Peterson.
-  Two Baltic 39s carry years (1987, 1992) after the class ended in 1983.
 
 ## LIVE STATE — 2026-11-30 end of night
 **Live:** https://yachtpedigree.com on **rg-nala-live**, app = **Release 2.3 (87a9410, tag rel-2.3, pushed)**. DB 45 migrations,
