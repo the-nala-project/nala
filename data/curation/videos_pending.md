@@ -58,3 +58,8 @@ Windwalker II: USCG WINDWALKER, Lyman-Morse 1999, 60 ft. That is her, but she is
 - BJ: same model as PUFFIN; "engine serviced in 2025, no history on standing rigging". The cautionary case for the class page:
   a cheap high-end boat is not a cheap boat. Idea: Tartan 37 buyer's note (records to ask for), help-to-choose, not how-to.
 - Boat not identified (no name in the title): pending until she is matched to a USCG hull. Short: check the vertical player.
+
+## Morris 38 (Paine), next release (BJ Dec 12 2026: "morris class video article for the class perhaps the hulls")
+- Class: find a Morris 38 class video and an article (Paine design notes, review, Morris Yachts history) for /class/morris-38. Period builder films rank first.
+- Hulls: videos/articles for EVENTIDE (has one: sOPG6UuKzrQ), ACADIEN, SALTY, SECOND WIND, WINGS. Only attach when the boat is proven (USCG number, name + year); unsure = pending.
+- Staging first; ships with the next data release.
