@@ -109,7 +109,8 @@ pub async fn builders(conn: &mut PgConnection, kind: &str) -> Result<String> {
     let mut h = String::from(r#"<article class="report"><p class="kicker">Pedigreed Yacht Guide</p><h1>The builders</h1>
 <p class="lede">The yards behind the classes: the ones still building and servicing their boats, and the ones that closed, with where their
 molds and plans went. An owner of an older boat often needs exactly this: who can still work on her, and who holds her drawings.</p>"#);
-    let (mut open, mut closed) = (String::new(), String::new());
+    // a yard we have no status for is never listed as closed (BJ Dec 12: Gozzard is very much in business)
+    let (mut open, mut closed, mut unknown) = (String::new(), String::new(), String::new());
     let mut rows = rows;   // A to Z, numbers by value (BJ Dec 9)
     rows.sort_by(|a, b| crate::order::natural_cmp(&a.get::<String, _>(1), &b.get::<String, _>(1)));
     for r in rows {
@@ -124,7 +125,7 @@ molds and plans went. An owner of an older boat often needs exactly this: who ca
         let st = stories(conn, &id).await?;
         let logo = crate::images::mark(conn, &id, "logo", &name, 90).await?;
         let mut card = format!(r#"<section class="dir" id="b-{id}">{logo}<h3>{}</h3><p class="muted">{}{}</p>"#, esc(&name),
-            match status.as_str() { "active" => "Still in business", "defunct" => "Closed", _ => "Status not on file" },
+            match status.as_str() { "active" => "Still in business", "defunct" => "Closed", _ => "Today's status not checked yet" },
             if loc.is_empty() { String::new() } else { format!(" · {}", esc(&loc)) });
         card += &crate::editorial::builder_bio(&name);
         let read = crate::editorial::reading(&name);   // the yard's further-reading links (editorial/reading.csv)
@@ -135,13 +136,14 @@ molds and plans went. An owner of an older boat often needs exactly this: who ca
         card += &crate::videos::entity_block(conn, &id).await?;
         if !st.is_empty() { card += &format!("<p><b>Where the molds and plans went</b></p><ul>{}</ul>", st.join("")); }
         card += "</section>";
-        if status == "active" { open += &card } else { closed += &card }
+        match status.as_str() { "active" => open += &card, "defunct" => closed += &card, _ => unknown += &card }
     }
     h += DIR_CSS;
     h += &format!(r#"<p class="tabs">{}</p>"#, [("sail", "Sail builders"), ("power", "Power builders")].iter().map(|(k, t)|
         if *k == kind { format!("<b>{t}</b>") } else { format!(r#"<a href="/builders?kind={k}">{t}</a>"#) }).collect::<Vec<_>>().join(" · "));
     h += &format!("<h2>Still in business</h2>{}", if open.is_empty() { "<p class=\"muted\">None on file yet.</p>".into() } else { open });
-    if !closed.is_empty() { h += &format!("<h2>Closed, or status not on file</h2>{closed}"); }
+    if !unknown.is_empty() { h += &format!("<h2>More yards</h2>{unknown}"); }
+    if !closed.is_empty() { h += &format!("<h2>Closed</h2>{closed}"); }
     h += r#"<p class="foot">Facts are cited to their sources and accepted by our curator. Corrections are welcome.</p></article>"#;
     Ok(h)
 }
@@ -171,7 +173,8 @@ pub async fn designers(conn: &mut PgConnection) -> Result<String> {
         let bio = crate::editorial::bio(&name);
         let read = crate::editorial::reading(&name);
         let portrait = crate::images::mark(conn, &id, "portrait", &name, 220).await?;
-        h += &format!(r#"<section class="dir" id="d-{id}">{portrait}<h3 style="font-size:1em">{}</h3>{}{}{}{}</section>"#, esc(&name),
+        let vids = crate::videos::entity_block(conn, &id).await?;
+        h += &format!(r#"<section class="dir" id="d-{id}">{portrait}<h3 style="font-size:1em">{}</h3>{}{}{}{}{vids}</section>"#, esc(&name),
             if !bio.is_empty() { bio } else if note.is_empty() { String::new() } else { format!("<p>{}</p>", esc(&note)) },
             if web.is_empty() { String::new() } else { format!("<p><b>More:</b> {}</p>", site(web.split("; ").next().unwrap_or(""))) },
             if designed.is_empty() { String::new() } else { format!("<p><b>Classes on file:</b> {designed}</p>") },
