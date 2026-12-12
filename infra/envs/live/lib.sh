@@ -11,6 +11,8 @@ die() { echo; echo "STOP: $*"; exit 1; }
 second_copy() {   # second_copy <folder>...   (folders in $BKW)
   local f need free t="$BK/.copying_$$"
   [ "$BKW" != "$BK" ] || { echo "second copy: the volume is not plugged in, this backup is on the Mac only"; return 1; }
+  # ~/nala-backups is a link to the same drive since Dec 2026: a copy there protects nothing and fills the drive (BJ Dec 12 2026)
+  [ "$(df -P "$BK" | awk 'NR==2{print $1}')" != "$(df -P "$BKW" | awk 'NR==2{print $1}')" ] || return 2
   need=$(du -sgc "$@" | awk 'END{print $1}'); free=$(df -g "$BK" | awk 'NR==2{print $4}')
   [ "$free" -ge $((need + 20)) ] || { echo "second copy: only $free GB free on the Mac, $((need + 20)) needed"; return 1; }
   for f in "$@"; do [ ! -e "$BK/$(basename "$f")" ] || { echo "second copy: $(basename "$f") is already on the Mac"; return 1; }; done
