@@ -65,3 +65,4 @@ Windwalker II: USCG WINDWALKER, Lyman-Morse 1999, 60 ft. That is her, but she is
 - Staging first; ships with the next data release.
 - Xw4ttlU8gcQ "Morris Yachts Production" (MorrisYachts' own channel; BJ Dec 12): builder's own factory film -> Morris Yachts BUILDER page first.
   Not shown to be a Morris 38, so not on the class page unless the boat in it is identified as one.
+- mLodJXEq43Q "Morris Yachts Owners at the Vineyard Cup" (MorrisYachts' own channel; BJ Dec 12: "another promo for the Morris yard builder page") -> Morris Yachts BUILDER page.
