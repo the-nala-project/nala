@@ -14,7 +14,7 @@ use crate::esc;
 #[derive(serde::Deserialize, Default)]
 pub struct Ask {
     #[serde(default)] pub water: String,   // thin / coastal / offshore
-    #[serde(default)] pub crew: String,    // single / couple / crew
+    #[serde(default)] pub crew: String,    // single / couple / crew / paid / captain
     #[serde(default)] pub budget: String,  // all-in USD, e.g. 150000
     #[serde(default)] pub era: String,     // 1960 / 1970 / 1980 / 1990 / 2000
     #[serde(default)] pub rig: String,     // sloop / cutter / yawl / ketch
@@ -165,6 +165,7 @@ fn score_power(c: &Class, a: &Ask) -> (i32, Vec<String>, Vec<String>, Vec<&'stat
     }
     if let Some(l) = loa {
         match a.crew.as_str() {
+            "paid" | "captain" => professional(a.crew.as_str(), l, &mut s, &mut good, &mut bad),
             "single" => if l <= 42.0 { s += 2; good.push(format!("{l:.0} ft is manageable alone")) } else if l > 50.0 { s -= 3; bad.push(format!("{l:.0} ft is a lot of boat for one")) },
             "couple" => if (32.0..=52.0).contains(&l) { s += 2; good.push(format!("{l:.0} ft: right for a couple")) } else if l > 60.0 { s -= 2; bad.push(format!("{l:.0} ft wants a captain or crew")) },
             "crew" => if l >= 46.0 { s += 2; good.push(format!("{l:.0} ft: room for a crowd")) } else if l < 36.0 { s -= 1; bad.push(format!("{l:.0} ft is snug for a crowd")) },
@@ -173,6 +174,14 @@ fn score_power(c: &Class, a: &Ask) -> (i32, Vec<String>, Vec<String>, Vec<&'stat
     } else if !a.crew.is_empty() { unk.push("length") }
     common(c, a, &mut s, &mut good, &mut bad, &mut unk);
     (s, good, bad, unk)
+}
+
+/// Run by professionals (BJ Dec 12 2026): paid crew need a berth of their own; a captain often lives aboard, moves her between
+/// weekends and manages the yard work, so is worth having from a somewhat smaller boat up
+fn professional(who: &str, l: f64, s: &mut i32, good: &mut Vec<String>, bad: &mut Vec<String>) {
+    let (yes, no, fits, small) = if who == "paid" { (50.0, 42.0, "room for paid crew to live aboard", "no room for paid crew to live aboard") }
+        else { (45.0, 36.0, "room for a captain to live aboard, and enough boat to need one", "a small boat for a full-time captain, and nowhere for one to live") };
+    if l >= yes { *s += 2; good.push(format!("{l:.0} ft: {fits}")) } else if l < no { *s -= 2; bad.push(format!("{l:.0} ft: {small}")) }
 }
 
 /// Budget, era, comfort and hulls on file: the same for sail and power
@@ -237,6 +246,7 @@ fn score(c: &Class, a: &Ask) -> (i32, Vec<String>, Vec<String>, Vec<&'static str
     }
     if let Some(l) = loa {
         match a.crew.as_str() {
+            "paid" | "captain" => professional(a.crew.as_str(), l, &mut s, &mut good, &mut bad),
             "single" => if l <= 40.0 { s += 2; good.push(format!("{l:.0} ft is manageable singlehanded")) } else if l > 46.0 { s -= 3; bad.push(format!("{l:.0} ft is a lot of boat for one")) },
             "couple" => if (34.0..=47.0).contains(&l) { s += 2; good.push(format!("{l:.0} ft: right for a couple")) } else if l > 54.0 { s -= 2; bad.push(format!("{l:.0} ft wants more than two")) },
             "crew" => if l >= 44.0 { s += 2; good.push(format!("{l:.0} ft: room for a crew")) } else if l < 36.0 { s -= 1; bad.push(format!("{l:.0} ft is snug for a full crew")) },
@@ -267,7 +277,7 @@ fn score(c: &Class, a: &Ask) -> (i32, Vec<String>, Vec<String>, Vec<&'static str
 fn asked(a: &Ask) -> String {
     let word = |k: &str, v: &str| -> String { match (k, v) {
         ("water", "thin") => "thin water", ("water", "coastal") => "coastal", ("water", "offshore") => "offshore",
-        ("crew", "single") => "singlehanded", ("crew", "couple") => "a couple", ("crew", "crew") => "a crew",
+        ("crew", "single") => "singlehanded", ("crew", "couple") => "a couple", ("crew", "crew") => "a crew", ("crew", "paid") => "paid crew", ("crew", "captain") => "a captain / project manager",
         ("varnish", "love") => "loves varnish", ("varnish", "some") => "some varnish", ("varnish", "none") => "no varnish",
         ("comfort", "comfort") => "real comfort below", ("comfort", "sport") => "good sports",
         ("speed", "slow") => "slow and far", ("speed", "cruise") => "a good clip", ("speed", "fast") => "fast",
@@ -283,12 +293,17 @@ fn radio(name: &str, cur: &str, opts: &[(&str, &str)]) -> String {
     opts.iter().map(|(v, l)| format!(r#"<label><input type="radio" name="{name}" value="{v}"{}> {l}</label>"#, if *v == cur { " checked" } else { "" })).collect()
 }
 
+/// What a captain does (BJ Dec 12 2026), under the "who runs the boat" question
+const CAPTAIN: &str = r#"<p class="muted"><small>A captain looks after the boat for the owner, and often lives aboard: doubles the lines when a front comes through,
+moves her during the week to wherever the owner wants her for the next weekend or regatta, does the routine work, and manages the yard for the rest.
+The good ones are family heirlooms: they go with the boat. If the captain comes with her, take the captain.</small></p>"#;
+
 fn form_power(a: &Ask) -> String {
     format!(r#"<form class="finder" method="get" action="/finder"><input type="hidden" name="kind" value="power">
 <fieldset><legend>Where do you run?</legend>{}</fieldset>
 <fieldset><legend>How fast do you want to go?</legend>{}</fieldset>
 <fieldset><legend>Which kind of boat?</legend>{}</fieldset>
-<fieldset><legend>Who runs the boat?</legend>{}</fieldset>
+<fieldset><legend>Who runs the boat?</legend>{}{CAPTAIN}</fieldset>
 <fieldset><legend>All-in budget (price plus the first year's work)</legend><label>$ <input name="budget" inputmode="numeric" size="10" placeholder="250,000" value="{}"></label></fieldset>
 <fieldset><legend>Which era speaks to you?</legend>{}</fieldset>
 <fieldset><legend>Do your guests need a real galley and a hot shower?</legend>{}</fieldset>
@@ -296,7 +311,7 @@ fn form_power(a: &Ask) -> String {
         radio("water", &a.water, &[("thin", "Thin water (Chesapeake, Bahamas, coastal Florida waters)"), ("coastal", "Coastal: day trips and weekends"), ("offshore", "Offshore: the canyons, Bermuda, the Bahamas crossing")]),
         radio("speed", &a.speed, &[("", "Don't care"), ("slow", "Slow and far: 7-10 kn, easy on fuel"), ("cruise", "A good clip: high teens to mid-20s"), ("fast", "Fast: 25 kn and up")]),
         radio("style", &a.style, &[("", "Any"), ("downeast", "Downeast"), ("express", "Express"), ("trawler", "Trawler"), ("sportfisherman", "Sportfisherman"), ("motor yacht", "Motor yacht"), ("sedan", "Sedan / flybridge")]),
-        radio("crew", &a.crew, &[("single", "Me, alone"), ("couple", "A couple"), ("crew", "Family and friends")]),
+        radio("crew", &a.crew, &[("single", "Me, alone"), ("couple", "A couple"), ("crew", "Family and friends"), ("paid", "Paid crew"), ("captain", "A captain / project manager")]),
         esc(&a.budget),
         radio("era", &a.era, &[("", "Any"), ("1960", "1960s"), ("1970", "1970s"), ("1980", "1980s"), ("1990", "1990s"), ("2000", "2000s")]),
         radio("comfort", &a.comfort, &[("", "Don't care"), ("sport", "They'll rough it"), ("comfort", "They need comfort")]),
@@ -306,7 +321,7 @@ fn form_power(a: &Ask) -> String {
 fn form(a: &Ask) -> String {
     format!(r#"<form class="finder" method="get" action="/finder">
 <fieldset><legend>Where do you sail?</legend>{}</fieldset>
-<fieldset><legend>Who handles the boat?</legend>{}</fieldset>
+<fieldset><legend>Who handles the boat?</legend>{}{CAPTAIN}</fieldset>
 <fieldset><legend>All-in budget to get her sailing (price plus the first year's work)</legend><label>$ <input name="budget" inputmode="numeric" size="10" placeholder="150,000" value="{}"></label></fieldset>
 <fieldset><legend>Which era speaks to you?</legend>{}</fieldset>
 <fieldset><legend>Sloop, cutter, yawl or ketch?</legend>{}</fieldset>
@@ -314,7 +329,7 @@ fn form(a: &Ask) -> String {
 <fieldset><legend>Who sails with you, and do they need a real galley and a hot shower?</legend>{}</fieldset>
 <p><button class="ok">Find my classes</button> <a href="/finder">Start over</a></p></form>"#,
         radio("water", &a.water, &[("thin", "Thin water (Chesapeake, Bahamas, coastal Florida waters)"), ("coastal", "Coastal: day hops and weekends"), ("offshore", "Offshore: Bermuda and beyond")]),
-        radio("crew", &a.crew, &[("single", "Me, alone"), ("couple", "A couple"), ("crew", "A crew of friends")]),
+        radio("crew", &a.crew, &[("single", "Me, alone"), ("couple", "A couple"), ("crew", "A crew of friends"), ("paid", "Paid crew"), ("captain", "A captain / project manager")]),
         esc(&a.budget),
         radio("era", &a.era, &[("", "Any"), ("1960", "1960s"), ("1970", "1970s"), ("1980", "1980s"), ("1990", "1990s"), ("2000", "2000s")]),
         radio("rig", &a.rig, &[("", "Don't care"), ("sloop", "Sloop"), ("cutter", "Cutter"), ("yawl", "Yawl"), ("ketch", "Ketch")]),
@@ -329,9 +344,11 @@ pub async fn page(conn: &mut PgConnection, a: &Ask) -> Result<String> {
     let mut h = format!(r##"<article class="report finder-page"><p class="kicker">Classic Buyer's Guide</p><p class="tabs">{tabs}</p><h1>Which classic is right for you?</h1>
 <p class="muted">Seven plain questions. We rank the {} classes on file and say why: each answer for or against her, and what we don't know yet.
 Then open the Class Profile, and buy the Hull Dossier on the boat you're serious about.</p>
+<p><a href="#condo-or-passage">Before you shop: condo or passage?</a></p>
+<p><a href="#fix-first">What to fix first</a></p>
 <p><a href="#duesenberg">Why no two are alike: every one is a Duesenberg</a></p>"##, if power { "power" } else { "sailing" });
     let questions = if power { form_power(a) } else { form(a) };
-    if !a.answered() { return Ok(h + &questions + &crate::editorial::duesenberg() + "</article>") }
+    if !a.answered() { return Ok(h + &questions + &crate::editorial::buyers_essays() + "</article>") }
     {
         let mut all: Vec<(i32, Class, Vec<String>, Vec<String>, Vec<&'static str>)> = classes(conn, if power { "power" } else { "sail" }).await?.iter().cloned()
             .map(|c| { let (s, g, b, u) = if power { score_power(&c, a) } else { score(&c, a) }; (s, c, g, b, u) }).collect();
@@ -351,7 +368,7 @@ Then open the Class Profile, and buy the Hull Dossier on the boat you're serious
 A rank is a starting point for your own homework, not advice: have every boat surveyed.</small></p>"#;
     }
     // answered: the classes come first (a texted link must show its answer), the questions below to change them
-    Ok(h + r#"<h2 id="questions">Change your answers</h2>"# + &questions + &crate::editorial::duesenberg() + "</article>")
+    Ok(h + r#"<h2 id="questions">Change your answers</h2>"# + &questions + &crate::editorial::buyers_essays() + "</article>")
 }
 
 /// "Similar classes" on a Class Profile (BJ Dec 2, after xplor's "similar yachts"): the same kind (sail or power), within about
@@ -381,4 +398,21 @@ pub async fn similar(conn: &mut PgConnection, design: &str) -> Result<String> {
     Ok(format!(r#"<section class="report"><h2>Similar classes</h2><p class="muted">The same size and era, from other yards first: worth a look if you like her.</p><ul>{}</ul>
 <p><small><a href="/finder{}">Rank every {} class for you in the Buyer's Guide</a></small></p></section>"#,
         items.join(""), if power { "?kind=power" } else { "" }, if power { "power" } else { "sailing" }))
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    /// paid crew or a captain: the bigger boat ranks first, sail and power, and both choices are on both forms
+    #[test]
+    fn professionals_rank_bigger_boats_first() {
+        let boat = |l: f64| Class { id: String::new(), name: String::new(), hulls: 1, first: None, last: None, loa: Some(l), beam: None, ask: None, traits: HashMap::new() };
+        for who in ["paid", "captain"] {
+            let a = Ask { crew: who.into(), ..Default::default() };
+            assert!(score(&boat(58.0), &a).0 > score(&boat(32.0), &a).0);
+            assert!(score_power(&boat(58.0), &a).0 > score_power(&boat(32.0), &a).0);
+            assert!(form(&a).contains(&format!(r#"value="{who}" checked"#)) && form_power(&a).contains(&format!(r#"value="{who}" checked"#)));
+            assert_ne!(asked(&a), who);
+        }
+    }
 }

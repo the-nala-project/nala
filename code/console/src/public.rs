@@ -41,6 +41,7 @@ header.pub {{ display:flex; align-items:center; gap:24px; padding:14px 28px; }} 
 header.pub nav a {{ color:#e9dcc6; text-decoration:none; }} .lede {{ font-family:var(--serif); font-size:21px; line-height:1.5; max-width:760px; }}
 .classes {{ display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:12px; margin:14px 0; }}
 h4.yard {{ font-family:var(--serif); font-size:22px; margin:22px 0 0; color:var(--accent); }} .classes a {{ display:block; padding:12px 14px; background:var(--panel); border:1px solid var(--line); border-top:3px solid var(--brass); border-radius:4px; text-decoration:none; color:var(--fg); }}
+.classes.builders {{ grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); }} .builders a {{ text-align:center; }} .builders .yard {{ font-family:var(--serif); font-size:20px; color:var(--accent); }}
 .classes a small {{ display:block; color:var(--muted); }} .buy {{ background:var(--panel); border:1px solid var(--brass); border-radius:6px; padding:16px 18px; margin:18px 0; }}
 .buy input {{ min-width:240px; }} .locked {{ color:var(--muted); }}
 .finder fieldset {{ border:1px solid var(--line); border-radius:4px; margin:10px 0; padding:8px 12px; }} .finder legend {{ font-weight:600; }}
@@ -83,9 +84,9 @@ These yachts are what is left of that tradition. Each one has a story.</p>
 and Bertram sportfishermen, Grand Banks trawlers, Burger motor yachts. They are here too, kept apart from the sailboats.</p>"#;
     h += r#"<p class="lede"><a href="/voyages"><b>Where in the world did my boat go?</b></a> Pick a boat and watch her stops drop onto
 the map, oldest first, from AIS.</p>"#;
-    h += r#"<h2 id="classes">The classes</h2><p class="muted">This is a curated collection of some of the finest sail and motor yachts from a bygone era of excellence, listed by builder, in ascending order of boat length. You'll find sections on the designers and a rich collection of provenance for many individual hulls. We invite you to find your old girl and help tell her story by adding what you know about her. YachtPedigree is both a repository of classic yachts and a research tool for anyone looking to buy a classic with provenance.</p>"#;
+    h += r#"<h2 id="classes">The builders</h2><p class="muted">This is a curated collection of some of the finest sail and motor yachts from a bygone era of excellence. Pick a builder to see the boats. You'll find sections on the designers and a rich collection of provenance for many individual hulls. We invite you to find your old girl and help tell her story by adding what you know about her. YachtPedigree is both a repository of classic yachts and a research tool for anyone looking to buy a classic with provenance.</p>"#;
     for (kind, title, all) in [("sail", "Sailing yachts", "/sail"), ("power", "Power yachts", "/power")] {
-        let (n, list) = class_cards(conn, kind, 24, None).await?;
+        let (n, list) = builder_tiles(conn, kind, all).await?;
         h += &format!(r#"<h3 id="{kind}">{title} <small class="muted">· {n} classes</small></h3>{list}<p><a href="{all}">See all {n} {} classes →</a></p>"#,
             if kind == "sail" { "sailing" } else { "power" });
     }
@@ -125,27 +126,28 @@ async fn class_by_slug(conn: &mut PgConnection, key: &str) -> Result<Option<Stri
 
 fn uuid_like(s: &str) -> bool { s.len() == 36 && s.chars().all(|c| c.is_ascii_hexdigit() || c == '-') }
 
-/// Yards always on the home page, by their three best represented classes, however few hulls (BJ Dec 3: Morris fell off with the 1999 split)
-const ALWAYS_HOME: &[&str] = &["Morris Yachts", "Grand Banks"];
+/// The home page: every builder of that kind with hulls on file, by name only, each a link to her classes on /sail or /power
+/// (BJ Dec 12 2026: no classes on the front page, too busy). "Other yards" is on the full list only.
+async fn builder_tiles(conn: &mut PgConnection, kind: &str, page: &str) -> Result<(i64, String)> {
+    let rows: Vec<(String, String)> = sqlx::query_as("SELECT g.design_id::text, g.design FROM gold.design_production g
+          WHERE g.hulls_on_file > 0 AND gold.design_kind(g.design_id) = $1").bind(kind).fetch_all(&mut *conn).await?;
+    let mut yards: Vec<String> = yard_and_length(conn, &rows).await?.into_values().map(|y| y.0).filter(|y| y != "Other yards").collect();
+    yards.sort_by(|a, b| crate::order::natural_cmp(a, b));
+    yards.dedup();
+    // release.sh reads the yards off the home page by class="yard">
+    let tiles: String = yards.iter().map(|y| format!(r#"<a href="{page}#yard-{}"><b class="yard">{}</b></a>"#, slug(y), esc(y))).collect();
+    Ok((rows.len() as i64, format!(r#"<div class="classes builders">{tiles}</div>"#)))
+}
 
 /// sail, power or motorsailer classes with hulls on file, as cards (gold.design_kind, migration 74: no vessel_type = sail)
-pub async fn class_cards(conn: &mut PgConnection, kind: &str, limit: i64, style: Option<&str>) -> Result<(i64, String)> {
+pub async fn class_cards(conn: &mut PgConnection, kind: &str, style: Option<&str>) -> Result<(i64, String)> {
     let rows = sqlx::query("SELECT g.design_id::text, g.design, g.hulls_on_file, g.first_year, g.last_year, count(*) OVER () FROM gold.design_production g
           WHERE g.hulls_on_file > 0 AND gold.design_kind(g.design_id) = $1
             AND ($2::text IS NULL OR EXISTS (SELECT 1 FROM core.claim ps WHERE ps.entity_id = g.design_id AND ps.attribute = 'power_style'
              AND ps.value_text = $2 AND ps.status = 'accepted' AND ps.recorded_to IS NULL))
           ORDER BY g.hulls_on_file DESC, g.design").bind(kind).bind(style).fetch_all(&mut *conn).await?;
     let total: i64 = rows.first().map(|r| r.get(5)).unwrap_or(0);
-    let keys: Vec<(String, String)> = rows.iter().map(|r| (r.get(0), r.get(1))).collect();
-    let at = yard_and_length(conn, &keys).await?;
-    let mut shown: std::collections::HashMap<&str, usize> = Default::default();
-    let list = rows.iter().enumerate().filter(|(i, _)| {
-        let yard = at.get(&keys[*i].0).map(|y| y.0.as_str()).unwrap_or("");
-        let n = shown.entry(yard).or_default();
-        let keep = (*i as i64) < limit || (ALWAYS_HOME.contains(&yard) && *n < 3);
-        if keep { *n += 1 }
-        keep
-    }).map(|(_, r)| {
+    let list = rows.iter().map(|r| {
         let (id, name, n, a, b): (String, String, i64, Option<i32>, Option<i32>) = (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4));
         let card = card(&name, &name, n, a, b);
         (id, name, card)
@@ -212,7 +214,7 @@ async fn by_yard(conn: &mut PgConnection, list: Vec<(String, String, String)>) -
     let mut h = String::new();
     let mut yard = String::new();
     for (y, _, _, card) in &list {
-        if *y != yard { if !yard.is_empty() { h += "</div>" } h += &format!(r#"<h4 class="yard">{}</h4><div class="classes">"#, esc(y)); yard = y.clone(); }
+        if *y != yard { if !yard.is_empty() { h += "</div>" } h += &format!(r#"<h4 class="yard" id="yard-{}">{}</h4><div class="classes">"#, slug(y), esc(y)); yard = y.clone(); }
         h += card;
     }
     Ok(if yard.is_empty() { r#"<div class="classes"></div>"#.into() } else { h + "</div>" })
@@ -252,7 +254,7 @@ pub const POST_MILLENNIAL_LEAD: &str = "Built from 2000 on, often by the same ya
 
 /// /sail and /power: every class of that kind
 pub async fn class_list(conn: &mut PgConnection, kind: &str) -> Result<String> {
-    let (n, list) = class_cards(conn, kind, 10_000, None).await?;
+    let (n, list) = class_cards(conn, kind, None).await?;
     let has_era: bool = sqlx::query_scalar("SELECT to_regprocedure('gold.is_modern(uuid)') IS NOT NULL").fetch_one(&mut *conn).await?;
     let modern = if has_era {
         match modern_cards(conn, kind, None).await? {
@@ -296,7 +298,7 @@ when a source explicitly calls her a motor sailor. Many sailors move to one in l
 
 /// /power/trawlers: the power classes whose style is trawler (power_style), classic then 2000 on
 pub async fn trawlers(conn: &mut PgConnection) -> Result<String> {
-    let (n, list) = class_cards(conn, "power", 10_000, Some("trawler")).await?;
+    let (n, list) = class_cards(conn, "power", Some("trawler")).await?;
     let (m, cards) = modern_cards(conn, "power", Some("trawler")).await?;
     let modern = if m == 0 { String::new() } else {
         format!(r#"<h2 id="post-millennial">{POST_MILLENNIAL}</h2><p class="muted">{POST_MILLENNIAL_LEAD} {m} classes.</p>{cards}"#) };

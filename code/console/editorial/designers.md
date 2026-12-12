@@ -45,3 +45,8 @@ The New Zealand-born naval architect who joined Nautor's Swan in 1978 with the S
 
 ## German Frers
 The Buenos Aires office behind many Nautor's Swans and Hallberg-Rassys.
+
+## C&C Yachts
+George Cuthbertson and George Cassian opened their design office in Ontario in 1961. Red Jacket, launched in 1966 with a balsa-cored hull, made their name by winning the Southern Ocean Racing Conference. Manitou took the Canada's Cup in 1969. Rob Ball was chief designer from 1973 until he left in 1989.
+
+They drew for other yards as well as their own. The Baltic 39, Baltic's best seller, is a C&C design, and so was the first Baltic, the 46.

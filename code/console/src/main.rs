@@ -314,6 +314,7 @@ async fn public_class(State(app): State<App>, Path(key): Path<String>, headers: 
 
 /// After a start, build the pages people are most often shown, one at a time, so the first visitor does not wait
 async fn warm(pool: PgPool) {
+    if let Err(e) = voyages::boats(&pool).await { eprintln!("warming voyages: {e:#}") }
     for key in ["hinckley-bermuda-40", "hinckley-sou-wester-42", "hinckley-sou-wester-51", "morris-m42", "sabre-38", "shannon-28", "hinckley-picnic-boat",
                 "hinckley-talaria-40", "hatteras-53", "bertram-35"] {
         let Ok(mut c) = pool.acquire().await else { return };
@@ -386,8 +387,13 @@ async fn voyages_page(State(app): State<App>, Path(id): Path<String>, axum::extr
     Ok(match voyages::page(&mut conn, &id, &ask).await? { Some(h) => Html(public::page("Where has she been", &h)).into_response(), None => missing() })
 }
 async fn voyages_index(State(app): State<App>, axum::extract::Query(ask): axum::extract::Query<voyages::Ask>) -> Result<Response, AppError> {
-    let mut conn = app.pool.acquire().await?;
-    Ok(Html(public::page("Where has she been? (AIS tracking history)", &voyages::index(&mut conn, &ask).await?)).into_response())
+    if !ask.q.trim().is_empty() {
+        return Ok(match voyages::find(&app.pool, &ask.q).await? {
+            voyages::Answer::Go(to) => see_other(&to, None),
+            voyages::Answer::Page(h) => Html(public::page("Where have they been? (AIS tracking history)", &h)).into_response(),
+        });
+    }
+    Ok(Html(public::page("Where has she been? (AIS tracking history)", &voyages::index(&app.pool, &ask).await?)).into_response())
 }
 async fn mine_page(State(app): State<App>, Path(id): Path<String>, headers: HeaderMap) -> Result<Response, AppError> {
     let mut conn = app.pool.acquire().await?;

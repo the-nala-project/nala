@@ -6,6 +6,13 @@ use sqlx::{PgConnection, Row};
 
 use crate::esc;
 
+/// Our own play mark, a thin brass ring and triangle, in place of YouTube's red button and the phone's blue emoji (BJ Dec 12 2026)
+const PLAY: &str = r##"<svg class="play" viewBox="0 0 24 24" width="22" height="22" aria-hidden="true" style="flex:none;vertical-align:-5px;margin-right:8px"><circle cx="12" cy="12" r="11" fill="none" stroke="var(--brass, #b08d57)" stroke-width="1.3"/><path d="M9.8 7.8v8.4l6.6-4.2z" fill="var(--brass, #b08d57)"/></svg>"##;
+const FILM_CSS: &str = r#"<style>.films { margin:2px 0 12px; max-width:640px; } .film { border-top:1px solid var(--line, #e2d6c3); } .film:last-child { border-bottom:1px solid var(--line, #e2d6c3); }
+.film summary { display:flex; align-items:center; gap:4px; padding:9px 2px; cursor:pointer; list-style:none; } .film summary::-webkit-details-marker { display:none; }
+.film summary:hover span { text-decoration:underline; text-decoration-color:var(--brass, #b08d57); text-underline-offset:3px; } .film small { display:inline; }
+.film iframe { display:block; width:100%; aspect-ratio:16/9; border:0; margin:2px 0 6px; } .film > small { display:block; padding-bottom:10px; }</style>"#;
+
 /// The free block on a dossier
 pub async fn dossier_block(conn: &mut PgConnection, hull: &str) -> Result<String> {
     let have: bool = sqlx::query_scalar("SELECT to_regclass('gold.hull_video') IS NOT NULL").fetch_one(&mut *conn).await?;
@@ -15,7 +22,7 @@ pub async fn dossier_block(conn: &mut PgConnection, hull: &str) -> Result<String
     if rows.is_empty() { return Ok(String::new()) }
     let items: String = rows.iter().map(|r| {
         let (url, ch, t, p): (String, String, String, Option<String>) = (r.get(0), r.get(1), r.get(2), r.get(3));
-        format!(r#"<li>▶ <a href="{}" target="_blank" rel="noopener">{}</a> <small class="muted">on {}{}</small></li>"#, esc(&url), esc(&t), esc(&ch),
+        format!(r#"<li style="list-style:none">{PLAY}<a href="{}" target="_blank" rel="noopener">{}</a> <small class="muted">on {}{}</small></li>"#, esc(&url), esc(&t), esc(&ch),
             p.map(|p| format!(", {p}")).unwrap_or_default())
     }).collect();
     Ok(format!(r#"<div class="buy"><p><b>Featured on video</b></p><ul>{items}</ul><p class="muted"><small>Opens on the creator's channel.</small></p></div>"#))
@@ -31,13 +38,16 @@ pub async fn entity_block(conn: &mut PgConnection, entity: &str) -> Result<Strin
     for (url, ch, t) in &rows {
         let (u, t, ch) = (esc(url), esc(t), esc(ch));
         match youtube_id(url) {
-            Some(v) => vids += &format!(r#"<div style="flex:1 1 280px;max-width:440px"><iframe src="https://www.youtube-nocookie.com/embed/{v}" title="{t}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="encrypted-media; picture-in-picture; fullscreen" allowfullscreen style="width:100%;aspect-ratio:16/9;border:0"></iframe>
-<small><a href="{u}" target="_blank" rel="noopener">{t}</a> <span class="muted">on {ch}</span></small></div>"#),
+            // title with a brass play mark; YouTube's own preview box stays out of sight until she is clicked (BJ Dec 12). No script:
+            // a lazy frame inside a closed <details> is not fetched, so nothing loads from YouTube before the click either
+            Some(v) => vids += &format!(r#"<details class="film"><summary>{PLAY}<span>{t} <small class="muted">{ch}</small></span></summary>
+<iframe src="https://www.youtube-nocookie.com/embed/{v}?autoplay=1&amp;rel=0" title="{t}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+<small><a href="{u}" target="_blank" rel="noopener">Open it on {ch}'s channel</a></small></details>"#),
             None => links += &format!(r#"{}<a href="{u}" target="_blank" rel="noopener">{t}</a>"#, if links.is_empty() { "" } else { " · " }),
         }
     }
     if !links.is_empty() { links = format!("<p><b>More:</b> {links}</p>") }
-    if !vids.is_empty() { vids = format!(r#"<p><b>Watch</b></p><div style="display:flex;flex-wrap:wrap;gap:14px;margin:4px 0 10px">{vids}</div>"#) }
+    if !vids.is_empty() { vids = format!(r#"{FILM_CSS}<p><b>Watch</b></p><div class="films">{vids}</div>"#) }
     Ok(links + &vids)
 }
 

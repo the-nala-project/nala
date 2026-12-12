@@ -51,6 +51,8 @@ pub struct Ask {
     #[serde(default)] pub from: String,
     #[serde(default)] pub to: String,
     #[serde(default)] pub region: String,
+    /// the search box: boat name, builder and model, or USCG number
+    #[serde(default)] pub q: String,
     /// the Stripe checkout that bought her dossier (the proof of payment, like /dossier/<hull>?cs=)
     #[serde(default)] pub cs: String,
 }
@@ -168,6 +170,7 @@ pub async fn page(conn: &mut PgConnection, hull: &str, ask: &Ask) -> Result<Opti
         h += &format!(r#"<p><a href="/dossier/{hull}">← Back to her page</a></p></article>"#);
         return Ok(Some(h));
     }
+    h += &search_box("");
     h += &form(hull, ask, &held);
     let (lo, hi) = held.clone().unwrap_or_default();
     let period = match (date_ok(&ask.from), date_ok(&ask.to)) {
@@ -208,13 +211,14 @@ ocean need satellite AIS, which comes later. <span class="muted">{cover}</span><
 <script>(function(){{
 const pts={data}, box={bx};
 const map=L.map('vy-map',{{worldCopyJump:true}});
-L.tileLayer('https://{{s}}.tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png',{{maxZoom:17,attribution:'&copy; OpenStreetMap contributors'}}).addTo(map);
+L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png',{{maxZoom:17,attribution:'&copy; OpenStreetMap contributors'}}).addTo(map);
 if(box) L.rectangle(box,{{color:'#8a6d3b',weight:1,fill:false,dashArray:'2 6'}}).addTo(map);
 // default view: the US East Coast from the Maritimes down through the Caribbean, widened to take in all her stops
 let b=L.latLngBounds(box||[[10,-88],[48,-59]]); pts.forEach(p=>b.extend([p.lat,p.lon])); if(box&&pts.length) b=L.latLngBounds(pts.map(p=>[p.lat,p.lon])).extend(box);
 map.fitBounds(b.pad(0.05));
 const layer=L.layerGroup().addTo(map); let line, timer, i=0;
-const step=Math.max(80,Math.min(1000,20000/Math.max(pts.length,1)));
+// all her stops are down within about 4 seconds, however many (BJ Dec 12 2026: it loaded slower than he liked)
+const step=Math.max(16,Math.min(300,4000/Math.max(pts.length,1)));
 const now=document.getElementById('vy-now');
 function txt(p){{return '<b>Stop '+p.n+'</b><br>'+(p.from===p.to?p.from:p.from+' to '+p.to)+
   (p.days>1?' ('+p.days+' days seen)':'')+'<br>'+p.lat.toFixed(2)+', '+p.lon.toFixed(2)+
@@ -228,7 +232,7 @@ function start(){{
   clearInterval(timer); layer.clearLayers(); i=0;
   line=L.polyline([],{{color:'#8a6d3b',weight:1.5,opacity:.5,dashArray:'4 6'}}).addTo(layer);
   if(matchMedia('(prefers-reduced-motion: reduce)').matches){{skip();return;}}
-  timer=setInterval(()=>{{ if(i>=pts.length){{clearInterval(timer);now.textContent='';return;}} add(pts[i++],true); }},step);
+  timer=setInterval(()=>{{ if(i>=pts.length){{clearInterval(timer);now.textContent='';return;}} add(pts[i++],true); }},step); if(pts.length) add(pts[i++],true);
 }}
 function skip(){{ clearInterval(timer); while(i<pts.length) add(pts[i++],false); now.textContent=''; }}
 document.getElementById('vy-skip').onclick=skip; document.getElementById('vy-replay').onclick=start;
@@ -240,39 +244,182 @@ start();
     Ok(Some(h))
 }
 
-/// The boats we hold position history for: Sail and Power, each A to Z (BJ Dec 3 2026), motor sailors and trawlers under their own heading; ?region= lists boats seen there
-pub async fn index(conn: &mut PgConnection, ask: &Ask) -> Result<String> {
-    let region = REGIONS.iter().find(|r| r.0 == ask.region);
-    let bx = region.map(|r| (r.2, r.3, r.4, r.5)).unwrap_or((-90.0, 90.0, -180.0, 180.0));
-    // two fenced steps: our boats' MMSIs first, then only their positions (one join over both took over a minute on live)
-    let rows = sqlx::query("WITH c AS MATERIALIZED (
-            SELECT DISTINCT e.entity_id, e.label, c.value_text AS mmsi
-              FROM core.claim c JOIN core.entity e ON e.entity_id = c.entity_id AND e.entity_type = 'hull' AND e.merged_into IS NULL
-             WHERE c.attribute = 'mmsi' AND c.status = 'accepted' AND c.recorded_to IS NULL
-               -- boats of the set-aside modern classes (2000 on, migration 69) stay off public lists; their own maps still open
-               AND NOT EXISTS (SELECT 1 FROM core.relationship r JOIN core.claim m ON m.entity_id = r.to_entity AND m.attribute = 'design_era'
-                                AND m.value_text = 'modern' AND m.status = 'accepted' AND m.recorded_to IS NULL
-                               WHERE r.from_entity = e.entity_id AND r.rel_type = 'instance_of_design' AND r.recorded_to IS NULL AND r.status = 'accepted')),
+/// One boat for the public list and the search: her places (0.1 degree squares) with the regions each is in, and the words she is found by
+pub struct Boat { id: String, label: String, kind: String, spots: Vec<(f64, f64, i64, i32)>, last: Option<String>, words: Vec<String> }
+
+impl Boat {
+    /// (days seen, distinct places) in one region, or anywhere (None)
+    fn seen(&self, region: Option<usize>) -> (i64, usize) {
+        let hit = || self.spots.iter().filter(move |s| region.is_none_or(|i| s.3 & (1 << i) != 0));
+        (hit().map(|s| s.2).sum(), hit().map(|s| ((s.0 * 10.0).round() as i64, (s.1 * 10.0).round() as i64)).collect::<std::collections::HashSet<_>>().len())
+    }
+}
+
+/// The words of a name or a question: lower case, apostrophes dropped ("Sou'wester" = "souwester"), everything else splits
+fn words(s: &str) -> Vec<String> {
+    s.to_lowercase().replace(['\'', '’'], "").split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty()).map(String::from).collect()
+}
+/// Every word asked must be hers: a word by its start ("hinck"), a number whole ("40" is not USCG 401234)
+fn matches(asked: &[String], hers: &[String]) -> bool {
+    asked.iter().all(|a| hers.iter().any(|w| if a.len() == 1 || a.bytes().all(|b| b.is_ascii_digit()) { w == a } else { w.starts_with(a.as_str()) }))
+}
+/// What was typed, without the words people put around a Coast Guard number ("USCG # 541988", "O.N. 541988")
+fn asked_words(q: &str) -> Vec<String> {
+    let w = words(&q.chars().take(80).collect::<String>());
+    let number = w.iter().any(|x| x.len() >= 5 && x.bytes().all(|b| b.is_ascii_digit()));
+    if number { w.into_iter().filter(|x| !["uscg", "no", "on", "o", "n", "number", "official", "doc"].contains(&x.as_str())).collect() } else { w }
+}
+
+type Kept = Option<(std::time::Instant, std::sync::Arc<Vec<Boat>>)>;
+static KEPT: std::sync::LazyLock<std::sync::Mutex<Kept>> = std::sync::LazyLock::new(Default::default);
+static BUSY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+
+/// Every listed boat, kept in memory: positions arrive a few times a day at most, and reading them took over a second on every visit.
+/// Over 15 minutes old: served at once and read again in the background.
+pub async fn boats(pool: &sqlx::PgPool) -> Result<std::sync::Arc<Vec<Boat>>> {
+    use std::sync::atomic::Ordering::SeqCst;
+    let kept = KEPT.lock().expect("kept").clone();
+    if let Some((t, v)) = kept {
+        if t.elapsed().as_secs() >= 900 && !BUSY.swap(true, SeqCst) {
+            let pool = pool.clone();
+            tokio::spawn(async move {
+                if let Err(e) = read_boats(&pool).await { eprintln!("voyages list: {e:#}") }
+                BUSY.store(false, SeqCst);
+            });
+        }
+        return Ok(v);
+    }
+    read_boats(pool).await
+}
+async fn read_boats(pool: &sqlx::PgPool) -> Result<std::sync::Arc<Vec<Boat>>> {
+    let mut conn = pool.acquire().await?;
+    // one bit per region, from the exact position (the place itself is rounded)
+    let mask = REGIONS.iter().enumerate().map(|(i, r)| format!(
+        "CASE WHEN night_lat BETWEEN {:?} AND {:?} AND night_lon BETWEEN {:?} AND {:?} THEN {} ELSE 0 END", r.2, r.3, r.4, r.5, 1 << i)).collect::<Vec<_>>().join(" + ");
+    // fenced steps: our boats' MMSIs first, then only their positions (one join over both took over a minute on live)
+    let spots = sqlx::query(sqlx::AssertSqlSafe(format!("WITH c AS MATERIALIZED (
+            SELECT DISTINCT entity_id, value_text AS mmsi FROM core.claim WHERE attribute = 'mmsi' AND status = 'accepted' AND recorded_to IS NULL),
           p AS MATERIALIZED (
-            SELECT mmsi, round(night_lat, 1) AS la, round(night_lon, 1) AS lo, count(*) AS n FROM bronze.ais_position
-             WHERE mmsi IN (SELECT mmsi FROM c) AND night_lat BETWEEN $1 AND $2 AND night_lon BETWEEN $3 AND $4 GROUP BY 1, 2, 3)
-          SELECT c.entity_id::text, c.label, sum(p.n)::bigint AS days, count(DISTINCT (p.la, p.lo)) AS spots,
-                 (SELECT max(CASE WHEN gold.design_kind(r.to_entity) = 'power' AND EXISTS (SELECT 1 FROM core.claim s WHERE s.entity_id = r.to_entity
+            SELECT mmsi, round(night_lat, 1) AS la, round(night_lon, 1) AS lo, ({mask})::int AS m, count(*) AS n, max(day) AS last FROM bronze.ais_position
+             WHERE mmsi IN (SELECT mmsi FROM c) AND night_lat IS NOT NULL AND night_lon IS NOT NULL GROUP BY 1, 2, 3, 4)
+          SELECT c.entity_id::text, p.la::float8, p.lo::float8, p.n, p.m, p.last::text FROM c JOIN p USING (mmsi)"))).fetch_all(&mut *conn).await?;
+    let rows = sqlx::query("WITH d AS MATERIALIZED (
+            SELECT e.entity_id, concat_ws(' ', e.label, (SELECT string_agg(y.label, ' ') FROM core.relationship b JOIN core.entity y ON y.entity_id = b.to_entity
+                                                          WHERE b.from_entity = e.entity_id AND b.rel_type = 'built_by' AND b.status = 'accepted' AND b.recorded_to IS NULL)) AS words,
+                   CASE WHEN gold.design_kind(e.entity_id) = 'power' AND EXISTS (SELECT 1 FROM core.claim s WHERE s.entity_id = e.entity_id
                                         AND s.attribute = 'power_style' AND s.value_text = 'trawler' AND s.status = 'accepted' AND s.recorded_to IS NULL) THEN 'trawler'
-                                  ELSE gold.design_kind(r.to_entity) END)
-                    FROM core.relationship r WHERE r.from_entity = c.entity_id AND r.rel_type = 'instance_of_design'
-                     AND r.recorded_to IS NULL AND r.status = 'accepted') AS kind
-            FROM c JOIN p USING (mmsi) GROUP BY c.entity_id, c.label ORDER BY upper(regexp_replace(c.label, '^[^A-Za-z0-9]+', '')), c.entity_id LIMIT 3000")
-        .bind(bx.0).bind(bx.1).bind(bx.2).bind(bx.3).fetch_all(&mut *conn).await?;
-    let mut rows = rows;   // A to Z, numbers by value (BJ Dec 9)
-    rows.sort_by(|a, b| crate::order::boat_cmp(&a.get::<String, _>(1), &b.get::<String, _>(1)));
+                        ELSE gold.design_kind(e.entity_id) END AS kind,
+                   EXISTS (SELECT 1 FROM core.claim m WHERE m.entity_id = e.entity_id AND m.attribute = 'design_era'
+                              AND m.value_text = 'modern' AND m.status = 'accepted' AND m.recorded_to IS NULL) AS modern
+              FROM core.entity e WHERE e.entity_type = 'design'),
+          r AS MATERIALIZED (
+            SELECT r.from_entity, max(d.kind) AS kind, string_agg(d.words, ' ') AS words, bool_or(d.modern) AS modern
+              FROM core.relationship r JOIN d ON d.entity_id = r.to_entity
+             WHERE r.rel_type = 'instance_of_design' AND r.recorded_to IS NULL AND r.status = 'accepted' GROUP BY 1),
+          n AS MATERIALIZED (
+            SELECT entity_id, string_agg(value_text, ' ') FILTER (WHERE attribute = 'official_number') AS numbers, bool_or(attribute = 'mmsi') AS mmsi
+              FROM core.claim WHERE attribute IN ('official_number', 'mmsi') AND status = 'accepted' AND recorded_to IS NULL GROUP BY 1)
+          SELECT e.entity_id::text, e.label, r.kind, concat_ws(' ', e.label, r.words, n.numbers)
+            FROM core.entity e LEFT JOIN r ON r.from_entity = e.entity_id LEFT JOIN n USING (entity_id)
+           WHERE e.entity_type = 'hull' AND e.merged_into IS NULL
+             -- boats of the set-aside modern classes (2000 on, migration 69) stay off public lists; their own maps still open
+             AND r.modern IS DISTINCT FROM true AND (r.from_entity IS NOT NULL OR n.mmsi)").fetch_all(&mut *conn).await?;
+    let mut by: std::collections::HashMap<String, (Vec<(f64, f64, i64, i32)>, Option<String>)> = Default::default();
+    for r in &spots {
+        let e = by.entry(r.get(0)).or_default();
+        e.0.push((r.get(1), r.get(2), r.get(3), r.get(4)));
+        let last: Option<String> = r.get(5);
+        if last > e.1 { e.1 = last }
+    }
+    let mut v: Vec<Boat> = rows.iter().map(|r| {
+        let id: String = r.get(0);
+        let (spots, last) = by.remove(&id).unwrap_or_default();
+        Boat { id, label: r.get(1), kind: r.get::<Option<String>, _>(2).unwrap_or_default(), spots, last, words: words(&r.get::<String, _>(3)) }
+    }).collect();
+    v.sort_by(|a, b| crate::order::boat_cmp(&a.label, &b.label).then_with(|| a.id.cmp(&b.id)));   // A to Z, numbers by value (BJ Dec 9)
+    let v = std::sync::Arc::new(v);
+    *KEPT.lock().expect("kept") = Some((std::time::Instant::now(), v.clone()));
+    Ok(v)
+}
+
+/// Find a boat, or every boat of a model (BJ Dec 12 2026)
+fn search_box(q: &str) -> String {
+    format!(r#"<form class="vy-find" method="get" action="/voyages" role="search"><label for="vy-q"><b>Where has she been? Where have they been?</b></label>
+<input id="vy-q" name="q" type="search" maxlength="80" required value="{}" placeholder="Boat name, builder and model, or USCG number"> <button>Find</button></form>
+<style>.vy-find{{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}}.vy-find label{{flex-basis:100%}}.vy-find input{{flex:1 1 260px;max-width:520px;min-width:0;padding:9px 12px;font-size:16px}}.vy-find button{{padding:9px 18px}}</style>"#, esc(q))
+}
+
+pub enum Answer { Page(String), Go(String) }
+
+/// The answer to the search box: one boat with AIS history goes straight to her map; more are shown together on one map, with the list
+pub async fn find(pool: &sqlx::PgPool, q: &str) -> Result<Answer> {
+    let all = boats(pool).await?;
+    let asked = asked_words(q);
+    let mut h = format!(r#"<article class="report"><h1>Where have they been?</h1>{}"#, search_box(q.trim()));
+    let found: Vec<&Boat> = if asked.is_empty() { vec![] } else { all.iter().filter(|b| matches(&asked, &b.words)).collect() };
+    let (seen, not): (Vec<&Boat>, Vec<&Boat>) = found.iter().copied().partition(|b| !b.spots.is_empty());
+    if let ([one], []) = (&seen[..], &not[..]) { return Ok(Answer::Go(format!("/dossier/{}/voyages", one.id))) }
+    if found.is_empty() {
+        h += r#"<p><b>No boat found on our lists by that name, model or number.</b> Try fewer words: her name alone, the builder and length ("Hinckley 40"), or the Coast Guard number by itself.</p>
+<p><a href="/voyages">All the boats we can follow</a></p></article>"#;
+        return Ok(Answer::Page(h));
+    }
+    let s = |n: usize| if n == 1 { "" } else { "s" };
+    h += &format!("<p><b>{} boat{} found</b> for “{}”: {} with AIS history, {} without. ", found.len(), s(found.len()), esc(q.trim()), seen.len(), not.len());
+    if !seen.is_empty() {
+        const MOST: usize = 4000;   // places drawn; the list below is always whole
+        // one dot per boat and place, the days there added up
+        let mut pts: Vec<(usize, f64, f64, i64)> = Vec::new();
+        for (i, b) in seen.iter().enumerate() {
+            let from = pts.len();
+            for x in &b.spots {
+                match pts[from..].iter_mut().find(|p| p.1 == x.0 && p.2 == x.1) { Some(p) => p.3 += x.2, None => pts.push((i, x.0, x.1, x.2)) }
+            }
+        }
+        let total = pts.len();
+        if total > MOST { pts.sort_by_key(|p| std::cmp::Reverse(p.3)); pts.truncate(MOST); }
+        h += "Each dot is a place one of them spent the night; click it for the boat. Her own map shows her stops in order.</p>";
+        if total > MOST { h += &format!(r#"<p class="muted small">The map shows the {MOST} places with the most nights, of {total}.</p>"#) }
+        let names = serde_json::to_string(&seen.iter().map(|b| (b.id.as_str(), b.label.split(" [").next().unwrap_or(&b.label))).collect::<Vec<_>>())?.replace('<', "\\u003c");
+        h += &format!(r#"</article><div id="vy-all"></div><article class="report">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<style>#vy-all{{height:60vh;min-height:380px;width:min(1500px,calc(100vw - 32px));margin:8px auto;border:1px solid var(--line);border-radius:6px}}</style>
+<script>(function(){{
+const boats={names}, pts={}, colors=['#8a6d3b','#1f5f8b','#a23b3b','#3f7d4e','#6b4a8a','#c0712b'];
+const map=L.map('vy-all',{{worldCopyJump:true,preferCanvas:true}});
+L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png',{{maxZoom:17,attribution:'&copy; OpenStreetMap contributors'}}).addTo(map);
+map.fitBounds(L.latLngBounds(pts.map(p=>[p[1],p[2]])).pad(0.1),{{maxZoom:9}});
+pts.forEach(p=>{{const b=boats[p[0]];L.circleMarker([p[1],p[2]],{{radius:Math.min(11,4+Math.sqrt(p[3])/2),weight:1,color:'#fff',fillColor:boats.length<=colors.length?colors[p[0]]:colors[0],fillOpacity:.75}})
+ .bindPopup(()=>{{const d=document.createElement('div'),a=document.createElement('a');a.href='/dossier/'+b[0]+'/voyages';a.textContent=b[1];d.append(a,document.createElement('br'),p[3]+(p[3]===1?' day':' days')+' seen here');return d;}}).addTo(map);}});
+}})();</script>"#, serde_json::to_string(&pts)?);
+        h += &format!(r#"<h2>With AIS history ({})</h2><table><tr><th>Boat</th><th>Days seen</th><th>Last seen</th></tr>"#, seen.len());
+        for b in &seen { h += &format!(r#"<tr><td><a href="/dossier/{}/voyages">{}</a></td><td>{}</td><td>{}</td></tr>"#, b.id, esc(&b.label), b.seen(None).0, b.last.as_deref().unwrap_or("")) }
+        h += "</table>";
+    } else { h += "</p>" }
+    if !not.is_empty() {
+        const MOST: usize = 200;
+        h += &format!(r#"<h2>No AIS history yet ({})</h2><p class="muted">On file, but not picked up by a US receiver on the days we hold: many older boats carry no AIS set, or we do not know her radio identity yet.</p><ul>"#, not.len());
+        for b in not.iter().take(MOST) { h += &format!(r#"<li><a href="/dossier/{}">{}</a></li>"#, b.id, esc(&b.label)) }
+        h += "</ul>";
+        if not.len() > MOST { h += &format!(r#"<p class="muted">The first {MOST} are shown. Add her name to narrow it down.</p>"#) }
+    }
+    Ok(Answer::Page(h + &format!(r#"<p class="muted small">Source: {SOURCE}, sample days. US waters and nearby only. <a href="/voyages">All the boats we can follow</a></p></article>"#)))
+}
+
+/// The boats we hold position history for: Sail and Power, each A to Z (BJ Dec 3 2026), motor sailors and trawlers under their own heading; ?region= lists boats seen there
+pub async fn index(pool: &sqlx::PgPool, ask: &Ask) -> Result<String> {
+    let at = REGIONS.iter().position(|r| r.0 == ask.region);
+    let region = at.map(|i| &REGIONS[i]);
+    let all = boats(pool).await?;
+    let rows: Vec<(&Boat, i64, usize)> = all.iter().map(|b| { let (d, n) = b.seen(at); (b, d, n) }).filter(|x| x.1 > 0).collect();
     let mut opts = String::from(r#"<option value="">Anywhere</option>"#);
     for r in REGIONS { opts += &format!(r#"<option value="{}"{}>{}</option>"#, r.0, if ask.region == r.0 { " selected" } else { "" }, r.1); }
     let q = region.map(|r| format!("?region={}", r.0)).unwrap_or_default();
-    let mut h = format!(r#"<article class="report"><h1>Where has she been? (AIS tracking history){}</h1>
+    let mut h = format!(r#"<article class="report"><h1>Where has she been? (AIS tracking history){}</h1>{}
 <form method="get" action="/voyages"><label>Seen in <select name="region" onchange="this.form.submit()">{opts}</select></label></form>
 <p class="muted">{} boats shown, A to Z. Source: {SOURCE}, sample days.</p>"#,
-        region.map(|r| format!(": {}", r.1)).unwrap_or_default(), rows.len());
+        region.map(|r| format!(": {}", r.1)).unwrap_or_default(), search_box(""), rows.len());
     // (heading, power icon, the sub-lists: kind, sub-heading)
     let lists: [(&str, bool, &[(&str, &str)]); 2] = [("Sail", false, &[("sail", "Sailboats"), ("motorsailer", "Motor sailors"), ("", "Class not settled yet")]),
                                                       ("Power", true, &[("power", "Power boats"), ("trawler", "Trawlers")])];
@@ -282,11 +429,11 @@ pub async fn index(conn: &mut PgConnection, ask: &Ask) -> Result<String> {
         for (kind, sub) in subs {
             let mut t = String::new();
             let mut k = 0;
-            for r in &rows {
-                if r.get::<Option<String>, _>("kind").unwrap_or_default() != *kind { continue; }
-                let (id, label, days, spots): (String, String, i64, i64) = (r.get(0), r.get(1), r.get(2), r.get(3));
+            for (b, days, spots) in &rows {
+                if b.kind != *kind { continue; }
+                let (id, label) = (&b.id, &b.label);
                 k += 1;
-                t += &format!(r#"<tr><td><a href="/dossier/{id}/voyages{q}">{}</a></td><td>{days}</td><td>{spots}</td></tr>"#, esc(&label));
+                t += &format!(r#"<tr><td><a href="/dossier/{id}/voyages{q}">{}</a></td><td>{days}</td><td>{spots}</td></tr>"#, esc(label));
             }
             if k == 0 { continue; }
             n += k;
@@ -417,4 +564,22 @@ fn day_n(d: &str) -> i64 {
     let (y, m, dd): (i64, i64, i64) = (d[..4].parse().unwrap_or(1970), d[5..7].parse().unwrap_or(1), d[8..10].parse().unwrap_or(1));
     let (y, m) = if m <= 2 { (y - 1, m + 12) } else { (y, m) };
     365 * y + y / 4 - y / 100 + y / 400 + (153 * (m - 3) + 2) / 5 + dd - 719469
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn the_search_box_finds_by_name_model_and_number() {
+        let hers = words("JESSICA (Hinckley Sou'wester 42 1984) [USCG 541988] Hinckley Sou'wester 42 Henry R. Hinckley & Co.");
+        for q in ["jessica", "Hinckley 42", "hinck sou'wester", "souwester 42", "USCG # 541988", "541988", "O.N. 541988"] { assert!(matches(&asked_words(q), &hers), "{q}") }
+        for q in ["hinckley 40", "54", "5419", "jessica 541989", "sabre"] { assert!(!matches(&asked_words(q), &hers), "{q}") }
+        assert!(asked_words(" '# ").is_empty());
+    }
+    #[test]
+    fn a_region_counts_only_its_own_days() {
+        let b = Boat { id: String::new(), label: String::new(), kind: String::new(), last: None, words: vec![],
+                       spots: vec![(18.3, -64.9, 3, 0b11), (18.3, -64.9, 2, 0b01), (41.5, -71.3, 5, 0b1000000)] };
+        assert_eq!((b.seen(None), b.seen(Some(0)), b.seen(Some(1)), b.seen(Some(2))), ((10, 2), (5, 1), (3, 1), (0, 0)));
+    }
 }

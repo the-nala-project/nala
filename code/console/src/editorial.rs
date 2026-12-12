@@ -69,10 +69,10 @@ pub fn bio(name: &str) -> String { paras(BIOS, name) }
 /// A builder's write-up as HTML paragraphs ("" when none). `name` is the builder's name in the data.
 pub fn builder_bio(name: &str) -> String { paras(BUILDERS, name) }
 
-/// "Every one is a Duesenberg": why two boats of one class differ, at the foot of the Buyer's Guide
-pub fn duesenberg() -> String {
-    let t = "Every one is a Duesenberg";
-    format!(r#"<section id="duesenberg"><h2>{t}</h2>{}</section>"#, paras(BUYERS, t))
+/// The essays at the foot of the Buyer's Guide, in reading order: (anchor, heading)
+const ESSAYS: &[(&str, &str)] = &[("condo-or-passage", "Condo or passage?"), ("fix-first", "What to fix first"), ("duesenberg", "Every one is a Duesenberg")];
+pub fn buyers_essays() -> String {
+    ESSAYS.iter().map(|(id, t)| format!(r#"<section id="{id}"><h2>{t}</h2>{}</section>"#, paras(BUYERS, t))).collect()
 }
 
 fn paras(text: &str, name: &str) -> String {
@@ -195,6 +195,6 @@ mod tests {
         let (t, b) = super::guide("cheap-classic").unwrap();
         assert!(t.starts_with("What a cheap classic really costs") && b.contains("<h2>Why we count all in</h2>") && !b.contains("<!--"));
         assert!(b.contains("We are leaving out her own name"));
-        assert_eq!(super::duesenberg().matches("<p>").count(), 5);
+        for (_, t) in super::ESSAYS { assert!(super::paras(super::BUYERS, t).matches("<p>").count() >= 5, "{t}"); }
     }
 }
