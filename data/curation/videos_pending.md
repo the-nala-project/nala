@@ -63,3 +63,5 @@ Windwalker II: USCG WINDWALKER, Lyman-Morse 1999, 60 ft. That is her, but she is
 - Class: find a Morris 38 class video and an article (Paine design notes, review, Morris Yachts history) for /class/morris-38. Period builder films rank first.
 - Hulls: videos/articles for EVENTIDE (has one: sOPG6UuKzrQ), ACADIEN, SALTY, SECOND WIND, WINGS. Only attach when the boat is proven (USCG number, name + year); unsure = pending.
 - Staging first; ships with the next data release.
+- Xw4ttlU8gcQ "Morris Yachts Production" (MorrisYachts' own channel; BJ Dec 12): builder's own factory film -> Morris Yachts BUILDER page first.
+  Not shown to be a Morris 38, so not on the class page unless the boat in it is identified as one.
