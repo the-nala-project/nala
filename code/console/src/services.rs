@@ -164,6 +164,7 @@ pub fn resources() -> String {
 <p>For a classic, ask the surveyor how many boats of her type and age they have surveyed, and ask for a sample report.
 On a centerboarder, see our <a href="/guide/centerboards">centerboard guide</a> first.</p>
 <p>Before you make an offer, read <a href="/guide/insurance">Insuring a classic yacht</a>: what the underwriter will ask, and why to get a quote while the boat is still under offer.</p>
+<p>Then read <a href="/guide/cheap-classic">What a cheap classic really costs</a>, the story of one low asking price.</p>
 <h2>Before you buy</h2><ul>
 <li>Check her Coast Guard documentation yourself on the <a href="https://www.dco.uscg.mil/Our-Organization/Assistant-Commandant-for-Prevention-Policy-CG-5P/National-Vessel-Documentation-Center/" rel="noopener" target="_blank">National Vessel Documentation Center</a> (liens and ownership history are on the abstract of title).</li>
 <li>Get insurance quotes before you close: some insurers want a recent survey for older boats, and some won't write boats past a certain age.</li></ul>

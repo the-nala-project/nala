@@ -1,5 +1,5 @@
 # What a cheap classic really costs: a 1973 Bristol 35
-<!-- DRAFT for BJ, Dec 12 2026. Not on the site. The boat is not named, at BJ's word. -->
+<!-- BJ's buyer's guide (Dec 12 2026). A real boat, not named, at BJ's word. Sources: business/CHEAP_CLASSIC_GUIDE_notes.md. Linked from /services/resources. -->
 
 ## A good name at a low price
 This is a real boat: a 1973 Bristol 35, built in Bristol, Rhode Island, to a design from the John Alden office. We are leaving out her own name, because the lesson is not about one boat or one owner. Good builder, good designer, a full-keel boat that people still admire. In December 2026 she was advertised in Florida for $11,500, down from $23,500.
@@ -30,7 +30,7 @@ Look hard at the electrics. The advertisement's photographs show a modern solar 
 
 Photographs cannot prove that a system is unsafe, and the job may simply be unfinished. But this is a common story on old boats. The panel and the wiring were sized for a few lights, a radio and an engine starter. Then each owner adds something: a charger, an inverter, solar, a bigger battery bank. Each new item gets connected wherever there is a spare terminal, and the old wiring carries the lot.
 
-The danger is heat. A fuse is there to protect the wire, so every added circuit needs wire of the right size and a fuse close to the battery. Without that, a chafed or overloaded wire can start a fire. Have a marine electrician trace the whole system before you put power to it, and price a new panel and new wiring as a real possibility. Your insurer is likely to ask as well.
+The danger is heat. A fuse is there to protect the wire, so every added circuit needs wire of the right size and a fuse close to the battery. Without that, a chafed or overloaded wire can start a fire. Practical Sailor, citing BoatUS insurance claims, says more than half of onboard fires begin with an electrical failure. Have a marine electrician trace the whole system before you put power to it, and price a new panel and new wiring as a real possibility. Your insurer is likely to ask as well.
 
 ## The holes in the bottom
 Now look for what an advertisement leaves out. Hers says a good deal about solar panels and batteries. It lists a head, a holding tank and water tanks. It says nothing at all about the through-hull fittings, the seacocks that close them, or the hoses attached to them.
@@ -78,6 +78,11 @@ Have a mechanic run the engine before you buy, not after.
 Get the haul, the yard work and the storage in writing, and add them up beside the asking price.
 
 Ask an insurer now. Some will want the repairs done first.
+
+## Why we count all in
+This is why Nala's general rule for the boats it lists is $200,000 all in: the price plus what it takes to put her right. It is not a rule about asking prices, and it is not snobbery. A low price on an old yacht usually means that the bill has not been written yet.
+
+We have not priced this boat to the finish, so we cannot say where she would end up. Nobody should buy her until somebody has.
 
 ## The lesson
 A pedigree tells you what a boat was when she left the yard. Her condition tells you what she is today, and her records tell you what happened in between. You need all three. This boat has the first. The other two are where the money goes.

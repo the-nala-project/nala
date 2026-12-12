@@ -10,6 +10,7 @@ const CLASS_NOTES: &str = include_str!("../editorial/class_notes.md");
 /// Explainer pages at /guide/<slug>: (slug, text). Text: "# Title", a "classes:" line, then "## Heading" sections and paragraphs.
 const GUIDES: &[(&str, &str)] = &[
     ("centerboards", include_str!("../editorial/centerboards.md")),
+    ("cheap-classic", include_str!("../editorial/cheap_classic.md")),
     ("insurance", include_str!("../editorial/insurance.md")),
     ("rigs", include_str!("../editorial/rigs.md")),
 ];
@@ -182,5 +183,9 @@ mod tests {
         assert_eq!(lh, ["insurance"]);
         let (t, b) = super::guide("insurance").unwrap();
         assert!(t.starts_with("Insuring a classic yacht") && b.contains("<h2>Agreed value or actual cash value</h2>") && !b.contains("<!--"));
+        // the boat in the buyer's guide stays unnamed, and the guide is linked from /services/resources, not from class pages
+        let (t, b) = super::guide("cheap-classic").unwrap();
+        assert!(t.starts_with("What a cheap classic really costs") && b.contains("<h2>Why we count all in</h2>") && !b.contains("<!--"));
+        assert!(b.contains("We are leaving out her own name"));
     }
 }
