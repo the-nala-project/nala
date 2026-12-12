@@ -121,6 +121,16 @@ async fn stops(conn: &mut PgConnection, hull: &str, ask: &Ask) -> Result<(Vec<St
     Ok((mmsi, out, held))
 }
 
+/// What we have read so far, from the list of NOAA days on file (migration 90), so the note stays true as the history fills in
+async fn coverage(conn: &mut PgConnection) -> Result<String> {
+    let (n, from, to): (i64, Option<String>, Option<String>) = sqlx::query_as(
+        "SELECT count(*), to_char(min(day), 'FMMonth YYYY'), to_char(max(day), 'FMMonth YYYY') FROM bronze.ais_day").fetch_one(&mut *conn).await?;
+    Ok(match (from, to) {
+        (Some(a), Some(b)) => format!("History so far: {n} days read between {a} and {b}, with gaps we are still filling. NOAA publishes its files some months late, so this is where she was, not where she is this minute."),
+        _ => String::new(),
+    })
+}
+
 /// The question form: dates and region
 fn form(hull: &str, ask: &Ask, held: &Option<(String, String)>) -> String {
     let (lo, hi) = held.clone().unwrap_or_default();
@@ -178,13 +188,13 @@ she may have been out of receiver range, her AIS off, or the days not yet loaded
         "lat": (s.lat * 100.0).round() / 100.0, "lon": (s.lon * 100.0).round() / 100.0, "sog": s.sog })).collect();
     let data = serde_json::to_string(&pts)?.replace("</", "<\\/");
     let bx = region.map(|r| format!("[[{},{}],[{},{}]]", r.2, r.4, r.3, r.5)).unwrap_or_else(|| "null".into());
+    let cover = coverage(conn).await?;
     h += &format!(r#"<div class="vy-bar"><button id="vy-skip">Skip</button> <button id="vy-replay">Replay</button> <span id="vy-now" class="muted"></span></div>
 </article><div id="vy-map"></div><article class="report">
 <p class="vy-note"><b>ⓘ Where we can see her.</b> These positions come from AIS receivers on the US shore, which hear a boat out to
 roughly 20–40 nautical miles. So we see the US coasts, the Great Lakes, Hawaii, Puerto Rico and the Virgin Islands (US and British), the western
 Bahamas and the edge of the Maritimes. We cannot yet follow her round the world: further down the islands, Europe and the open
-ocean need satellite AIS, which comes later. <span class="muted">History so far is a sample, one day a week in Jan–Jun 2023 and Jul–Dec 2024;
-NOAA has not published 2025 yet.</span></p>
+ocean need satellite AIS, which comes later. <span class="muted">{cover}</span></p>
 <p class="muted small">Source: {SOURCE}; MMSI {}. Positions rounded to about half a nautical mile.</p>
 <p><a href="/dossier/{hull}{back}">← Back to her dossier</a>{others}</p></article>
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
@@ -287,14 +297,18 @@ pub async fn index(conn: &mut PgConnection, ask: &Ask) -> Result<String> {
     Ok(h + "</div></article>")
 }
 
-/// Link at the top of a boat's page when she has history
+/// "Where is she?" at the top of a boat's page (BJ Dec 12 2026). The flag is the data itself: she has a last position, or she has not,
+/// so a boat gets the link by herself on the day her first AIS position is loaded.
 pub async fn dossier_link(conn: &mut PgConnection, hull: &str) -> Result<String> {
     if hull.len() != 36 { return Ok(String::new()); }
-    let has: bool = sqlx::query_scalar(sqlx::AssertSqlSafe(format!("SELECT EXISTS (SELECT 1 FROM bronze.ais_position WHERE mmsi IN ({MMSI_SQL}))")))
-        .bind(hull).fetch_one(&mut *conn).await?;
+    let last: Option<(String, String, f64, f64)> = sqlx::query_as(sqlx::AssertSqlSafe(format!(
+            "SELECT to_char(day, 'FMMonth FMDD, YYYY'), day::text, night_lat::float8, night_lon::float8 FROM bronze.ais_position WHERE mmsi IN ({MMSI_SQL}) ORDER BY day DESC LIMIT 1")))
+        .bind(hull).fetch_optional(&mut *conn).await?;
     let boat = icon(is_power(conn, hull).await?);
-    if has {
-        return Ok(format!(r#"<section class="report"><p>{boat} <a href="/dossier/{hull}/voyages"><b>Where in the world has she been?</b></a> Her stops on a map, from AIS.</p></section>"#));
+    if let Some((day, iso, lat, lon)) = last {
+        let place = region_of(lat, lon).map(|r| format!(", {r}")).unwrap_or_default();
+        return Ok(format!(r#"<section class="report"><p class="vy-where">{boat} <a href="/dossier/{hull}/voyages"><b>Where is she?</b></a>
+Last seen on AIS <time datetime="{iso}">{day}</time>{}. See her voyages on the map.</p></section>"#, esc(&place)));
     }
     // She has a radio identity (MMSI) but no AIS set has been seen: say so plainly instead of an empty map (BJ Dec 11, 2026)
     let mmsi: Vec<String> = sqlx::query_scalar(MMSI_SQL).bind(hull).fetch_all(&mut *conn).await?;
