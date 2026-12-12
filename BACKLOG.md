@@ -505,3 +505,13 @@ private: offer number of owners, names, ports, dates. Not a marketplace.
 Competitors (quick look Dec 3): Classic Yacht Info (closest: 2,000+ yachts, GBP 20/year, history members-only, free teaser); Classic Yacht
 Register of Heritage (472 names, free, reader corrections); Sandeman (broker; refit logs, about 70 photos a boat); Yachtpedia (says 16 vessels,
 sample dataset); Nautipedia (21,217 entries, Italian wiki). Not seen: sailboatdata (refused the reader), Classic Yacht Association register.
+
+## OWNER AND BUILDER SCREENS (BJ Dec 12 2026: "owners builders first skip brokers different biz case")
+Public-site screens to suggest facts. Every change waits in the curator's review queue; nothing goes public until accepted.
+Reuse: email sign-in, "this is my boat" (myboat.rs), the curator editor (entry.rs). One small release each, not started:
+**1 and 2 are TOP PRIORITY (BJ Dec 12 2026: "case 1 and 2 top priority"); 3 comes after.**
+1. Owner edits a claimed boat: facts, refits, equipment. Owner's name never shown. Claiming is only a checkbox today: no proof of ownership.
+2. Owner adds a missing boat (35 ft and $200K rules apply).
+3. Builder account, approved by BJ: suggest changes to their history, classes, hull lists. To settle: proof they speak for the yard;
+   no customer names taken from hull lists.
+Brokers: SKIPPED for now, a different business case. The /services/brokers inquiry page stays as it is.
