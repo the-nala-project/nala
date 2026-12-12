@@ -47,6 +47,14 @@ Windwalker II: USCG WINDWALKER, Lyman-Morse 1999, 60 ft. That is her, but she is
 - Tartan 37 class: qbUaJLtHo4E, BoatFools Sailing, "Is This The BEST Sailboat For The Money? Rare One-Owner GEM of a Tartan 37
   for $65,000! Full Tour!" A 1982 boat; BJ: S&S design still current in 1982 (first series, S&S centerboarder). Load on the
   Tartan 37 class (BJ: T37 and T40 are two S&S models; no T37 series split).
+  Loaded with the Tartan release (class video). PROVENANCE (BJ): one owner for 42 years, Tartan still in business.
+  The boat is PUFFIN (BJ), USCG 645773, 1982, Pemaquid Harbor ME: boat video on her page too, in the Tartan release.
 - Cape Dory BUILDER + Cape Dory 36: _1ab6W6OmBU (1980s sales film). Tartan BUILDER: W9P2GE7ev8Y (= 11pxm0Y1apE, load one),
   vKA7HrxLxXw, zA5xlRp2WbM, Short qg6MUQQrwy8, m2gcraNHSrY (also Tartan 3700 "(2000 on)"). Tartan 37: 92HUthN4HMo.
   JATOMA: D8Fln2wFNMY once she has a hull.
+
+## Tartan 37, 1978, Virginia, $28,500 (BJ Dec 11 2026)
+- u2fGUZX87fc (Short), FairKeel, "Tartan 37 sailboat for sale: FairKeel listing review, Virginia, $28,500 (1978)".
+- BJ: same model as PUFFIN; "engine serviced in 2025, no history on standing rigging". The cautionary case for the class page:
+  a cheap high-end boat is not a cheap boat. Idea: Tartan 37 buyer's note (records to ask for), help-to-choose, not how-to.
+- Boat not identified (no name in the title): pending until she is matched to a USCG hull. Short: check the vertical player.

@@ -443,7 +443,13 @@ profile_h AS MATERIALIZED (
          (SELECT CASE WHEN count(DISTINCT b.to_entity) = 1 THEN min(b.to_entity::text) END FROM hull_design hd
             JOIN core.relationship b ON b.from_entity = hd.hull AND b.rel_type = 'hull_built_by' AND b.recorded_to IS NULL AND b.status <> 'rejected'
            WHERE hd.design = d.entity_id) builder_id,
-         0 AS ymin, 9999 AS ymax,
+         -- BJ's catalog year split is a hard limit for every registry boat, also once the class holds hulls (Dec 11 2026:
+         -- a second fleet run put 1972-83 and 2000-04 boats on the Tartan 40, 1984-99; a sail Hull Shape skips the yfrom/yto
+         -- check below, so without this the split only held on the first run). No split on file: any year, as before.
+         coalesce((SELECT min(dc.year_min) FROM ref.design_cluster dc WHERE dc.design_id = d.entity_id AND dc.status IN ('sail', 'power')
+                   HAVING bool_or(dc.year_min > 0 OR dc.year_max < 9999)), 0) AS ymin,
+         coalesce((SELECT max(dc.year_max) FROM ref.design_cluster dc WHERE dc.design_id = d.entity_id AND dc.status IN ('sail', 'power')
+                   HAVING bool_or(dc.year_min > 0 OR dc.year_max < 9999)), 9999) AS ymax,
          -- the design's known build years +/- 3 (5+ dated hulls), used only for registry boats with no propulsion on file:
          -- without it a 2008 power boat of the same builder and length lands on a 1960s sail design (migration 43, Nov 30)
          -- BJ's catalog year split wins when the design has one (Sabre 42 sloop before 2000, Salon Express after)
@@ -495,6 +501,11 @@ const FLEET_SELECT: &str = "SELECT v.vessel_id, v.official_number, v.vessel_name
           WHERE regexp_replace(upper(coalesce(v.builder, '') || coalesce(v.shipyard, '')), '[^A-Z0-9]', '', 'g')
                 LIKE '%' || regexp_replace(upper(pb.spelling::text), '[^A-Z0-9]', '', 'g') || '%'))
    AND coalesce(v.build_year, 0) BETWEEN p.ymin AND p.ymax
+   -- the 1999 split (migration 69): a '(2000 on)' twin takes only boats built 2000 on; its classic design only boats
+   -- to 1999 (Dec 11 2026: 1969-88 Bertrams with no propulsion on file landed on 'Bertram 36 (2000 on)')
+   AND (p.label NOT LIKE '% (2000 on)' OR v.build_year >= 2000)
+   AND (v.build_year IS NULL OR v.build_year <= 1999 OR NOT EXISTS (SELECT 1 FROM core.entity t
+          WHERE t.entity_type = 'design' AND t.merged_into IS NULL AND t.label = p.label || ' (2000 on)'))
    AND (p.pbeam IS NULL OR v.breadth_ft IS NULL OR abs(v.breadth_ft - p.pbeam) <= 0.6)
    AND EXISTS (SELECT 1 FROM unnest(p.builders) b WHERE length(regexp_replace(upper(b), '[^A-Z0-9]', '', 'g')) >= 4
                 AND regexp_replace(upper(coalesce(v.builder,'') || coalesce(v.shipyard,'')), '[^A-Z0-9]', '', 'g')
