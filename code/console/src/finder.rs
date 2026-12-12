@@ -326,11 +326,12 @@ fn form(a: &Ask) -> String {
 pub async fn page(conn: &mut PgConnection, a: &Ask) -> Result<String> {
     let power = a.power();
     let tabs = if power { r#"<a href="/finder">Sail</a> · <b>Power</b>"# } else { r#"<b>Sail</b> · <a href="/finder?kind=power">Power</a>"# };
-    let mut h = format!(r#"<article class="report finder-page"><p class="kicker">Classic Buyer's Guide</p><p class="tabs">{tabs}</p><h1>Which classic is right for you?</h1>
+    let mut h = format!(r##"<article class="report finder-page"><p class="kicker">Classic Buyer's Guide</p><p class="tabs">{tabs}</p><h1>Which classic is right for you?</h1>
 <p class="muted">Seven plain questions. We rank the {} classes on file and say why: each answer for or against her, and what we don't know yet.
-Then open the Class Profile, and buy the Hull Dossier on the boat you're serious about.</p>"#, if power { "power" } else { "sailing" });
+Then open the Class Profile, and buy the Hull Dossier on the boat you're serious about.</p>
+<p><a href="#duesenberg">Why no two are alike: every one is a Duesenberg</a></p>"##, if power { "power" } else { "sailing" });
     let questions = if power { form_power(a) } else { form(a) };
-    if !a.answered() { return Ok(h + &questions + "</article>") }
+    if !a.answered() { return Ok(h + &questions + &crate::editorial::duesenberg() + "</article>") }
     {
         let mut all: Vec<(i32, Class, Vec<String>, Vec<String>, Vec<&'static str>)> = classes(conn, if power { "power" } else { "sail" }).await?.iter().cloned()
             .map(|c| { let (s, g, b, u) = if power { score_power(&c, a) } else { score(&c, a) }; (s, c, g, b, u) }).collect();
@@ -350,7 +351,7 @@ Then open the Class Profile, and buy the Hull Dossier on the boat you're serious
 A rank is a starting point for your own homework, not advice: have every boat surveyed.</small></p>"#;
     }
     // answered: the classes come first (a texted link must show its answer), the questions below to change them
-    Ok(h + r#"<h2 id="questions">Change your answers</h2>"# + &questions + "</article>")
+    Ok(h + r#"<h2 id="questions">Change your answers</h2>"# + &questions + &crate::editorial::duesenberg() + "</article>")
 }
 
 /// "Similar classes" on a Class Profile (BJ Dec 2, after xplor's "similar yachts"): the same kind (sail or power), within about

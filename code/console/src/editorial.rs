@@ -6,6 +6,8 @@ use crate::esc;
 const BIOS: &str = include_str!("../editorial/designers.md");
 const READING: &str = include_str!("../editorial/reading.csv");
 const BUILDERS: &str = include_str!("../editorial/builders.md");
+/// Short essays on the Buyer's Guide page (/finder). BJ's words, Dec 12 2026. Car facts: en.wikipedia.org/wiki/Duesenberg_Model_J
+const BUYERS: &str = include_str!("../editorial/buyers_guide.md");
 const CLASS_NOTES: &str = include_str!("../editorial/class_notes.md");
 /// Explainer pages at /guide/<slug>: (slug, text). Text: "# Title", a "classes:" line, then "## Heading" sections and paragraphs.
 const GUIDES: &[(&str, &str)] = &[
@@ -66,6 +68,12 @@ pub fn bio(name: &str) -> String { paras(BIOS, name) }
 
 /// A builder's write-up as HTML paragraphs ("" when none). `name` is the builder's name in the data.
 pub fn builder_bio(name: &str) -> String { paras(BUILDERS, name) }
+
+/// "Every one is a Duesenberg": why two boats of one class differ, at the foot of the Buyer's Guide
+pub fn duesenberg() -> String {
+    let t = "Every one is a Duesenberg";
+    format!(r#"<section id="duesenberg"><h2>{t}</h2>{}</section>"#, paras(BUYERS, t))
+}
 
 fn paras(text: &str, name: &str) -> String {
     let mut on = false;
@@ -187,5 +195,6 @@ mod tests {
         let (t, b) = super::guide("cheap-classic").unwrap();
         assert!(t.starts_with("What a cheap classic really costs") && b.contains("<h2>Why we count all in</h2>") && !b.contains("<!--"));
         assert!(b.contains("We are leaving out her own name"));
+        assert_eq!(super::duesenberg().matches("<p>").count(), 5);
     }
 }

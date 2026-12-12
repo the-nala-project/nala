@@ -106,9 +106,17 @@ pub fn slug(label: &str) -> String {
 /// the same rule in SQL, for looking a slug up
 pub const SLUG_SQL: &str = "trim(both '-' from regexp_replace(lower(d.label), '[^a-z0-9]+', '-', 'g'))";
 
+/// Renamed classes: the old address opens the class under its new name
+const RENAMED: &[(&str, &str)] = &[("lyman-morse-46", "lyman-morse-seguin-44-46"), ("lyman-morse-49", "lyman-morse-seguin-49")];
+
 /// A class id from a slug or an id (old links keep working); the class with the most hulls wins a shared slug
 pub async fn class_id(conn: &mut PgConnection, key: &str) -> Result<Option<String>> {
     if uuid_like(key) { return Ok(Some(key.to_string())); }
+    if let Some(id) = class_by_slug(conn, key).await? { return Ok(Some(id)); }
+    match RENAMED.iter().find(|(old, _)| *old == key) { Some((_, new)) => class_by_slug(conn, new).await, None => Ok(None) }
+}
+
+async fn class_by_slug(conn: &mut PgConnection, key: &str) -> Result<Option<String>> {
     Ok(sqlx::query_scalar(sqlx::AssertSqlSafe(format!(
         "SELECT d.entity_id::text FROM core.entity d LEFT JOIN gold.design_production g ON g.design_id = d.entity_id
           WHERE d.entity_type = 'design' AND d.merged_into IS NULL AND {SLUG_SQL} = $1 ORDER BY coalesce(g.hulls_on_file, 0) DESC LIMIT 1")))

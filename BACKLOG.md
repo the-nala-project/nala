@@ -515,3 +515,29 @@ Reuse: email sign-in, "this is my boat" (myboat.rs), the curator editor (entry.r
 3. Builder account, approved by BJ: suggest changes to their history, classes, hull lists. To settle: proof they speak for the yard;
    no customer names taken from hull lists.
 Brokers: SKIPPED for now, a different business case. The /services/brokers inquiry page stays as it is.
+
+- SEGUINS (BJ Dec 12: new classes under BOTH Sparkman & Stephens and Lyman-Morse; he is sending a story). NOTHING LOADED, needs his yes.
+  Sources: HINs in bronze.uscg_vessel (MJES44nn = Seguin 44 hull nn); yard list https://navalmarinearchive.com/sbh/shipyards/yachtlarge/lymanmorse.html
+  (has private owners' names: do not copy them); MAGIC https://www.lymanmorse.com/sailing_yacht/magic/ ; S&S design 2396, 14 boats from one hull
+  mold, 44 and 46 differ only in the transom (blog copy of the S&S text: https://boatkitsforbeginners.blogspot.com/2015/01/design-2396-seguin-series-44-and-46.html).
+  Seguin 44/46, on file under "Lyman-Morse 45/46": 02 ALETHEIA 638496, 04 ASTRIS 657990, 06 MAGIC 654874, 07 GALAVANT 1085573, 09 FIRST LIGHT 663132,
+  10 BOHEME 665380, 11 THISTLE 673305, 12 REBECCA 675806, 14 MYSTERY 913473, 15 LARK 938464.
+  Not on file: 01 HOBNOB 637915 (1981, the first), 05 ALERT 680907, 08 FIDELIS 662105. 03 and 13: name unknown.
+  Seguin 40: FLIRT 699019, NICHE 916562, ASTRAL WEEKS 902153, MISCHIEF 698336 (HIN MJES40nn). Seguin 49: CHEWINK 916613 (4901), INISHARON 961752 (4903,
+  now under "52"); 49-02 NARNIA 935183 not on file. S&S as designer of the 40 and 49 NOT confirmed yet.
+  Pending, not shown to be Seguins: MINKE 1041601 (1996), GRAY WOLF 1045079 (1995). MAGIC: yard page says 1983, Coast Guard 1982 (Coast Guard wins).
+  MAGIC refit, yard page: new carbon spade rudder and bulb keel by Jim Taylor; LOA 45'10", LWL 34'10", beam 12'8", draft 5'11", 30,855 lb.
+  BJ DECIDED (Dec 12): the 44 and 46 are ONE class, "Seguin 44/46" (S&S design 2396; link to S&S and Lyman-Morse).
+  Correction: the Seguin 40 is credited to Craig V. Walters (sailboatdata, keelindex, sailboatlab), NOT S&S; he is also credited with the 48 (ANDI 695145,
+  yard no. 48-01). Designer of the 49 not found: pending. One sailboatdata page also credits him with the "shoal draft centerboard Sequin line".
+  Class moves to show BJ before loading: class "Lyman-Morse 46" becomes "Seguin 44/46" (all 8 boats stay); ALETHEIA and LARK come in from "45" (leaves MINKE alone there);
+  FLIRT, NICHE, ASTRAL WEEKS, MISCHIEF go from "40" to Seguin 40 (leaves GRAY WOLF); CHEWINK from "49" and INISHARON from "52" to Seguin 49
+  ("49" becomes Seguin 49; "52" keeps AOIFE, SOUTHERLY, WHIZZBANG). Add HOBNOB, ALERT, FIDELIS, NARNIA.
+
+**Seguin classes: drafted and tested on a local copy (Dec 12 2026), NOT on live.** Files: data/curation/seguin_2026-12-12.sql, seguin_live.sh;
+old class addresses kept by RENAMED in code/console/src/public.rs. Order: release the code first, then
+`infra/envs/live/mutate.sh bash data/curation/seguin_live.sh`, only after BJ's yes to the class moves. RUMBLE is not a Seguin (picnic boat).
+Still pending: designers of the 40 and the 49, NARNIA (49), ANDI (48).
+**BJ Dec 12 2026, "Yes, load them":** the Seguin class moves above are approved (he saw the list). Run the load right after the next code
+release is live (the release running on Dec 12, cc958b3, does not have the RENAMED code).
+**BJ Dec 12 2026, "Yes, release it":** push + release the next code (Duesenberg essay, old Seguin addresses) once cc958b3 has finished; then the Seguin load.
