@@ -46,7 +46,7 @@ Windwalker II: USCG WINDWALKER, Lyman-Morse 1999, 60 ft. That is her, but she is
 ## Next round (Dec 11 night, BJ)
 - Tartan 37 class: qbUaJLtHo4E, BoatFools Sailing, "Is This The BEST Sailboat For The Money? Rare One-Owner GEM of a Tartan 37
   for $65,000! Full Tour!" A 1982 boat; BJ: S&S design still current in 1982 (first series, S&S centerboarder). Load on the
-  Tartan 37 first-series sub-class once BJ gives the cut-off year.
+  Tartan 37 class (BJ: T37 and T40 are two S&S models; no T37 series split).
 - Cape Dory BUILDER + Cape Dory 36: _1ab6W6OmBU (1980s sales film). Tartan BUILDER: W9P2GE7ev8Y (= 11pxm0Y1apE, load one),
   vKA7HrxLxXw, zA5xlRp2WbM, Short qg6MUQQrwy8, m2gcraNHSrY (also Tartan 3700 "(2000 on)"). Tartan 37: 92HUthN4HMo.
   JATOMA: D8Fln2wFNMY once she has a hull.
