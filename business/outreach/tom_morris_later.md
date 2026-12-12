@@ -10,3 +10,9 @@ What to have in place first:
 Angle: same as the Chuck Paine contact (Paine designed the Morris 38): the record of his boats and where they are now.
 Ask what Tom can correct or add, such as hull numbers, build years, production records and period photos or films.
 Contact route: not looked up yet. Find it when BJ says ready. Don't guess it.
+
+## CORRECTION (Dec 12 2026): Tom Morris died Dec 7 2008
+Founder of Morris Yachts, 68: Bangor Daily News, Dec 8 and 9 2008
+(https://www.bangordailynews.com/2008/12/09/news/morris-yachts-founder-dies-of-lung-cancer-at-68/).
+His son Cuyler Morris became president in 2001. Hinckley bought the yard's assets in January 2016.
+So the people to approach would be Cuyler Morris, or Hinckley / Morris Yachts for the build files. BJ to choose; nothing sent.

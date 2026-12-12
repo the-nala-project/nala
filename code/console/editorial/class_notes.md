@@ -130,14 +130,33 @@ The Morris 42 is Chuck Paine's cruising sloop of 1997. She is not the Morris M42
 | Construction | Fiberglass |
 
 ## Morris 38
-Chuck Paine's 37'5" masthead sloop for Morris Yachts, first built in 1985.
+The Morris 38 is a Justine grown longer. Tom Morris had built some 32 of Chuck Paine's 36-footers when his clients began asking for a stretched version: more sailing length for open water, a bigger lazarette and a more modern stern.
 
-### Key facts
-| Fact | Figure |
-| Designer / builder | Chuck Paine & Associates / Morris Yachts, Maine |
-| First built | 1985 |
-| Keel and rig | Fin, shoal draft; masthead sloop |
-| Construction | Fiberglass |
+She is rare. The yard's own description counted seven launched by 2008, and Coast Guard records show hull numbers 2 to 7, the last of them completed in 2009.
+
+### Key specifications
+| Specification | Measurement |
+| Designer / builder | Chuck Paine / Morris Yachts, Maine |
+| Length overall | 37'5" |
+| Waterline | 29'6" |
+| Beam | 11'7" |
+| Draft | 5'6" with the Paine fin keel; 4'6" on a boat with the shoal Scheel keel |
+| Displacement | 15,602 lb |
+| Ballast | 6,500 lb lead by the yard's description; 6,000 lb in some lists |
+| Sail area | 672 sq ft, masthead sloop |
+| Water / fuel | 100 gal / 37 gal as published; tankage varies by boat |
+| Hull speed | About 7.3 kn by formula |
+
+### How she differs from the Justine
+The sources do not agree on how much changed. The yard's description gives her a new deck mold with 18 inches more cabin under full headroom, a new interior, a curved house front and a raked after end that makes a better backrest under the dodger. Sailing Magazine's review of the Justine calls the two boats identical but for the modern transom. Comparing one of each in person is the way to settle it.
+
+### When she was built
+Some lists say 1985. The boats say later: hull number 2 carries a September 1993 build code, and the Coast Guard has numbers 2 to 6 as 1994 to 1997 boats.
+
+### What to ask before you buy
+Ask which keel she has, because a foot of draft separates the two. The hull is solid fiberglass and the deck is balsa-cored, so have the deck sounded. These were semi-custom boats, so cabin layout and tankage differ from one to the next. Morris kept a file on every boat it built; ask whether hers has survived.
+
+Sources: Morris Yachts' description as reprinted in 2008; Sailing Magazine on the Justine 36; a broker's listing of a 1995 boat; U.S. Coast Guard records.
 
 ## Morris Linda
 The Linda, also called the Morris 28, is Chuck Paine's long-keeled 28-footer for Morris Yachts, built from 1985 to 1991; 16 were built by one published count, though a few boats on file carry later years.

@@ -74,3 +74,14 @@ Windwalker II: USCG WINDWALKER, Lyman-Morse 1999, 60 ft. That is her, but she is
 - Files: morris_tartan_videos_2026-12-12.sql, tartan37_video_2026-12-12.sql.
 - Still held: Short qg6MUQQrwy8 (names the owner in a single listing; owner identity stays private); 11pxm0Y1apE (same film as W9P2GE7ev8Y).
 - Still pending: Morris 38 article; hull videos for ACADIEN, SALTY, SECOND WIND, WINGS.
+
+## Morris 38 research (Dec 12 2026, BJ: "Morris 38"). Nothing loaded.
+- Videos: YouTube searched for all four names. No video of ACADIEN, SALTY, SECOND WIND or WINGS. The only Morris 38 video is sOPG6UuKzrQ (EVENTIDE, live).
+- Article drafted: class_notes.md "Morris 38", and a Sailing Magazine link in reading.csv. Both are compiled in, so they need an image build.
+- MOON TIDE, USCG 1218913, hull no. TMY38007J809, built 2009: a Morris 38 by her hull number, but on "Morris 37 (2000 on)". DONE Dec 12 2026: BJ "Yes, add her"; moved to Morris 38 on live.
+- design_year 1985 on file looks wrong: hull no. 2 (EVENTIDE, TMY38002I394) was built from Sept 1993, and the yard says 32 Justines came first. Pending.
+- ballast_lb 6000 on file; the yard's description and a 1995 boat's listing both say 6500. Pending.
+- keel_type "Fin (shoal draft)" with draft 5.5 ft on file: 5'6" is the Paine fin; the shoal Scheel keel draws 4'6". Pending.
+- QUINDARO (1995, Falmouth ME, sold, Wellington listing 2822080, asked $279,000): no USCG record under that name. May be ACADIEN renamed
+  (hull no. 3, model year 1995) or another boat. No hull number seen, so pending.
+- CATHERINE (1993, Alameda CA): may be hull no. 1. No USCG record or hull number, so pending. Seen on Denison (RED_TOS): do not use its text or data.
