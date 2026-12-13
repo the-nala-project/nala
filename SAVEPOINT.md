@@ -1,4 +1,19 @@
 # Nala Project savepoint
+NOW Dec 12 2026, 20:45: website release 34cbf2d and the Tartan load are LIVE and checked
+- RELEASED 20:30:40 (BJ: "run it"): 34cbf2d next/sell, POINT=1. Page check clean, public pages: nothing lost, site always answered.
+  BACKUP COMPLETE (after) 20:35:32 flashback_2026-12-12_2030 + dev_2026-12-12_2030_after. Seen live: brass play buttons (26 films on /builders, 5 on /designers), "Where is she now?"
+  search on /voyages (0.35 s, was 10.6 s), C&C Yachts, Baltic 39 note, paid crew in the finder.
+- LIVE DATA 20:38 (same yes): Tartan 34C (162 boats), 41 (27), 42 (24) and their videos; four Yacht Service films on Tartan 37 (16 films now); FREELANCER film on Tartan 41 and FIDELIS.
+  BACKUP COMPLETE (after) 20:42:52 flashback_2026-12-12_2038 + dev_2026-12-12_2038_after. Script: data/curation/tartans_live.sh.
+- GUIDE: Paint comes last, Even the pros guess low, Where will you sail her?, Pedigree on a budget are in buyers_guide_additions_draft.md (needs a website release to show).
+  Waiting for BJ's yes: "Kwaj condition" (buyers_guide_waiting_2026-12-12.md).
+- STAGED, NOT APPROVED: Swan 57 KAIROS refit film (swan57_kairos_2026-12-12.sql, no live script yet, not run on a test copy); Alberg/Frers and Bristol (alberg_bristol_live.sh; moves
+  Cape Dory 40 to Sail). Next website release: story page and fleet split patches (next_site_release_*.patch).
+- LETTERS, not sent, both free for BJ to send now: Yacht Service Ltd and Charles Doane of WaveTrain (business/outreach/2026-12-12_*). Doane hook: Bermuda 40 hull 119,
+  ex Shutterbug; 11 candidates on file, unproven, pending.
+- PENDING: JESSICA (541988): no trail since 2004, no MMSI found; hull #172 unproven. One MMSI on two boats: 9 of our 828; BJ parked it until a wrong track shows up.
+
+EARLIER Dec 12 afternoon (before the C&C load):
 NOW Dec 12 2026, afternoon: Seguin and Pacific Seacraft 37 LIVE; C&C and the video look wait for BJ's yes
 - LIVE: Seguin classes (BACKUP COMPLETE 14:45:47) and Pacific Seacraft 37 (BACKUP COMPLETE 14:52:37). Pages answer 200.
 - DRAFTED, not live: C&C Yachts as builder and designer, linked to Baltic 39 and 37 (`data/curation/cc_yachts_live.sh`, rehearsed twice on a

@@ -541,3 +541,9 @@ Still pending: designers of the 40 and the 49, NARNIA (49), ANDI (48).
 **BJ Dec 12 2026, "Yes, load them":** the Seguin class moves above are approved (he saw the list). Run the load right after the next code
 release is live (the release running on Dec 12, cc958b3, does not have the RENAMED code).
 **BJ Dec 12 2026, "Yes, release it":** push + release the next code (Duesenberg essay, old Seguin addresses) once cc958b3 has finished; then the Seguin load.
+
+## Added Dec 12 2026, evening
+- Refit yard pages: Yacht Service Ltd (Amityville NY) first; Yachtwerft Glueckstadt (Germany, Swan 57 KAIROS) a candidate. Facts in data/curation/videos_batch5_2026-12-12.md.
+- Life map: plan in business/LIFE_MAP_PLAN.md; release 1 "Her story page" is a saved patch.
+- AIS numbers with from/to dates, so a number reissued to another boat does not mix tracks: parked by BJ until a real wrong track shows up.
+- business/FIND_YOUR_OLD_BOAT.md says JESSICA is hull #172: unproven, fix the wording before any use.

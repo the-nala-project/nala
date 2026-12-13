@@ -1,0 +1,97 @@
+--- a/code/console/src/fleet.rs
++++ b/code/console/src/fleet.rs
+@@ -24,7 +24,8 @@
+         stored: r.get(9), dormant: r.get(10), lost: r.get(11), unknown: r.get(12), age: r.get(13) }).collect())
+ }
+ 
+-fn pct(a: i32, b: i32) -> String { if b == 0 { "–".into() } else { format!("{}%", (100.0 * a as f64 / b as f64).round() as i64) } }
++/// 100% only when it is every boat: 5,754 of 5,767 reads "over 99%"
++fn pct(a: i32, b: i32) -> String { if b == 0 { "–".into() } else if a < b && 200 * a as i64 >= 199 * b as i64 { "over 99%".into() } else { format!("{}%", (100.0 * a as f64 / b as f64).round() as i64) } }
+ 
+ fn table(rows: &[Row_], kind: &str) -> String {
+     let mut h = String::from(r#"<table class="facts fleet"><tr><th>Class</th><th>Built</th><th>On file</th><th>Documented (US)</th><th>Registered (Canada)</th>
+@@ -49,16 +50,30 @@
+ <li><b>Survival</b>: active plus stored, as a share of the hulls on file.</li>
+ <li>Counts only: no owner names, no locations, no lists of missing boats. Each edition is frozen when published; corrections appear as dated errata.</li></ul>"#;
+ 
+-fn headline(rows: &[Row_]) -> String {
+-    let (on, alive, us): (i32, i32, i32) = rows.iter().fold((0, 0, 0), |a, r| (a.0 + r.on_file, a.1 + r.active + r.stored, a.2 + r.us));
++/// Boats, heard from, and US documented in these classes, each boat counted once: a boat whose design is still to be chosen
++/// is on file under two or three neighbouring classes, so adding up the table would count it two or three times.
++async fn once(conn: &mut PgConnection, ids: &[String]) -> Result<(i64, i64, i64)> {
++    Ok(sqlx::query_as(
++        "SELECT count(*), count(*) FILTER (WHERE s.survival IN ('Active','Stored')),
++                count(*) FILTER (WHERE EXISTS (SELECT 1 FROM core.claim c WHERE c.entity_id = h.hull AND c.attribute = 'uscg_status'
++                                                AND c.value_text = 'documented' AND c.recorded_to IS NULL AND c.status <> 'rejected'))
++           FROM (SELECT DISTINCT r.from_entity AS hull FROM core.relationship r JOIN core.entity e ON e.entity_id = r.from_entity AND e.merged_into IS NULL
++                  WHERE r.to_entity = ANY($1::uuid[]) AND r.rel_type = 'instance_of_design' AND r.recorded_to IS NULL AND r.status <> 'rejected'
++                    AND NOT EXISTS (SELECT 1 FROM core.claim a WHERE a.entity_id = r.from_entity AND a.attribute = 'admission_status'
++                                     AND a.value_text = 'rejected' AND a.status = 'accepted' AND a.recorded_to IS NULL)) h
++           LEFT JOIN gold.hull_survival s ON s.hull_id = h.hull").bind(ids).fetch_one(&mut *conn).await?)
++}
++
++/// One fleet's summary: sail and power are never added together (BJ Dec 12)
++fn headline(rows: &[&Row_], word: &str, still: &str, (on, alive, us): (i64, i64, i64)) -> String {
+     let classes = rows.len();
+-    let top = rows.iter().filter(|r| r.on_file >= 20).max_by(|a, b| {
+-        (a.active + a.stored) as f64 / a.on_file as f64 }.partial_cmp(&((b.active + b.stored) as f64 / b.on_file as f64)).unwrap());
++    let share = |r: &Row_| (r.active + r.stored) as f64 / r.on_file as f64;
++    let top = rows.iter().filter(|r| r.on_file >= 20).max_by(|a, b| share(a).partial_cmp(&share(b)).unwrap().then(a.on_file.cmp(&b.on_file)));
+     let oldest = rows.iter().filter(|r| r.on_file >= 10 && r.age.is_some()).max_by_key(|r| r.age.unwrap());
+-    let mut h = format!("<p class=\"lede\">We follow <b>{on}</b> pedigreed yachts in <b>{classes}</b> classes. <b>{alive}</b> ({}) have been heard from in the last ten years; <b>{us}</b> are documented with the U.S. Coast Guard.",
+-        pct(alive, on));
++    let mut h = format!("<p class=\"lede\">We follow <b>{on}</b> {word} in <b>{classes}</b> classes. <b>{alive}</b> ({}) have been heard from in the last ten years; <b>{us}</b> are documented with the U.S. Coast Guard.",
++        pct(alive as i32, on as i32));
+     if let Some(t) = top { h += &format!(" Best survivor among the larger classes: the <b>{}</b>, {} of {} hulls on file still active.", esc(&t.design), t.active + t.stored, t.on_file) }
+-    if let Some(o) = oldest { h += &format!(" The <b>{}</b> fleet is the eldest, a median {} years old, and still sailing.", esc(&o.design), o.age.unwrap()) }
++    if let Some(o) = oldest { h += &format!(" The <b>{}</b> fleet is the eldest, a median {} years old, and still {still}.", esc(&o.design), o.age.unwrap()) }
+     h + "</p>"
+ }
+ 
+@@ -73,7 +88,7 @@
+         Some((y, sources, head)) => {
+             h += &format!("<h1>The {y} edition</h1>");
+             let r = rows(conn, Some(*y)).await?;
+-            h += &head.as_ref().map(|t| format!("<p class=\"lede\">{}</p>", esc(t))).unwrap_or_else(|| headline(&r));
++            if let Some(t) = head { h += &format!("<p class=\"lede\">{}</p>", esc(t)) }
+             h += &format!("<p class=\"muted\"><small>Sources: {}. Frozen when published.</small></p>", esc(sources));
+             r
+         }
+@@ -81,20 +96,32 @@
+             h += "<h1>Who's still sailing?</h1><p class=\"muted\">Our annual census of the pedigreed fleet: class by class, how many we know of, how many survive.
+ The first edition is published in January 2027. Below, a preview counted today; the numbers move until the edition is frozen.</p>";
+             let r = rows(conn, None).await?;
+-            h += &headline(&r);
+             r
+         }
+     };
+-    h += "<h2>Sailing yachts</h2>";
++    h += r##"<p class="subcats"><a href="#sail">The sail fleet</a>, motor sailors included · <a href="#power">The power fleet</a>, trawlers included</p>"##;
+     // the tables by yard, then class A to Z (BJ Dec 9)
+     let mut rows = rows;
+     let keys: Vec<(String, String)> = rows.iter().map(|r| (r.id.clone(), r.design.clone())).collect();
+     let at = crate::public::yard_and_length(conn, &keys).await?;
++    // two fleets: motor sailors go with sail, trawlers are already power (BJ Dec 12)
++    for r in rows.iter_mut() { if r.kind == "motorsailer" { r.kind = "sail".into() } }
+     for r in rows.iter_mut() { if let Some((y, l)) = at.get(&r.id) { r.yard = y.clone(); r.len = *l; } }
+     rows.sort_by(|a, b| crate::public::listing_order((&a.yard, a.len, &a.design), (&b.yard, b.len, &b.design)));
+-    h += &table(&rows, "sail");
+-    if rows.iter().any(|r| r.kind == "power") { h += "<h2>Power yachts</h2>"; h += &table(&rows, "power"); }
+-    if rows.iter().any(|r| r.kind == "motorsailer") { h += "<h2>Classic motor sailors</h2>"; h += &table(&rows, "motorsailer"); }
++    for (kind, title, word, still) in [("sail", "The sail fleet", "sailing yachts", "sailing"), ("power", "The power fleet", "power yachts", "running")] {
++        let fleet: Vec<&Row_> = rows.iter().filter(|r| r.kind == kind).collect();
++        if fleet.is_empty() { continue }
++        let ids: Vec<String> = fleet.iter().map(|r| r.id.clone()).collect();
++        // a frozen edition adds up its own table; only the preview may look at today's boats
++        let n = if pick.is_none() { once(conn, &ids).await? } else {
++            fleet.iter().fold((0, 0, 0), |a, r| (a.0 + r.on_file as i64, a.1 + (r.active + r.stored) as i64, a.2 + r.us as i64)) };
++        h += &format!(r#"<h2 id="{kind}">{title}</h2>"#);
++        h += &headline(&fleet, word, still, n);
++        let listed: i64 = fleet.iter().map(|r| r.on_file as i64).sum();
++        if listed > n.0 { h += &format!("<p class=\"muted\"><small>Some boats could be one of two or three neighbouring models, and we have not settled which. \
++Each is shown under every class it could be, so the table adds up to {listed}; the total above counts each boat once.</small></p>"); }
++        h += &table(&rows, kind);
++    }
+     if let Some((y, _, _)) = &pick {
+         let errata: Vec<(String, String)> = sqlx::query_as("SELECT to_char(noted_on, 'FMMonth FMDD, YYYY'), text FROM gold.fleet_erratum WHERE edition = $1 ORDER BY noted_on")
+             .bind(y).fetch_all(&mut *conn).await?;
