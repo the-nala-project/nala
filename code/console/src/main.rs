@@ -41,6 +41,7 @@ mod services;
 mod myboat;
 mod ais;
 mod voyages;
+mod story;
 mod order;
 
 use anyhow::Result;
@@ -390,10 +391,10 @@ async fn voyages_index(State(app): State<App>, axum::extract::Query(ask): axum::
     if !ask.q.trim().is_empty() {
         return Ok(match voyages::find(&app.pool, &ask.q).await? {
             voyages::Answer::Go(to) => see_other(&to, None),
-            voyages::Answer::Page(h) => Html(public::page("Where have they been? (AIS tracking history)", &h)).into_response(),
+            voyages::Answer::Page(h) => Html(public::page("Where have they been?", &h)).into_response(),
         });
     }
-    Ok(Html(public::page("Where has she been? (AIS tracking history)", &voyages::index(&app.pool, &ask).await?)).into_response())
+    Ok(Html(public::page("Where has she been?", &voyages::index(&app.pool, &ask).await?)).into_response())
 }
 async fn mine_page(State(app): State<App>, Path(id): Path<String>, headers: HeaderMap) -> Result<Response, AppError> {
     let mut conn = app.pool.acquire().await?;

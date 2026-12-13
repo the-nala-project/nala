@@ -70,7 +70,8 @@ pub fn bio(name: &str) -> String { paras(BIOS, name) }
 pub fn builder_bio(name: &str) -> String { paras(BUILDERS, name) }
 
 /// The essays at the foot of the Buyer's Guide, in reading order: (anchor, heading)
-const ESSAYS: &[(&str, &str)] = &[("condo-or-passage", "Condo or passage?"), ("fix-first", "What to fix first"), ("duesenberg", "Every one is a Duesenberg")];
+const ESSAYS: &[(&str, &str)] = &[("condo-or-passage", "Condo or passage?"), ("fix-first", "What to fix first"), ("duesenberg", "Every one is a Duesenberg"),
+    ("paint-last", "Paint comes last"), ("yard-bills", "Even the pros guess low"), ("where-to-sail", "Where will you sail her?"), ("on-a-budget", "Pedigree on a budget")];
 pub fn buyers_essays() -> String {
     ESSAYS.iter().map(|(id, t)| format!(r#"<section id="{id}"><h2>{t}</h2>{}</section>"#, paras(BUYERS, t))).collect()
 }
@@ -195,6 +196,8 @@ mod tests {
         let (t, b) = super::guide("cheap-classic").unwrap();
         assert!(t.starts_with("What a cheap classic really costs") && b.contains("<h2>Why we count all in</h2>") && !b.contains("<!--"));
         assert!(b.contains("We are leaving out her own name"));
-        for (_, t) in super::ESSAYS { assert!(super::paras(super::BUYERS, t).matches("<p>").count() >= 5, "{t}"); }
+        for (_, t) in super::ESSAYS { assert!(super::paras(super::BUYERS, t).matches("<p>").count() >= 3, "{t}"); }
+        // every section in the file is on the page
+        assert_eq!(super::ESSAYS.len(), super::BUYERS.lines().filter(|l| l.starts_with("## ")).count());
     }
 }

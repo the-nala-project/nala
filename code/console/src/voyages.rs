@@ -1,4 +1,4 @@
-//! "Where in the world has she been?" (4.0 #1b, BACKLOG "THE LOOK"): a world map of a boat's stops from AIS.
+//! "Where has she been?" (4.0 #1b; her whole story since Dec 12 2026, with story.rs): a map of her life and her stops from AIS.
 //!
 //!   /dossier/<hull>/voyages?from=2024-06-01&to=2025-09-30&region=caribbean   the map for one boat, optionally narrowed
 //!   /voyages                  the boats we have position history for (sail and power lists, A to Z), to pick one
@@ -150,7 +150,7 @@ fn form(hull: &str, ask: &Ask, held: &Option<(String, String)>) -> String {
         hidden = if ask.pass().is_empty() { String::new() } else { format!(r#"<input type="hidden" name="cs" value="{}">"#, esc(&ask.cs)) })
 }
 
-/// The map page; None when there is no such boat
+/// The map page: her story (story.rs) with her AIS stops. Asking about a region or dates shows the AIS stops alone. None when there is no such boat
 pub async fn page(conn: &mut PgConnection, hull: &str, ask: &Ask) -> Result<Option<String>> {
     let Some(label): Option<String> = sqlx::query_scalar(
         "SELECT label FROM core.entity WHERE entity_id::text = $1 AND entity_type = 'hull' AND merged_into IS NULL")
@@ -159,93 +159,164 @@ pub async fn page(conn: &mut PgConnection, hull: &str, ask: &Ask) -> Result<Opti
     let (mmsi, stops, held) = stops(conn, hull, ask).await?;
     let name = esc(label.split(" [").next().unwrap_or(&label));
     let region = REGIONS.iter().find(|r| r.0 == ask.region);
+    let narrowed = region.is_some() || date_ok(&ask.from) || date_ok(&ask.to);
     let question = match region { Some(r) => format!("Where in {} has she been?", r.1.trim_start_matches("The ")
                                                      .split(':').next().unwrap_or(r.1)).replace("in Caribbean", "in the Caribbean")
                                                      .replace("in Bahamas", "in the Bahamas"),
-                                  None => "Where in the world has she been?".into() };
+                                  None => "Where has she been?".into() };
     let mut h = format!(r#"<article class="report"><p class="kicker">{}</p><h1>{name}</h1>"#, esc(&question));
-    if mmsi.is_empty() || held.is_none() {
-        h += if mmsi.is_empty() { "<p>We do not know her MMSI yet, so we cannot follow her AIS.</p>" }
-             else { "<p>No AIS positions for her in the history we hold so far.</p>" };
-        h += &format!(r#"<p><a href="/dossier/{hull}">← Back to her page</a></p></article>"#);
-        return Ok(Some(h));
-    }
-    h += &search_box("");
-    h += &form(hull, ask, &held);
-    let (lo, hi) = held.clone().unwrap_or_default();
-    let period = match (date_ok(&ask.from), date_ok(&ask.to)) {
-        (true, true) => format!("between {} and {}", ask.from, ask.to),
-        (true, false) => format!("since {}", ask.from), (false, true) => format!("up to {}", ask.to),
-        _ => format!("in the history we hold ({lo} to {hi})"),
-    };
-    let place = region.map(|r| format!(" in {}", r.1.replacen("The ", "the ", 1))).unwrap_or_default();
+    let mut ev = if narrowed { vec![] } else { crate::story::events(conn, hull).await? };
     let days: i64 = stops.iter().map(|s| s.days).sum();
-    h += &if stops.is_empty() {
-        format!(r#"<p><b>Not seen{place} {period}.</b> <span class="muted">That means no US-receiver AIS night position there on the days we hold;
+    let count = |n: usize, what: &str| format!("{n} {what}{}", if n == 1 { "" } else { "s" });
+    if !narrowed {
+        // one plain sentence: what the page holds
+        let (races, films) = (ev.iter().filter(|e| e.kind == "race").count(), ev.iter().filter(|e| e.kind == "film").count());
+        let mut s: Vec<String> = ev.iter().filter(|e| e.kind == "built").map(|e| if e.when.is_empty() { esc(&e.title) } else { format!("{} in {}", esc(&e.title), esc(&e.when)) }).collect();
+        if races > 0 { s.push(count(races, "race")) }
+        if !stops.is_empty() { s.push(format!("seen by AIS on {days} day{} at {}", if days == 1 { "" } else { "s" }, count(stops.len(), "stop"))) }
+        if films > 0 { s.push(count(films, "film")) }
+        s.extend(ev.iter().filter(|e| e.kind == "port").map(|e| esc(&e.title.replacen("Port on", "port on", 1))));
+        if !s.is_empty() { let mut t = s.join(", "); t[..1].make_ascii_uppercase(); h += &format!(r#"<p class="lede">{t}.</p>"#) }
+    }
+    let seen = !mmsi.is_empty() && held.is_some();
+    if seen {
+        h += &form(hull, ask, &held);
+        let (lo, hi) = held.clone().unwrap_or_default();
+        let period = match (date_ok(&ask.from), date_ok(&ask.to)) {
+            (true, true) => format!("between {} and {}", ask.from, ask.to),
+            (true, false) => format!("since {}", ask.from), (false, true) => format!("up to {}", ask.to),
+            _ => format!("in the history we hold ({lo} to {hi})"),
+        };
+        let place = region.map(|r| format!(" in {}", r.1.replacen("The ", "the ", 1))).unwrap_or_default();
+        h += &if stops.is_empty() {
+            format!(r#"<p><b>Not seen{place} {period}.</b> <span class="muted">That means no US-receiver AIS night position there on the days we hold;
 she may have been out of receiver range, her AIS off, or the days not yet loaded.</span></p>"#)
+        } else {
+            format!(r#"<p><b>AIS, US waters so far: {}{place} {period}</b>, seen on {days} day{}. One {} per stop; click one for its dates and place.</p>"#,
+                count(stops.len(), "stop"), if days == 1 { "" } else { "s" }, if power { "motorboat" } else { "sailboat" })
+        };
     } else {
-        format!(r#"<p><b>{} stops{place} {period}</b>, seen on {days} days. One {} per stop, oldest first; click one for its dates and place.</p>"#, stops.len(), if power { "motorboat" } else { "sailboat" })
-    };
-    let pts: Vec<serde_json::Value> = stops.iter().enumerate().map(|(i, s)| serde_json::json!({
-        "n": i + 1, "from": s.from, "to": s.to, "days": s.days,
-        "lat": (s.lat * 100.0).round() / 100.0, "lon": (s.lon * 100.0).round() / 100.0, "sog": s.sog })).collect();
-    let data = serde_json::to_string(&pts)?.replace("</", "<\\/");
-    let bx = region.map(|r| format!("[[{},{}],[{},{}]]", r.2, r.4, r.3, r.5)).unwrap_or_else(|| "null".into());
-    let cover = coverage(conn).await?;
-    h += &format!(r#"<div class="vy-bar"><button id="vy-skip">Skip</button> <button id="vy-replay">Replay</button> <span id="vy-now" class="muted"></span></div>
-</article><div id="vy-map"></div><article class="report">
-<p class="vy-note"><b>ⓘ Where we can see her.</b> These positions come from AIS receivers on the US shore, which hear a boat out to
+        h += if mmsi.is_empty() { r#"<p class="muted">Not on AIS: we do not know her radio identity (MMSI) yet, so we cannot follow her day by day.</p>"# }
+             else { r#"<p class="muted">No AIS positions for her in the history we hold so far.</p>"# };
+    }
+    // her AIS stops, one line of the story per season; every stop has its own boat on the map
+    let round = |x: f64| (x * 100.0).round() / 100.0;
+    let mut at: Option<(i32, usize)> = None;
+    let mut regions: Vec<Vec<&str>> = vec![];
+    for (i, s) in stops.iter().enumerate() {
+        let (k, when) = season(&s.from);
+        if at.map(|a| a.0) != Some(k) {
+            at = Some((k, ev.len()));
+            regions.push(vec![]);
+            ev.push(crate::story::Event { kind: "ais", sort: s.from.clone(), when, ..Default::default() });
+        }
+        let e = &mut ev[at.expect("set above").1];
+        let dates = if s.from == s.to { s.from.clone() } else { format!("{} to {}", s.from, s.to) };
+        e.pins.push((round(s.lat), round(s.lon), format!("<b>Stop {}</b><br>{dates}{}<br>{:.2}, {:.2}<br><small>{SOURCE}</small>", i + 1,
+            if s.days > 1 { format!(" ({} days seen)", s.days) } else { String::new() }, s.lat, s.lon)));
+        let r = region_of(s.lat, s.lon).unwrap_or("Offshore");
+        let last = regions.last_mut().expect("pushed above");
+        if !last.contains(&r) { last.push(r) }
+    }
+    for (e, r) in ev.iter_mut().filter(|e| e.kind == "ais").zip(&regions) {
+        e.title = r.join(", then ");
+        e.text = format!("{} seen by AIS.", count(e.pins.len(), "stop"));
+    }
+    ev.sort_by(|a, b| a.sort.cmp(&b.sort));
+    let has = |k: &str| ev.iter().any(|e| e.kind == k);
+    let mapped = ev.iter().any(|e| e.at.is_some() || !e.pins.is_empty());
+    let rows: String = ev.iter().map(|e| {
+        let body = format!(r#"<span class="dot {}"></span><span><small>{}</small><b>{}</b><small>{}</small></span>"#, e.kind, esc(&e.when), esc(&e.title), esc(&e.text));
+        match &e.url {
+            Some(u) => format!(r#"<li><a class="row" href="{}" target="_blank" rel="noopener">{body}</a></li>"#, esc(u)),
+            None if e.at.is_some() || !e.pins.is_empty() => format!(r#"<li><button class="row">{body}</button></li>"#),
+            None => format!(r#"<li><div class="row">{body}</div></li>"#),
+        }
+    }).collect();
+    let data = serde_json::to_string(&ev.iter().map(|e| serde_json::json!({ "k": e.kind, "y": esc(&e.when), "t": esc(&e.title), "s": esc(&e.text), "at": e.at, "frm": e.start, "pins": e.pins }))
+        .collect::<Vec<_>>())?.replace('<', "\\u003c");
+    let key = |k: &str, text: &str| if has(k) { format!(r#"<label><input type="checkbox" checked value="{k}"><span class="dot {k}"></span>{text}</label>"#) } else { String::new() };
+    if mapped {
+        h += &format!(r#"<div class="vy-bar"><button id="vy-play">Play her story</button><button id="vy-all">Show it all</button>{}{}{}{}</div>"#,
+            key("built", "Built"), key("race", "Races"), key("ais", "Seen by AIS"), key("port", "Port on her papers"));
+    }
+    h += &format!(r#"</article><div class="vy-main{}">{}<ol id="vy-story">{rows}</ol></div><article class="report">"#, if mapped { "" } else { " nomap" }, if mapped { r#"<div id="vy-map"></div>"# } else { "" });
+    let unplaced = !mapped || ev.iter().any(|e| e.at.is_none() && e.pins.is_empty() && e.kind != "film");
+    if unplaced && !narrowed { h += r#"<p class="muted small">A line without a pin is one whose place we are not sure of.</p>"# }
+    if has("race") {
+        h += r#"<p class="muted small">Race lines join start and finish; they are not her track. Races come from the published results; her places and divisions are in the dossier.</p>"#;
+    }
+    if seen {
+        let cover = coverage(conn).await?;
+        h += &format!(r#"<p class="vy-note"><b>ⓘ Where AIS can see her.</b> These positions come from AIS receivers on the US shore, which hear a boat out to
 roughly 20–40 nautical miles. So we see the US coasts, the Great Lakes, Hawaii, Puerto Rico and the Virgin Islands (US and British), the western
 Bahamas and the edge of the Maritimes. We cannot yet follow her round the world: further down the islands, Europe and the open
 ocean need satellite AIS, which comes later. <span class="muted">{cover}</span></p>
-<p class="muted small">Source: {SOURCE}; MMSI {}. Positions rounded to about half a nautical mile.</p>
-<p><a href="/dossier/{hull}{back}">← Back to her dossier</a>{others}</p></article>
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<p class="muted small">AIS source: {SOURCE}; MMSI {}. Positions rounded to about half a nautical mile.</p>"#, esc(&mmsi.join(", ")));
+    }
+    if has("port") { h += r#"<p class="muted small">The port on her papers is not always where she lies. Town positions from USGS Geographic Names.</p>"# }
+    h += &format!(r#"<p>Know more of her story? <a href="/dossier/{hull}/mine">Tell us</a>.</p>{}
+<p><a href="/dossier/{hull}{}">← Back to her page</a> · <a href="/voyages">Other boats</a></p></article>"#, search_box(""),
+        if ask.pass().is_empty() { String::new() } else { format!("?cs={}", esc(&ask.cs)) });
+    h += STORY_CSS;
+    if mapped {
+        let bx = region.map(|r| format!("[[{},{}],[{},{}]]", r.2, r.4, r.3, r.5)).unwrap_or_else(|| "null".into());
+        h += &format!(r#"<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<style>#vy-map{{height:78vh;min-height:520px;width:min(1500px,calc(100vw - 32px));margin:8px auto;border:1px solid var(--line);border-radius:6px}}
-.vy-bar button{{padding:4px 12px}} .vy-ask{{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:10px 0}}
-.vy-ask label{{display:flex;flex-direction:column;font-size:13px;color:var(--muted)}} .vy-ask a{{font-size:14px}} .vy-note{{background:var(--panel);border-left:3px solid var(--brass);padding:10px 14px;font-size:15px}}
-.vy-boat{{color:var(--brass);line-height:0;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 1px 1px rgba(0,0,0,.45))}}
-.vy-boat.drop{{animation:vydrop .6s ease-out}} @keyframes vydrop{{from{{transform:translateY(-40px);opacity:0}}to{{transform:none;opacity:1}}}}
-@media (prefers-reduced-motion: reduce){{.vy-boat.drop{{animation:none}}}}</style>
-<script>(function(){{
-const pts={data}, box={bx};
-const map=L.map('vy-map',{{worldCopyJump:true}});
-L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png',{{maxZoom:17,attribution:'&copy; OpenStreetMap contributors'}}).addTo(map);
-if(box) L.rectangle(box,{{color:'#8a6d3b',weight:1,fill:false,dashArray:'2 6'}}).addTo(map);
-// default view: the US East Coast from the Maritimes down through the Caribbean, widened to take in all her stops
-let b=L.latLngBounds(box||[[10,-88],[48,-59]]); pts.forEach(p=>b.extend([p.lat,p.lon])); if(box&&pts.length) b=L.latLngBounds(pts.map(p=>[p.lat,p.lon])).extend(box);
-map.fitBounds(b.pad(0.05));
-const layer=L.layerGroup().addTo(map); let line, timer, i=0;
-// all her stops are down within about 4 seconds, however many (BJ Dec 12 2026: it loaded slower than he liked)
-const step=Math.max(16,Math.min(300,4000/Math.max(pts.length,1)));
-const now=document.getElementById('vy-now');
-function txt(p){{return '<b>Stop '+p.n+'</b><br>'+(p.from===p.to?p.from:p.from+' to '+p.to)+
-  (p.days>1?' ('+p.days+' days seen)':'')+'<br>'+p.lat.toFixed(2)+', '+p.lon.toFixed(2)+
-  '<br><small>{SOURCE}</small>';}}
-function add(p,anim){{
-  L.marker([p.lat,p.lon],{{icon:L.divIcon({{className:'',html:'<div class="vy-boat'+(anim?' drop':'')+'"><svg viewBox="0 0 32 28" width="26" height="23" aria-hidden="true" fill="currentColor">{boat}</svg></div>',iconSize:[26,23],iconAnchor:[13,21]}})}})
-   .bindPopup(txt(p)).addTo(layer);
-  line.addLatLng([p.lat,p.lon]); now.textContent=p.from;
-}}
-function start(){{
-  clearInterval(timer); layer.clearLayers(); i=0;
-  line=L.polyline([],{{color:'#8a6d3b',weight:1.5,opacity:.5,dashArray:'4 6'}}).addTo(layer);
-  if(matchMedia('(prefers-reduced-motion: reduce)').matches){{skip();return;}}
-  timer=setInterval(()=>{{ if(i>=pts.length){{clearInterval(timer);now.textContent='';return;}} add(pts[i++],true); }},step); if(pts.length) add(pts[i++],true);
-}}
-function skip(){{ clearInterval(timer); while(i<pts.length) add(pts[i++],false); now.textContent=''; }}
-document.getElementById('vy-skip').onclick=skip; document.getElementById('vy-replay').onclick=start;
-start();
-}})();</script>"#, esc(&mmsi.join(", ")),
-        back = if ask.pass().is_empty() { String::new() } else { format!("?cs={}", esc(&ask.cs)) },
-        boat = paths(power),
-        others = r#" · <a href="/voyages">Other boats</a>"#);
+<script>(function(){{const ev={data}, box={bx}, boat='{}';{STORY_JS}}})();</script>"#, paths(power));
+    }
     Ok(Some(h))
 }
 
+const STORY_CSS: &str = r#"<style>
+.vy-main{display:grid;grid-template-columns:minmax(0,1fr) 380px;gap:16px;width:min(1500px,calc(100vw - 32px));margin:8px 0 8px 50%;transform:translateX(-50%)}
+.vy-main.nomap{grid-template-columns:minmax(0,720px);justify-content:center}
+#vy-map{height:76vh;min-height:480px;border:1px solid var(--line);border-radius:6px;z-index:0}
+#vy-story{height:76vh;min-height:480px;overflow:auto;margin:0;padding:0;list-style:none;position:relative}.nomap #vy-story{height:auto;min-height:0}
+#vy-story li{margin:0}#vy-story li.hide{display:none}
+#vy-story .row{display:grid;grid-template-columns:20px 1fr;gap:10px;width:100%;box-sizing:border-box;text-align:left;font:inherit;color:inherit;text-decoration:none;background:none;border:0;border-bottom:1px solid var(--line);border-radius:0;padding:11px 8px}
+#vy-story button.row{cursor:pointer}#vy-story a.row:hover,#vy-story button.row:hover,#vy-story li.on .row{background:var(--panel)}#vy-story a.row b{text-decoration:underline}
+#vy-story .dot{margin-top:5px}#vy-story small{display:block;color:var(--muted);font-size:13.5px}#vy-story b{font:600 17px/1.3 var(--serif,Georgia,serif)}
+.dot{width:12px;height:12px;border-radius:50%;display:inline-block;border:2px solid #fff;box-shadow:0 0 0 1px rgba(0,0,0,.35);box-sizing:content-box}
+.dot.built{background:#6b3f1d}.dot.race{background:#a3271f}.dot.ais{background:#2f6073}.dot.port{background:#b98a2f}.dot.film{background:#555}
+.vy-bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:10px 0}.vy-bar button{padding:5px 14px}.vy-bar label{display:flex;gap:6px;align-items:center;cursor:pointer}
+.vy-ask{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:10px 0}.vy-ask label{display:flex;flex-direction:column;font-size:13px;color:var(--muted)}.vy-ask a{font-size:14px}
+.vy-note{background:var(--panel);border-left:3px solid var(--brass);padding:10px 14px;font-size:15px}
+.vy-boat{color:#2f6073;line-height:0;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 1px 1px rgba(0,0,0,.45))}
+@media(max-width:900px){.vy-main{grid-template-columns:minmax(0,1fr)}#vy-map{height:52vh;min-height:320px}#vy-story{height:auto;min-height:0}}
+</style>"#;
+
+/// ev = her story, box = the region asked about or null, boat = the AIS marker's drawing
+const STORY_JS: &str = r#"
+const map=L.map('vy-map',{worldCopyJump:true}),ol=document.getElementById('vy-story'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
+L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+if(box)L.rectangle(box,{color:'#8a6d3b',weight:1,fill:false,dashArray:'2 6'}).addTo(map);
+const spots=e=>[...(e.at?[e.at]:[]),...(e.frm?[e.frm]:[]),...e.pins.map(p=>[p[0],p[1]])];
+const whole=L.latLngBounds(ev.flatMap(spots));if(box)whole.extend(box);
+const home=()=>map.fitBounds(whole.pad(.08),{maxZoom:9});home();
+const shown={},used={};let timer=0,last=null;
+ev.forEach((e,i)=>{shown[e.k]=true;e.li=ol.children[i];e.g=L.layerGroup();
+ if(e.at){const key=e.at.join(),n=used[key]=(used[key]||0)+1,a=n*2.4,r=n>1?.16*Math.sqrt(n):0,at=[e.at[0]+r*Math.sin(a),e.at[1]+r*1.25*Math.cos(a)];
+  if(e.frm)L.polyline([e.frm,at],{color:'#a3271f',weight:1.5,opacity:.45,dashArray:'5 6'}).addTo(e.g);
+  e.m=L.marker(at,{title:(e.y?e.y+': ':'')+e.li.querySelector('b').textContent,zIndexOffset:500,icon:L.divIcon({className:'',html:'<span class="dot '+e.k+'"></span>',iconSize:[16,16]})}).bindPopup('<b>'+e.y+'</b><br>'+e.t+(e.s?'<br>'+e.s:'')).addTo(e.g);}
+ if(e.pins.length){L.polyline((last?[last]:[]).concat(e.pins.map(p=>[p[0],p[1]])),{color:'#2f6073',weight:1.5,opacity:.45,dashArray:'4 6'}).addTo(e.g);
+  e.pins.forEach(p=>{last=[p[0],p[1]];const m=L.marker(last,{icon:L.divIcon({className:'',html:'<div class="vy-boat"><svg viewBox="0 0 32 28" width="26" height="23" aria-hidden="true" fill="currentColor">'+boat+'</svg></div>',iconSize:[26,23],iconAnchor:[13,21]})}).bindPopup(p[2]).addTo(e.g);e.m=e.m||m;});}
+ const b=e.li.querySelector('button');if(b)b.onclick=()=>{stop();all();pick(e,true);};});
+function pick(e,fly){ev.forEach(x=>x.li.classList.remove('on'));e.li.classList.add('on');if(ol.scrollHeight>ol.clientHeight)ol.scrollTo({top:e.li.offsetTop-90,behavior:calm?'auto':'smooth'});
+ if(fly){const p=L.latLngBounds(spots(e));map.fitBounds(p.pad(.3),{maxZoom:9,animate:!calm});if(innerWidth<=900)map.getContainer().scrollIntoView({block:'center'});}
+ if(e.m&&!e.pins.length)e.m.openPopup();else map.closePopup();}
+function all(){ev.forEach(e=>{const on=shown[e.k];e.li.classList.toggle('hide',!on);on?e.g.addTo(map):e.g.remove();});}
+function stop(){clearInterval(timer);timer=0;}
+function play(){stop();map.closePopup();home();const q=ev.filter(e=>shown[e.k]&&spots(e).length);ev.forEach(e=>{e.g.remove();e.li.classList.toggle('hide',!shown[e.k]);});
+ let n=0;const go=()=>{if(n>=q.length){stop();return;}q[n].g.addTo(map);pick(q[n++],false);};go();timer=setInterval(go,1300);}
+document.getElementById('vy-play').onclick=play;document.getElementById('vy-all').onclick=()=>{stop();map.closePopup();home();all();};
+document.querySelectorAll('.vy-bar input').forEach(b=>b.onchange=()=>{shown[b.value]=b.checked;stop();map.closePopup();all();});all();
+"#;
+
 /// One boat for the public list and the search: her places (0.1 degree squares) with the regions each is in, and the words she is found by
-pub struct Boat { id: String, label: String, kind: String, spots: Vec<(f64, f64, i64, i32)>, last: Option<String>, words: Vec<String> }
+pub struct Boat { id: String, label: String, kind: String, spots: Vec<(f64, f64, i64, i32)>, last: Option<String>, words: Vec<String>,
+                  /// told on her map: at least two of built, races, films, home port
+                  story: bool, raced: bool, filmed: bool }
 
 impl Boat {
     /// (days seen, distinct places) in one region, or anywhere (None)
@@ -303,7 +374,7 @@ async fn read_boats(pool: &sqlx::PgPool) -> Result<std::sync::Arc<Vec<Boat>>> {
             SELECT mmsi, round(night_lat, 1) AS la, round(night_lon, 1) AS lo, ({mask})::int AS m, count(*) AS n, max(day) AS last FROM bronze.ais_position
              WHERE mmsi IN (SELECT mmsi FROM c) AND night_lat IS NOT NULL AND night_lon IS NOT NULL GROUP BY 1, 2, 3, 4)
           SELECT c.entity_id::text, p.la::float8, p.lo::float8, p.n, p.m, p.last::text FROM c JOIN p USING (mmsi)"))).fetch_all(&mut *conn).await?;
-    let rows = sqlx::query("WITH d AS MATERIALIZED (
+    let rows = sqlx::query(sqlx::AssertSqlSafe(format!("WITH d AS MATERIALIZED (
             SELECT e.entity_id, concat_ws(' ', e.label, (SELECT string_agg(y.label, ' ') FROM core.relationship b JOIN core.entity y ON y.entity_id = b.to_entity
                                                           WHERE b.from_entity = e.entity_id AND b.rel_type = 'built_by' AND b.status = 'accepted' AND b.recorded_to IS NULL)) AS words,
                    CASE WHEN gold.design_kind(e.entity_id) = 'power' AND EXISTS (SELECT 1 FROM core.claim s WHERE s.entity_id = e.entity_id
@@ -318,12 +389,13 @@ async fn read_boats(pool: &sqlx::PgPool) -> Result<std::sync::Arc<Vec<Boat>>> {
              WHERE r.rel_type = 'instance_of_design' AND r.recorded_to IS NULL AND r.status = 'accepted' GROUP BY 1),
           n AS MATERIALIZED (
             SELECT entity_id, string_agg(value_text, ' ') FILTER (WHERE attribute = 'official_number') AS numbers, bool_or(attribute = 'mmsi') AS mmsi
-              FROM core.claim WHERE attribute IN ('official_number', 'mmsi') AND status = 'accepted' AND recorded_to IS NULL GROUP BY 1)
-          SELECT e.entity_id::text, e.label, r.kind, concat_ws(' ', e.label, r.words, n.numbers)
-            FROM core.entity e LEFT JOIN r ON r.from_entity = e.entity_id LEFT JOIN n USING (entity_id)
+              FROM core.claim WHERE attribute IN ('official_number', 'mmsi') AND status = 'accepted' AND recorded_to IS NULL GROUP BY 1),
+          k AS MATERIALIZED ({kinds})
+          SELECT e.entity_id::text, e.label, r.kind, concat_ws(' ', e.label, r.words, n.numbers), coalesce(k.kinds, 0), coalesce(k.raced, false), coalesce(k.filmed, false)
+            FROM core.entity e LEFT JOIN r ON r.from_entity = e.entity_id LEFT JOIN n USING (entity_id) LEFT JOIN k ON k.id = e.entity_id
            WHERE e.entity_type = 'hull' AND e.merged_into IS NULL
              -- boats of the set-aside modern classes (2000 on, migration 69) stay off public lists; their own maps still open
-             AND r.modern IS DISTINCT FROM true AND (r.from_entity IS NOT NULL OR n.mmsi)").fetch_all(&mut *conn).await?;
+             AND r.modern IS DISTINCT FROM true AND (r.from_entity IS NOT NULL OR n.mmsi)", kinds = crate::story::KINDS_SQL))).fetch_all(&mut *conn).await?;
     let mut by: std::collections::HashMap<String, (Vec<(f64, f64, i64, i32)>, Option<String>)> = Default::default();
     for r in &spots {
         let e = by.entry(r.get(0)).or_default();
@@ -334,7 +406,8 @@ async fn read_boats(pool: &sqlx::PgPool) -> Result<std::sync::Arc<Vec<Boat>>> {
     let mut v: Vec<Boat> = rows.iter().map(|r| {
         let id: String = r.get(0);
         let (spots, last) = by.remove(&id).unwrap_or_default();
-        Boat { id, label: r.get(1), kind: r.get::<Option<String>, _>(2).unwrap_or_default(), spots, last, words: words(&r.get::<String, _>(3)) }
+        Boat { id, label: r.get(1), kind: r.get::<Option<String>, _>(2).unwrap_or_default(), spots, last, words: words(&r.get::<String, _>(3)),
+               story: r.get::<i32, _>(4) >= 2, raced: r.get(5), filmed: r.get(6) }
     }).collect();
     v.sort_by(|a, b| crate::order::boat_cmp(&a.label, &b.label).then_with(|| a.id.cmp(&b.id)));   // A to Z, numbers by value (BJ Dec 9)
     let v = std::sync::Arc::new(v);
@@ -358,7 +431,7 @@ pub async fn find(pool: &sqlx::PgPool, q: &str) -> Result<Answer> {
     let mut h = format!(r#"<article class="report"><h1>Where have they been?</h1>{}"#, search_box(q.trim()));
     let found: Vec<&Boat> = if asked.is_empty() { vec![] } else { all.iter().filter(|b| matches(&asked, &b.words)).collect() };
     let (seen, not): (Vec<&Boat>, Vec<&Boat>) = found.iter().copied().partition(|b| !b.spots.is_empty());
-    if let ([one], []) = (&seen[..], &not[..]) { return Ok(Answer::Go(format!("/dossier/{}/voyages", one.id))) }
+    if let Some(one) = found.first().filter(|b| found.len() == 1 && (!b.spots.is_empty() || b.story)) { return Ok(Answer::Go(format!("/dossier/{}/voyages", one.id))) }
     if found.is_empty() {
         h += r#"<p><b>No boat found on our lists by that name, model or number.</b> Try fewer words: her name alone, the builder and length ("Hinckley 40"), or the Coast Guard number by itself.</p>
 <p><a href="/voyages">All the boats we can follow</a></p></article>"#;
@@ -399,12 +472,21 @@ pts.forEach(p=>{{const b=boats[p[0]];L.circleMarker([p[1],p[2]],{{radius:Math.mi
     } else { h += "</p>" }
     if !not.is_empty() {
         const MOST: usize = 200;
-        h += &format!(r#"<h2>No AIS history yet ({})</h2><p class="muted">On file, but not picked up by a US receiver on the days we hold: many older boats carry no AIS set, or we do not know her radio identity yet.</p><ul>"#, not.len());
-        for b in not.iter().take(MOST) { h += &format!(r#"<li><a href="/dossier/{}">{}</a></li>"#, b.id, esc(&b.label)) }
+        h += &format!(r#"<h2>No AIS history yet ({})</h2><p class="muted">On file, but not picked up by a US receiver on the days we hold: many older boats carry no AIS set, or we do not know her radio identity yet. Her page still tells where she was built, her home port, and her races and films if we have them.</p><ul>"#, not.len());
+        for b in not.iter().take(MOST) { h += &format!(r#"<li><a href="/dossier/{}{}">{}</a></li>"#, b.id, if b.story { "/voyages" } else { "" }, esc(&b.label)) }
         h += "</ul>";
         if not.len() > MOST { h += &format!(r#"<p class="muted">The first {MOST} are shown. Add her name to narrow it down.</p>"#) }
     }
     Ok(Answer::Page(h + &format!(r#"<p class="muted small">Source: {SOURCE}, sample days. US waters and nearby only. <a href="/voyages">All the boats we can follow</a></p></article>"#)))
+}
+
+/// The boats with races or films on their map, whether AIS has seen them or not
+fn told(all: &[Boat]) -> String {
+    let rows: String = all.iter().filter(|b| b.raced || b.filmed).map(|b| format!(r#"<li><a href="/dossier/{}/voyages">{}</a> <small class="muted">{}</small></li>"#, b.id, esc(&b.label),
+        match (b.raced, b.filmed) { (true, true) => "races, film", (true, _) => "races", _ => "film" })).collect();
+    if rows.is_empty() { return rows }
+    format!(r#"<h2>With races or films to tell</h2><ul class="vy-told">{rows}</ul><style>.vy-told{{columns:2 340px;gap:32px}}.vy-told li{{break-inside:avoid}}</style>
+<p class="muted">Any other boat: type her name above.</p>"#)
 }
 
 /// The boats we hold position history for: Sail and Power, each A to Z (BJ Dec 3 2026), motor sailors and trawlers under their own heading; ?region= lists boats seen there
@@ -416,10 +498,11 @@ pub async fn index(pool: &sqlx::PgPool, ask: &Ask) -> Result<String> {
     let mut opts = String::from(r#"<option value="">Anywhere</option>"#);
     for r in REGIONS { opts += &format!(r#"<option value="{}"{}>{}</option>"#, r.0, if ask.region == r.0 { " selected" } else { "" }, r.1); }
     let q = region.map(|r| format!("?region={}", r.0)).unwrap_or_default();
-    let mut h = format!(r#"<article class="report"><h1>Where has she been? (AIS tracking history){}</h1>{}
-<form method="get" action="/voyages"><label>Seen in <select name="region" onchange="this.form.submit()">{opts}</select></label></form>
+    let mut h = format!(r#"<article class="report"><h1>Where has she been?{}</h1>
+<p class="lede">Each boat's story on a map: where she was built, her races, her films, the port on her papers, and where AIS has seen her in US waters so far.</p>{}{}
+<h2>Seen by AIS</h2><form method="get" action="/voyages"><label>Seen in <select name="region" onchange="this.form.submit()">{opts}</select></label></form>
 <p class="muted">{} boats shown, A to Z. Source: {SOURCE}, sample days.</p>"#,
-        region.map(|r| format!(": {}", r.1)).unwrap_or_default(), search_box(""), rows.len());
+        region.map(|r| format!(": {}", r.1)).unwrap_or_default(), search_box(""), if region.is_none() { told(&all) } else { String::new() }, rows.len());
     // (heading, power icon, the sub-lists: kind, sub-heading)
     let lists: [(&str, bool, &[(&str, &str)]); 2] = [("Sail", false, &[("sail", "Sailboats"), ("motorsailer", "Motor sailors"), ("", "Class not settled yet")]),
                                                       ("Power", true, &[("power", "Power boats"), ("trawler", "Trawlers")])];
@@ -455,12 +538,14 @@ pub async fn dossier_link(conn: &mut PgConnection, hull: &str) -> Result<String>
     if let Some((day, iso, lat, lon)) = last {
         let place = region_of(lat, lon).map(|r| format!(", {r}")).unwrap_or_default();
         return Ok(format!(r#"<section class="report"><p class="vy-where">{boat} <a href="/dossier/{hull}/voyages"><b>Where is she?</b></a>
-Last seen on AIS <time datetime="{iso}">{day}</time>{}. See her voyages on the map.</p></section>"#, esc(&place)));
+Last seen on AIS <time datetime="{iso}">{day}</time>{}. See where she has been, her whole story on the map.</p></section>"#, esc(&place)));
     }
     // She has a radio identity (MMSI) but no AIS set has been seen: say so plainly instead of an empty map (BJ Dec 11, 2026)
     let mmsi: Vec<String> = sqlx::query_scalar(MMSI_SQL).bind(hull).fetch_all(&mut *conn).await?;
-    Ok(if mmsi.is_empty() { String::new() } else {
-        format!(r#"<section class="report"><p>{boat} <b>No AIS on record.</b> She has a radio identity (MMSI {}), but no AIS transponder has picked her up
+    let story = if crate::story::kinds(&crate::story::events(conn, hull).await?) < 2 { String::new() } else {
+        format!(r#"<section class="report"><p class="vy-where">{boat} <a href="/dossier/{hull}/voyages"><b>Where has she been?</b></a> Her story on the map.</p></section>"#) };
+    Ok(if mmsi.is_empty() { story } else {
+        story + &format!(r#"<section class="report"><p>{boat} <b>No AIS on record.</b> She has a radio identity (MMSI {}), but no AIS transponder has picked her up
 on the days we hold. Many good older boats carry a VHF radio and no AIS set. If she has one, <a href="/dossier/{hull}/mine">tell us</a>.</p></section>"#,
             esc(&mmsi.join(", ")))
     })
@@ -578,7 +663,7 @@ mod tests {
     }
     #[test]
     fn a_region_counts_only_its_own_days() {
-        let b = Boat { id: String::new(), label: String::new(), kind: String::new(), last: None, words: vec![],
+        let b = Boat { id: String::new(), label: String::new(), kind: String::new(), last: None, words: vec![], story: false, raced: false, filmed: false,
                        spots: vec![(18.3, -64.9, 3, 0b11), (18.3, -64.9, 2, 0b01), (41.5, -71.3, 5, 0b1000000)] };
         assert_eq!((b.seen(None), b.seen(Some(0)), b.seen(Some(1)), b.seen(Some(2))), ((10, 2), (5, 1), (3, 1), (0, 0)));
     }
