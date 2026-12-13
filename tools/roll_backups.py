@@ -26,6 +26,7 @@ MAJORS = {  # add a line when BJ calls a release major
     "2026-12-11_1950": "boat page AIS line; first video batches",
     "2026-12-12_0008": "Tartan and Morris 38 data",
     "2026-12-12_0609": "selling release and the buyer's guide",
+    "2026-12-13_1449": "story page, sail and power fleets apart, Alberg and Bristol",
 }
 STAMP = r"(\d{4}-\d\d-\d\d_\d{4})"
 

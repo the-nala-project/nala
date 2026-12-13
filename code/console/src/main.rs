@@ -167,6 +167,8 @@ async fn main() -> Result<()> {
             .route("/legal/{page}", get(public_legal))
             .route("/guide/{page}", get(public_guide))
             .route("/about", get(|| async { Html(public::page("About the curator", site::ABOUT)) }))
+            .route("/kittery-point", get(|| async { Html(public::page("The Captain Nemo boat", &site::kittery_point())) }))
+            .route("/kittery-point/celebrity", get(|| async { Html(public::page("Celebrity: the curator's dad's boat", site::KITTERY_CELEBRITY)) }))
             .route("/services", get(|| async { Html(public::page("Services", &services::overview())) }))
             .route("/services/{page}", get(services_get).post(services_post))
             .route("/robots.txt", get(|| async { ([(axum::http::header::CONTENT_TYPE, "text/plain")], site::robots()) }))
@@ -389,7 +391,7 @@ async fn voyages_page(State(app): State<App>, Path(id): Path<String>, axum::extr
 }
 async fn voyages_index(State(app): State<App>, axum::extract::Query(ask): axum::extract::Query<voyages::Ask>) -> Result<Response, AppError> {
     if !ask.q.trim().is_empty() {
-        return Ok(match voyages::find(&app.pool, &ask.q).await? {
+        return Ok(match voyages::find(&app.pool, &ask.q, &ask.craft).await? {
             voyages::Answer::Go(to) => see_other(&to, None),
             voyages::Answer::Page(h) => Html(public::page("Where have they been?", &h)).into_response(),
         });
@@ -2037,7 +2039,7 @@ impl IntoResponse for AppError {
 
 pub(crate) const CSS: &str = r#"
 @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap');
-/* Nala boardroom look (BJ Nov 27): mahogany, brass and ivory; serif for titles, clean sans + tabular figures for data. Light and dark. */
+/* Nala boardroom look (curator Nov 27): mahogany, brass and ivory; serif for titles, clean sans + tabular figures for data. Light and dark. */
 :root { --bg:#f4eee3; --panel:#fbf8f2; --fg:#2a1d16; --muted:#7a6858; --line:#e2d6c3; --navy:#3a1c12; --navy2:#55291a; --brass:#b08d57;
         --brass-ink:#8a6a37; --ok:#2f5d3a; --no:#8b2e24; --accent:#7a3b1e; --chip:#efe6d6; --shadow:0 1px 2px rgba(58,28,18,.06), 0 2px 8px rgba(58,28,18,.06);
         --serif:"Cormorant Garamond", Georgia, "Times New Roman", serif; --sans:"Source Sans 3", -apple-system, "Helvetica Neue", Arial, sans-serif; }
@@ -2107,12 +2109,12 @@ pre { background:var(--chip); padding:12px; border-radius:8px; white-space:pre-w
   section { order:-1; overflow:visible; border-bottom:1px solid var(--line); padding:4px 16px 24px; }
   nav { border-right:0; max-height:50vh; }
 }
-/* compass rose (BJ): one faint brass rose, fixed behind the page */
+/* compass rose (curator): one faint brass rose, fixed behind the page */
 body::before { content:""; position:fixed; z-index:-1; pointer-events:none; width:min(86vh, 86vw); aspect-ratio:1; right:-12vh; bottom:-14vh;
   background:url('data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 600 600%22 fill=%22none%22 stroke=%22%23b08d57%22 stroke-width=%221.2%22%3E %3Ccircle cx=%22300%22 cy=%22300%22 r=%22278%22/%3E%3Ccircle cx=%22300%22 cy=%22300%22 r=%22250%22/%3E%3Ccircle cx=%22300%22 cy=%22300%22 r=%2290%22/%3E %3Cg stroke-width=%221%22%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(0.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(11.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(22.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(33.75 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(45.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(56.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(67.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(78.75 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(90.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(101.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(112.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(123.75 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(135.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(146.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(157.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(168.75 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(180.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(191.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(202.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(213.75 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(225.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(236.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(247.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(258.75 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(270.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(281.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(292.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(303.75 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(315.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(326.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(337.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(348.75 300 300)%22/%3E%3C/g%3E %3Cg stroke-linejoin=%22round%22%3E%3Cpath d=%22M300 60 L326 274 L300 300 L274 274 Z%22/%3E%3Cpath d=%22M300 540 L326 326 L300 300 L274 326 Z%22/%3E %3Cpath d=%22M60 300 L274 274 L300 300 L274 326 Z%22/%3E%3Cpath d=%22M540 300 L326 274 L300 300 L326 326 Z%22/%3E %3Cg transform=%22rotate(45 300 300)%22%3E%3Cpath d=%22M300 130 L314 286 L300 300 L286 286 Z%22/%3E%3Cpath d=%22M300 470 L314 314 L300 300 L286 314 Z%22/%3E %3Cpath d=%22M130 300 L286 286 L300 300 L286 314 Z%22/%3E%3Cpath d=%22M470 300 L314 286 L300 300 L314 314 Z%22/%3E%3C/g%3E%3C/g%3E %3Cpath d=%22M292 18 L292 2 L308 18 L308 2%22 stroke-width=%222%22/%3E%3C/svg%3E') center/contain no-repeat; opacity:.13; }
 @media (prefers-color-scheme: dark) { body::before { opacity:.09; } }
 /* boardroom overrides */
-/* pictures are shown WHOLE (BJ Dec 1: the crops cut sail plans and paintings); only the home page hero keeps its cropped strip */
+/* pictures are shown WHOLE (curator Dec 1: the crops cut sail plans and paintings); only the home page hero keeps its cropped strip */
 figure.banner { margin:14px 0 8px; position:relative; } figure.banner img { width:100%; height:auto; max-height:min(62vh, 560px); object-fit:contain; display:block;
   border-radius:4px; border-bottom:3px solid var(--brass); filter:sepia(.18) saturate(.9) contrast(1.02); }
 figure.banner.hero img { height:clamp(180px, 30vh, 340px); max-height:none; object-fit:cover; }

@@ -53,6 +53,8 @@ pub struct Ask {
     #[serde(default)] pub region: String,
     /// the search box: boat name, builder and model, or USCG number
     #[serde(default)] pub q: String,
+    /// "sail" or "power", asked before the name (BJ Dec 13 2026: names overlap so often); anything else = both
+    #[serde(default)] pub craft: String,
     /// the Stripe checkout that bought her dossier (the proof of payment, like /dossier/<hull>?cs=)
     #[serde(default)] pub cs: String,
 }
@@ -256,7 +258,7 @@ ocean need satellite AIS, which comes later. <span class="muted">{cover}</span><
     }
     if has("port") { h += r#"<p class="muted small">The port on her papers is not always where she lies. Town positions from USGS Geographic Names.</p>"# }
     h += &format!(r#"<p>Know more of her story? <a href="/dossier/{hull}/mine">Tell us</a>.</p>{}
-<p><a href="/dossier/{hull}{}">← Back to her page</a> · <a href="/voyages">Other boats</a></p></article>"#, search_box(""),
+<p><a href="/dossier/{hull}{}">← Back to her page</a> · <a href="/voyages">Other boats</a></p></article>"#, search_box("", Some(power)),
         if ask.pass().is_empty() { String::new() } else { format!("?cs={}", esc(&ask.cs)) });
     h += STORY_CSS;
     if mapped {
@@ -415,30 +417,56 @@ async fn read_boats(pool: &sqlx::PgPool) -> Result<std::sync::Arc<Vec<Boat>>> {
     Ok(v)
 }
 
-/// Find a boat, or every boat of a model (BJ Dec 12 2026)
-fn search_box(q: &str) -> String {
-    format!(r#"<form class="vy-find" method="get" action="/voyages" role="search"><label for="vy-q"><b>Where has she been? Where have they been?</b></label>
-<input id="vy-q" name="q" type="search" maxlength="80" required value="{}" placeholder="Boat name, builder and model, or USCG number"> <button>Find</button></form>
-<style>.vy-find{{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0}}.vy-find label{{flex-basis:100%}}.vy-find input{{flex:1 1 260px;max-width:520px;min-width:0;padding:9px 12px;font-size:16px}}.vy-find button{{padding:9px 18px}}</style>"#, esc(q))
+/// Sail or power, from the address; None = not chosen
+fn craft_of(s: &str) -> Option<bool> { match s { "sail" => Some(false), "power" => Some(true), _ => None } }
+/// Is a boat of this kind in the chosen fleet? Motor sailors go with sail, trawlers with power; a boat whose class is not settled is in both, so she can always be found
+fn in_fleet(kind: &str, power: Option<bool>) -> bool {
+    power.is_none_or(|p| match kind { "power" | "trawler" => p, "" => true, _ => !p })
+}
+fn fleet_word(power: bool) -> &'static str { if power { "power" } else { "sail" } }
+
+/// Find a boat, or every boat of a model (BJ Dec 12 2026): first sail or power, then her name (BJ Dec 13 2026)
+fn search_box(q: &str, power: Option<bool>) -> String {
+    let pick = |p: bool, text: &str| format!(r#"<label class="vy-craft"><input type="radio" name="craft" value="{}" required{}>{}<span>{text}</span></label>"#,
+        fleet_word(p), if power == Some(p) { " checked" } else { "" }, icon(p));
+    format!(r#"<form class="vy-find" method="get" action="/voyages" role="search"><fieldset><legend><b>Where has she been? First, is she sail or power?</b></legend>{}{}</fieldset>
+<div class="vy-ask2"><label for="vy-q"><b>Now her name, or a whole model</b></label>
+<input id="vy-q" name="q" type="search" maxlength="80" required value="{}" placeholder="Boat name, builder and model, or USCG number"> <button>Find</button></div></form>
+<style>.vy-find{{margin:18px 0}}.vy-find fieldset{{border:0;padding:0;margin:0;display:flex;flex-wrap:wrap;gap:12px}}.vy-find legend{{padding:0;margin-bottom:8px}}
+.vy-craft{{display:flex;align-items:center;justify-content:center;gap:10px;flex:0 1 190px;min-height:54px;padding:8px 18px;border:1px solid var(--brass);border-radius:4px;background:var(--panel);cursor:pointer;font-family:var(--serif);font-size:22px;font-weight:600}}
+.vy-craft input{{accent-color:var(--brass);width:18px;height:18px;margin:0}}.vy-craft:hover,.vy-craft:has(:checked){{background:var(--chip)}}.vy-craft:has(:checked){{box-shadow:inset 0 0 0 2px var(--brass)}}.vy-craft:has(:focus-visible){{outline:2px solid var(--accent);outline-offset:2px}}
+@media(max-width:560px){{.vy-find fieldset>label{{flex:1 1 0;min-width:0;justify-content:center}}}}.vy-ask2{{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin-top:16px}}.vy-ask2 label{{flex-basis:100%}}.vy-ask2 input{{flex:1 1 260px;max-width:520px;min-width:0;padding:9px 12px;font-size:16px}}.vy-ask2 button{{padding:9px 18px}}
+.vy-find:not(:has(:checked)) .vy-ask2{{display:none}}
+body:has(.vy-craft [value=sail]:checked) .of-power,body:has(.vy-craft [value=power]:checked) .of-sail{{display:none}}</style>"#,
+        pick(false, "Sail"), pick(true, "Power"), esc(q))
 }
 
 pub enum Answer { Page(String), Go(String) }
 
 /// The answer to the search box: one boat with AIS history goes straight to her map; more are shown together on one map, with the list
-pub async fn find(pool: &sqlx::PgPool, q: &str) -> Result<Answer> {
+pub async fn find(pool: &sqlx::PgPool, q: &str, craft: &str) -> Result<Answer> {
+    let power = craft_of(craft);
     let all = boats(pool).await?;
     let asked = asked_words(q);
-    let mut h = format!(r#"<article class="report"><h1>Where have they been?</h1>{}"#, search_box(q.trim()));
-    let found: Vec<&Boat> = if asked.is_empty() { vec![] } else { all.iter().filter(|b| matches(&asked, &b.words)).collect() };
+    let mut h = format!(r#"<article class="report"><h1>Where have they been?</h1>{}"#, search_box(q.trim(), power));
+    let hits: Vec<&Boat> = if asked.is_empty() { vec![] } else { all.iter().filter(|b| matches(&asked, &b.words)).collect() };
+    let (found, others): (Vec<&Boat>, Vec<&Boat>) = hits.into_iter().partition(|b| in_fleet(&b.kind, power));
+    // the same words in the other fleet: said, never mixed in
+    let other = power.filter(|_| !others.is_empty()).map(|p| {
+        let q: String = q.trim().bytes().map(|b| if b.is_ascii_alphanumeric() { (b as char).to_string() } else { format!("%{b:02X}") }).collect();
+        format!(r#"<p>{} {} on the {w} side: <a href="/voyages?craft={w}&amp;q={q}">look there</a>.</p>"#, others.len(),
+                if others.len() == 1 { "boat matches" } else { "boats match" }, w = fleet_word(!p))
+    }).unwrap_or_default();
     let (seen, not): (Vec<&Boat>, Vec<&Boat>) = found.iter().copied().partition(|b| !b.spots.is_empty());
     if let Some(one) = found.first().filter(|b| found.len() == 1 && (!b.spots.is_empty() || b.story)) { return Ok(Answer::Go(format!("/dossier/{}/voyages", one.id))) }
     if found.is_empty() {
-        h += r#"<p><b>No boat found on our lists by that name, model or number.</b> Try fewer words: her name alone, the builder and length ("Hinckley 40"), or the Coast Guard number by itself.</p>
-<p><a href="/voyages">All the boats we can follow</a></p></article>"#;
+        let which = power.map(|p| format!("{} ", fleet_word(p))).unwrap_or_default();
+        h += &format!(r#"<p><b>No {which}boat found on our lists by that name, model or number.</b> Try fewer words: her name alone, the builder and length ("Hinckley 40"), or the Coast Guard number by itself.</p>{other}
+<p><a href="/voyages">All the boats we can follow</a></p></article>"#);
         return Ok(Answer::Page(h));
     }
     let s = |n: usize| if n == 1 { "" } else { "s" };
-    h += &format!("<p><b>{} boat{} found</b> for “{}”: {} with AIS history, {} without. ", found.len(), s(found.len()), esc(q.trim()), seen.len(), not.len());
+    h += &format!("<p><b>{} {}boat{} found</b> for “{}”: {} with AIS history, {} without. ", found.len(), power.map(|p| format!("{} ", fleet_word(p))).unwrap_or_default(), s(found.len()), esc(q.trim()), seen.len(), not.len());
     if !seen.is_empty() {
         const MOST: usize = 4000;   // places drawn; the list below is always whole
         // one dot per boat and place, the days there added up
@@ -470,6 +498,7 @@ pts.forEach(p=>{{const b=boats[p[0]];L.circleMarker([p[1],p[2]],{{radius:Math.mi
         for b in &seen { h += &format!(r#"<tr><td><a href="/dossier/{}/voyages">{}</a></td><td>{}</td><td>{}</td></tr>"#, b.id, esc(&b.label), b.seen(None).0, b.last.as_deref().unwrap_or("")) }
         h += "</table>";
     } else { h += "</p>" }
+    h += &other;
     if !not.is_empty() {
         const MOST: usize = 200;
         h += &format!(r#"<h2>No AIS history yet ({})</h2><p class="muted">On file, but not picked up by a US receiver on the days we hold: many older boats carry no AIS set, or we do not know her radio identity yet. Her page still tells where she was built, her home port, and her races and films if we have them.</p><ul>"#, not.len());
@@ -482,7 +511,8 @@ pts.forEach(p=>{{const b=boats[p[0]];L.circleMarker([p[1],p[2]],{{radius:Math.mi
 
 /// The boats with races or films on their map, whether AIS has seen them or not
 fn told(all: &[Boat]) -> String {
-    let rows: String = all.iter().filter(|b| b.raced || b.filmed).map(|b| format!(r#"<li><a href="/dossier/{}/voyages">{}</a> <small class="muted">{}</small></li>"#, b.id, esc(&b.label),
+    let rows: String = all.iter().filter(|b| b.raced || b.filmed).map(|b| format!(r#"<li{}><a href="/dossier/{}/voyages">{}</a> <small class="muted">{}</small></li>"#,
+        match b.kind.as_str() { "" => "", k if in_fleet(k, Some(true)) => r#" class="of-power""#, _ => r#" class="of-sail""# }, b.id, esc(&b.label),
         match (b.raced, b.filmed) { (true, true) => "races, film", (true, _) => "races", _ => "film" })).collect();
     if rows.is_empty() { return rows }
     format!(r#"<h2>With races or films to tell</h2><ul class="vy-told">{rows}</ul><style>.vy-told{{columns:2 340px;gap:32px}}.vy-told li{{break-inside:avoid}}</style>
@@ -502,7 +532,7 @@ pub async fn index(pool: &sqlx::PgPool, ask: &Ask) -> Result<String> {
 <p class="lede">Each boat's story on a map: where she was built, her races, her films, the port on her papers, and where AIS has seen her in US waters so far.</p>{}{}
 <h2>Seen by AIS</h2><form method="get" action="/voyages"><label>Seen in <select name="region" onchange="this.form.submit()">{opts}</select></label></form>
 <p class="muted">{} boats shown, A to Z. Source: {SOURCE}, sample days.</p>"#,
-        region.map(|r| format!(": {}", r.1)).unwrap_or_default(), search_box(""), if region.is_none() { told(&all) } else { String::new() }, rows.len());
+        region.map(|r| format!(": {}", r.1)).unwrap_or_default(), search_box("", craft_of(&ask.craft)), if region.is_none() { told(&all) } else { String::new() }, rows.len());
     // (heading, power icon, the sub-lists: kind, sub-heading)
     let lists: [(&str, bool, &[(&str, &str)]); 2] = [("Sail", false, &[("sail", "Sailboats"), ("motorsailer", "Motor sailors"), ("", "Class not settled yet")]),
                                                       ("Power", true, &[("power", "Power boats"), ("trawler", "Trawlers")])];
@@ -522,7 +552,7 @@ pub async fn index(pool: &sqlx::PgPool, ask: &Ask) -> Result<String> {
             n += k;
             body += &format!("<h3>{sub} ({k})</h3><table><tr><th>Boat</th><th>Days seen</th><th>Places (~6 nm apart)</th></tr>{t}</table>");
         }
-        h += &format!(r#"<section id="{}"><h2>{} {head} ({n})</h2>{body}</section>"#, head.to_lowercase(), icon(power));
+        h += &format!(r#"<section id="{0}" class="of-{0}"><h2>{1} {head} ({n})</h2>{body}</section>"#, head.to_lowercase(), icon(power));
     }
     Ok(h + "</div></article>")
 }
@@ -660,6 +690,15 @@ mod tests {
         for q in ["jessica", "Hinckley 42", "hinck sou'wester", "souwester 42", "USCG # 541988", "541988", "O.N. 541988"] { assert!(matches(&asked_words(q), &hers), "{q}") }
         for q in ["hinckley 40", "54", "5419", "jessica 541989", "sabre"] { assert!(!matches(&asked_words(q), &hers), "{q}") }
         assert!(asked_words(" '# ").is_empty());
+    }
+    #[test]
+    fn sail_or_power_comes_first_and_loses_no_boat() {
+        for (kind, sail, power) in [("sail", true, false), ("motorsailer", true, false), ("power", false, true), ("trawler", false, true), ("", true, true)] {
+            assert_eq!((in_fleet(kind, Some(false)), in_fleet(kind, Some(true)), in_fleet(kind, None)), (sail, power, true), "{kind}");
+        }
+        assert_eq!((craft_of("sail"), craft_of("power"), craft_of("x")), (Some(false), Some(true), None));
+        let b = search_box("", Some(true));
+        assert!(b.contains(r#"value="power" required checked"#) && !b.contains(r#"value="sail" required checked"#));
     }
     #[test]
     fn a_region_counts_only_its_own_days() {

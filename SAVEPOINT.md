@@ -1,4 +1,21 @@
 # Nala Project savepoint
+NOW Dec 13 2026, 15:10: website release 7635b0c LIVE and checked; release 2 starting
+- RELEASED 14:49:09 (BJ: "Yes, release it"): 7635b0c next/sell, POINT=1: her story page, sail and power fleets apart, four buyer's guide pieces. Public pages: nothing lost,
+  home yards none lost, site always answered. BACKUP COMPLETE (after) 14:53:57 flashback_2026-12-13_1449 + dev_2026-12-13_1449_after (major).
+- LIVE DATA Dec 12 21:48 (BJ approved): Alberg/Frers and Bristol (alberg_bristol_live.sh). BACKUP COMPLETE (after) 21:53:02 flashback_2026-12-12_2148 + dev_2026-12-12_2148_after.
+- RELEASE 2 (approved, this commit): vintage power pictures, Sail or Power first on /voyages, draft rule, old Ta Shing addresses to Mason 44 and Nordhavn, Captain Nemo page
+  (/kittery-point), "the curator" naming, fallback address for Lyman-Morse 52. One approved dropped line: the signature on /about.
+- THEN, all approved, each with its own backup, in this order: three boats' drafts + MOONLIGHT beam; alberg_37.sql; mason_43_44.sql; Lyman-Morse Seguin 52 (four boats, all near one-offs,
+  NALA 1165875 not for sale; SQL still to write); power_fix_live.sh, then tools/check_power_sail.sql (run it after every load). Then the Far East release, then vintage customs
+  with Bud McIntosh, Scrimshaw and the "Can you get at it?" guide piece (patches next_site_release_*.patch).
+- STAGED, NOT APPROVED: hylas_49_films.sql; archive page patch. Small dossier release (hide the empty repair-cost section): ask for the go.
+- RULES (replace older size rules): sail 35 ft and up, except any Morris, Shannon, Lyman-Morse, Hinckley, Cape Dory (from 25 ft), one Sabre (34), Tartan 34C. Power: any length from a
+  premium builder; show BJ ref.power_builder before changing ref.size_admitted. Where a boat was built also decides: that rule is in
+  the Claude memory, read it before any load. No board-up draft on file = use the deepest. Little Harbor is never split by where built. S&S is a New York house, tied to the New England
+  tradition, never called a New England firm. Owners 50+ years back in published records may be named; recent owners never. Public pages say only "the curator".
+- LESSON: /voyages keeps its boat list in memory 15 minutes, so a count can look like a drop. Visit it every 4 minutes during a release and wait 20 minutes after a load.
+- THIS REPOSITORY IS PUBLIC. Letters, family stories and unapproved notes stay uncommitted under business/; the backups hold them.
+
 NOW Dec 12 2026, 21:10: website release 34cbf2d, the Tartan load and the Swan 57 film are LIVE and checked
 - RELEASED 20:30:40 (BJ: "run it"): 34cbf2d next/sell, POINT=1. Page check clean, public pages: nothing lost, site always answered.
   BACKUP COMPLETE (after) 20:35:32 flashback_2026-12-12_2030 + dev_2026-12-12_2030_after. Seen live: brass play buttons (26 films on /builders, 5 on /designers), "Where is she now?"

@@ -76,7 +76,24 @@ pub async fn class_banner(conn: &mut sqlx::PgConnection, design_ids: &[String], 
                 esc(&a.file), esc(&a.title), esc(&a.title), esc(&a.author), esc(&a.source), esc(&a.licence)));
         }
     }
+    // a power boat never gets a sailing picture (BJ Dec 13 2026): her own style first (credits.csv use "power:<style>"), else any vintage power boat
+    if !design_ids.is_empty() {
+        let power: bool = sqlx::query_scalar("SELECT EXISTS (SELECT 1 FROM unnest($1::text[]) d WHERE gold.design_kind(d::uuid) = 'power')")
+            .bind(design_ids).fetch_one(&mut *conn).await?;
+        if power {
+            let style: Option<String> = sqlx::query_scalar("SELECT value_text FROM core.claim WHERE entity_id::text = ANY($1) AND attribute = 'power_style'
+                   AND status = 'accepted' AND recorded_to IS NULL AND value_text IS NOT NULL ORDER BY value_text LIMIT 1")
+                .bind(design_ids).fetch_optional(&mut *conn).await?;
+            return Ok(power_banner(key, style.as_deref(), esc));
+        }
+    }
     Ok(banner(key, "banner", esc))
+}
+
+/// A vintage power boat: the picture for her style when there is one, otherwise one of them all
+pub fn power_banner(key: &str, style: Option<&str>, esc: fn(&str) -> String) -> String {
+    let own = style.map(|s| banner(key, &format!("power:{s}"), esc)).unwrap_or_default();
+    if own.is_empty() { banner(key, "power", esc) } else { own }
 }
 
 /// A credit as shown to the public: nothing at all while it is not known (BJ Dec 2: no "Credit pending" on the pages; never invented)
@@ -103,4 +120,19 @@ pub async fn gallery(conn: &mut sqlx::PgConnection, design_ids: &[String], heade
             esc(&cap), caption_line(&[esc(&cap), known(&author, esc), known(&lic, esc)]));
     }
     Ok(h + "</div>")
+}
+
+#[cfg(test)]
+mod power_tests {
+    #[test]
+    fn every_listed_picture_is_on_disk_and_power_gets_power() {
+        // cargo test runs in code/console, the app in the project root
+        let text = std::fs::read_to_string("static/stock/credits.csv").unwrap();
+        let mut uses = Vec::new();
+        for r in csv::ReaderBuilder::new().from_reader(text.as_bytes()).records().filter_map(|r| r.ok()) {   // as list() reads it
+            assert!(std::path::Path::new("static/stock").join(&r[0]).exists(), "{}", &r[0]);
+            uses.push(r[5].to_string());
+        }
+        for u in ["power", "power:trawler", "power:sportfisherman"] { assert!(uses.iter().any(|x| x == u), "{u}"); }
+    }
 }

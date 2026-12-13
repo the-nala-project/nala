@@ -133,7 +133,9 @@ pub async fn render(conn: &mut PgConnection, design: &str) -> Result<String> {
 The design's own published figure is shown beside it, with its source.</p><table>"#;
     let mut specs = 0;
     for (attr, title, unit) in CLASS_SPECS {
-        let r = sqlx::query(sqlx::AssertSqlSafe(format!("SELECT count(DISTINCT c.entity_id), percentile_cont(.5) WITHIN GROUP (ORDER BY c.value_num)::float8, min(c.value_num)::float8, max(c.value_num)::float8
+        // a draft over 20 ft is inches read as feet (no yacht here draws that much)
+        let val = if attr == "draft_max_ft" { "(CASE WHEN c.value_num > 20 THEN c.value_num / 12 ELSE c.value_num END)" } else { "c.value_num" };
+        let r = sqlx::query(sqlx::AssertSqlSafe(format!("SELECT count(DISTINCT c.entity_id), percentile_cont(.5) WITHIN GROUP (ORDER BY {val})::float8, min({val})::float8, max({val})::float8
                FROM core.claim c WHERE c.attribute = $2 AND c.recorded_to IS NULL AND c.status IN ('accepted','proposed') AND c.value_num IS NOT NULL
                 -- AIS beams and drafts are whole metres typed into the set: never in class figures (BJ Dec 2)
                 AND c.asserted_by NOT LIKE 'ais:%'
@@ -156,7 +158,7 @@ The design's own published figure is shown beside it, with its source.</p><table
                 .bind(design).fetch_optional(&mut *conn).await?;
             if let (Some(up), Some((down, src))) = (up, &own) {
                 specs += 1;
-                h += &format!(r#"<tr><th>Draft</th><td>{} board up or shoal, {} at most <small class="muted">({}) {}</small></td></tr>"#, show(up), show(*down), esc(src),
+                h += &format!(r#"<tr><th>Draft</th><td>{} board up or shoal, {} at most <small class="muted">({}) {}</small></td></tr>"#, show(up), show(if n == 0 { *down } else { down.max(r.get::<f64, _>(3)) }), esc(src),
                     if n == 0 { String::new() } else { format!(" · {n} hull{} on file report {} to {}", if n == 1 { "" } else { "s" }, show(r.get(2)), show(r.get(3))) });
                 continue;
             }
@@ -171,6 +173,13 @@ The design's own published figure is shown beside it, with its source.</p><table
         specs += 1;
         let (mid, lo, hi): (f64, f64, f64) = (r.get(1), r.get(2), r.get(3));
         let range = if (hi - lo).abs() < 0.01 { String::new() } else { format!(" <small class=\"muted\">range {} to {}</small>", show(lo), show(hi)) };
+        // BJ Dec 13: no board-up draft on file = plan on the deepest, never the middle value
+        if attr == "draft_max_ft" {
+            let deep = own.as_ref().map(|(v, _)| v.max(hi)).unwrap_or(hi);
+            h += &format!("<tr><th>{title}</th><td>{} at most{range} <small class=\"muted\">· {n} hull{} · no board-up draft on file: plan on the deepest</small>{own_txt}</td></tr>",
+                show(deep), if n == 1 { "" } else { "s" });
+            continue;
+        }
         h += &format!("<tr><th>{title}</th><td>{}{range} <small class=\"muted\">· {n} hull{}</small>{}{own_txt}</td></tr>", show(mid), if n == 1 { "" } else { "s" },
             if attr == "loa_ft" { crate::report::length_note() } else { "" });
     }

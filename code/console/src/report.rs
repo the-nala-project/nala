@@ -211,7 +211,20 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
     }
     let mut from_class = 0;
     for (attr, title, unit) in SPECS {
-        if attr == "draft_min_ft" && !f.contains_key(attr) && !class_spec.contains_key(attr) { continue; }
+        // BJ Dec 13: no board-up draft on her own record = her deepest. Always over-estimate the water she needs; the class's
+        // board-up figure is only mentioned, because she may be the deep-keel version.
+        if attr == "draft_min_ft" && !f.contains_key(attr) {
+            let deepest = f.get("draft_max_ft").and_then(|x| x.num).or_else(|| class_spec.get("draft_max_ft").and_then(|x| x.0));
+            let power = class_spec.get("vessel_type").map(|v| v.1 == "power").unwrap_or(false);
+            if let Some(d) = deepest.filter(|_| !power) {
+                let class_up = class_spec.get(attr).and_then(|x| x.0).filter(|u| *u < d)
+                    .map(|u| format!("; her class lists {}", crate::checks::ft_in(u, false))).unwrap_or_default();
+                h += &format!(r#"<tr><th>{title}</th><td>{} <small class="muted">no board-up draft on file for her{class_up}: plan on her deepest</small></td></tr>"#,
+                    crate::checks::ft_in(d, false));
+                continue;
+            }
+            if !class_spec.contains_key(attr) { continue; }
+        }
         // a power boat has no ballast or sail plan
         if matches!(attr, "ballast_lb" | "sail_area_sqft") && !f.contains_key(attr)
             && class_spec.get("vessel_type").map(|v| v.1 == "power").unwrap_or(false) { continue; }

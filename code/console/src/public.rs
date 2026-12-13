@@ -108,7 +108,10 @@ pub fn slug(label: &str) -> String {
 pub const SLUG_SQL: &str = "trim(both '-' from regexp_replace(lower(d.label), '[^a-z0-9]+', '-', 'g'))";
 
 /// Renamed classes: the old address opens the class under its new name
-const RENAMED: &[(&str, &str)] = &[("lyman-morse-46", "lyman-morse-seguin-44-46"), ("lyman-morse-49", "lyman-morse-seguin-49")];
+const RENAMED: &[(&str, &str)] = &[("lyman-morse-46", "lyman-morse-seguin-44-46"), ("lyman-morse-49", "lyman-morse-seguin-49"),
+    ("ta-shing-44", "mason-44"), ("ta-shing-63", "nordhavn-62"), ("ta-shing-63-2000-on", "nordhavn-62-2000-on"),
+    ("ta-shing-64", "nordhavn-64"), ("ta-shing-68", "nordhavn-68"),
+    ("lyman-morse-52", "lyman-morse-seguin-52")]; // used only once the class is renamed
 
 /// A class id from a slug or an id (old links keep working); the class with the most hulls wins a shared slug
 pub async fn class_id(conn: &mut PgConnection, key: &str) -> Result<Option<String>> {
@@ -263,10 +266,11 @@ pub async fn class_list(conn: &mut PgConnection, kind: &str) -> Result<String> {
         }
     } else { String::new() };
     let (title, other, other_t) = if kind == "power" { ("Power yachts", "/sail", "sailing yachts") } else { ("Sailing yachts", "/power", "power yachts") };
+    let art = if kind == "power" { crate::stock::power_banner("power list", None, esc) } else { String::new() };
     // motor sailors are a part of sail, trawlers a part of power: no tabs of their own (BJ Dec 2)
     let sub = if kind == "power" { r#"<p class="subcats"><b>Within power:</b> <a href="/power/trawlers">Trawlers →</a></p>"# }
               else { r#"<p class="subcats"><b>Within sail:</b> <a href="/sail/motor-sailors">Classic Motor Sailors →</a></p>"# };
-    Ok(format!(r#"<article class="report"><p class="kicker">Pedigreed Yacht Guide</p><h1>{title}</h1><p class="muted">{n} classes with hulls on file,
+    Ok(format!(r#"<article class="report"><p class="kicker">Pedigreed Yacht Guide</p><h1>{title}</h1>{art}<p class="muted">{n} classes with hulls on file,
 by yard, A to Z. Free Class Profiles; a full Hull Dossier on any boat is available to buy. Not sure where to start? Try the <a href="/finder">Classic Buyer's Guide</a>. Looking for <a href="{other}">{other_t}</a>?</p>{sub}{list}{modern}</article>"#))
 }
 
@@ -300,9 +304,10 @@ when a source explicitly calls her a motor sailor. Many sailors move to one in l
 pub async fn trawlers(conn: &mut PgConnection) -> Result<String> {
     let (n, list) = class_cards(conn, "power", Some("trawler")).await?;
     let (m, cards) = modern_cards(conn, "power", Some("trawler")).await?;
+    let art = crate::stock::power_banner("trawlers", Some("trawler"), esc);
     let modern = if m == 0 { String::new() } else {
         format!(r#"<h2 id="post-millennial">{POST_MILLENNIAL}</h2><p class="muted">{POST_MILLENNIAL_LEAD} {m} classes.</p>{cards}"#) };
-    Ok(format!(r#"<article class="report"><p class="kicker"><a href="/power">Power</a> › Trawlers</p><h1>Trawlers</h1>
+    Ok(format!(r#"<article class="report"><p class="kicker"><a href="/power">Power</a> › Trawlers</p><h1>Trawlers</h1>{art}
 <p class="muted">{n} classes with hulls on file, by yard, A to Z. Free Class Profiles; a full Hull Dossier on any boat is available to buy.
 See all <a href="/power">power yachts</a>.</p>{list}{modern}</article>"#))
 }
