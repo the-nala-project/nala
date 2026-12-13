@@ -1,5 +1,15 @@
 # Nala Project savepoint
-NOW Dec 13 2026, 15:10: website release 7635b0c LIVE and checked; release 2 starting
+NOW Dec 13 2026, 17:55: website release 2 (e1cf510) LIVE and checked; the approved boat loads come next
+- RELEASED 17:46:57 (BJ: "Yes, run it", after seeing the 928 replaced lines): e1cf510 next/sell, POINT=1: vintage power pictures, Sail or Power on /voyages, draft rule,
+  Captain Nemo page (/kittery-point), "the curator" naming. Site always answered, home yards none lost.
+  BACKUP COMPLETE (after) 17:52:12 flashback_2026-12-13_1747 + dev_2026-12-13_1747_after.
+- The last compare listed only number lines on /voyages (the script ended with 1 for that). False alarm: all 986 links from before are still there, and the boat count rose from 941 to 945.
+- NEXT, each with its own backup: three boats' drafts + MOONLIGHT beam; alberg_37 + Dreamweaver film; Tartan 34C and 37 brochures + Pegasus film; mason_43_44; seguin_52_nala.sql;
+  power_fix_live.sh, then tools/check_power_sail.sql. Then the Far East release; then morris_m29.sql, hood_51.sql, little_harbor_44.sql; then vintage customs with the guide pieces and
+  Scrimshaw (patches data/curation/next_site_release_*.patch).
+- Alberg/Frers and Bristol are live (Dec 12). Where an older entry calls them staged, this line wins.
+
+EARLIER Dec 13 2026, 15:10: website release 7635b0c LIVE and checked; release 2 starting
 - RELEASED 14:49:09 (BJ: "Yes, release it"): 7635b0c next/sell, POINT=1: her story page, sail and power fleets apart, four buyer's guide pieces. Public pages: nothing lost,
   home yards none lost, site always answered. BACKUP COMPLETE (after) 14:53:57 flashback_2026-12-13_1449 + dev_2026-12-13_1449_after (major).
 - LIVE DATA Dec 12 21:48 (BJ approved): Alberg/Frers and Bristol (alberg_bristol_live.sh). BACKUP COMPLETE (after) 21:53:02 flashback_2026-12-12_2148 + dev_2026-12-12_2148_after.
