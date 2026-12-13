@@ -1,5 +1,5 @@
 # Nala Project savepoint
-NOW Dec 12 2026, 20:45: website release 34cbf2d and the Tartan load are LIVE and checked
+NOW Dec 12 2026, 21:10: website release 34cbf2d, the Tartan load and the Swan 57 film are LIVE and checked
 - RELEASED 20:30:40 (BJ: "run it"): 34cbf2d next/sell, POINT=1. Page check clean, public pages: nothing lost, site always answered.
   BACKUP COMPLETE (after) 20:35:32 flashback_2026-12-12_2030 + dev_2026-12-12_2030_after. Seen live: brass play buttons (26 films on /builders, 5 on /designers), "Where is she now?"
   search on /voyages (0.35 s, was 10.6 s), C&C Yachts, Baltic 39 note, paid crew in the finder.
@@ -7,7 +7,9 @@ NOW Dec 12 2026, 20:45: website release 34cbf2d and the Tartan load are LIVE and
   BACKUP COMPLETE (after) 20:42:52 flashback_2026-12-12_2038 + dev_2026-12-12_2038_after. Script: data/curation/tartans_live.sh.
 - GUIDE: Paint comes last, Even the pros guess low, Where will you sail her?, Pedigree on a budget are in buyers_guide_additions_draft.md (needs a website release to show).
   Waiting for BJ's yes: "Kwaj condition" (buyers_guide_waiting_2026-12-12.md).
-- STAGED, NOT APPROVED: Swan 57 KAIROS refit film (swan57_kairos_2026-12-12.sql, no live script yet, not run on a test copy); Alberg/Frers and Bristol (alberg_bristol_live.sh; moves
+- LIVE DATA 21:04 (BJ: "Yes, load it"): KAIROS refit film V0PYMY-Ie_k on the Swan 57 page (2 films now, seen live). BACKUP COMPLETE (after) 21:09:27
+  flashback_2026-12-12_2104 + dev_2026-12-12_2104_after. Script: data/curation/swan57_kairos_live.sh. Pending: KAIROS's boat record (hull 43) and the refit yard.
+- STAGED, NOT APPROVED: Alberg/Frers and Bristol (alberg_bristol_live.sh; moves
   Cape Dory 40 to Sail). Next website release: story page and fleet split patches (next_site_release_*.patch).
 - LETTERS, not sent, both free for BJ to send now: Yacht Service Ltd and Charles Doane of WaveTrain (business/outreach/2026-12-12_*). Doane hook: Bermuda 40 hull 119,
   ex Shutterbug; 11 candidates on file, unproven, pending.
