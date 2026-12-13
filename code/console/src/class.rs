@@ -176,7 +176,10 @@ The design's own published figure is shown beside it, with its source.</p><table
         // BJ Dec 13: no board-up draft on file = plan on the deepest, never the middle value
         if attr == "draft_max_ft" {
             let deep = own.as_ref().map(|(v, _)| v.max(hi)).unwrap_or(hi);
-            h += &format!("<tr><th>{title}</th><td>{} at most{range} <small class=\"muted\">· {n} hull{} · no board-up draft on file: plan on the deepest</small>{own_txt}</td></tr>",
+            // a power boat has no board: just her deepest
+            let kind: String = sqlx::query_scalar("SELECT gold.design_kind($1::uuid)").bind(design).fetch_one(&mut *conn).await?;
+            let (most, why) = if kind == "power" { (if range.is_empty() { "" } else { " at most" }, "") } else { (" at most", " · no board-up draft on file: plan on the deepest") };
+            h += &format!("<tr><th>{title}</th><td>{}{most}{range} <small class=\"muted\">· {n} hull{}{why}</small>{own_txt}</td></tr>",
                 show(deep), if n == 1 { "" } else { "s" });
             continue;
         }
