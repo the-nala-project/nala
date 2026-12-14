@@ -270,7 +270,7 @@ pub async fn class_list(conn: &mut PgConnection, kind: &str) -> Result<String> {
     let art = if kind == "power" { crate::stock::power_banner("power list", None, esc) } else { String::new() };
     // motor sailors are a part of sail, trawlers a part of power: no tabs of their own (BJ Dec 2)
     let sub = if kind == "power" { r#"<p class="subcats"><b>Within power:</b> <a href="/power/trawlers">Trawlers →</a></p>"# }
-              else { r#"<p class="subcats"><b>Within sail:</b> <a href="/sail/motor-sailors">Classic Motor Sailors →</a> · <a href="/sail/far-east-built">New England Style, Far East Built →</a></p>"# };
+              else { r#"<p class="subcats"><b>Within sail:</b> <a href="/sail/motor-sailors">Classic Motor Sailors →</a></p><p class="subcats"><a href="/sail/far-east-built">New England Style, Far East Built →</a></p>"# };
     Ok(format!(r#"<article class="report"><p class="kicker">Pedigreed Yacht Guide</p><h1>{title}</h1>{art}<p class="muted">{n} classes with hulls on file,
 by yard, A to Z. Free Class Profiles; a full Hull Dossier on any boat is available to buy. Not sure where to start? Try the <a href="/finder">Classic Buyer's Guide</a>. Looking for <a href="{other}">{other_t}</a>?</p>{sub}{list}{modern}</article>"#))
 }
