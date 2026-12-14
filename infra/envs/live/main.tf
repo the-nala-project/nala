@@ -49,7 +49,7 @@ resource "azurerm_postgresql_flexible_server" "main" {
   resource_group_name           = azurerm_resource_group.main.name
   location                      = azurerm_resource_group.main.location
   version                       = "16"
-  sku_name                      = "B_Standard_B1ms"
+  sku_name                      = "B_Standard_B2s" # for the December releases (BJ Dec 14 2026); back to B_Standard_B1ms after
   storage_mb                    = 32768
   backup_retention_days         = 35 # point-in-time restore, last 5 weeks
   public_network_access_enabled = true
