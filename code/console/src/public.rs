@@ -111,7 +111,8 @@ pub const SLUG_SQL: &str = "trim(both '-' from regexp_replace(lower(d.label), '[
 const RENAMED: &[(&str, &str)] = &[("lyman-morse-46", "lyman-morse-seguin-44-46"), ("lyman-morse-49", "lyman-morse-seguin-49"),
     ("ta-shing-44", "mason-44"), ("ta-shing-63", "nordhavn-62"), ("ta-shing-63-2000-on", "nordhavn-62-2000-on"),
     ("ta-shing-64", "nordhavn-64"), ("ta-shing-68", "nordhavn-68"),
-    ("lyman-morse-52", "lyman-morse-seguin-52")]; // used only once the class is renamed
+    ("morris-leigh-30-2000-on", "morris-m29"),
+    ("little-harbor-51-pilothouse", "little-harbor-51"), ("lyman-morse-52", "lyman-morse-seguin-52")]; // used only once the class is renamed
 
 /// A class id from a slug or an id (old links keep working); the class with the most hulls wins a shared slug
 pub async fn class_id(conn: &mut PgConnection, key: &str) -> Result<Option<String>> {
@@ -269,7 +270,7 @@ pub async fn class_list(conn: &mut PgConnection, kind: &str) -> Result<String> {
     let art = if kind == "power" { crate::stock::power_banner("power list", None, esc) } else { String::new() };
     // motor sailors are a part of sail, trawlers a part of power: no tabs of their own (BJ Dec 2)
     let sub = if kind == "power" { r#"<p class="subcats"><b>Within power:</b> <a href="/power/trawlers">Trawlers →</a></p>"# }
-              else { r#"<p class="subcats"><b>Within sail:</b> <a href="/sail/motor-sailors">Classic Motor Sailors →</a></p>"# };
+              else { r#"<p class="subcats"><b>Within sail:</b> <a href="/sail/motor-sailors">Classic Motor Sailors →</a> · <a href="/sail/far-east-built">New England Style, Far East Built →</a></p>"# };
     Ok(format!(r#"<article class="report"><p class="kicker">Pedigreed Yacht Guide</p><h1>{title}</h1>{art}<p class="muted">{n} classes with hulls on file,
 by yard, A to Z. Free Class Profiles; a full Hull Dossier on any boat is available to buy. Not sure where to start? Try the <a href="/finder">Classic Buyer's Guide</a>. Looking for <a href="{other}">{other_t}</a>?</p>{sub}{list}{modern}</article>"#))
 }
@@ -298,6 +299,53 @@ pub async fn motor_sailors(conn: &mut PgConnection) -> Result<String> {
 when a source explicitly calls her a motor sailor. Many sailors move to one in later years.</p>
 <p class="muted">{} classes. Free Class Profiles; a full Hull Dossier on any boat is available to buy. Looking for <a href="/sail">sailing yachts</a> or
 <a href="/power">power yachts</a>?</p>{list}</article>"#, rows.len()))
+}
+
+/// /sail/far-east-built (BJ Dec 13 2026): Mason and Hylas, New England style boats built in Taiwan, as a group of their own. The
+/// classes stay on /sail too. Little Harbor is NOT here, though some were built in Taiwan: BJ keeps her classes together as one set.
+/// (heading, class names starting with, what we say)
+const FAR_EAST: &[(&str, &str, &str)] = &[
+    ("Mason", "Mason ", "Drawn by Al Mason, whose long career included work with Carl Alberg, John Alden, Philip Rhodes and Sparkman &amp; Stephens, and built by Ta Shing
+in Tainan, Taiwan. The 43 came first, in 1978; the 44 followed in 1985."),
+    ("Hylas", "Hylas ", "Built by Queen Long Marine in Kaohsiung, Taiwan, under the Hylas name since 1984. The 49 grew out of a Sparkman &amp; Stephens design,
+the Stevens 47. Larger boats that followed, such as the 54 and the 70, were drawn by German Frers."),
+];
+
+pub async fn far_east(conn: &mut PgConnection) -> Result<String> {
+    let mut body = String::new();
+    for (yard, starts, about) in FAR_EAST {
+        let rows: Vec<(String, i64, Option<i32>, Option<i32>)> = sqlx::query_as(
+            "SELECT d.label, count(*), min(h.y), max(h.y) FROM core.entity d JOIN LATERAL (
+                    SELECT (SELECT c.value_num::int FROM core.claim c WHERE c.entity_id = r.from_entity AND c.attribute = 'year_built'
+                              AND c.recorded_to IS NULL AND c.status <> 'rejected' ORDER BY c.status = 'accepted' DESC LIMIT 1) AS y
+                      FROM core.relationship r JOIN core.entity x ON x.entity_id = r.from_entity AND x.merged_into IS NULL
+                     WHERE r.to_entity = d.entity_id AND r.rel_type = 'instance_of_design' AND r.recorded_to IS NULL AND r.status <> 'rejected'
+                       AND NOT EXISTS (SELECT 1 FROM core.claim a WHERE a.entity_id = r.from_entity AND a.attribute = 'admission_status'
+                                         AND a.value_text = 'rejected' AND a.status = 'accepted' AND a.recorded_to IS NULL)) h ON true
+              WHERE d.entity_type = 'design' AND d.merged_into IS NULL AND starts_with(d.label, $1)
+                AND NOT EXISTS (SELECT 1 FROM core.claim a WHERE a.entity_id = d.entity_id AND a.attribute = 'admission_status'
+                       AND a.value_text = 'rejected' AND a.status = 'accepted' AND a.recorded_to IS NULL)
+              GROUP BY d.label").bind(*starts).fetch_all(&mut *conn).await?;
+        if rows.is_empty() { continue }
+        let mut rows = rows;
+        rows.sort_by(|a, b| crate::order::natural_cmp(&a.0, &b.0));
+        let cards: String = rows.iter().map(|(l, n, a, b)| card(l, l, *n, *a, *b)).collect();
+        body += &format!(r#"<h2 id="{}">{yard}</h2><p>{about}</p><div class="classes">{cards}</div>"#, slug(yard));
+    }
+    Ok(format!(r#"<article class="report"><p class="kicker"><a href="/sail">Sail</a> › Far East built</p><h1>New England Style, Far East Built</h1>
+<p class="lede">These yachts have the look and manners of the New England cruising boats on the rest of this site, but they were built in Taiwan.
+We give them a page of their own so that it is plain where they come from.</p>{body}
+<h2 id="reputation">The reputation, good and bad</h2>
+<p>When the first boats came out of Taiwan, the word on the docks was that the yards laid up good, heavy hulls and did fantastic joiner work,
+but had not yet learned corrosion or mechanical systems. This is what was said of the early Taiwan boats as a whole, not a finding on any Mason or Hylas.
+Ask about it, boat by boat.</p>
+<ul><li><b>Fuel tanks.</b> Many early boats had black iron tanks. They rust, often from the outside in, where water gets down to them from the deck.
+On some boats the cabin sole has to be torn out to replace them. Ask what her tanks are made of, how old they are, and how they would come out.
+A boat whose tanks have already been done is worth more than one whose tanks have not.</li>
+<li><b>Metal and wiring.</b> Have the surveyor look hard at the fittings, the plumbing and the wiring, and ask what has been replaced since she was new.</li>
+<li><b>Teak below.</b> Acres of it, beautifully fitted. Some sailors love it; others find it dark and dreary. Go below on a gray day before you decide,
+and bring whoever will be living aboard with you.</li></ul>
+<p class="muted">Free Class Profiles; a full Hull Dossier on any boat is available to buy. See all <a href="/sail">sailing yachts</a>.</p></article>"#))
 }
 
 /// /power/trawlers: the power classes whose style is trawler (power_style), classic then 2000 on

@@ -62,7 +62,7 @@ Hinckley built both aft-cockpit and center-cockpit (Sou'wester 51 CC) layouts. I
 Well-kept boats generally list between $395,000 and $515,000, depending on year, refit history and equipment (December 2026).
 
 ## Morris Frances
-The Chuck Paine icon. The Frances 26 is the double-ender Paine drew for himself while leaving Dick Carter's office, his first successful design, inspired by the double-ended fishing boats of Scotland's east coast. His own boat was nearly finished when his shop burned; he took a hull from Tom Morris instead and finished her in time for the 1975 Newport Boat Show.
+The Chuck Paine icon. The Frances 26 is the double-ender Paine drew for himself while leaving Dick Carter's office, his first successful design, inspired by the double-ended fishing boats of Scotland's east coast. His own boat was nearly finished when his shop burned; he took a kit from Tom Morris instead and built her himself in Tom's shop in Southwest Harbor, Maine, in 1976.
 
 She made both names. Morris built about 35 in Maine, and Victoria Marine built her in England in far greater number: Paine's own pages say more than 150 in one place and 175 in another. Over 200 were built in all, besides some in cold-molded wood. He has dated the design 1973, 1974 and 1975 in different places.
 
@@ -97,12 +97,12 @@ The hull is solid fiberglass with a balsa-cored deck, so sound the deck. Reviewe
 Sources: chuckpaine.com; Good Old Boat (February 2024); Practical Boat Owner and Soundings (September 2024).
 
 ## Morris 46
-One of the larger Chuck Paine cruisers from Tom Morris's yard, built from 1994 to 2007; 14 were built.
+One of the larger Chuck Paine cruisers from Tom Morris's yard, built from the mid 1990s to 2007.
 
 ### Key facts
 | Fact | Figure |
 | Designer / builder | Chuck Paine & Associates / Morris Yachts, Maine |
-| Built | 1994 to 2007, 14 boats |
+| Built | Mid 1990s to 2007; 16 on the U.S. registry |
 | Draft | 5.50 ft |
 | Construction | Fiberglass, lead ballast |
 

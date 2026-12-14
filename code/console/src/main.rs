@@ -163,6 +163,7 @@ async fn main() -> Result<()> {
             .route("/power", get(public_power))
             .route("/sail/motor-sailors", get(public_motor_sailors))
             .route("/motor-sailors", get(|| async { axum::response::Redirect::permanent("/sail/motor-sailors") }))
+            .route("/sail/far-east-built", get(public_far_east))
             .route("/power/trawlers", get(public_trawlers))
             .route("/legal/{page}", get(public_legal))
             .route("/guide/{page}", get(public_guide))
@@ -709,6 +710,11 @@ async fn public_trawlers(State(app): State<App>) -> Result<Html<String>, AppErro
 async fn public_motor_sailors(State(app): State<App>) -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;
     Ok(Html(public::page("Classic Motor Sailors", &public::motor_sailors(&mut conn).await?)))
+}
+
+async fn public_far_east(State(app): State<App>) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    Ok(Html(public::page("New England Style, Far East Built", &public::far_east(&mut conn).await?)))
 }
 
 async fn public_builders(State(app): State<App>, axum::extract::Query(q): axum::extract::Query<KindQ>) -> Result<Html<String>, AppError> {

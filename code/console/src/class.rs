@@ -78,6 +78,12 @@ pub async fn render(conn: &mut PgConnection, design: &str) -> Result<String> {
             <a href="/class/{}">post-millennial classics that carry on the tradition</a>.</p>"#, esc(&base), if n == 1 { "" } else { "s" }, crate::public::slug(&twin_label)),
         _ => String::new(),
     };
+    // the Seguin 52s are near one-offs: no one set of figures fits them (BJ Dec 13 2026)
+    let era_note = if base == "Lyman-Morse Seguin 52" { format!(r#"{era_note}<p>Four were built: Southerly in 1990, Aoife in 1994, Whizzbang in 1999 and Nala in 2004.
+        Each is close to a one-off on a shared hull form, so the length and beam belong to the boat, not the class. Identified by the curator as part of the Seguin series.</p>"#) } else { era_note };
+    // the four 51s are known by both names (BJ Dec 13 2026)
+    let era_note = if base == "Little Harbor 51" { format!(r#"{era_note}<p>Also known as the Ted Hood 51, or Hood Pilothouse 51.
+        Four were built by Ted Hood Yacht Builders, hulls one to four, from 1995 to 1997.</p>"#) } else { era_note };
     let mut h = format!(r#"<article class="report"><p class="kicker">{}</p><h1>The {}</h1>{era_note}@@METER@@@@KPIS@@@@BANNER@@"#,
         if modern { "Nala Class Profile · Post-millennial classic" } else { "Nala Class Profile" }, esc(&label));
 
