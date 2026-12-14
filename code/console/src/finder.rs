@@ -345,11 +345,16 @@ pub async fn page(conn: &mut PgConnection, a: &Ask) -> Result<String> {
 <p class="muted">Seven plain questions. We rank the {} classes on file and say why: each answer for or against her, and what we don't know yet.
 Then open the Class Profile, and buy the Hull Dossier on the boat you're serious about.</p>
 <p><a href="#condo-or-passage">Before you shop: condo or passage?</a></p>
+<p><a href="#two-wheels">What two wheels are telling you</a></p>
 <p><a href="#fix-first">What to fix first</a></p>
+<p><a href="#get-at-it">Can you get at it?</a></p>
 <p><a href="#duesenberg">Why no two are alike: every one is a Duesenberg</a></p>
 <p><a href="#paint-last">Paint comes last</a></p>
+<p><a href="#accustomed-to">The style she is accustomed to</a></p>
+<p><a href="#jib-and-jigger">Jib and jigger: why a yawl has two masts</a></p>
 <p><a href="#yard-bills">Even the pros guess low</a></p>
 <p><a href="#where-to-sail">Where will you sail her?</a></p>
+<p><a href="#old-boats-win">The old boats keep winning: the Cal 40 and the Bermuda Race</a></p>
 <p><a href="#on-a-budget">Pedigree on a budget</a></p>"##, if power { "power" } else { "sailing" });
     let questions = if power { form_power(a) } else { form(a) };
     if !a.answered() { return Ok(h + &questions + &crate::editorial::buyers_essays() + "</article>") }

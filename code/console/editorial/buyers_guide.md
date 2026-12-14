@@ -9,6 +9,22 @@ The covid boat-buying couple never asked the question. Two weeks of sailing vide
 
 So be honest about how you'll use her. If most of your nights will be at a dock with shore power, a classic will annoy you and you'll be bad for her. If you want to go somewhere, read on.
 
+## What two wheels are telling you
+<!-- The curator, Dec 13 2026. Figures: the S&S Tartan 37 brochure; tartanyachts.com/models/tartan-37 read that day. -->
+The curator does not like two wheels, least of all on a boat under 40 feet. "That just means their transoms are too wide for a real following sea, and they are relying on beam rather than ballast for initial righting moment." The builders, he says, "trade safety and good sailing qualities for lightness, speed and room, by flaring the stern."
+
+This is no knock on Tartan, who built both boats here and built the first one right. They are the example because the name is the same and the figures are published.
+
+Take two boats with the same name. The Sparkman & Stephens Tartan 37 carried 7,500 pounds of lead in a 15,500 pound boat: 48 percent. The new Tartan 37, with the centerboard, carries 5,000 in 13,625: 37 percent. She is ten inches shorter and three inches wider.
+
+What the flare buys: a bigger cockpit, a real cabin aft, a boat that stands up early and goes fast off the wind. Most boats are sold at the dock, and at the dock a real kitchen wins. Nobody feels a following sea at a boat show.
+
+What it costs: heeled over, a wide stern lifts, and the rudder can lift with it. In a steep following sea the same width gives the wave more to push on, and she wants to round up.
+
+In fairness: the new boat has a carbon mast and boom, which saves weight where it hurts most. Some wide boats have two rudders for this very reason. And two wheels alone prove nothing: look at the stern.
+
+Ask before you buy: One rudder or two? What is the ballast, as a share of her weight? What is her limit of positive stability? And sail her in a breeze with the sea behind her, not just to windward on a flat day.
+
 ## What to fix first
 Is it a good idea to hang $30,000 or $40,000 of electronics, smart chargers, inverters, lithium batteries, a bow thruster and an autopilot on a forty-year-old DC wiring harness that has spent its life in salt air? You'd be surprised how many people think so.
 
@@ -27,6 +43,32 @@ Fourth, keep the structure dry: decks, core and leaks.
 Fifth, the toys: charging and batteries, then the autopilot, the electronics and the thruster.
 
 Your surveyor may change the order for a particular boat, and should. But when an advertisement brags about $40,000 of new electronics, ask what they're wired to. A new plotter on an old harness is a warning, not an upgrade. A seller with receipts for a rewire may have the better boat, even if she photographs worse.
+
+## Can you get at it?
+<!-- Walt Schulz's points, from the Shannon Boat Company film 5MyGU_3W3WA (2023). Asked for by the curator Dec 13 2026. -->
+A Shannon 43 sank at a yard on the Chesapeake. The water came up over the cushions with diesel fuel floating in it. Walt Schulz, president of Shannon since the company started, brought her back, 22 years after she was new. Then he stood in her cabin with a small camera and showed why it could be done.
+
+He worked in boat yards to pay for his schooling, and says he "learned nothing in school learned everything in my boat yards." What he saw there was boats 20, 30 and 40 years old that needed work, and the work went well only if you could get at it. So he drew his own boats around the day they'd come apart.
+
+Nobody asks about this at a boat show. Here is what to ask on any boat, whoever built her.
+
+Can the tanks come out? Walt gives a fuel tank about 20 years. On most boats the tanks are under the cabin floor. If the floor lifts and the tank fits through the companionway, it's a yard job. If the cabin has to be sawed apart first, it's a much bigger bill.
+
+Can the engine come out? His goes out through the companionway with a forklift or a small crane. Ask how hers would go, and who has done it.
+
+Is the cabin sole solid wood, or wallpaper? That's his word for paper-thin veneer. Once water or diesel gets into it, it's finished. Solid wood can be cleaned and refinished. Look at the edges, and lift a hatch.
+
+Is it boat wire or car wire? Automotive wire is bare copper, made for cars. Boat wire is tinned copper: every strand is coated with tin, to stand up to salt and damp. Car wire costs less, and Walt says this is where a builder can cheat, because it all looks neat and color-coded at the boat show. Read the printing on the jacket, and have the electrician look at a cut end. Tinned strands are silver. Bare ones are copper-colored, or black if the salt has been at them. Gorgeous teak tells you nothing about the wire behind it.
+
+Where does the wire run? Walt ran his up high under the deck, behind covers that come off, not down in the bilge. When this boat went under, that helped save her. The end connections are the first to go when water gets in, so look at those too.
+
+Can you reach the bolts? The bedding under the cleats, rails and ports dries out on every boat, so in time they all leak. Walt's ports are bolted and come out, and his overhead panels lift off to show the nuts. If the headliner has to be cut to reach a cleat, that's in your price too.
+
+Are there screws you can see? His rule is that a screw in plain sight means you'll need to get in there someday. A wood plug over the screw means you shouldn't have to.
+
+Does she breathe? A cabin sweats like a glass of iced tea. Shut her up on a rainy day with no air moving, Walt says, and you feel like you're "living in a doorway with a bottle of Ripple in your hand." That can happen on a very expensive boat. He left a half-inch air space behind the panels so the damp can dry out. Open a locker that has been shut for a while and smell it.
+
+Bring this list to the survey. A boat you can get at can be put right. On one you can't, every job starts with a saw.
 
 ## Every one is a Duesenberg
 In the 1930s the fastest and most expensive American car you could buy was a Duesenberg. What the factory built was a chassis: frame, engine and running gear. The body was made to order, often by a coachbuilder the owner chose. Most of those chassis were built by 1930, just as the Depression hit, and it took until 1937 to sell and body them all. Fewer than 500 were made. Mechanically they're close relatives. The coachwork is another story.
@@ -49,9 +91,39 @@ So when a boat shines, enjoy it, then ask what was done before the paint. If the
 
 And don't walk past the sister ship with chalky gelcoat and a new Yanmar. The expensive part may already be done, and you can paint her whenever you like.
 
+## The style she is accustomed to
+<!-- The curator, Dec 13 2026. Boat, port and owner left out on purpose. -->
+The curator was shown around a Bermuda 40 on film, a yawl from the 1970s, and couldn't get her out of his head. Black hull, shining. Varnish that somebody had kept up. Then below: a badly stained cabin sole, rust, and what looked to be the wiring she was born with, fifty years old.
+
+She was standing on the hard, in the open, with no cover on her. "You don't do that to a boat like this unless you are broke."
+
+"She is not in good shape for what she is," he says. "Someone bought her and can't afford to keep her in the style she is accustomed to."
+
+We don't know her owner's story, and it may be a kinder one. Illness, age and bad luck put good boats ashore too. But it's an old tale, and a buyer should know how it goes. The price of a great boat comes down until somebody can reach it. The cost of keeping her never comes down at all. She was built to a standard, and the yard bills to that standard whether you paid top dollar for her or $80,000.
+
+"The Awlgrip sure is pretty, and the exterior varnish is great, though," he says. "I can smell the apple pie baking." It's the oldest trick in selling a house: put a pie in the oven before the buyers come, and nobody asks about the roof.
+
+So the money goes where it shows. The hull gets polished and the varnish gets done, and the wiring waits another year. Then the cover doesn't get bought, the rain finds a way in, and the sole tells on everybody.
+
+There's no such thing as a barn find in these boats. If a Bermuda 40 is cheap, there's a reason, and the seller knows what it is.
+
+Ask before you buy: How long has she been ashore, and was she covered? Where did the water on the sole come from? Is that the original wiring, and what would this yard charge to replace it? What did the last owner spend on her in an ordinary year? Then take the asking price, add the work, and add three years of keeping her properly. That's what she costs. If you can carry that number, you may be the best thing that ever happened to her. If you can't, let her wait for somebody who can.
+
+## Jib and jigger
+<!-- The curator, Dec 13 2026. The $50,000 is his estimate. -->
+Why would anybody want a second mast? It's one more spar to keep up, one more sail to buy, and more wire to look after. The curator's answer is what happens when the weather turns.
+
+"The beauty of a yawl is its balance," he says. "When it is really blowing and you are shorthanded, you go 'jib and jigger'." The jigger is the mizzen, the little sail at the back. The big mainsail stays put away. A small jib or staysail pulls forward, the mizzen steadies her aft, and the boat stays on her feet. "Superb balance, and the boat is not overpowered."
+
+It isn't free. "It takes work, though, to set three sails properly."
+
+So if you're looking at a yawl, make sure all of her is there. Some have had the mizzen taken out to save the trouble, and they're still advertised as yawls. Putting one back means a spar, a boom, rigging and a sail. For a Bermuda 40, the curator puts it at about $50,000. That's his estimate and not a yard's quote, so get the quote before you make the offer.
+
 ## Even the pros guess low
 
 I kept my Tartan 34C at Brewer Pilots Point in Westbrook, Connecticut (it's Safe Harbor Pilots Point now), as nice a yard as I've ever been in, and Connecticut shoreline prices come with it. The first time they did my varnish, the bill was $1,500. The second time they told me they needed $3,000 for the same work. They hadn't known how many hours were in it.
+
+It happened with an engine, too. The estimate for my new Westerbeke was $12,000. The final bill was between $23,000 and $24,000.
 
 If a good yard can be off by half on a job it has already seen, be careful with your own guess on a boat you've just met. Materials are easy to price. Labor is where the money goes. Where the yard is matters too. The same job can cost a lot less a few harbors away.
 
@@ -64,6 +136,18 @@ Call me a wuss, but I won't sail in Maine without radar.
 Where you plan to sail decides what gear she needs. On a boat bound for Maine, radar belongs in the price. Fog comes in fast, and AIS won't show you a ledge, or a boat that isn't sending. On a boat that stays in clearer water, it may just be nice to have.
 
 So before you compare two prices, write down what your own waters ask for, and see which boat already has it. Then ask whether it works, how old it is, and whether the owner has used it in real fog. Try it at the dock, and again under way.
+
+## The old boats keep winning
+<!-- The curator, Dec 13 2026. Race winners checked against bermudarace.com. -->
+"Them Cal 40s rock," the curator says. He has the record on his side.
+
+The Newport Bermuda Race is sailed on handicap, so a small old boat can beat a big new one if she's sailed well. The St. David's Lighthouse Trophy goes to the winner of the biggest division, the amateurs. It has been raced for ten times since 2006, and boats designed around the 1960s have won nine of them. Four went to a Cal 40: Sinn Fein in 2006 and 2008, Illusion in 2022 and Nicole in 2026. Another Cal 40, Thunderbird, won the whole race back in 1966.
+
+Carina, a 48-footer designed in 1969, won three. A Columbia 50 won one. And in 2014 it was Actaea, a Hinckley Bermuda 40. The one modern winner was an Xp 44, in 2016.
+
+The Cal 40 was drawn by Bill Lapworth and built in California. She isn't one of the boats we track. But in 2026 a couple of them were on the market at $68,000, and that's the lesson. A new race boat costs millions. A proven old design costs what a good truck does.
+
+The price only gets you the boat, though. She's sixty years old, so ask what has been done to the deck, the rigging, the engine and the rudder, and have a surveyor look before you fall in love.
 
 ## Pedigree on a budget
 

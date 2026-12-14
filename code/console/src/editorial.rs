@@ -70,10 +70,17 @@ pub fn bio(name: &str) -> String { paras(BIOS, name) }
 pub fn builder_bio(name: &str) -> String { paras(BUILDERS, name) }
 
 /// The essays at the foot of the Buyer's Guide, in reading order: (anchor, heading)
-const ESSAYS: &[(&str, &str)] = &[("condo-or-passage", "Condo or passage?"), ("fix-first", "What to fix first"), ("duesenberg", "Every one is a Duesenberg"),
-    ("paint-last", "Paint comes last"), ("yard-bills", "Even the pros guess low"), ("where-to-sail", "Where will you sail her?"), ("on-a-budget", "Pedigree on a budget")];
+const ESSAYS: &[(&str, &str)] = &[("condo-or-passage", "Condo or passage?"), ("two-wheels", "What two wheels are telling you"), ("fix-first", "What to fix first"), ("get-at-it", "Can you get at it?"), ("duesenberg", "Every one is a Duesenberg"),
+    ("paint-last", "Paint comes last"), ("accustomed-to", "The style she is accustomed to"), ("jib-and-jigger", "Jib and jigger"), ("yard-bills", "Even the pros guess low"), ("where-to-sail", "Where will you sail her?"), ("old-boats-win", "The old boats keep winning"), ("on-a-budget", "Pedigree on a budget")];
 pub fn buyers_essays() -> String {
-    ESSAYS.iter().map(|(id, t)| format!(r#"<section id="{id}"><h2>{t}</h2>{}</section>"#, paras(BUYERS, t))).collect()
+    ESSAYS.iter().map(|(id, t)| {
+        let film = match *id {
+            "get-at-it" => crate::videos::fill_films("{FILM:5MyGU_3W3WA|Walt Schulz goes through a Shannon 43, 22 years after she was built|Shannon Boat Company}"),
+            "old-boats-win" => crate::videos::fill_films("{FILM:Q72I9M_M0aA|Why $3 Million Carbon Race Boats Keep Losing the Newport Bermuda Race to 60-Year-Old Designs|Yachts & Boats}"),
+            _ => String::new(),
+        };
+        format!(r#"<section id="{id}"><h2>{t}</h2>{}{film}</section>"#, paras(BUYERS, t))
+    }).collect()
 }
 
 fn paras(text: &str, name: &str) -> String {
@@ -86,7 +93,7 @@ fn paras(text: &str, name: &str) -> String {
             on = h.trim().eq_ignore_ascii_case(name.trim());
             continue;
         }
-        if !on || line.starts_with('#') { continue; }
+        if !on || line.starts_with('#') || line.starts_with("<!--") { continue; }
         if line.trim().is_empty() {
             if !cur.is_empty() { paras.push(std::mem::take(&mut cur)); }
         } else {

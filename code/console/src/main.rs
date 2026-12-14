@@ -164,6 +164,7 @@ async fn main() -> Result<()> {
             .route("/sail/motor-sailors", get(public_motor_sailors))
             .route("/motor-sailors", get(|| async { axum::response::Redirect::permanent("/sail/motor-sailors") }))
             .route("/sail/far-east-built", get(public_far_east))
+            .route("/sail/vintage-customs", get(|| async { Html(public::page("Vintage customs and small runs", &site::vintage_customs())) }))
             .route("/power/trawlers", get(public_trawlers))
             .route("/legal/{page}", get(public_legal))
             .route("/guide/{page}", get(public_guide))

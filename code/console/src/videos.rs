@@ -51,6 +51,23 @@ pub async fn entity_block(conn: &mut PgConnection, entity: &str) -> Result<Strin
     Ok(links + &vids)
 }
 
+/// One film inside a written page: same closed player as a class page. Put {FILM:id|title|channel} in the page's text
+pub fn fill_films(page: &str) -> String {
+    let (mut out, mut rest, mut first) = (String::new(), page, true);
+    while let Some((before, tail)) = rest.split_once("{FILM:") {
+        let Some((spec, after)) = tail.split_once('}') else { break };
+        let mut f = spec.splitn(3, '|');
+        let (v, t, ch) = (esc(f.next().unwrap_or("")), esc(f.next().unwrap_or("")), esc(f.next().unwrap_or("")));
+        out += before;
+        if first { out += FILM_CSS; first = false }
+        out += &format!(r#"<div class="films"><details class="film"><summary>{PLAY}<span>{t} <small class="muted">{ch}</small></span></summary>
+<iframe src="https://www.youtube-nocookie.com/embed/{v}?autoplay=1&amp;rel=0" title="{t}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+<small><a href="https://www.youtube.com/watch?v={v}" target="_blank" rel="noopener">Open it on {ch}'s channel</a></small></details></div>"#);
+        rest = after;
+    }
+    out + rest
+}
+
 fn youtube_id(url: &str) -> Option<&str> {
     let v = url.strip_prefix("https://www.youtube.com/watch?v=")?;
     (v.len() == 11 && v.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')).then_some(v)

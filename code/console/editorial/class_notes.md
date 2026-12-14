@@ -226,6 +226,9 @@ At least one boat has had her stern modified and a deeper spade rudder fitted, t
 
 Source: Wikipedia, Swan 44 (which draws on sailboatdata.com and sailboat.guide).
 
+## Tartan 34C
+On a Tartan 34 the engine is in a box in the salon, not under the cockpit like most boats. It sits right in the center of the boat. Neutral weight, super easy to get to, and it's just part of the furniture.
+
 ## Pacific Seacraft 37
 Bill Crealock drew her, and the first boats came out in 1978 as the Crealock 37, from Cruising Consultants of Newport Beach, California. Pacific Seacraft took over the design in 1980. She has a canoe stern, a fin keel and a rudder hung on a skeg, with 6,200 lb of lead in a boat of 16,200 lb.
 
@@ -258,3 +261,15 @@ A cutlass flying through the water. She draws close to 7 feet (2.11 m) on a 39 f
 Baltic built 74 of them in Finland between 1977 and 1983. She was one of the first production boats designed and checked on a computer. Below she has a private owner's cabin aft, generous for her length.
 
 Know where that keel fits before you buy: it rules out some harbors and slips.
+
+## S&S 39
+An offshore racer from the Sparkman & Stephens office, built by Prestige Yachts in Perth, Western Australia. The yard also called her the Superstar 39.
+
+She is a rather extreme IOR boat. The International Offshore Rule was the handicap system of the day, and designers drew to its measuring points: very pinched ends, lots of tumblehome, a small main and a big foretriangle. The curator always heard that S&S never took the rule too far. This looks about as far into that game as they went.
+
+The IOR boats are beasts upwind but squirrely downwind. The broker in the film says two people can handle her easily. Before you take that as settled, sail her off the wind in a breeze and see how hard she is to keep straight. Her power is in the headsails, so look at the winches and count the sails that come with her.
+
+## Nautor Swan 56
+German Frers drew her, and Nautor built 46 from 1996 to 2006. The standard boat has a fin keel and draws 8'10".
+
+The 13 feet in the table belongs to one boat, hull 009. She has a centerboard: 6'6" with the board up and 13 feet with it down. Her broker says she is the only Swan 56 built that way.
