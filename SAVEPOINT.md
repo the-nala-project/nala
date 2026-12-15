@@ -5,7 +5,7 @@ NOW Dec 15 2026, 14:55: quick release a61335b LIVE and checked (BJ: "Yes, releas
 - LESSON: the first run stopped on /voyages counts (983 against 985). Nothing was lost: one of live's two copies was serving an older page. Wait until live agrees with itself, then run again; do not approve the lines.
 - /services and /services/yards are one page: an approved drop needs a line for each address.
 - APPROVED BY BJ, committed, NOT LIVE, goes in the next run: leaking-ports film and his line in the buyers guide (/finder); Block Island 40 origin text and two reading links (/class/block-island-40). Also the Bristol 35 guide: winches now "vintage Barients, non-self-tailing" (BJ asked; approved drop = the old "plain kind" line on /guide/cheap-classic). Also the Buyers guide: "Are you a good witch, or a bad witch?" after the broker section, with jump links to both (adds only; the "buff right out" paragraph stays as it was, BJ's word). Run: quick.sh /finder /class/block-island-40 /guide/cheap-classic /guide/do-you-really-want-to /services/resources
-- WRITTEN Dec 15, committed, NOT APPROVED YET: new guide /guide/do-you-really-want-to (bad cop, good cop), linked from /finder and /services/resources. BJ reads it first; code/console/editorial/do_you_really.md.
+- APPROVED BY BJ Dec 15 ("Yes, stage it"), committed, NOT LIVE, goes in the same run: new guide /guide/do-you-really-want-to (bad cop, good cop), linked from /finder and /services/resources. Adds only, nothing drops; code/console/editorial/do_you_really.md.
 - OPEN WITH BJ: where else to state the $200,000 all-in rule. Today it is only on /guide/cheap-classic; the Finder's sail budget box still suggests 150,000.
 - Dunkirk posts PARKED by BJ; the next-run list, Shannon and NEXT lines below still stand.
 
