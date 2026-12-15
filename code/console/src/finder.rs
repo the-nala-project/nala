@@ -358,6 +358,7 @@ Then open the Class Profile, and buy the Hull Dossier on the boat you're serious
 <p><a href="#jib-and-jigger">Jib and jigger: why a yawl has two masts</a></p>
 <p><a href="#yard-bills">Even the pros guess low</a></p>
 <p><a href="#where-to-sail">Where will you sail her?</a></p>
+<p><a href="#pick-the-yard">Boatyard pirates: pick the yard before you pick the boat</a></p>
 <p><a href="#old-boats-win">The old boats keep winning: the Cal 40 and the Bermuda Race</a></p>
 <p><a href="#on-a-budget">Pedigree on a budget</a></p>"##, if power { "power" } else { "sailing" });
     let questions = if power { form_power(a) } else { form(a) };
