@@ -1,13 +1,23 @@
 # Nala Project savepoint
-NOW Dec 15 2026, 09:00: release 05d6581 LIVE and checked (BJ: "I approve completion of current runs")
+NOW Dec 15 2026, 10:00: quick release d04a377 LIVE and checked (BJ: "Yes, build and release")
+- RELEASED 09:59:43 with the new infra/envs/live/quick.sh (5 min): 2f07677 (sitemap from a kept copy, Back Cove affiliation, quick.sh), 90db068 (Sabre line under the
+  Back Cove heading), 7c3fbc3 (page check: /voyages counts may change, a missing boat still stops it), d04a377 (Dunkirk: "The curator doffs his bicorne").
+- Checked on live: sitemap 11,305 addresses, first read 6.5 s, then 0.5 s; Sabre line and bicorne line shown in 4 of 4 reads.
+- Backup: code and earlier version only, quick_2026-12-15_0954 (BJ's rule: small release = only the unit affected; full backup at majors of 4-5 changes).
+- LIVE DATA earlier today: data/curation/yards_and_power_2026-12-15.sql (Back Cove 37 under Power, Grand Banks 64 under Trawlers, Gozzards and Hylas under their own yards).
+- LESSON: live runs up to 2 copies, each with its own page cache. After a data load, visit a changed page several times before a page check.
+- Dunkirk: BJ vetted the page. Posts written, NOT sent; BJ sends them himself.
+- OFFERED, no answer yet: Hunt Harrier 36 to Power; three Taswells to Ta Shing; two Royal Huismans to their own yard.
+- NEXT: NY40 class load; GRAMPUS on Swan 47; Ranger newsreel link; Curator Unfiltered after BJ's intro.
+
+EARLIER Dec 15 2026, 09:00: release 05d6581 LIVE and checked (BJ: "I approve completion of current runs")
 - RELEASED 08:38:46: 05d6581 next/sell, POINT=1. Carries 5e81477 (Ranger 1937 page, Ocean races, Rhodes and Peterson, Lady K film, NY40 scraper rows), 56b5fc9 (the curator
   in third person everywhere; About lede "who the site is for"; yawl vs ketch; OED "Who is the curator?" and "the curator from Gonic" links) and 05d6581 (Little Ships of
   Dunkirk at /guide/dunkirk-little-ships, linked from /power; Buyer's Guide "Pick the yard before you pick the boat", yard unnamed).
 - Approved drops (BJ): old first-person wording; /voyages counts that drifted while the check ran; ocean-race line gained "The races" link.
 - Step 8 (compare after) could not read the live sitemap (timed out); checked by hand instead: 11 pages 200, Dunkirk table 140 boats, Power link, VENDETTA, About and Finder text.
 - BACKUP COMPLETE (after) 08:54:35 flashback_2026-12-15_0843 + dev_2026-12-15_0843_after; roll_backups --auto removed nothing.
-- FIRE: live /sitemap.xml takes 30 to 110 s (home 3 to 8 s at the worst). Search Console may give up on it. Look at it next (needs BJ's word for any change).
-- NEXT: BJ vets Dunkirk; then the Facebook post (~/Desktop/dunkirk_post.txt, signed "— The Curator" only), groups to pick. NY40 class load; GRAMPUS on Swan 47; Curator Unfiltered after BJ's intro.
+- Sitemap was slow (30 to 110 s): FIXED in d04a377, above.
 
 EARLIER Dec 14 2026, evening: release 3 (vintage customs, guide pieces, boat words, TENACIOUS + Koch lawn piece) committed, release running
 - BJ: "yes on nine removals" (Services menu item; Nordhavn sail-to-power moves; old Yahoo-address lines; old "The firm of Olin and Rod Stephens drew" paragraph;
