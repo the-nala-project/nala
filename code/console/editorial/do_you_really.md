@@ -29,6 +29,11 @@ Beware. Be very aware.
 
 Still here? Good. The other cop would like a word.
 
+## The good cop: man, have I got a deal for you
+If you have that special sort of insanity that compels you to adore and worship classical beauty, while connected to nature, and the ocean pulls at your soul, man, have I got a great piece of Florida wetland to sell to you!
+
+Now that we know who we're talking to, pull up a chair.
+
 ## The good cop: now price a new one
 Two hundred thousand dollars is a lot of money for an old boat. Look at what it buys in a new one.
 
@@ -49,7 +54,14 @@ By the time she goes back in the water you'll know what's behind every panel, wh
 ## The good cop: she gets to live
 Only so many of these were built, and there won't be any more. Every one that goes to the landfill takes with her the work of the people who made her. Save one and she may outlast you, and the next owner will have you to thank.
 
-Then there's the first morning. You shut the engine down, the sails fill, she puts her shoulder down the way she was drawn to, and somebody on the next boat stands up to look. No one has ever put that on a spreadsheet, and it's the only return you're going to get. For some people it's plenty.
+## The good cop: the real dream
+Picture it. You show up in the mooring field like you are Bo Derek in "10". You can hear Bolero playing as she skims in like a magnificent swan.
+
+Heads come up, one cockpit after another. Nobody says a word until you've picked up the mooring.
+
+Later your kids tool about the anchorage in the hard-bottomed sailing dinghy, the tender, in matching paint. You sip a beverage, and the teak gleams in the golden rays.
+
+No one has ever put that on a spreadsheet, and it's the only return you're going to get. For some people it's plenty.
 
 ## The good cop: let somebody else go broke
 Here's the best advice from either of them: you don't have to be the one who does the work. The owner who does it seldom gets the money back, and the next owner gets the benefit. In 2021 a 1973 Tartan 41 was asking $129,000, after a refit the seller put at more than $160,000. Find the one that's already been done, with the receipts, and be that next owner.
