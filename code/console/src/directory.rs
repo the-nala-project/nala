@@ -215,7 +215,11 @@ pub async fn designers(conn: &mut PgConnection) -> Result<String> {
             let portrait = crate::stock::list().into_iter().find(|a| a.use_ == "portrait" && a.title == name)
                 .map(|a| format!(r#"<img class="mark portrait" src="/stock/{}" alt="{}" title="{}" style="max-height:220px;max-width:220px">"#, a.file, esc(&name), esc(&a.licence)))
                 .unwrap_or_default();
-            h += &format!(r#"<section class="dir" id="d-{id}">{portrait}<h3 style="font-size:1em">{}</h3>{}</section>"#, esc(&name), crate::editorial::bio(&name));
+            // a picture of their work under the write-up: stock "designer-art" titled with their name; the author field is the caption
+            let art: String = crate::stock::list().into_iter().filter(|a| a.use_ == "designer-art" && a.title == name)
+                .map(|a| format!(r#"<figure style="margin:1em 0"><img src="/stock/{}" alt="{}" title="{}" style="width:100%;height:auto"><figcaption>{}</figcaption></figure>"#, a.file, esc(&a.author), esc(&a.licence), esc(&a.author)))
+                .collect();
+            h += &format!(r#"<section class="dir" id="d-{id}">{portrait}<h3 style="font-size:1em">{}</h3>{}{art}</section>"#, esc(&name), crate::editorial::bio(&name));
             continue;
         }
         let designed = classes(conn, &id, true).await?;
