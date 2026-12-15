@@ -21,7 +21,7 @@ Look at where the trouble is: chainplates, deck, bulkhead, compression post. Tho
 Four separate faults might be four separate jobs. Water at the chainplates with trouble in the structure around them may be one larger job, and nobody can price it until the area is opened up.
 
 ## Where the money went
-A steel arch now stands over her stern, carrying the davits and about 400 watts of solar panels, with four newer batteries below. In the cockpit, the sheet winches in the photographs are still the plain kind that are not self-tailing. Those winches are not a fault, and plenty of good boats sail with them. But the choice tells you something: the upgrades made her better to live aboard, while the advertisement reports only a partial repair to the structure that holds up the rig, and nothing new for sailing her.
+A steel arch now stands over her stern, carrying the davits and about 400 watts of solar panels, with four newer batteries below. In the cockpit, the sheet winches in the photographs are vintage Barients, non-self-tailing. Those winches are not a fault, and plenty of good boats sail with them. But the choice tells you something: the upgrades made her better to live aboard, while the advertisement reports only a partial repair to the structure that holds up the rig, and nothing new for sailing her.
 
 This is not about one owner. It happens to old boats everywhere, usually with good intentions. Solar panels are a pleasant weekend's work that you enjoy that night. Chainplates are expensive and nobody ever admires them. When you look at any classic, sort the improvements into two lists, comfort and structure, and see which one is longer.
 
