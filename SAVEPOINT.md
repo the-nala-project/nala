@@ -6,6 +6,7 @@ NOW Dec 15 2026, 10:40: quick release f97260d LIVE and checked (BJ: "Yes, releas
 - Dunkirk: email to the Association SENT; posts 2 to 7 are BJ's to make, he says "posted" for each. Next: YBW Classics.
 - NEXT RUN (BJ Dec 15: "these go in next run"), each through mutate.sh, small, not test-run yet: data/curation/swan_59_xanadu_live.sh (XANADU 1990 + film),
   data/curation/swan_56_noonmark_vi_live.sh (NOONMARK VI 1998 + film + 2010 Bermuda win). Doubtful, kept off: "last of 59" Swan 59s (our page says 21), XANADU's rally win.
+- SHANNON: factory build counts received Dec 15, private until the factory says yes; several Shannon classes are named by measured length and need boats moved (BJ sees the list first). See business/outreach/LOG.md, last line.
 - NEXT: NY40 class load; GRAMPUS on Swan 47; Ranger newsreel link; Curator Unfiltered after BJ's intro.
 
 EARLIER Dec 15 2026, 10:00: quick release d04a377 LIVE and checked (BJ: "Yes, build and release")
