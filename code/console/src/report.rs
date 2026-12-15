@@ -686,7 +686,7 @@ fn rosters(name: &str, design: &str, designers: &[String]) -> Vec<String> {
 }
 
 pub const REPORT_CSS: &str = r#"
-body { background:var(--bg); } section, nav { background:transparent; } .report { max-width:980px; margin:0 auto; }
+body { background:var(--bg); } section, nav { background:transparent; } .report { max-width:1200px; margin:0 auto; }
 .report h1 { font-size:52px; line-height:1.05; margin:6px 0 4px; } .report h1 a, .report .sub a { color:inherit; text-decoration:none; border-bottom:1px solid var(--brass); }
 .kicker { text-transform:uppercase; letter-spacing:.22em; color:var(--brass-ink); font-size:12px; font-weight:600; margin:34px 0 0; }
 .report .sub { color:var(--muted); margin-top:0; font-size:20px; font-family:var(--serif); font-style:italic; }

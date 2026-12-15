@@ -165,6 +165,8 @@ async fn main() -> Result<()> {
             .route("/motor-sailors", get(|| async { axum::response::Redirect::permanent("/sail/motor-sailors") }))
             .route("/sail/far-east-built", get(public_far_east))
             .route("/builders/great-lakes", get(public_great_lakes))
+            .route("/luminaries", get(|| async { Html(public::page("Luminaries of American yachting", &site::luminaries())) }))
+            .route("/west", get(|| async { Html(public::page("WEST: the iceboat glue that changed boatbuilding", &site::west())) }))
             .route("/sail/vintage-customs", get(|| async { Html(public::page("Vintage customs and small runs", &site::vintage_customs())) }))
             .route("/power/trawlers", get(public_trawlers))
             .route("/legal/{page}", get(public_legal))
@@ -172,7 +174,7 @@ async fn main() -> Result<()> {
             .route("/about", get(|| async { Html(public::page("About the curator", &videos::fill_films(site::ABOUT))) }))
             .route("/kittery-point", get(|| async { Html(public::page("The Captain Nemo boat", &site::kittery_point())) }))
             .route("/kittery-point/celebrity", get(|| async { Html(public::page("Celebrity: the curator's dad's boat", site::KITTERY_CELEBRITY)) }))
-            .route("/services", get(|| async { Html(public::page("Services", &services::overview())) }))
+            .route("/services", get(|| async { Html(public::page("Yard Services", &services::yards())) }))
             .route("/services/{page}", get(services_get).post(services_post))
             .route("/robots.txt", get(|| async { ([(axum::http::header::CONTENT_TYPE, "text/plain")], site::robots()) }))
             .route("/sitemap.xml", get(public_sitemap))
@@ -315,7 +317,29 @@ async fn public_class(State(app): State<App>, Path(key): Path<String>, headers: 
     };
     let button = watch::button(&id, &format!("/class/{key}"), watching, "class");
     let videos = videos::entity_block(&mut conn, &id).await?;
-    Ok(Html(public::page(&parts.title, &tidy::class_page(&(public::crumbs("") + &parts.profile + &button + &videos + &parts.after + &parts.market + &journal)))).into_response())
+    // Google step 2 (BJ Dec 15 2026): each class its own search title and summary, canonical address, and a dossier line
+    let (desc, dossier) = class_search_text(&mut conn, &id, &parts.title).await.unwrap_or_default();
+    let canonical = format!("{}/class/{key}", crate::stripe::public_url().trim_end_matches('/'));
+    let title = format!("{}: history, hulls and prices", parts.title);
+    Ok(Html(public::page_meta(&title, (!desc.is_empty()).then_some(desc.as_str()), Some(&canonical),
+        &tidy::class_page(&(public::crumbs("") + &parts.profile + &dossier + &button + &videos + &parts.after + &parts.market + &journal)))).into_response())
+}
+
+/// The class page's search summary, and its line pointing buyers at the hull dossier (none when no hulls are on file)
+async fn class_search_text(conn: &mut sqlx::PgConnection, id: &str, name: &str) -> anyhow::Result<(String, String)> {
+    let row: Option<(i64, Option<i32>, Option<i32>)> = sqlx::query_as("SELECT hulls_on_file::bigint, first_year, last_year FROM gold.design_production WHERE design_id::text = $1")
+        .bind(id).fetch_optional(&mut *conn).await?;
+    let Some((n, first, last)) = row else { return Ok(Default::default()) };
+    let years = match (first, last) { (Some(a), Some(b)) if a != b => format!(", built {a}-{b}"), (Some(a), _) => format!(", built {a}"), _ => String::new() };
+    let price = site::dossier_price(conn).await.ok().flatten();
+    let buy = match &price { Some(p) => format!("a {p} dossier"), None => "a full dossier".into() };
+    let desc = if n > 0 {
+        format!("{name}{years}: {n} hulls on file with their pedigree, survivors, specs and what the class sells for. Get {buy} on any one of them.")
+    } else { format!("{name}{years}: pedigree, specs and what the class sells for.") };
+    let dossier = if n > 0 {
+        format!(r##"<p class="subcats"><b>Looking at one of these boats?</b> Get {buy} on her: pick her name in the <a href="#hulls">hulls on file</a>.</p>"##)
+    } else { String::new() };
+    Ok((desc, dossier))
 }
 
 /// After a start, build the pages people are most often shown, one at a time, so the first visitor does not wait
@@ -573,6 +597,7 @@ async fn share_post(State(app): State<App>, Path(id): Path<String>, headers: Hea
     }
 }
 async fn services_get(Path(page): Path<String>) -> Response {
+    if page == "yards" { return Html(public::page("Yard and Refit Services", &services::yards())).into_response(); }
     if page == "resources" { return Html(public::page("Surveyors and insurance", &services::resources())).into_response(); }
     match services::offer(&page, &services::InquiryForm::default(), "") {
         Some((title, body)) => Html(public::page(title, &body)).into_response(),
@@ -2130,7 +2155,8 @@ body::before { content:""; position:fixed; z-index:-1; pointer-events:none; widt
 /* pictures are shown WHOLE (curator Dec 1: the crops cut sail plans and paintings); only the home page hero keeps its cropped strip */
 figure.banner { margin:14px 0 8px; position:relative; } figure.banner img { width:100%; height:auto; max-height:min(62vh, 560px); object-fit:contain; display:block;
   border-radius:4px; border-bottom:3px solid var(--brass); filter:sepia(.18) saturate(.9) contrast(1.02); }
-figure.banner.hero img { height:clamp(180px, 30vh, 340px); max-height:none; object-fit:cover; }
+/* BJ Dec 15 2026: the home picture is shown WHOLE too, never cropped to a strip (guarded by a test in stock.rs) */
+figure.banner.hero img { height:auto; max-height:none; object-fit:contain; }
 figure.banner.class-pic img { width:auto; max-width:100%; margin:0 auto; border-bottom:0; filter:none; }
 .share { display:inline-block; width:90px; height:6px; background:var(--line); vertical-align:middle; margin-right:6px; }
 .share span { display:block; height:100%; background:var(--brass); }

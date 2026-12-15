@@ -76,7 +76,12 @@ pub async fn pricing(conn: &mut PgConnection) -> Result<String> {
     if crate::public::SAMPLE_HULL.is_some() {
         h += r#"</div><p><a href="/sample"><b>See a sample Hull Dossier</b></a>: one whole dossier, free, so you know what you are buying.</p><div>"#;
     }
-    h += r#"</div><h2>Planned, not on sale yet</h2><ul>
+    // BJ Dec 15 2026: the three services moved here from the Services tab, as coming soon
+    h += r#"</div><h2>Coming soon</h2><ul>
+<li><b><a href="/services/research">Research report on one boat</a></b>: you name the boat; we write up her pedigree and history, the class's known weak spots, and what to ask your surveyor.</li>
+<li><b><a href="/services/brokers">Pedigree pages for brokers</a></b>: a documented history page for your classic listing, to show buyers why she is worth her asking price.</li>
+<li><b><a href="/services/owners">For owners getting ready to sell</a></b>: your boat's documented history, refits and care in one place a buyer can trust.</li></ul>
+<h2>Planned, not on sale yet</h2><ul>
 <li><b>Hull Dossier 3-pack</b>: three dossiers, used when you choose.</li>
 <li><b>Owner membership</b>: for owners of a boat on file. Everything on your class, including maintenance and yard figures, and a private log for your own boat.</li>
 <li><b>More tracking</b>: you can already watch a class or a boat, free, when signed in; designers and builders later.</li></ul>
@@ -174,6 +179,9 @@ pub fn kittery_point() -> String { include_str!("../editorial/kittery_point.html
 pub const KITTERY_CELEBRITY: &str = include_str!("../editorial/kittery_celebrity.html");
 
 /// /sail/vintage-customs (BJ Dec 13 2026): custom boats and small runs through 1965, by designer; Bud McIntosh's own group is on it
+/// /luminaries and /west (BJ Dec 15 2026: "luninaries and west can go as staged")
+pub fn luminaries() -> String { include_str!("../editorial/luminaries.html").replace("{CONTACT}", CONTACT) }
+pub fn west() -> String { include_str!("../editorial/west.html").to_string() }
 pub fn vintage_customs() -> String { crate::videos::fill_films(&include_str!("../editorial/vintage_customs.html").replace("{CONTACT}", CONTACT)) }
 
 /// Footer on every public page
@@ -198,7 +206,7 @@ pub async fn sitemap(conn: &mut PgConnection) -> Result<String> {
     let base = crate::stripe::public_url();
     let mut urls = vec![format!("{base}/"), format!("{base}/about"), format!("{base}/kittery-point"), format!("{base}/voyages"), format!("{base}/pricing"), format!("{base}/builders"), format!("{base}/designers")];
     urls.extend(LEGAL_PAGES.iter().map(|(p, _)| format!("{base}/legal/{p}")));
-    urls.push(format!("{base}/sail")); urls.push(format!("{base}/power")); urls.push(format!("{base}/sail/motor-sailors")); urls.push(format!("{base}/sail/far-east-built")); urls.push(format!("{base}/builders/great-lakes")); urls.push(format!("{base}/sail/vintage-customs")); urls.push(format!("{base}/power/trawlers"));
+    urls.push(format!("{base}/sail")); urls.push(format!("{base}/power")); urls.push(format!("{base}/sail/motor-sailors")); urls.push(format!("{base}/sail/far-east-built")); urls.push(format!("{base}/builders/great-lakes")); urls.push(format!("{base}/sail/vintage-customs")); urls.push(format!("{base}/luminaries")); urls.push(format!("{base}/west")); urls.push(format!("{base}/services/yards")); urls.push(format!("{base}/power/trawlers"));
     urls.extend(crate::editorial::guide_slugs().map(|g| format!("{base}/guide/{g}")));
     urls.extend(["", "/research", "/brokers", "/owners", "/resources"].iter().map(|p| format!("{base}/services{p}")));
     for name in sqlx::query_scalar::<_, String>("SELECT design FROM gold.design_production WHERE hulls_on_file > 0")

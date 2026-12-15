@@ -5,6 +5,8 @@
 use anyhow::{Result, bail};
 
 const DIR: &str = "code/console/static/stock";
+/// The home page picture, fixed (BJ Dec 15 2026)
+pub const HOME_PICTURE: &str = "navahoe-emerald-1897-johnston.jpg";
 
 pub struct Art { pub file: String, pub title: String, pub author: String, pub licence: String, pub source: String, pub use_: String }
 
@@ -28,8 +30,10 @@ pub fn banner(key: &str, kind: &str, esc: fn(&str) -> String) -> String {
     let arts: Vec<Art> = list().into_iter().filter(|a| a.use_ == kind).collect();
     if arts.is_empty() { return String::new(); }
     let n = key.bytes().fold(0usize, |h, b| h.wrapping_mul(31).wrapping_add(b as usize));
-    let a = &arts[n % arts.len()];
-    let cls = if key == "landing" { "banner hero" } else { "banner" };   // the home page keeps its cropped strip (BJ likes it)
+    // BJ Dec 15 2026: the home page always shows the same picture; adding art to the list must never swap it
+    let pinned = if key == "landing" { arts.iter().position(|a| a.file == HOME_PICTURE) } else { None };
+    let a = &arts[pinned.unwrap_or(n % arts.len())];
+    let cls = if key == "landing" { "banner hero" } else { "banner" };   // BJ Dec 15 2026: shown whole, never cropped
     format!(r#"<figure class="{cls}"><img src="/stock/{}" alt="{}"><figcaption>{} · {} · <a href="{}" target="_blank" rel="noopener">{}</a></figcaption></figure>"#,
         esc(&a.file), esc(&a.title), esc(&a.title), esc(&a.author), esc(&a.source), esc(&a.licence))
 }
@@ -134,5 +138,19 @@ mod power_tests {
             uses.push(r[5].to_string());
         }
         for u in ["power", "power:trawler", "power:sportfisherman"] { assert!(uses.iter().any(|x| x == u), "{u}"); }
+    }
+}
+
+#[cfg(test)]
+mod hero_guard {
+    /// BJ Dec 15 2026: "the main picture ... its crop ... don't let it fuck up as new revs are applied". Pictures whole, page wide.
+    #[test]
+    fn home_picture_whole_and_page_wide() {
+        let css = include_str!("main.rs");
+        let hero = css.lines().find(|l| l.starts_with("figure.banner.hero img")).expect("hero rule");
+        assert!(hero.contains("object-fit:contain") && !hero.contains("cover") && hero.contains("height:auto"), "home picture must not be cropped: {hero}");
+        assert!(include_str!("report.rs").contains(".report { max-width:1200px;"), "page column must stay wide");
+        let csv = include_str!("../static/stock/credits.csv");
+        assert!(csv.lines().any(|l| l.starts_with(super::HOME_PICTURE) && l.ends_with(",banner")), "home picture must stay on the credit list");
     }
 }

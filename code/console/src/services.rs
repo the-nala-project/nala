@@ -28,11 +28,16 @@ fn kind_of(slug: &str) -> Option<&'static str> {
 fn article(body: &str) -> String { format!(r#"<article class="report">{body}</article>"#) }
 
 fn tabs(current: &str) -> String {
-    let mut t = String::from(r#"<p class="muted"><a href="/services">Services</a>"#);
+    let mut t = String::from(r#"<p class="muted"><a href="/services">Yard Services</a> · <a href="/pricing">Pricing</a>"#);
     for (slug, name) in OFFERS {
         if *slug == current { t += &format!(" · <b>{name}</b>"); } else { t += &format!(r#" · <a href="/services/{slug}">{name}</a>"#); }
     }
     t + r#" · <a href="/services/resources">Surveyors &amp; insurance</a></p>"#
+}
+
+/// /services/yards: the curator's yard list (BJ Dec 15 2026: all on business/YARD_LIST.md except Oyster)
+pub fn yards() -> String {
+    article(&include_str!("../editorial/yards.html").replace("{TABS}", &tabs("yards")))
 }
 
 /// The overview page
