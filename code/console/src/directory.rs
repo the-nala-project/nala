@@ -145,6 +145,9 @@ the same designers drew for both. <a href="/builders/great-lakes">Read about the
         }
         let read = crate::editorial::reading(&name);   // the yard's further-reading links (editorial/reading.csv)
         if !read.is_empty() { card += &format!(r#"<p><b>Further reading</b></p><ul>{read}</ul>"#); }
+        if crate::services::takes_boats_back(&name) {   // BJ Dec 15 2026
+            card += r#"<p><b>Refits:</b> this yard does refit work. See <a href="/services#back-to-the-builder">Back to the builder</a>.</p>"#;
+        }
         if !svc.is_empty() { card += &format!("<p><b>Today:</b> {}</p>", esc(&svc.replace(';', ","))); }
         if !web.is_empty() { card += &format!("<p><b>Website:</b> {}</p>", site(&web)); }
         if !built.is_empty() { card += &format!("<p><b>Classes on file:</b> {built}</p>"); }

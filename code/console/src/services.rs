@@ -40,6 +40,11 @@ pub fn yards() -> String {
     article(&include_str!("../editorial/yards.html").replace("{TABS}", &tabs("yards")))
 }
 
+/// The builders under "Back to the builder" on /services, as they are named in the data
+pub fn takes_boats_back(yard: &str) -> bool {
+    ["Gozzard Yachts", "Hinckley", "Nautor's Swan", "Baltic Yachts", "Lyman-Morse", "Spirit Yachts"].contains(&yard) || yard.starts_with("Huckins")
+}
+
 /// The overview page
 pub fn overview() -> String {
     article(&format!(r#"<p class="kicker">Services</p><h1>Know the boat before you buy her</h1>{}
