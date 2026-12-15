@@ -53,3 +53,12 @@ C&C also drew boats for other yards. The Baltic 39 is the one to know here: desi
 Nathan Rothman set out to build boats in 1972 and asked his friend Bob Perry to draw him one. The answer was the Valiant 40, built by Uniflite in Bellingham, Washington. In 1984 Rich Worstell, who had been selling them, bought the molds and moved the work to Lake Texoma, Texas, where Valiants were built until 2011. They are American boats.
 
 Ask which yard built her. Uniflite used a fire-retardant resin from about 1976 to 1981, and many of those hulls blistered, above the waterline as well as below. It shows in the price. A blistered boat can be a bargain or a very large yard bill, and a survey by someone who knows these hulls will tell you which. Worstell changed the resin when he took over in 1984.
+
+## Freedom Yachts
+Freedom was a Rhode Island builder of high quality boats, sail under the Freedom name and power under Legacy. The sailboats are best known for unstayed carbon fiber masts: no shrouds, no stays, the mast stands on its own, set well forward, so most of the sail area is in the main.
+
+Garry Hoyt, a champion sailor and a maverick, started the company in 1976 with the Freedom 40. The idea was freedom from the old sloop's sail shapes and from the load and upkeep of standing rigging. Besides sloops like the 38, Freedom built two-masted cat rigs with no foretriangle, just two big mains on two spars.
+
+Every boat was built by Tillotson-Pearson, and Hoyt sold the company to them in 1985 after some slow years. The designers changed with the owners. The early boats came from the Herreshoff design office, and Ron Holland drew a 39 foot pilothouse in the early 1980s. Under Tillotson-Pearson, Gary Mull drew a new line of more conventional looking boats that sail well. When the yacht division was sold off again in the mid 1990s, David Pedrick drew for the new owners.
+
+The known weak point is the mast step. In rough seas a freestanding mast can work loose when the tangs that hold it fail, and a loose mast can hole the hull. Have the step and partners surveyed before you buy.
