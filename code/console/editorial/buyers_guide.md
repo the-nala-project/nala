@@ -224,6 +224,8 @@ The labor is worse. The curator has paid $85 an hour for a kid to power wash a b
 
 The curator's own lesson came with JESSICA, his Tartan 34C. He paid a supposedly good yard in Eliot, Maine, over $800 to frame and shrink-wrap her for the winter. The yard subbed it out. Heavy wet snow came, the frame hadn't been built right, and it collapsed. "Not only did they not refund my money," he says, "they charged me to clean it up." His pristine varnish sat out in the weather for the rest of the season. Don't worry, they said, we won't use those guys next year. As if he'd be back.
 
+Then there was her mast. After a winter season he paid $12,000 to have it unstepped, rebuilt and stepped again: new wiring, the spreaders and the crane serviced, and so on. They put it back, but forgot the two pieces of teak trim at the mast partners, down in the cabin. He called them up and said, in a friendly way, that they'd forgotten to put the interior teak trim back in. Oh, we'll take care of it, they said. They charged him $200 to go out on his boat and re-install it. "Nice," says the curator. "Yeah, that didn't hurt a bit, but you were so gentle."
+
 Be careful who you go to. And steer clear of the lowball number: that's the one that comes back as grief.
 
 ## The old boats keep winning
