@@ -50,6 +50,32 @@ pub async fn teaser(conn: &mut PgConnection, hull: &str) -> Result<String> {
     Ok(format!(r#"<p class="locked"><b>Race history:</b> {}. Places and divisions are in the dossier.</p>"#, parts.join("; ")))
 }
 
+/// The public Ocean races page: each race's history, then our boats that sailed it (accepted results), linked to their reports
+pub async fn public_page(conn: &mut PgConnection) -> Result<String> {
+    let mut h = String::from(r#"<article class="report"><p class="kicker">Nala</p><h1>Ocean races</h1>
+<p class="muted">The long races of the East Coast, and the yachts on this site that have sailed them, from published results. Not a complete record.</p>"#);
+    let on = have(conn).await?;
+    for (race, history) in crate::editorial::ocean_races() {
+        h += &format!("<h2>{}</h2>{history}", esc(&race));
+        if !on { continue }
+        let rows: Vec<(String, String, i32)> = sqlx::query_as("SELECT h.hull_id::text,
+              coalesce((SELECT c.value_text FROM core.claim c WHERE c.entity_id = h.hull_id AND c.attribute = 'name' AND c.recorded_to IS NULL AND c.status <> 'rejected'
+                         ORDER BY c.status = 'accepted' DESC LIMIT 1), e.label), x.year
+             FROM gold.hull_race h JOIN bronze.race_result x USING (result_id) JOIN core.entity e ON e.entity_id = h.hull_id AND e.merged_into IS NULL
+            WHERE h.status = 'accepted' AND x.race = $1 ORDER BY 2, 1, 3").bind(&race).fetch_all(&mut *conn).await?;
+        let mut boats: Vec<(String, String, Vec<String>)> = Vec::new();
+        for (id, name, year) in rows {
+            match boats.iter_mut().find(|b| b.0 == id) { Some(b) => b.2.push(year.to_string()), None => boats.push((id, name, vec![year.to_string()])) }
+        }
+        boats.sort_by(|a, b| crate::order::boat_cmp(&a.1, &b.1));
+        if boats.is_empty() { continue }
+        h += r#"<table><tr><th>Yacht</th><th>Years</th></tr>"#;
+        for (id, name, years) in boats { h += &format!(r#"<tr><td><a href="/report/{id}">{}</a></td><td>{}</td></tr>"#, esc(&name), years.join(", ")) }
+        h += "</table>";
+    }
+    Ok(h + "</article>")
+}
+
 /// Has any boat of this class an accepted result?
 pub async fn class_has(conn: &mut PgConnection, design: &str) -> Result<bool> {
     if !have(conn).await? { return Ok(false) }
@@ -77,7 +103,7 @@ pub async fn class_line(conn: &mut PgConnection, design: &str) -> Result<String>
     let boats = rows.iter().map(|r| &r.0).collect::<std::collections::BTreeSet<_>>().len();
     let body: String = lines.iter().map(|(id, name, race, years)| format!(r#"<tr><td><a href="/report/{id}">{}</a></td><td>{}</td><td>{}</td></tr>"#, esc(name), esc(race), years.join(", "))).collect();
     Ok(format!(r#"<section class="report"><h2>Racing</h2><p class="muted">{boats} boat{} of the class, {} start{} on record, from published results of East Coast ocean races and
-regattas. Not a complete record. Places and divisions are in each boat's dossier.</p><table><tr><th>Boat</th><th>Race</th><th>Years</th></tr>{body}</table></section>"#,
+regattas. Not a complete record. Places and divisions are in each boat's dossier. <a href="/ocean-races">The races</a>.</p><table><tr><th>Boat</th><th>Race</th><th>Years</th></tr>{body}</table></section>"#,
         if boats == 1 { "" } else { "s" }, rows.len(), if rows.len() == 1 { "" } else { "s" }))
 }
 

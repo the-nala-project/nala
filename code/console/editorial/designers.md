@@ -46,6 +46,8 @@ Drake did the selling, Olin the drawing, and Rod saw that the boats were built a
 
 Olin Stephens sailed aboard Stormy Weather again in 2007, in his late nineties.
 
+{FILM:oECeEgEbp6s|GRAMPUS, a Nautor Swan 47: sailboat capsize? IOR, Episode 126|Lady K Sailing}
+
 ## W. Starling Burgess
 William Starling Burgess was born in Boston on Christmas Day 1878, into the trade. His father, Edward Burgess, designed three America's Cup defenders in a row: Puritan in 1885, Mayflower in 1886 and Volunteer in 1887.
 
@@ -56,6 +58,13 @@ In 1926 and 1927 the German yard Abeking & Rasmussen built fourteen 10 Metres to
 He lost both parents in 1891, when he was twelve.
 
 He built aeroplanes as well as yachts. His Marblehead company held the first licence the Wright brothers granted to build their aeroplanes, and in 1915 he won the Collier Trophy for a seaplane. In 1933 he engineered Buckminster Fuller's Dymaxion car. The illustrator Tasha Tudor was his daughter. He died in 1947.
+
+## Philip L. Rhodes
+Philip Rhodes drew boats from the 1920s into the 1970s, from small daysailers to ocean racers and America's Cup boats. His 12 Metre Weatherly defended the Cup in 1962. His Bounty, built in the 1950s, was among the first big yachts laid up in fibreglass.
+
+His Reliant, a classic yawl, was built in the Far East.
+
+{FILM:E9sMeK8pm0U|Classic yawl for sale, EP 64|Yacht Hunters}
 
 ## Stephens Waring Yacht Design
 A Brooklin, Maine office known for spirit-of-tradition yachts: mid-century profiles (spoon bows, graceful counters, low sheerlines) built with modern composites and cores, efficient foils and often a lifting centerboard in the Ted Hood tradition. Their work includes Ginger, Wisp, Bequia and Anna, built by Brooklin Boat Yard, Artisan Boatworks and Lyman-Morse.
@@ -100,3 +109,8 @@ Bruce King, born in California in 1939, studied physics, took the Westlawn cours
 Then he went the other way. Whitehawk, a wooden ketch of more than a hundred feet, was launched in Rockland, Maine, in 1978 and took her looks from L. Francis Herreshoff's Ticonderoga. She led to Whitefin, Signe, Hetairos, Antonisa and Scheherazade: traditional above the water, modern below it. He moved to Maine in 1981.
 
 Hinckley owners know him too. He drew the original 36-foot Picnic Boat, launched in 1994, with the lines of a Maine lobster boat.
+
+## Doug Peterson
+Doug Peterson, of San Diego, made his name in the 1970s with fast offshore racers under the IOR. Palmer Johnson built a class to his design, the New York 40. One of them lies on the back channel of the Piscataqua, near Seavey Island and the navy yard, in the curator's own back yard.
+
+{FILM:mh42jFhN_CM|NY40 sailboat for sale, EP 97|Yacht Hunters}

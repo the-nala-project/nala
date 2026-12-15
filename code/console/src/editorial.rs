@@ -6,6 +6,8 @@ use crate::esc;
 const BIOS: &str = include_str!("../editorial/designers.md");
 const READING: &str = include_str!("../editorial/reading.csv");
 const BUILDERS: &str = include_str!("../editorial/builders.md");
+/// The Ocean races page (/races): one "## <race>" per race, in page order
+const RACES: &str = include_str!("../editorial/ocean_races.md");
 /// Short essays on the Buyer's Guide page (/finder). BJ's words, Dec 12 2026. Car facts: en.wikipedia.org/wiki/Duesenberg_Model_J
 const BUYERS: &str = include_str!("../editorial/buyers_guide.md");
 const CLASS_NOTES: &str = include_str!("../editorial/class_notes.md");
@@ -15,6 +17,7 @@ const GUIDES: &[(&str, &str)] = &[
     ("cheap-classic", include_str!("../editorial/cheap_classic.md")),
     ("insurance", include_str!("../editorial/insurance.md")),
     ("rigs", include_str!("../editorial/rigs.md")),
+    ("ranger-1937", include_str!("../editorial/ranger_1937.md")),
 ];
 /// Guides every class page links to, whatever the class
 const FOR_EVERY_CLASS: &[&str] = &["insurance"];
@@ -68,6 +71,10 @@ pub fn bio(name: &str) -> String { paras(BIOS, name) }
 
 /// A builder's write-up as HTML paragraphs ("" when none). `name` is the builder's name in the data.
 pub fn builder_bio(name: &str) -> String { paras(BUILDERS, name) }
+/// The races on /races, in order, each with its history (may be empty)
+pub fn ocean_races() -> Vec<(String, String)> {
+    RACES.lines().filter_map(|l| l.strip_prefix("## ")).map(|r| (r.trim().to_string(), paras(RACES, r))).collect()
+}
 
 /// The essays at the foot of the Buyer's Guide, in reading order: (anchor, heading)
 const ESSAYS: &[(&str, &str)] = &[("condo-or-passage", "Condo or passage?"), ("speak-boat", "Does your broker speak boat?"), ("two-wheels", "What two wheels are telling you"), ("fix-first", "What to fix first"), ("get-at-it", "Can you get at it?"), ("duesenberg", "Every one is a Duesenberg"),

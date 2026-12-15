@@ -66,6 +66,8 @@ What don't you like about her?
 
 A good one answers straight, and says "I don't know, I'll find out" when that's the truth. Then goes and finds out.
 
+Then learn to read the listing. I love yacht brokers. "Brand new electronics": three years old. "Recent paint": 2010. "Sails fine": thirty years old. That gelcoat? "Yeah, that'll buff right out." "This is a very special boat. See, look, she's got this 18-year-old windlass and 200 feet of rusted galvanized chain. Turnkey, ready to go." "Engine hours unknown, but she runs like a top. You can't kill these old diesels." Oh yes you can: don't winterize them, or change the oil or the filters. And the closer, more accurate than you'd think: "Relax, this won't hurt a bit."
+
 And remember who the listing broker works for: the seller. The good ones are honest about a boat anyway, but get your own survey.
 
 ## Can you get at it?

@@ -171,6 +171,7 @@ async fn main() -> Result<()> {
             .route("/power/trawlers", get(public_trawlers))
             .route("/legal/{page}", get(public_legal))
             .route("/guide/{page}", get(public_guide))
+            .route("/ocean-races", get(public_races))
             .route("/about", get(|| async { Html(public::page("About the curator", &videos::fill_films(site::ABOUT))) }))
             .route("/kittery-point", get(|| async { Html(public::page("The Captain Nemo boat", &site::kittery_point())) }))
             .route("/kittery-point/celebrity", get(|| async { Html(public::page("Celebrity: the curator's dad's boat", site::KITTERY_CELEBRITY)) }))
@@ -719,6 +720,10 @@ async fn public_guide(Path(page): Path<String>) -> Response {
         Some((title, body)) => Html(public::page(&title, &body)).into_response(),
         None => (StatusCode::NOT_FOUND, Html(public::page("Not found", r#"<article class="report"><h1>Not found</h1><p><a href="/">Home</a></p></article>"#))).into_response(),
     }
+}
+async fn public_races(State(app): State<App>) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    Ok(Html(public::page("Ocean races", &races::public_page(&mut conn).await?)))
 }
 async fn public_sail(State(app): State<App>) -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;

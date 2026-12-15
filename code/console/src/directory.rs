@@ -186,7 +186,7 @@ async fn brochures(conn: &mut PgConnection, party: &str) -> Result<String> {
 }
 
 /// Designers on /designers for their own sake: (anchor, name as in editorial/designers.md). No class of theirs is on file.
-const HISTORIC: &[(&str, &str)] = &[("starling-burgess", "W. Starling Burgess"), ("bill-lapworth", "Bill Lapworth"), ("jim-taylor", "Jim Taylor"), ("bruce-king", "Bruce King")];
+const HISTORIC: &[(&str, &str)] = &[("starling-burgess", "W. Starling Burgess"), ("bill-lapworth", "Bill Lapworth"), ("jim-taylor", "Jim Taylor"), ("bruce-king", "Bruce King"), ("philip-rhodes", "Philip L. Rhodes"), ("doug-peterson", "Doug Peterson")];
 
 /// Public /designers: every designer with an accepted role or an accepted class they designed
 pub async fn designers(conn: &mut PgConnection) -> Result<String> {
@@ -219,11 +219,11 @@ pub async fn designers(conn: &mut PgConnection) -> Result<String> {
             let art: String = crate::stock::list().into_iter().filter(|a| a.use_ == "designer-art" && a.title == name)
                 .map(|a| format!(r#"<figure style="margin:1em 0"><img src="/stock/{}" alt="{}" title="{}" style="width:100%;height:auto"><figcaption>{}</figcaption></figure>"#, a.file, esc(&a.author), esc(&a.licence), esc(&a.author)))
                 .collect();
-            h += &format!(r#"<section class="dir" id="d-{id}">{portrait}<h3 style="font-size:1em">{}</h3>{}{art}</section>"#, esc(&name), crate::editorial::bio(&name));
+            h += &format!(r#"<section class="dir" id="d-{id}">{portrait}<h3 style="font-size:1em">{}</h3>{}{art}</section>"#, esc(&name), crate::videos::fill_films(&crate::editorial::bio(&name)));
             continue;
         }
         let designed = classes(conn, &id, true).await?;
-        let bio = crate::editorial::bio(&name);
+        let bio = crate::videos::fill_films(&crate::editorial::bio(&name));
         let read = crate::editorial::reading(&name);
         let portrait = crate::images::mark(conn, &id, "portrait", &name, 220).await?;
         let vids = crate::videos::entity_block(conn, &id).await?;
