@@ -110,7 +110,7 @@ pub fn ocean_races() -> Vec<(String, String)> {
 }
 
 /// The essays at the foot of the Buyer's Guide, in reading order: (anchor, heading)
-const ESSAYS: &[(&str, &str)] = &[("condo-or-passage", "Condo or passage?"), ("speak-boat", "Does your broker speak boat?"), ("two-wheels", "What two wheels are telling you"), ("fix-first", "What to fix first"), ("get-at-it", "Can you get at it?"), ("duesenberg", "Every one is a Duesenberg"),
+const ESSAYS: &[(&str, &str)] = &[("condo-or-passage", "Condo or passage?"), ("speak-boat", "Does your broker speak boat?"), ("good-witch", "Are you a good witch, or a bad witch?"), ("two-wheels", "What two wheels are telling you"), ("fix-first", "What to fix first"), ("get-at-it", "Can you get at it?"), ("duesenberg", "Every one is a Duesenberg"),
     ("paint-last", "Paint comes last"), ("accustomed-to", "The style she is accustomed to"), ("barn-find", "Is the yacht barn find a myth?"), ("jib-and-jigger", "Jib and jigger"), ("yard-bills", "Even the pros guess low"), ("where-to-sail", "Where will you sail her?"), ("pick-the-yard", "Pick the yard before you pick the boat"), ("old-boats-win", "The old boats keep winning"), ("on-a-budget", "Pedigree on a budget")];
 pub fn buyers_essays() -> String {
     ESSAYS.iter().map(|(id, t)| {

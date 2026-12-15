@@ -345,6 +345,8 @@ pub async fn page(conn: &mut PgConnection, a: &Ask) -> Result<String> {
 <p class="muted">Seven plain questions. We rank the {} classes on file and say why: each answer for or against her, and what we don't know yet.
 Then open the Class Profile, and buy the Hull Dossier on the boat you're serious about.</p>
 <p><a href="#condo-or-passage">Before you shop: condo or passage?</a></p>
+<p><a href="#speak-boat">Does your broker speak boat?</a></p>
+<p><a href="#good-witch">Are you a good witch, or a bad witch?</a></p>
 <p><a href="#two-wheels">What two wheels are telling you</a></p>
 <p><a href="#fix-first">What to fix first</a></p>
 <p><a href="#get-at-it">Can you get at it?</a></p>

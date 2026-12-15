@@ -70,6 +70,28 @@ Then learn to read the listing. The curator loves yacht brokers. "Brand new elec
 
 And remember who the listing broker works for: the seller. The good ones are honest about a boat anyway, but get your own survey.
 
+## Are you a good witch, or a bad witch?
+<!-- The curator's idea and his own broker story; piece approved Dec 15 2026. -->
+Glinda asks Dorothy that before she says anything else. It's a fair first question for a yacht broker, too. You can't ask it out loud, so here's how to tell.
+
+A good broker asks about you before showing you a boat: where you'll sail, who with, what you can spend all in. Then they talk you out of the wrong one, even when it's their own listing.
+
+They tell you what's wrong with her before you find it. If the deck is wet or the rigging is old, you hear it on the phone, not after a six-hour drive.
+
+They show you what boats like her have sold for, not just what people are asking. Brokers can look up reported sales that you can't see.
+
+They put the offer in writing, subject to a survey and a sea trial, and the deposit goes into an escrow account. They give you several surveyors to choose from and don't lean on you to use one. At the survey they keep quiet and let the surveyor work.
+
+They chase the paper: clear title, any liens, the Coast Guard documentation, the bills for the work the seller says was done.
+
+And they still pick up the phone after the check clears.
+
+Now the bad witch. The curator once had his own boat listed with a broker, and asked the same man about another boat on his list. Right away the broker began rattling off what was wrong with her, things the curator could use to jam the price down on the man's own client. If he'll do that to her owner, the curator thought, he's doing it to me. Soon a lowball offer came in on the curator's boat, and the broker yelled at him for turning it down.
+
+So listen to how a broker talks about the people he already works for. If he sells out his seller to please you, you're next.
+
+Find a good one and hang on. The good ones know the boats, know the yards, and often know where the next one is before she's for sale.
+
 ## Can you get at it?
 <!-- Walt Schulz's points, from the Shannon Boat Company film 5MyGU_3W3WA (2023). Asked for by the curator Dec 13 2026. -->
 A Shannon 43 sank at a yard on the Chesapeake. The water came up over the cushions with diesel fuel floating in it. Walt Schulz, president of Shannon since the company started, brought her back, 22 years after she was new. Then he stood in her cabin with a small camera and showed why it could be done.
