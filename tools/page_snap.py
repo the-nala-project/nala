@@ -81,6 +81,10 @@ def diff(a, b):
         if c != 200: continue
         c2, new = B.get(p, [0, {}])
         if c2 != 200: bad.append(f"{p} page-gone-{c2}"); continue
+        if p == "/voyages":   # each boat's count of positions moves through the day: no boat's line may go, and no fewer numbers, but a number may change
+            cells = lambda d: sum(n for i, n in d.items() if re.fullmatch(r"text  \d+", i))
+            if cells(new) < cells(items): bad.append(f"{p} numbers in the list (were {cells(items)}, now {cells(new)})")
+            items = {i: n for i, n in items.items() if not re.fullmatch(r"text  \d+", i)}
         for i, n in items.items():
             if new.get(i, 0) == 0: bad.append(f"{p} {i}")
             elif new[i] < n and not i.startswith("link"): bad.append(f"{p} {i} (was {n} times, now {new[i]})")
