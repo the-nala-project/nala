@@ -220,7 +220,7 @@ async fn by_yard(conn: &mut PgConnection, list: Vec<(String, String, String)>) -
     let mut h = String::new();
     let mut yard = String::new();
     for (y, _, _, card) in &list {
-        if *y != yard { if !yard.is_empty() { h += "</div>" } h += &format!(r#"<h4 class="yard" id="yard-{}">{}</h4><div class="classes">"#, slug(y), esc(y) + affiliated(y)); yard = y.clone(); }
+        if *y != yard { if !yard.is_empty() { h += "</div>" } h += &format!(r#"<h4 class="yard" id="yard-{}">{}</h4>{}<div class="classes">"#, slug(y), esc(y), affiliated(y)); yard = y.clone(); }
         h += card;
     }
     Ok(if yard.is_empty() { r#"<div class="classes"></div>"#.into() } else { h + "</div>" })
@@ -228,7 +228,7 @@ async fn by_yard(conn: &mut PgConnection, list: Vec<(String, String, String)>) -
 
 /// What a yard belongs with, said beside its heading (BJ Dec 15 2026: Back Cove, "affiliated with Sabre")
 fn affiliated(yard: &str) -> &'static str {
-    if yard == "Back Cove Yachts" { " <small>· affiliated with Sabre Yachts</small>" } else { "" }
+    if yard == "Back Cove Yachts" { r#"<p class="muted">Affiliated with Sabre Yachts</p>"# } else { "" }
 }
 
 /// The post-millennial classics of one kind (BJ Dec 2 2026: "post millennial classics that carry on the tradition"): the classes
