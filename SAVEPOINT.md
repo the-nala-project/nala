@@ -1,5 +1,14 @@
 # Nala Project savepoint
-NOW Dec 15 2026, 10:00: quick release d04a377 LIVE and checked (BJ: "Yes, build and release")
+NOW Dec 15 2026, 10:40: quick release f97260d LIVE and checked (BJ: "Yes, release it")
+- RELEASED 10:37:21 with quick.sh (5 min): 0b50843, the full Lightoller and Sundowner story on /guide/dunkirk-little-ships. Approved change: "130 soldiers" to "130 men".
+- Checked on live: new section shown, 140 ships still linked; 16 pages compared again after the swap, only the approved line changed. Backup: quick_2026-12-15_1031 (code and earlier version).
+- LESSON: the old copies answered for about 30 s after the swap, so the script's own last check read the old page. quick.sh now waits for them to go (not used in a release yet).
+- Dunkirk: email to the Association SENT; posts 2 to 7 are BJ's to make, he says "posted" for each. Next: YBW Classics.
+- NEXT RUN (BJ Dec 15: "these go in next run"), each through mutate.sh, small, not test-run yet: data/curation/swan_59_xanadu_live.sh (XANADU 1990 + film),
+  data/curation/swan_56_noonmark_vi_live.sh (NOONMARK VI 1998 + film + 2010 Bermuda win). Doubtful, kept off: "last of 59" Swan 59s (our page says 21), XANADU's rally win.
+- NEXT: NY40 class load; GRAMPUS on Swan 47; Ranger newsreel link; Curator Unfiltered after BJ's intro.
+
+EARLIER Dec 15 2026, 10:00: quick release d04a377 LIVE and checked (BJ: "Yes, build and release")
 - RELEASED 09:59:43 with the new infra/envs/live/quick.sh (5 min): 2f07677 (sitemap from a kept copy, Back Cove affiliation, quick.sh), 90db068 (Sabre line under the
   Back Cove heading), 7c3fbc3 (page check: /voyages counts may change, a missing boat still stops it), d04a377 (Dunkirk: "The curator doffs his bicorne").
 - Checked on live: sitemap 11,305 addresses, first read 6.5 s, then 0.5 s; Sabre line and bicorne line shown in 4 of 4 reads.
@@ -8,10 +17,6 @@ NOW Dec 15 2026, 10:00: quick release d04a377 LIVE and checked (BJ: "Yes, build 
 - LESSON: live runs up to 2 copies, each with its own page cache. After a data load, visit a changed page several times before a page check.
 - Dunkirk: BJ vetted the page. Posts written, NOT sent; BJ sends them himself.
 - OFFERED, no answer yet: Hunt Harrier 36 to Power; three Taswells to Ta Shing; two Royal Huismans to their own yard.
-- NEXT RUN (BJ Dec 15: "these go in next run"), each through mutate.sh, small, not test-run yet: data/curation/swan_59_xanadu_live.sh (XANADU 1990 + film),
-  data/curation/swan_56_noonmark_vi_live.sh (NOONMARK VI 1998 + film + 2010 Bermuda win). Doubtful, kept off: "last of 59" Swan 59s (our page says 21), XANADU's rally win.
-- WAITING ON BJ'S YES: 0b50843, the Lightoller story on the Dunkirk page (website release; one old line changes, "soldiers" to "men").
-- NEXT: NY40 class load; GRAMPUS on Swan 47; Ranger newsreel link; Curator Unfiltered after BJ's intro.
 
 EARLIER Dec 15 2026, 09:00: release 05d6581 LIVE and checked (BJ: "I approve completion of current runs")
 - RELEASED 08:38:46: 05d6581 next/sell, POINT=1. Carries 5e81477 (Ranger 1937 page, Ocean races, Rhodes and Peterson, Lady K film, NY40 scraper rows), 56b5fc9 (the curator

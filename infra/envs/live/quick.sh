@@ -37,6 +37,10 @@ say "5 deploy"; "$HERE/deploy_app.sh" "$SHA"
 if az containerapp show -n ca-curators-nala-live -g "$(out resource_group)" -o none 2>/dev/null; then
   az containerapp update -n ca-curators-nala-live -g "$(out resource_group)" --image "ghcr.io/the-nala-project/nala-web:$SHA" -o none; fi
 say "6 the same pages on live, against before"
+# the old copies go on answering for a short while after the swap: wait until they are gone, or the old pages are read (Dec 15 2026)
+for i in $(seq 1 30); do
+  LEFT=$(az containerapp revision list -n ca-web-nala-live -g "$(out resource_group)" --query "[?properties.active && properties.template.containers[0].image!='ghcr.io/the-nala-project/nala-web:$SHA'] | length(@)" -o tsv)
+  [ "$LEFT" != 0 ] || break; [ "$i" != 30 ] || die "the old version is still answering after 5 minutes; the new pages were not checked"; sleep 10; done
 BACK="To put the old version back: infra/envs/live/mutate.sh infra/envs/live/deploy_app.sh $OLD"
 python3 -I tools/page_snap.py snap https://yachtpedigree.com "$W/after.json" "$W/pages.json" || die "live could not be read after the deploy. $BACK"
 python3 -I tools/page_snap.py diff "$W/before.json" "$W/after.json" > "$W/lost" && RC=0 || RC=$?
