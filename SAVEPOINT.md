@@ -3,6 +3,10 @@ NOW Dec 15 2026, 16:25: quick release 0ba0ee0 LIVE and checked (BJ: "Yes, releas
 - RELEASED 16:20 with quick.sh (6 min): /finder films beside their words; $200,000 all-in minimum on / , /finder and /services/owners; "Boatyard pirates" with the collapsed frame and the forgotten teak trim.
 - Checked on live, 6 reads each: all shown. Backup: quick_2026-12-15_1615. Roll back: deploy_app.sh 4f50051.
 - COMMITTED, NOT LIVE (next run, pages for quick.sh: /builders /class/bristol-40): "and yet" in the Great Lakes piece on /builders (the old sentence reads as dropped; BJ asked for it), and the first Bristol Yachts write-up with two links, from BJ's pasted notes checked against sources; it also shows on the Bristol class pages. BJ has not said release.
+- COMMITTED, NOT LIVE, WHITBY 42 (BJ Dec 15: new builder, designer Ted Brewer): write-ups for Whitby Boat Works and Ted Brewer, class note opening with BJ's line, Great Lakes link, three reading links.
+  ORDER MATTERS: load first (infra/envs/live/mutate.sh bash data/curation/whitby_42_live.sh), then quick.sh, or the Great Lakes link is a dead page. Tested on staging: 98 boats (83 Whitby, 15 Fort Myers), two pictures.
+  Pages for quick.sh: /builders /class/bristol-40 /class/alberg-37 /class/whitby-42 /designers /builders/great-lakes. Pictures stay on this Mac (data/curation/whitby_42_pics). Held boats and the count: data/curation/whitby_42_pending.md.
+  Not started: Brewer 12.8 and Brewer 44 as classes of their own.
 
 EARLIER Dec 15 2026, 15:40: quick release 4f50051 LIVE and checked (BJ: "Yes, release it")
 - RELEASED 15:36 with quick.sh (6 min): new guide /guide/do-you-really-want-to (bad cop, good cop), linked from /finder and /services/resources; buyers guide "Are you a good witch, or a bad witch?" and the leaking-ports film; Block Island 40 origin note and two links; Bristol 35 winches now vintage Barients.

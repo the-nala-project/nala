@@ -114,3 +114,12 @@ Hinckley owners know him too. He drew the original 36-foot Picnic Boat, launched
 Doug Peterson, of San Diego, made his name in the 1970s with fast offshore racers under the IOR. Palmer Johnson built a class to his design, the New York 40. One of them lies on the back channel of the Piscataqua, near Seavey Island and the navy yard, in the curator's own back yard.
 
 {FILM:mh42jFhN_CM|NY40 sailboat for sale, EP 97|Yacht Hunters}
+
+## Ted Brewer
+Edward S. "Ted" Brewer grew up around Hamilton, Ontario. He left the army as a lieutenant to sell yachts in Toronto for George Cuthbertson, later the first C in C&C. He saw a 54-foot wooden yawl being built and decided that was what he wanted to do.
+
+In 1960 he went to work for Bill Luders in Stamford, Connecticut. He had a hand in two America's Cup boats there: Weatherly, the Philip Rhodes 12-Metre that Luders modified and that won in 1962, and American Eagle of 1964.
+
+When the Luders yard closed in 1968 he opened his own office in Brooklin, Maine. The Whitby 42 followed, and he said it was the boat that established him as a designer of production boats. The Morgan 382 came later.
+
+He liked a fin keel with the rudder on a skeg. When an owner wanted a full keel, he would cut away as much of it as the owner would stand for. Sailors still call that cutaway the Brewer bite. He died at 88, at home in Agassiz, British Columbia.

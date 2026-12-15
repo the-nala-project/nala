@@ -374,8 +374,9 @@ where he shaped his hulls by carving a wooden model and trusting his eye. Clippe
     ("C&amp;C", "Niagara-on-the-Lake and Oakville, Ontario, on Lake Ontario", &["C&C "], "George Cuthbertson and George Cassian opened a design office in 1961. In 1969 it joined with three boatyards, Hinterhoeller, Bruckmann and
 Belleville Marine, to become C&amp;C Yachts. They built a second plant in Middletown, Rhode Island, and drew boats for others: the <a href=\"/class/baltic-39\">Baltic 39</a>, built in Finland,
 is a Great Lakes design. After the fire of 1994 the name went to Tartan's owners in Ohio."),
-    ("Whitby", "Whitby, Ontario, on Lake Ontario", &["Alberg 37"], "Kurt Hansen came from Denmark and started out importing boats. In 1960 he bought a plant in Whitby and went into fiberglass. For the Alberg 30 and the
-Alberg 37 he used Carl Alberg, the same man who drew the Cape Dorys for Massachusetts."),
+    ("Whitby", "Whitby, Ontario, on Lake Ontario", &["Alberg 37", "Whitby 42"], "Kurt Hansen came from Denmark and started out importing boats. In 1960 he bought a plant in Whitby and went into fiberglass. For the Alberg 30 and the
+Alberg 37 he used Carl Alberg, the same man who drew the Cape Dorys for Massachusetts.</p>
+<p>For the <a href=\"/class/whitby-42\">Whitby 42</a> he went to Ted Brewer, an Ontario man who had learned the trade at the Luders yard in Stamford, Connecticut, and had opened his office in Brooklin, Maine."),
     ("Palmer Johnson", "Sturgeon Bay, Wisconsin, on Lake Michigan", &["Palmer Johnson "], "The yard goes back to 1918. Pat Haggerty, of Texas Instruments, bought it in 1961, and under him it became known for building in aluminum.
 The Sturgeon Bay yard closed in 2015."),
     ("Burger", "Manitowoc, Wisconsin, on Lake Michigan", &["Burger "], "Henry Burger started out in 1863 building Mackinaw fishing boats. In 1938 the Burger yard launched <em>Tamaris</em>, an 81-foot ketch it calls the country's first

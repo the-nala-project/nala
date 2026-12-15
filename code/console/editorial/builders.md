@@ -71,3 +71,10 @@ Garry Hoyt, a champion sailor and a maverick, started the company in 1976 with t
 Every boat was built by Tillotson-Pearson, and Hoyt sold the company to them in 1985 after some slow years. The designers changed with the owners. The early boats came from the Herreshoff design office, and Ron Holland drew a 39 foot pilothouse in the early 1980s. Under Tillotson-Pearson, Gary Mull drew a new line of more conventional looking boats that sail well. When the yacht division was sold off again in the mid 1990s, David Pedrick drew for the new owners.
 
 The known weak point is the mast step. In rough seas a freestanding mast can work loose when the tangs that hold it fail, and a loose mast can hole the hull. Have the step and partners surveyed before you buy.
+
+## Whitby Boat Works
+Kurt Hansen came to Canada from Denmark and started out importing boats. In 1960 he bought a plant in Whitby, Ontario, on Lake Ontario, and went into fiberglass. His wife Doris was president of the company.
+
+The yard made its name with two boats by Carl Alberg, the Alberg 30 and the Alberg 37. Then, at the Annapolis boat show, Hansen saw a photo of Black Velvet, a boat by a young designer named Ted Brewer, and said, "I want a boat just like that." He got the Whitby 42, though not quite like that: Black Velvet had a fin keel, and Hansen insisted on a full one.
+
+The yard sold 233 of them before it stopped building in the late 1980s. From 1979 Fort Myers Yacht & Shipbuilding, in Florida, built about 32 more under license, then went on to its own versions of the same hull, the Brewer 12.8 and the Brewer 44.

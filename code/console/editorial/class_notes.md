@@ -299,3 +299,20 @@ See it on the Rodger Martin Design website: rodgermartindesign.com/portfolio/mfa
 This is where the Bermuda 40 comes from. Bill Tripp Jr. drew the Block Island 40 in the late 1950s, first under the name Vitesse. American Boat Building in Rhode Island built 22 of them, then Metalmast Marine in Connecticut built 14. Tripp developed the design into the Bermuda 40 for Hinckley, that yard's first fiberglass sailboat. In 1985 Eric Woods bought the old molds and started Migrator Yachts to build her again.
 
 Look one generation further back and you find FINISTERRE, the Sparkman & Stephens yawl that won three Bermuda Races in a row.
+
+## Whitby 42
+Not the prettiest girl at the dance. She's large boned but has fine features. She certainly will take you where you want to go, even in a blow.
+
+Ted Brewer drew her in 1971 for Whitby Boat Works, on Lake Ontario: a ketch with a long keel, 13 feet of beam and only 5 feet of draft. She was built to carry people and their gear a long way, with 290 gallons of water, 210 gallons of fuel, two heads, a cabin aft and a workbench by the engine room.
+
+Brewer wanted to cut the keel away and hang the rudder separately. The builder wanted a full keel, and the builder was paying. The price of it is that she is a handful to dock at low speed, above all in a crosswind.
+
+### What to look at
+The mizzen mast. It stands on the roof of the aft cabin. On earlier boats the bulkhead under it can flex in a seaway, and the mast can jump out of its step. Cruising World heard of three that lost the mizzen overboard. Ask what has been done about it.
+
+The rudder. Some owners made it bigger, and rudder stocks broke afterward. Ask whether hers was changed, and have the surveyor look at the stock.
+
+The tanks. The original water tank vents often needed replumbing, and on one boat water got into the fuel tank in the keel. Ask about both.
+
+### Where she was built
+Most came from Whitby, Ontario. The hull numbers in the 200s came from Fort Myers, Florida, under license. From about 234 the Fort Myers boats are Brewer 12.8s, a later version, and are not counted here.
