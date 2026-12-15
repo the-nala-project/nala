@@ -53,7 +53,9 @@ Starling matched him. He drew the J-Class defenders Enterprise in 1930 and Rainb
 
 In 1926 and 1927 the German yard Abeking & Rasmussen built fourteen 10 Metres to his design for New York Yacht Club sailors. Two are known to survive, Branta and Sally, and they still race each other out of San Diego. In 1928 his staysail schooner Niña, built on Cape Cod, won the race across the Atlantic to Santander, Spain, and then became the first American yacht to win the Fastnet. His Atlantic class, from the same years, is still raced.
 
-He built aeroplanes as well as yachts. His Marblehead company built under licence from the Wright brothers, and in 1915 he won the Collier Trophy for a seaplane. He died in 1947.
+He lost both parents in 1891, when he was twelve.
+
+He built aeroplanes as well as yachts. His Marblehead company held the first licence the Wright brothers granted to build their aeroplanes, and in 1915 he won the Collier Trophy for a seaplane. In 1933 he engineered Buckminster Fuller's Dymaxion car. The illustrator Tasha Tudor was his daughter. He died in 1947.
 
 ## Stephens Waring Yacht Design
 A Brooklin, Maine office known for spirit-of-tradition yachts: mid-century profiles (spoon bows, graceful counters, low sheerlines) built with modern composites and cores, efficient foils and often a lifting centerboard in the Ted Hood tradition. Their work includes Ginger, Wisp, Bequia and Anna, built by Brooklin Boat Yard, Artisan Boatworks and Lyman-Morse.
