@@ -116,14 +116,16 @@ const ESSAYS: &[(&str, &str)] = &[("condo-or-passage", "Condo or passage?"), ("s
 pub fn buyers_essays() -> String {
     ESSAYS.iter().map(|(id, t)| {
         let film = match *id {
-            "get-at-it" => crate::videos::fill_films("{FILM:5MyGU_3W3WA|Walt Schulz goes through a Shannon 43, 22 years after she was built|Shannon Boat Company}"),
             "old-boats-win" => crate::videos::fill_films("{FILM:Q72I9M_M0aA|Why $3 Million Carbon Race Boats Keep Losing the Newport Bermuda Race to 60-Year-Old Designs|Yachts & Boats}"),
             _ => String::new(),
         };
         let mut body = paras(BUYERS, t);
         if *id == "get-at-it" {
-            body = after_para(&body, "Is the cabin sole solid wood, or wallpaper?", SOLE);
-            body = after_para(&body, "Do what that owner did", &crate::videos::fill_films("{FILM:Yaozi2rRAWo|Sailing Rogue 1 EP 3: Water Infiltration Check|Sailing Rogue One}"));
+            // each film beside the words it belongs to (BJ Dec 15 2026: he read the page and could not find them)
+            body = after_para(&body, "A Shannon 43 sank", &crate::videos::fill_films("{FILM:5MyGU_3W3WA|Walt Schulz goes through a Shannon 43, 22 years after she was built|Shannon Boat Company}"));
+            let sole = crate::videos::fill_films("{FILM:5CJ7wAdE_18|See the edge of the board: the Alden 44's solid cabin sole|Yacht Hunters}").replace("autoplay=1&amp;rel=0", "autoplay=1&amp;rel=0&amp;start=1430");
+            body = after_para(&body, "Is the cabin sole solid wood, or wallpaper?", &format!("{SOLE}{sole}"));
+            body = after_para(&body, "Terror, sheer terror", &crate::videos::fill_films("{FILM:Yaozi2rRAWo|Sailing Rogue 1 EP 3: Water Infiltration Check|Sailing Rogue One}"));
         }
         format!(r#"<section id="{id}"><h2>{t}</h2>{body}{film}</section>"#)
     }).collect()
@@ -262,7 +264,7 @@ mod tests {
         assert!(b.contains("We are leaving out her own name"));
         for (_, t) in super::ESSAYS { assert!(super::paras(super::BUYERS, t).matches("<p>").count() >= 3, "{t}"); }
         assert!(super::buyers_essays().contains("alden-44-solid-sole.jpg"));
-        assert!(super::buyers_essays().contains("Yaozi2rRAWo"));
+        for film in ["Yaozi2rRAWo", "5MyGU_3W3WA", "embed/5CJ7wAdE_18?autoplay=1&amp;rel=0&amp;start=1430"] { assert!(super::buyers_essays().contains(film), "{film}"); }
         // every section in the file is on the page
         assert_eq!(super::ESSAYS.len(), super::BUYERS.lines().filter(|l| l.starts_with("## ")).count());
     }

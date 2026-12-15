@@ -3,6 +3,7 @@ NOW Dec 15 2026, 15:40: quick release 4f50051 LIVE and checked (BJ: "Yes, releas
 - RELEASED 15:36 with quick.sh (6 min): new guide /guide/do-you-really-want-to (bad cop, good cop), linked from /finder and /services/resources; buyers guide "Are you a good witch, or a bad witch?" and the leaking-ports film; Block Island 40 origin note and two links; Bristol 35 winches now vintage Barients.
 - Checked on live, 6 reads each: all five shown. Backup: quick_2026-12-15_1529 (code and earlier version). Roll back: deploy_app.sh a61335b.
 - LESSON: a class page's first curator's note adds a button to its jump menu, and the page check reads the old menu line as dropped. Show BJ that line before starting.
+- APPROVED BY BJ ("Yes, stage it"), committed, NOT LIVE, goes in the next run: on /finder "Can you get at it?" each film now sits beside its words (Walt after the first paragraph, the Alden 44 sole film with its own play button from 23:50, leaking ports under "Terror"). Page for quick.sh: /finder
 - OPEN WITH BJ: is $200,000 all in a minimum, counting work already done? On his yes it goes on the home page, the Finder (budget box still suggests 150,000) and for sellers. Today: /guide/cheap-classic and /guide/do-you-really-want-to.
 
 EARLIER Dec 15 2026, 14:55: quick release a61335b LIVE and checked (BJ: "Yes, release it")
