@@ -164,5 +164,5 @@ This list is a start, not the last word. If you know a Little Ship that isn't he
 
 ## The idea never died. Ask Louisiana.
 
-When Katrina drowned New Orleans in 2005, men with bass boats and jon boats on trailers drove in and started pulling people off rooftops, often ahead of anyone official. By the Louisiana floods of 2016 they had a name, the Cajun Navy, and in Houston after Harvey in 2017 they came by the hundreds. No pedigree, no varnish, no Dunkirk Jack. Billy Bob and Bubba Jim, a tank of gas and a boat they owned, going out when it counted. The curator tips his hat.
+When Katrina drowned New Orleans in 2005, men with bass boats and jon boats on trailers drove in and started pulling people off rooftops, often ahead of anyone official. By the Louisiana floods of 2016 they had a name, the Cajun Navy, and in Houston after Harvey in 2017 they came by the hundreds. No pedigree, no varnish, no Dunkirk Jack. Billy Bob and Bubba Jim, a tank of gas and a boat they owned, going out when it counted. The curator doffs his bicorne.
 
