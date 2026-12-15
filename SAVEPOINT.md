@@ -1,11 +1,13 @@
 # Nala Project savepoint
-NOW Dec 15 2026, 15:40: quick release 4f50051 LIVE and checked (BJ: "Yes, release it")
+NOW Dec 15 2026, 16:25: quick release 0ba0ee0 LIVE and checked (BJ: "Yes, release it")
+- RELEASED 16:20 with quick.sh (6 min): /finder films beside their words; $200,000 all-in minimum on / , /finder and /services/owners; "Boatyard pirates" with the collapsed frame and the forgotten teak trim.
+- Checked on live, 6 reads each: all shown. Backup: quick_2026-12-15_1615. Roll back: deploy_app.sh 4f50051.
+- COMMITTED, NOT LIVE (next run, pages for quick.sh: /builders /class/bristol-40): "and yet" in the Great Lakes piece on /builders (the old sentence reads as dropped; BJ asked for it), and the first Bristol Yachts write-up with two links, from BJ's pasted notes checked against sources; it also shows on the Bristol class pages. BJ has not said release.
+
+EARLIER Dec 15 2026, 15:40: quick release 4f50051 LIVE and checked (BJ: "Yes, release it")
 - RELEASED 15:36 with quick.sh (6 min): new guide /guide/do-you-really-want-to (bad cop, good cop), linked from /finder and /services/resources; buyers guide "Are you a good witch, or a bad witch?" and the leaking-ports film; Block Island 40 origin note and two links; Bristol 35 winches now vintage Barients.
 - Checked on live, 6 reads each: all five shown. Backup: quick_2026-12-15_1529 (code and earlier version). Roll back: deploy_app.sh a61335b.
 - LESSON: a class page's first curator's note adds a button to its jump menu, and the page check reads the old menu line as dropped. Show BJ that line before starting.
-- APPROVED BY BJ ("Yes, stage it"), committed, NOT LIVE, goes in the next run: on /finder "Can you get at it?" each film now sits beside its words (Walt after the first paragraph, the Alden 44 sole film with its own play button from 23:50, leaking ports under "Terror"). Page for quick.sh: /finder
-- $200,000 ALL IN IS A MINIMUM (BJ Dec 15: "yes 200k is all in", minimum), counting work done or still needed. Committed, NOT LIVE, goes in the next run: home page line "How does a boat get in?", Finder budget box (hint now 200,000) and /services/owners "Does she qualify?". Pages for quick.sh: / /finder /services/owners
-- BOATYARD PIRATES (BJ Dec 15): /finder section renamed "Boatyard pirates: pick the yard before you pick the boat", a jump link added at the top, and his line "Not only did they not refund my money, they charged me to clean it up" in the shrink-wrap story. Committed, NOT LIVE. Page for quick.sh: /finder. The page check will read the old heading and the old story paragraph as dropped: needs BJ's yes to those two lines. Second story added too: the $12,000 mast job and $200 to put back the teak trim they forgot.
 
 EARLIER Dec 15 2026, 14:55: quick release a61335b LIVE and checked (BJ: "Yes, release it")
 - RELEASED 14:53 with quick.sh (6 min): "Back to the builder" on /services (seven builders that refit, with the Robert Frost line), a Refits line on six builder pages. Approved change: "Robinhood Marine Center" to "Derecktor Robinhood".

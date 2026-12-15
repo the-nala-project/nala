@@ -54,6 +54,15 @@ Nathan Rothman set out to build boats in 1972 and asked his friend Bob Perry to 
 
 Ask which yard built her. Uniflite used a fire-retardant resin from about 1976 to 1981, and many of those hulls blistered, above the waterline as well as below. It shows in the price. A blistered boat can be a bargain or a very large yard bill, and a survey by someone who knows these hulls will tell you which. Worstell changed the resin when he took over in 1984.
 
+## Bristol Yachts
+Clint Pearson and his cousin Everett started out in the mid-1950s building fiberglass dinghies in the family garage. That grew into Pearson Yachts, and their Triton, a 28-footer drawn by Carl Alberg, was a hit in 1959. Then Grumman, the aircraft company, bought control. "Grumman fired me in 1964," Pearson told Good Old Boat years later.
+
+So he started over. He bought Sailstar, a struggling Rhode Island builder, and moved it to Bristol. The first boat to carry the new name was the Bristol 27, another Alberg design, and by about 1966 the whole company was called Bristol. More than 4,400 boats followed, from 19 feet to 72, most of them sailboats, along with some trawlers.
+
+The number in the name tells you roughly when she was designed. The early boats have whole numbers: the 27 by Alberg, the 35 from the John Alden office, the 39 and 40 by Ted Hood, and a long list by Halsey Herreshoff, grandson of Captain Nat. From late 1977 the new boats came with a decimal, the 35.5, 38.8, 41.1, 45.5 and so on, mostly from Ted Hood's office. Many are centerboarders, for shoal water. The two ran side by side for a while, and the 40 was built until 1986.
+
+The early Bristols were built for the mass market. During the 1970s the yard moved up to bigger, better finished boats, with a long list of options, so two of the same model can be quite different inside. The original company went bankrupt in 1997.
+
 ## Freedom Yachts
 Freedom was a Rhode Island builder of high quality boats, sail under the Freedom name and power under Legacy, until it closed in 2008. The sailboats are best known for unstayed carbon fiber masts: no shrouds, no stays, the mast stands on its own, set well forward, so most of the sail area is in the main.
 

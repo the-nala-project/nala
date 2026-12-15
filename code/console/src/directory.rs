@@ -116,7 +116,7 @@ pub async fn builders(conn: &mut PgConnection, kind: &str) -> Result<String> {
     let mut h = String::from(r#"<article class="report"><p class="kicker">Pedigreed Yacht Guide</p><h1>The builders</h1>
 <p class="lede">The yards behind the classes: the ones still building and servicing their boats, and the ones that closed, with where their
 molds and plans went. An owner of an older boat often needs exactly this: who can still work on her, and who holds her drawings.</p>
-<h2>The Sweet Water Seas</h2><p>Tartan, Kanter, Gozzard, C&amp;C, Whitby, Palmer Johnson and Burger all built on the Great Lakes, and their story is bound up with the New England boats:
+<h2>The Sweet Water Seas</h2><p>Tartan, Kanter, Gozzard, C&amp;C, Whitby, Palmer Johnson and Burger all built on the Great Lakes, and yet their story is bound up with the New England boats:
 the same designers drew for both. <a href="/builders/great-lakes">Read about the Great Lakes builders →</a></p>
 <h2 id="finns">Why the Finns are here</h2><p>This is mostly a New England collection, so why Swan and Baltic? The curator's answer: the same blue water character, and the same design pedigree.</p>
 <p>Fifteen of the Swan classes on file here, the 36, 41, 44, 47 and 65 among them, came off the boards at Sparkman &amp; Stephens, the New York office that also drew for Hinckley, Morris and Tartan. Baltic was started by men who left the Swan yard, and its first boats were drawn by C&amp;C of Ontario.</p>
