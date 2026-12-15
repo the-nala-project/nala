@@ -1,5 +1,15 @@
 # Nala Project savepoint
-NOW Dec 14 2026, evening: release 3 (vintage customs, guide pieces, boat words, TENACIOUS + Koch lawn piece) committed, release running
+NOW Dec 15 2026, 09:00: release 05d6581 LIVE and checked (BJ: "I approve completion of current runs")
+- RELEASED 08:38:46: 05d6581 next/sell, POINT=1. Carries 5e81477 (Ranger 1937 page, Ocean races, Rhodes and Peterson, Lady K film, NY40 scraper rows), 56b5fc9 (the curator
+  in third person everywhere; About lede "who the site is for"; yawl vs ketch; OED "Who is the curator?" and "the curator from Gonic" links) and 05d6581 (Little Ships of
+  Dunkirk at /guide/dunkirk-little-ships, linked from /power; Buyer's Guide "Pick the yard before you pick the boat", yard unnamed).
+- Approved drops (BJ): old first-person wording; /voyages counts that drifted while the check ran; ocean-race line gained "The races" link.
+- Step 8 (compare after) could not read the live sitemap (timed out); checked by hand instead: 11 pages 200, Dunkirk table 140 boats, Power link, VENDETTA, About and Finder text.
+- BACKUP COMPLETE (after) 08:54:35 flashback_2026-12-15_0843 + dev_2026-12-15_0843_after; roll_backups --auto removed nothing.
+- FIRE: live /sitemap.xml takes 30 to 110 s (home 3 to 8 s at the worst). Search Console may give up on it. Look at it next (needs BJ's word for any change).
+- NEXT: BJ vets Dunkirk; then the Facebook post (~/Desktop/dunkirk_post.txt, signed "— The Curator" only), groups to pick. NY40 class load; GRAMPUS on Swan 47; Curator Unfiltered after BJ's intro.
+
+EARLIER Dec 14 2026, evening: release 3 (vintage customs, guide pieces, boat words, TENACIOUS + Koch lawn piece) committed, release running
 - BJ: "yes on nine removals" (Services menu item; Nordhavn sail-to-power moves; old Yahoo-address lines; old "The firm of Olin and Rod Stephens drew" paragraph;
   Perry's old one-line note; old /about Pacific Seacraft line; Oyster 53/55/56 DS cards; "cabin floor"; "By designer" line on /sail/vintage-customs).
 - 27 patches applied (data/curation/next_site_release_*.patch, barn_find through koch_lawn) + alden-44-solid-sole.jpg. Tests 31 passed.
