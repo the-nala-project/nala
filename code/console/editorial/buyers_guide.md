@@ -30,7 +30,7 @@ Is it a good idea to hang $30,000 or $40,000 of electronics, smart chargers, inv
 
 It's backwards. The money goes on the part you can see, and the part that can burn the boat stays forty years old. Salt works its way up inside old copper, so a wire can look fine outside and be black and brittle inside. The harness was sized for cabin lights, a radio and a pump. A 12-volt bow thruster can draw several hundred amps. New gear on its own new, properly sized and fused cables is another matter, but the old harness is still aboard.
 
-This is the order we'd spend the money in:
+This is the order the curator would spend the money in:
 
 First, keep the water out and the rig up: seacocks, hoses, stern gear, rudder, keel bolts, chainplates and standing rigging.
 
@@ -50,7 +50,7 @@ If the broker you've selected to find your pedigreed yacht is still calling deck
 
 Not that perfect jargon is everything, but at least work with someone who is willing to learn the proper nomenclature. This isn't a used Saturn, or a shiny new copier for the office.
 
-One loose term still amuses me. Some sailors will freak out if you call a fender a bumper. I've put mine out so many times that I just yell at the crew, "Put the bumper out," and skip the "Huh, what?" When you need a bumper, you need it now. There's no time for a linguistics class.
+One loose term still amuses the curator. Some sailors will freak out if you call a fender a bumper. He's put his out so many times that he just yells at the crew, "Put the bumper out," and skip the "Huh, what?" When you need a bumper, you need it now. There's no time for a linguistics class.
 
 It matters for a practical reason, too. A broker who calls the sole a floor may not know to lift a board and show you the edge.
 
@@ -66,7 +66,7 @@ What don't you like about her?
 
 A good one answers straight, and says "I don't know, I'll find out" when that's the truth. Then goes and finds out.
 
-Then learn to read the listing. I love yacht brokers. "Brand new electronics": three years old. "Recent paint": 2010. "Sails fine": thirty years old. That gelcoat? "Yeah, that'll buff right out." "This is a very special boat. See, look, she's got this 18-year-old windlass and 200 feet of rusted galvanized chain. Turnkey, ready to go." "Engine hours unknown, but she runs like a top. You can't kill these old diesels." Oh yes you can: don't winterize them, or change the oil or the filters. And the closer, more accurate than you'd think: "Relax, this won't hurt a bit."
+Then learn to read the listing. The curator loves yacht brokers. "Brand new electronics": three years old. "Recent paint": 2010. "Sails fine": thirty years old. That gelcoat? "Yeah, that'll buff right out." "This is a very special boat. See, look, she's got this 18-year-old windlass and 200 feet of rusted galvanized chain. Turnkey, ready to go." "Engine hours unknown, but she runs like a top. You can't kill these old diesels." Oh yes you can: don't winterize them, or change the oil or the filters. And the closer, more accurate than you'd think: "Relax, this won't hurt a bit."
 
 And remember who the listing broker works for: the seller. The good ones are honest about a boat anyway, but get your own survey.
 
@@ -111,7 +111,7 @@ So two boats with the same name and the same year can be very different boats at
 
 There's nothing wrong with a great-looking hull. A good Awlgrip job on a well-kept boat is a pleasure to see, and the owner has earned it.
 
-What matters is the order. The engine, the standing rigging, the chainplates, the deck and the tanks come first. Paint was always last on my list.
+What matters is the order. The engine, the standing rigging, the chainplates, the deck and the tanks come first. Paint was always last on the curator's list.
 
 So when a boat shines, enjoy it, then ask what was done before the paint. If the owner hands you a folder of receipts, you may have found a good one. If the paint is the only recent work, look harder at everything else.
 
@@ -169,11 +169,15 @@ It isn't free. "It takes work, though, to set three sails properly."
 
 So if you're looking at a yawl, make sure all of her is there. Some have had the mizzen taken out to save the trouble, and they're still advertised as yawls. Putting one back means a spar, a boom, rigging and a sail. For a Bermuda 40, the curator puts it at about $50,000. That's his estimate and not a yard's quote, so get the quote before you make the offer.
 
+Yawl or ketch? It comes down to where the mizzen stands. On a ketch it's forward of the rudder post; on a yawl it's aft. That small difference decides a lot. A yawl's mizzen sits so far back that it's small, and it trims her steering more than it drives her. A ketch's mizzen is bigger and does real work, so she balances well under jib and jigger too.
+
+That's also why you seldom see a new yawl. The classic yawls had long overhangs at the stern, with room behind the rudder to step a little mast. Modern boats have wide, plumb transoms with the rudder post nearly at the back edge, so there's nowhere to put one. A mizzen and its boomkin would also get in the way of today's big open cockpits and swim platforms, while a center-cockpit ketch keeps the after deck clear. But mommie has a beach. And the yawl's heyday under the CCA rule ended with the rule: a small mizzen was rated lightly, and once that changed, and fin keels made a single mast easy to balance, a racing yacht had little reason to carry one.
+
 ## Even the pros guess low
 
-I kept my Tartan 34C at Brewer Pilots Point in Westbrook, Connecticut (it's Safe Harbor Pilots Point now), as nice a yard as I've ever been in, and Connecticut shoreline prices come with it. The first time they did my varnish, the bill was $1,500. The second time they told me they needed $3,000 for the same work. They hadn't known how many hours were in it.
+The curator kept his Tartan 34C at Brewer Pilots Point in Westbrook, Connecticut (it's Safe Harbor Pilots Point now), as nice a yard as he's ever been in, and Connecticut shoreline prices come with it. The first time they did his varnish, the bill was $1,500. The second time they told him they needed $3,000 for the same work. They hadn't known how many hours were in it.
 
-It happened with an engine, too. The estimate for my new Westerbeke was $12,000. The final bill was between $23,000 and $24,000.
+It happened with an engine, too. The estimate for his new Westerbeke was $12,000. The final bill was between $23,000 and $24,000.
 
 If a good yard can be off by half on a job it has already seen, be careful with your own guess on a boat you've just met. Materials are easy to price. Labor is where the money goes. Where the yard is matters too. The same job can cost a lot less a few harbors away.
 
@@ -181,7 +185,7 @@ So when you look at a boat with a lot of brightwork, ask what the owner pays to 
 
 ## Where will you sail her?
 
-Call me a wuss, but I won't sail in Maine without radar.
+"Call me a wuss," says the curator, "but I won't sail in Maine without radar."
 
 Where you plan to sail decides what gear she needs. On a boat bound for Maine, radar belongs in the price. Fog comes in fast, and AIS won't show you a ledge, or a boat that isn't sending. On a boat that stays in clearer water, it may just be nice to have.
 
@@ -203,11 +207,11 @@ The price only gets you the boat, though. She's sixty years old, so ask what has
 
 You don't need Swan money to own a boat with a pedigree.
 
-I once toured a Tartan 41, meaning to buy her. Sparkman & Stephens drew the design and Tartan built it. But the one I saw was too ratty, and I walked away.
+The curator once toured a Tartan 41, meaning to buy her. Sparkman & Stephens drew the design and Tartan built it. But the one he saw was too ratty, and he walked away.
 
 Another 41, built in 1973, came up for sale in San Diego in 2021. The seller said more than $160,000 had gone into her 2010 refit: rig, wiring, plumbing, tanks, galley, deck hardware and electronics. They had even raised the headroom. The asking price was $129,000, less than the refit alone.
 
-That's how it usually goes. The owner who does the work seldom gets the money back, and the next owner gets the benefit. I'd have paid $125,000 for her in a heartbeat.
+That's how it usually goes. The owner who does the work seldom gets the money back, and the next owner gets the benefit. The curator would have paid $125,000 for her in a heartbeat.
 
 If you want to see what that work looks like, a yard on Long Island filmed a Tartan 37 being stripped to a bare hull and built again as new. They don't say what it cost. My guess is $250,000, on top of maybe $25,000 for the boat he started with. A very good 37 was asking $62,000 in 2022. Nobody does that to make money. You do it because you want that boat, new, and nobody builds her anymore.
 

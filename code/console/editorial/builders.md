@@ -4,7 +4,7 @@
 ## Nautor's Swan
 Swans are the BMW Alpinas, or the Mercedes Maybachs, of the sailing world: big, deep-drafted boats, very seaworthy, and known everywhere for their teak decks and wedge cabin tops.
 
-To my New England sailing sensibilities the Euro-look interiors and race-optimized deck layouts are a bit dissonant, but the build quality, performance and brand cachet are unmatched. To each their own.
+To the curator's New England sailing sensibilities the Euro-look interiors and race-optimized deck layouts are a bit dissonant, but the build quality, performance and brand cachet are unmatched. To each their own.
 
 Be careful with older Swans that have been in the charter fleets of the Med or the Caribbean: they have been ridden hard and put away wet.
 
@@ -41,7 +41,7 @@ The first boat was the Baltic 46 Diva, a C&C design with a balsa core, launched 
 The Finnish company Hollming bought the yard in the late 1970s, and in 1990 the managers and workers bought it back. In 2013 the German company Ottobock, run by Hans Georg Näder, a repeat Baltic customer, took 80 percent. Today the yard builds large custom yachts, one at a time, in Jakobstad. The boats from 35 to 48 feet on this site come from its earlier life as a builder of cruiser-racers.
 
 ## C&C Yachts
-Every C&C I have been on was fast as hell: a regatta boat first, with a Clorox bottle interior to save weight. Some have been done up quite nicely since. Look below before you decide.
+Every C&C the curator has been on was fast as hell: a regatta boat first, with a Clorox bottle interior to save weight. Some have been done up quite nicely since. Look below before you decide.
 
 C&C began as a design office, opened in Ontario by George Cuthbertson and George Cassian in 1961. In September 1969 it merged with three boatyards, Hinterhoeller, Bruckmann and Belleville Marine, and went public in Toronto as C&C Yachts. By 1981 it was selling $40 million of boats a year, with a second plant in Middletown, Rhode Island.
 

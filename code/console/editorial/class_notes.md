@@ -21,7 +21,7 @@ The consensus on The Hull Truth forum is that big-block gas engines are too thir
 ## Hinckley Sou'wester 42
 The Hinckley Sou'wester 42 (later updated as the Sou'wester 43) is a classic luxury cruising sailboat built by Henry R. Hinckley & Co. in Maine from 1982 to 2006. Designed by McCurdy & Rhodes, she is known for her offshore seaworthiness, timeless lines and fine varnished cherry or teak joinery.
 
-A number were finished inside in ash: very blonde, light and European-looking for a Maine boat. A nod to the competition, I suspect; most European yachts now use European oak, as teak has become too dear.
+A number were finished inside in ash: very blonde, light and European-looking for a Maine boat. A nod to the competition, the curator suspects; most European yachts now use European oak, as teak has become too dear.
 
 Serene, in the film on this page (its title calls her Mirage), is one of them: American ash rather than teak. She looks very Euro contemporary, but with traditional Hinckley joinery and furniture. Very cool looking, and quite bright.
 
@@ -255,7 +255,7 @@ The people who build sailboats for a living put the Pacific Seacraft 37 in the A
 
 So if she's too dark, too narrow and too serious for you, please leave her for someone who is going somewhere. The Hunter dock is that way, and it has shore power.
 
-Frankly, I'm surprised nobody complained that the mooring field doesn't have an HOA.
+Frankly, the curator is surprised nobody complained that the mooring field doesn't have an HOA.
 
 ## Baltic 39
 A cutlass flying through the water. She draws close to 7 feet (2.11 m) on a 39 foot boat, with a tall, narrow fin keel and about 42 percent of her weight in ballast. C&C drew her in 1977 to go upwind.
@@ -286,7 +286,7 @@ She has been ashore in Holland since 2005. The restoration got as far as new pla
 
 The good news is that she's aluminum, and much of the heavy work on the hull has been done.
 
-Then you need fifteen of your very best, closest friends to sail her fast. I'm joking about the count, but then again, not really. If you ask me, that's where the old question "How many does she sleep?" comes from: you have to put your deck apes somewhere. Hydraulics help.
+Then you need fifteen of your very best, closest friends to sail her fast. The curator is joking about the count, but then again, not really. If you ask him, that's where the old question "How many does she sleep?" comes from: you have to put your deck apes somewhere. Hydraulics help.
 
 Would you?
 
