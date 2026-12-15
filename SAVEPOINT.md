@@ -4,7 +4,7 @@ NOW Dec 15 2026, 14:55: quick release a61335b LIVE and checked (BJ: "Yes, releas
 - Checked on live, 6 reads each: section and new Robinhood line at /services and /services/yards, 6 builder links on /builders. Backup: quick_2026-12-15_1448 (code and earlier version). Roll back: deploy_app.sh f97260d.
 - LESSON: the first run stopped on /voyages counts (983 against 985). Nothing was lost: one of live's two copies was serving an older page. Wait until live agrees with itself, then run again; do not approve the lines.
 - /services and /services/yards are one page: an approved drop needs a line for each address.
-- WAITING FOR BJ'S YES: Block Island 40 origin text (class page) and the leaking-ports film (buyers guide); wording in the private video notes.
+- APPROVED BY BJ, committed, NOT LIVE, goes in the next run: leaking-ports film and his line in the buyers guide (/finder); Block Island 40 origin text and two reading links (/class/block-island-40). Run: quick.sh /finder /class/block-island-40
 - Dunkirk posts PARKED by BJ; the next-run list, Shannon and NEXT lines below still stand.
 
 EARLIER Dec 15 2026, 10:40: quick release f97260d LIVE and checked (BJ: "Yes, release it")

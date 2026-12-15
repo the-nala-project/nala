@@ -294,3 +294,8 @@ Would you?
 Ted Turner (just another billionaire) skippered his own boat to win the America's Cup in 1977, and was aboard TENACIOUS for every mile of the 1979 Fastnet. Then there is the other kind, the one who gets carried up Everest by Sherpas and has his picture taken at the top. In 2005 the Museum of Fine Arts in Boston put on "The Things I Love," Bill Koch's show of his collection. Out on the lawn stood America3 and Il Moro di Venezia, both heeled fifteen degrees on guy wires and frozen at the mark. America3 is rounding ahead, and Il Moro is ducking her stern. In 1992 Buddy Melges did most of the steering. On the grass, Koch got to win it all by himself. There's nothing wrong with making a killing. Buying the glory, and staging yourself as the hero, is something else. Most of us settle for a half model over the fireplace.
 
 See it on the Rodger Martin Design website: rodgermartindesign.com/portfolio/mfa-sculpture
+
+## Block Island 40
+This is where the Bermuda 40 comes from. Bill Tripp Jr. drew the Block Island 40 in the late 1950s, first under the name Vitesse. American Boat Building in Rhode Island built 22 of them, then Metalmast Marine in Connecticut built 14. Tripp developed the design into the Bermuda 40 for Hinckley, that yard's first fiberglass sailboat. In 1985 Eric Woods bought the old molds and started Migrator Yachts to build her again.
+
+Look one generation further back and you find FINISTERRE, the Sparkman & Stephens yawl that won three Bermuda Races in a row.
