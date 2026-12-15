@@ -353,6 +353,7 @@ async fn warm(pool: PgPool) {
         if !matches!(pagecache::get(&id), pagecache::Found::None) { continue }
         match class_parts(&mut c, &id).await { Ok(p) => { pagecache::put(&id, p); } Err(e) => eprintln!("warming {key}: {e:#}") }
     }
+    if pagecache::sitemap().is_none() { make_sitemap(pool); }
 }
 
 /// What every visitor sees alike on a class page (kept by pagecache)
@@ -809,8 +810,32 @@ async fn ais_bulk(State(app): State<App>, Path(decision): Path<String>, axum::Fo
 }
 
 async fn public_sitemap(State(app): State<App>) -> Result<Response, AppError> {
-    let mut conn = app.pool.acquire().await?;
-    Ok(([(axum::http::header::CONTENT_TYPE, "application/xml")], site::sitemap(&mut conn).await?).into_response())
+    let kept = pagecache::sitemap();
+    if !matches!(kept, Some((true, _))) { make_sitemap(app.pool.clone()); }
+    let xml = match kept {
+        Some((_, x)) => x,
+        // the first one since a start: wait for the one being made. It is finished even if this reader gives up, so the next finds it ready
+        None => {
+            let mut tries = 0;
+            loop {
+                tokio::time::sleep(std::time::Duration::from_millis(250)).await;
+                if let Some((_, x)) = pagecache::sitemap() { break x }
+                tries += 1;
+                if tries >= 1200 { return Err(anyhow::anyhow!("the sitemap is not ready").into()) }
+                if tries % 20 == 0 { make_sitemap(app.pool.clone()); }   // the last attempt failed: another; does nothing while one is under way
+            }
+        }
+    };
+    Ok(([(axum::http::header::CONTENT_TYPE, "application/xml")], xml.to_string()).into_response())
+}
+/// Makes a new sitemap in the background, one at a time (kept by pagecache)
+fn make_sitemap(pool: PgPool) {
+    if !pagecache::claim(pagecache::SITEMAP_KEY) { return }
+    tokio::spawn(async move {
+        let made = async { site::sitemap(&mut *pool.acquire().await?).await }.await;
+        match made { Ok(x) => pagecache::put_sitemap(x), Err(e) => eprintln!("sitemap: {e:#}") }
+        pagecache::done(pagecache::SITEMAP_KEY);
+    });
 }
 /// Every 45 minutes: a fresh Entra token from the Azure CLI (BJ's own sign-in), given to the pool for new connections.
 /// If `az` fails (signed out, offline), the old token stays and the console says so in its terminal.

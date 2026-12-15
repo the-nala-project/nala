@@ -2,6 +2,7 @@
 """Public pages, whole: every line of text, picture and link (BJ Dec 3 2026: nothing drops off a public page unseen).
   page_snap.py snap BASE_URL OUT.json [paths.json]   read the pages (main pages, every class page and public dossier link they carry)
   page_snap.py diff BEFORE.json AFTER.json           print what BEFORE has and AFTER does not; exit 1 if anything
+  page_snap.py main OUT.json [/page ...]             write the short list: the main pages (no sitemap), the Paine class and the named pages
   page_snap.py watch BASE_URL LOG SECONDS            ask for / and /healthz every 5 s; log every answer that is not 200
 Only reads. Exit 2 = could not do the job (never counts as "nothing lost")."""
 import collections, concurrent.futures, json, re, sys, time, urllib.error, urllib.request
@@ -103,4 +104,5 @@ m, a = sys.argv[1], sys.argv[2:]
 if m == "snap": snap(a[0].rstrip("/"), a[1], [p for p in json.load(open(a[2])) if p[0] == "/"] if len(a) > 2 else None)
 elif m == "diff": diff(*a)
 elif m == "watch": watch(*a)
+elif m == "main": json.dump(list(dict.fromkeys([p for p in MAIN if p != "/sitemap.xml"] + ["/class/morris-frances"] + a[1:])), open(a[0], "w"))
 else: sys.exit(2)

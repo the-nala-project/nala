@@ -106,7 +106,7 @@ for i in $(seq 1 20); do C=$(curl -s -o /dev/null -w '%{http_code}' --max-time 3
 echo "home page: $C   healthz: $(curl -s -o /dev/null -w '%{http_code}' --max-time 20 "$URL/healthz")"
 
 say "8 backup"
-"$HERE/backup.sh"
+if [ "${NO_RESTART:-0}" = 1 ]; then echo "left to the complete backup at the end of the release"; else "$HERE/backup.sh"; fi
 
 say "DONE"
 psql "$(admin_url nala)" -X -c "SELECT (SELECT count(*) FROM core.entity WHERE entity_type='hull' AND merged_into IS NULL) AS hulls, (SELECT count(*) FROM core.entity WHERE entity_type='design' AND merged_into IS NULL) AS designs, (SELECT count(*) FROM _sqlx_migrations) AS migrations"

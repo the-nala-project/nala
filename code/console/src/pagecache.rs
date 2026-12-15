@@ -27,3 +27,30 @@ pub fn put(id: &str, p: Parts) -> Arc<Parts> {
 /// true for the one caller that should rebuild this page; `done` when it has
 pub fn claim(id: &str) -> bool { BUSY.lock().expect("busy").insert(id.into()) }
 pub fn done(id: &str) { BUSY.lock().expect("busy").remove(id); }
+
+/// The sitemap scores every boat on file, 10,000 and more, which takes live from 6 seconds to 2 minutes; the answer hardly changes in an hour.
+/// Up to an hour old: fresh. Older: still served, however old, while a new one is made behind it.
+static SITEMAP: Mutex<Option<(Instant, Arc<str>)>> = Mutex::new(None);
+pub const SITEMAP_KEY: &str = "sitemap.xml";   // for claim and done
+pub fn sitemap() -> Option<(bool, Arc<str>)> {
+    SITEMAP.lock().expect("sitemap").as_ref().map(|(t, x)| (t.elapsed().as_secs() < 3600, x.clone()))
+}
+pub fn put_sitemap(x: String) { *SITEMAP.lock().expect("sitemap") = Some((Instant::now(), x.into())); }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+    #[test]
+    fn sitemap_is_kept_and_an_old_one_still_served() {
+        assert!(sitemap().is_none());
+        put_sitemap("<urlset/>".into());
+        let (fresh, x) = sitemap().expect("kept");
+        assert!(fresh); assert_eq!(&*x, "<urlset/>");
+        if let Some(long_ago) = Instant::now().checked_sub(std::time::Duration::from_secs(4000)) {
+            SITEMAP.lock().unwrap().as_mut().unwrap().0 = long_ago;
+            let (fresh, x) = sitemap().expect("still served");
+            assert!(!fresh); assert_eq!(&*x, "<urlset/>");
+        }
+        assert!(claim(SITEMAP_KEY)); assert!(!claim(SITEMAP_KEY)); done(SITEMAP_KEY); assert!(claim(SITEMAP_KEY)); done(SITEMAP_KEY);
+    }
+}

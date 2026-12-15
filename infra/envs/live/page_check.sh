@@ -33,7 +33,8 @@ NALA_PUBLIC=1 PORT=$PORT NALA_PUBLIC_URL=http://localhost:$PORT NALA_TOKEN_RENEW
   "$BIN" --public > "$W/log" 2>&1 & PID=$!
 for i in $(seq 1 40); do curl -s -o /dev/null "http://localhost:$PORT/" && break; [ $i != 40 ] || die "the new site did not start: $(tail -3 "$W/log")"; sleep 1; done
 if [ -z "${REHEARSAL_PHASE:-}" ]; then
-  python3 -I tools/page_snap.py snap https://yachtpedigree.com "$W/live.json"
+  python3 -I tools/page_snap.py snap https://yachtpedigree.com "$W/live.json" ${PAGES_JSON:+"$PAGES_JSON"}   # PAGES_JSON: quick.sh, only these pages
+  [ -z "${KEEP_LIVE:-}" ] || cp "$W/live.json" "$KEEP_LIVE"   # the reading of live, for the compare after the release
 else
   if [ "$REHEARSAL_PHASE" = before ]; then python3 -I tools/page_snap.py snap "http://localhost:$PORT" "$REHEARSAL_DIR/live.json"; exit; fi
   cp "$REHEARSAL_DIR/live.json" "$W/live.json"

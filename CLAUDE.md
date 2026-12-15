@@ -1,7 +1,10 @@
 # Standing rules (BJ). Mandatory, every session, no exceptions
 
 1. **Backups: major point releases, and before anything destructive** (BJ, Dec 14 2026; replaces "a complete backup after every change").
-   - Major point release: one complete backup of the ENTIRE environment after it. Done means the "BACKUP COMPLETE" line was seen and reported to BJ.
+   - Major point release (typically 4-5 different changes together): one complete backup of the ENTIRE environment after it. Done means the "BACKUP COMPLETE" line was seen and reported to BJ.
+   - Between majors (BJ, Dec 15 2026): back up only the unit affected, the rest of the environment is left intact. A small page or code
+     change goes out with `infra/envs/live/quick.sh [/page ...]`: it saves the code and the version that was live, and refuses anything
+     that touches the database, the scraper or Azure. `release.sh` is for majors.
    - Potentially destructive change (deletes, drops, overwrites, merges, schema changes that remove or rewrite data, database resize or
      restore, Terraform replace/destroy): FLAG it to BJ first, and take a complete backup BEFORE it. In doubt = destructive.
    - Small changes that only add or hide (boat loads, links, notes, films): no backup of their own. The next release backup covers them;

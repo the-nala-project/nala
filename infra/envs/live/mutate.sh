@@ -3,7 +3,8 @@
 #   a data load (bash data/curation/<name>_live.sh, add_images.sh) that only adds or hides   no backup of its own
 #   anything that could destroy (deletes, drops, overwrites, merges, resizes, such a migration)   complete backup BEFORE;
 #       refused until BJ has been told and BEFORE=1 is set
-#   everything else (releases, deploys, infrastructure, anything not recognised)   complete backup AFTER, even if it fails
+#   a quick release (quick.sh: web pages only, it refuses anything else)   backs up only the code and the old version itself
+#   everything else (major releases, deploys, infrastructure, anything not recognised)   complete backup AFTER, even if it fails
 #   infra/envs/live/mutate.sh <command...>          BEFORE=1 infra/envs/live/mutate.sh <command...>
 #   PLAN=1 infra/envs/live/mutate.sh <command...>   only says which of the three it is; runs nothing
 # Azure's 35-day point-in-time restore covers the database for the time between backups.
@@ -31,6 +32,7 @@ if [ $# -eq 2 ] && [ "$1" = bash ] && [[ "$2" =~ ^data/curation/[A-Za-z0-9_]+_li
       *) if [ -f "$f" ]; then FILES+=("$f"); else KIND=after; fi ;; esac   # a file that cannot be read: not small
   done
   WHY=$(risky "${FILES[@]}" || true)
+elif [ $# -ge 2 ] && [ "$1" = bash ] && [ "$2" = "$HERE/quick.sh" ]; then KIND=small   # BJ Dec 15 2026
 elif [[ "$*" =~ (^|/)(release|up)\.sh ]]; then   # a release is risky if a migration live does not have yet is
   LAST=$(psql "$(admin_url nala)" -X -qAt -c "SELECT max(version) FROM _sqlx_migrations") && [[ "$LAST" =~ ^[0-9]+$ ]] || die "the last migration on live could not be read. NOTHING was run."
   for f in db/migrations/*.sql; do n=$(basename "$f"); n=${n%%_*}
