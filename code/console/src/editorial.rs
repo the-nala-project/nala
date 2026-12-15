@@ -273,5 +273,6 @@ mod dunkirk_tests {
         assert_eq!(h.matches("<tr>").count(), 141);
         assert!(!h.contains("|---"));
         assert!(h.contains("<h2>The idea never died. Ask Louisiana.</h2>"));
+        assert!(h.contains("<h2>The man who took Sundowner</h2>") && !h.contains("**") && !h.contains("]("));
     }
 }

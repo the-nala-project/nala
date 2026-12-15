@@ -5,11 +5,33 @@ In May 1940 the British army and its French allies were trapped on the beaches a
 
 From 26 May to 4 June, about 850 private boats crossed the Channel from Ramsgate, roughly 40 nautical miles, alongside the Royal Navy: motor yachts, river launches, fishing boats, Thames barges, lifeboats, ferries and pleasure steamers. Most were crewed by Navy men and volunteers, not their owners. They ran soldiers off the beaches to the bigger ships offshore, or carried them all the way home, under bombs and gunfire. More than 200 of them never came back.
 
-One of them was Sundowner, a 52 foot motor yacht. Her owner, Charles Lightoller, had been the senior surviving officer of the Titanic. At 66 he took her across himself, with his son and a Sea Scout, and came home with about 130 soldiers packed aboard. Nobody wrote that script; it happened.
+One of them was Sundowner, a 52 foot motor yacht. Her owner, Charles Lightoller, had been the senior surviving officer of the Titanic. At 66 he took her across himself, with his son and a Sea Scout, and came home with about 130 men packed aboard. Nobody wrote that script; it happened.
 
 More than 330,000 men got out. The army lived to fight again, and the boats became the Little Ships of Dunkirk.
 
 Some are still afloat. Their owners formed the Association of Dunkirk Little Ships after a return crossing in 1965, and every five years the boats cross to Dunkirk again under their own power. Only a proven Dunkirk ship may fly the Dunkirk Jack: the cross of St George defaced with the arms of Dunkirk.
+
+## The man who took Sundowner
+
+Charles Lightoller was second officer of the Titanic, 38 years old in April 1912. He loaded lifeboats on the port side until the sea came over the deck, then went into the water himself. The inrush pinned him against a ventilator grating until a blast from below blew him clear. He came up beside an upturned collapsible lifeboat and climbed onto its hull, where about 30 men stood through the night until other lifeboats took them off. About 1,500 people died. He was the senior officer to live, and he answered for it at two inquiries.
+
+In the First World War he commanded a torpedo boat and then destroyers, and won the Distinguished Service Cross twice.
+
+Sundowner was an Admiralty steam pinnace, built at Sheerness in 1912, the year the Titanic went down. He bought her in 1929 for £40, had her lengthened and made into a motor yacht, and cruised her with his wife, Sylvia. In 1939 the two of them took her along the German coast to survey it quietly for the Admiralty.
+
+His youngest son, Brian, an RAF pilot, was killed on 4 September 1939, the day after Britain declared war, in a bombing raid at Wilhelmshaven.
+
+At the end of May 1940 the Admiralty came for Sundowner. Lightoller said that if anyone was taking her to Dunkirk, it would be him. He left Ramsgate at ten in the morning on 1 June with his eldest son, Roger, and Gerald Ashcroft, an 18-year-old Sea Scout. On the way over they took five men off the motor cruiser Westerly, broken down and on fire. At Dunkirk they went alongside the destroyer HMS Worcester and packed soldiers in below and on deck, lying down where they could to keep her steady. Sundowner had never carried more than 21 people.
+
+They were attacked from the air on the way home. Lightoller watched each plane and called the turns to Roger at the wheel. He said he had learned how from Brian. She was back at Ramsgate about twelve hours after she left.
+
+His second son, Trevor, was an army officer in the retreat to Dunkirk. He had already been brought out two days before, and his father did not know it.
+
+Lightoller's own tally was 130. Other accounts say 127 or 129, and some count the crew and the five from Westerly in the total.
+
+The Navy wanted faster boats by then, and Sundowner was not sent back. Roger was killed in March 1945, commanding a motor torpedo boat, in the German raid on Granville. Lightoller died in London on 8 December 1952, at 78. In 1965 Sylvia led the Little Ships back to Dunkirk in Sundowner. The boat was sold to a new owner in 2020 and went into full restoration at Dennett's yard on the Thames in November 2024.
+
+Sources: the Association of Dunkirk Little Ships (adls.org.uk/sundowner), National Historic Ships UK (nationalhistoricships.org.uk, number 96), Lightoller's testimony to the British inquiry (titanicinquiry.org), and Titanic's Officers (titanicofficers.com).
 
 ## The roster: 10 to 50 metres (33 to 164 ft)
 
