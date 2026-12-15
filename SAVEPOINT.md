@@ -1,5 +1,13 @@
 # Nala Project savepoint
-NOW Dec 15 2026, 10:40: quick release f97260d LIVE and checked (BJ: "Yes, release it")
+NOW Dec 15 2026, 14:55: quick release a61335b LIVE and checked (BJ: "Yes, release it")
+- RELEASED 14:53 with quick.sh (6 min): "Back to the builder" on /services (seven builders that refit, with the Robert Frost line), a Refits line on six builder pages. Approved change: "Robinhood Marine Center" to "Derecktor Robinhood".
+- Checked on live, 6 reads each: section and new Robinhood line at /services and /services/yards, 6 builder links on /builders. Backup: quick_2026-12-15_1448 (code and earlier version). Roll back: deploy_app.sh f97260d.
+- LESSON: the first run stopped on /voyages counts (983 against 985). Nothing was lost: one of live's two copies was serving an older page. Wait until live agrees with itself, then run again; do not approve the lines.
+- /services and /services/yards are one page: an approved drop needs a line for each address.
+- WAITING FOR BJ'S YES: Block Island 40 origin text (class page) and the leaking-ports film (buyers guide); wording in the private video notes.
+- Dunkirk posts PARKED by BJ; the next-run list, Shannon and NEXT lines below still stand.
+
+EARLIER Dec 15 2026, 10:40: quick release f97260d LIVE and checked (BJ: "Yes, release it")
 - RELEASED 10:37:21 with quick.sh (5 min): 0b50843, the full Lightoller and Sundowner story on /guide/dunkirk-little-ships. Approved change: "130 soldiers" to "130 men".
 - Checked on live: new section shown, 140 ships still linked; 16 pages compared again after the swap, only the approved line changed. Backup: quick_2026-12-15_1031 (code and earlier version).
 - LESSON: the old copies answered for about 30 s after the swap, so the script's own last check read the old page. quick.sh now waits for them to go (not used in a release yet).
