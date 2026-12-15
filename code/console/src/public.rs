@@ -67,6 +67,8 @@ pub fn crumbs(body: &str) -> String {
 pub async fn landing(conn: &mut PgConnection) -> Result<String> {
     let mut h = String::from(r#"<article class="report"><p class="kicker">Pedigreed Yacht Guide · Powered by Nala</p><h1>What's left of a great tradition</h1>"#);
     h += &crate::stock::banner("landing", "banner", esc);
+    // BJ Dec 15 2026: he could not find the page from the link at the bottom alone
+    h += r#"<p class="lede"><a href="/about"><b>About the curator</b></a> A Maine-coast sailor picks the boats. His story, and who this site is for.</p>"#;
     h += r#"<p class="lede">For nearly half a century after the Second World War, American yards built the best yachts in the world. Pioneers
 like the Hinckley yard and the Pearson brothers led the way into fiberglass yacht construction, and the yards came through the oil
 crisis of the 1970s that sent resin costs spiraling. Then, in 1990, Congress passed a 10% luxury tax on new boats over $100,000. It took effect on New Year's Day 1991, just as a recession began, and the

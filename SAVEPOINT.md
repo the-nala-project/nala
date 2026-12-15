@@ -6,7 +6,7 @@ NOW Dec 15 2026, 17:15: quick release 437bc15 LIVE and checked (BJ: "Yes, go ahe
 - LESSON: a load with pictures (add_images.sh) counts as destructive: tell BJ and set BEFORE=1 from the start (PLAN=1 shows it).
 - LESSON: a second class card beside a first one is read as one line, so the page check says the first card dropped. It had not. Show BJ the line before starting.
 - Not started: Brewer 12.8 and Brewer 44 as classes of their own. Held Whitby boats: data/curation/whitby_42_pending.md. Pictures stay on this Mac (data/curation/whitby_42_pics).
-- ASKED, no answer yet: an "About the curator" link near the top of the home page (now only at the bottom and in the footer).
+- COMMITTED, NOT LIVE (BJ: "Yes, add it"): "About the curator" link right under the home page picture. Page for quick.sh: /. Waiting for his release word.
 
 EARLIER Dec 15 2026, 16:25: quick release 0ba0ee0 LIVE and checked (BJ: "Yes, release it")
 - RELEASED 16:20 with quick.sh (6 min): /finder films beside their words; $200,000 all-in minimum on / , /finder and /services/owners; "Boatyard pirates" with the collapsed frame and the forgotten teak trim.
