@@ -1,12 +1,15 @@
 # Nala Project savepoint
-NOW Dec 15 2026, 14:55: quick release a61335b LIVE and checked (BJ: "Yes, release it")
+NOW Dec 15 2026, 15:40: quick release 4f50051 LIVE and checked (BJ: "Yes, release it")
+- RELEASED 15:36 with quick.sh (6 min): new guide /guide/do-you-really-want-to (bad cop, good cop), linked from /finder and /services/resources; buyers guide "Are you a good witch, or a bad witch?" and the leaking-ports film; Block Island 40 origin note and two links; Bristol 35 winches now vintage Barients.
+- Checked on live, 6 reads each: all five shown. Backup: quick_2026-12-15_1529 (code and earlier version). Roll back: deploy_app.sh a61335b.
+- LESSON: a class page's first curator's note adds a button to its jump menu, and the page check reads the old menu line as dropped. Show BJ that line before starting.
+- OPEN WITH BJ: is $200,000 all in a minimum, counting work already done? On his yes it goes on the home page, the Finder (budget box still suggests 150,000) and for sellers. Today: /guide/cheap-classic and /guide/do-you-really-want-to.
+
+EARLIER Dec 15 2026, 14:55: quick release a61335b LIVE and checked (BJ: "Yes, release it")
 - RELEASED 14:53 with quick.sh (6 min): "Back to the builder" on /services (seven builders that refit, with the Robert Frost line), a Refits line on six builder pages. Approved change: "Robinhood Marine Center" to "Derecktor Robinhood".
 - Checked on live, 6 reads each: section and new Robinhood line at /services and /services/yards, 6 builder links on /builders. Backup: quick_2026-12-15_1448 (code and earlier version). Roll back: deploy_app.sh f97260d.
 - LESSON: the first run stopped on /voyages counts (983 against 985). Nothing was lost: one of live's two copies was serving an older page. Wait until live agrees with itself, then run again; do not approve the lines.
 - /services and /services/yards are one page: an approved drop needs a line for each address.
-- APPROVED BY BJ, committed, NOT LIVE, goes in the next run: leaking-ports film and his line in the buyers guide (/finder); Block Island 40 origin text and two reading links (/class/block-island-40). Also the Bristol 35 guide: winches now "vintage Barients, non-self-tailing" (BJ asked; approved drop = the old "plain kind" line on /guide/cheap-classic). Also the Buyers guide: "Are you a good witch, or a bad witch?" after the broker section, with jump links to both (adds only; the "buff right out" paragraph stays as it was, BJ's word). Run: quick.sh /finder /class/block-island-40 /guide/cheap-classic /guide/do-you-really-want-to /services/resources
-- APPROVED BY BJ Dec 15 ("Yes, stage it"), committed, NOT LIVE, goes in the same run: new guide /guide/do-you-really-want-to (bad cop, good cop), linked from /finder and /services/resources. Adds only, nothing drops; code/console/editorial/do_you_really.md.
-- OPEN WITH BJ: where else to state the $200,000 all-in rule. Today it is only on /guide/cheap-classic; the Finder's sail budget box still suggests 150,000.
 - Dunkirk posts PARKED by BJ; the next-run list, Shannon and NEXT lines below still stand.
 
 EARLIER Dec 15 2026, 10:40: quick release f97260d LIVE and checked (BJ: "Yes, release it")
