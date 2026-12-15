@@ -8,6 +8,9 @@ NOW Dec 15 2026, 10:00: quick release d04a377 LIVE and checked (BJ: "Yes, build 
 - LESSON: live runs up to 2 copies, each with its own page cache. After a data load, visit a changed page several times before a page check.
 - Dunkirk: BJ vetted the page. Posts written, NOT sent; BJ sends them himself.
 - OFFERED, no answer yet: Hunt Harrier 36 to Power; three Taswells to Ta Shing; two Royal Huismans to their own yard.
+- NEXT RUN (BJ Dec 15: "these go in next run"), each through mutate.sh, small, not test-run yet: data/curation/swan_59_xanadu_live.sh (XANADU 1990 + film),
+  data/curation/swan_56_noonmark_vi_live.sh (NOONMARK VI 1998 + film + 2010 Bermuda win). Doubtful, kept off: "last of 59" Swan 59s (our page says 21), XANADU's rally win.
+- WAITING ON BJ'S YES: 0b50843, the Lightoller story on the Dunkirk page (website release; one old line changes, "soldiers" to "men").
 - NEXT: NY40 class load; GRAMPUS on Swan 47; Ranger newsreel link; Curator Unfiltered after BJ's intro.
 
 EARLIER Dec 15 2026, 09:00: release 05d6581 LIVE and checked (BJ: "I approve completion of current runs")
