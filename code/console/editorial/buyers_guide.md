@@ -94,6 +94,10 @@ Are there screws you can see? His rule is that a screw in plain sight means you'
 
 Does she breathe? A cabin sweats like a glass of iced tea. Shut her up on a rainy day with no air moving, Walt says, and you feel like you're "living in a doorway with a bottle of Ripple in your hand." That can happen on a very expensive boat. He left a half-inch air space behind the panels so the damp can dry out. Open a locker that has been shut for a while and smell it.
 
+Terror, sheer terror. Literally the stuff of nightmares here. Don't be like this poor guy: he goes aboard in a hard rain to see where the water gets in, and most of the ports are leaking. Then he finds a cockpit drain with no hose on it. Every bucket he bailed into the cockpit had been running straight back into the bilge. If she were the curator's boat, he wouldn't be cheerily documenting the torrents flooding into her core decking and cabin trunk. He'd be hunting for a piece of non-rotted line to hang himself.
+
+Do what that owner did, but before you buy: go aboard in the rain.
+
 Bring this list to the survey. A boat you can get at can be put right. On one you can't, every job starts with a saw.
 
 ## Every one is a Duesenberg

@@ -120,7 +120,10 @@ pub fn buyers_essays() -> String {
             _ => String::new(),
         };
         let mut body = paras(BUYERS, t);
-        if *id == "get-at-it" { body = after_para(&body, "Is the cabin sole solid wood, or wallpaper?", SOLE); }
+        if *id == "get-at-it" {
+            body = after_para(&body, "Is the cabin sole solid wood, or wallpaper?", SOLE);
+            body = after_para(&body, "Do what that owner did", &crate::videos::fill_films("{FILM:Yaozi2rRAWo|Sailing Rogue 1 EP 3: Water Infiltration Check|Sailing Rogue One}"));
+        }
         format!(r#"<section id="{id}"><h2>{t}</h2>{body}{film}</section>"#)
     }).collect()
 }
@@ -256,6 +259,7 @@ mod tests {
         assert!(b.contains("We are leaving out her own name"));
         for (_, t) in super::ESSAYS { assert!(super::paras(super::BUYERS, t).matches("<p>").count() >= 3, "{t}"); }
         assert!(super::buyers_essays().contains("alden-44-solid-sole.jpg"));
+        assert!(super::buyers_essays().contains("Yaozi2rRAWo"));
         // every section in the file is on the page
         assert_eq!(super::ESSAYS.len(), super::BUYERS.lines().filter(|l| l.starts_with("## ")).count());
     }
