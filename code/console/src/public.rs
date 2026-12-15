@@ -273,7 +273,7 @@ pub async fn class_list(conn: &mut PgConnection, kind: &str) -> Result<String> {
     // BJ Dec 15 2026: VENDETTA, a modern commuter in the old style, on the power page
     let vendetta = if kind == "power" { crate::videos::fill_films(include_str!("../editorial/power_vendetta.html")) } else { String::new() };
     // motor sailors are a part of sail, trawlers a part of power: no tabs of their own (BJ Dec 2)
-    let sub = if kind == "power" { r#"<p class="subcats"><b>Within power:</b> <a href="/power/trawlers">Trawlers →</a></p>"# }
+    let sub = if kind == "power" { r#"<p class="subcats"><b>Within power:</b> <a href="/power/trawlers">Trawlers →</a></p><p class="subcats"><a href="/guide/dunkirk-little-ships">The Little Ships of Dunkirk →</a></p>"# }
               else { r#"<p class="subcats"><b>Within sail:</b> <a href="/sail/motor-sailors">Classic Motor Sailors →</a></p><p class="subcats"><a href="/sail/far-east-built">New England Style, Far East Built →</a></p><p class="subcats"><a href="/sail/vintage-customs">Vintage customs and small runs →</a></p>"# };
     Ok(format!(r#"<article class="report"><p class="kicker">Pedigreed Yacht Guide</p><h1>{title}</h1>{art}<p class="muted">{n} classes with hulls on file,
 by yard, A to Z. Free Class Profiles; a full Hull Dossier on any boat is available to buy. Not sure where to start? Try the <a href="/finder">Classic Buyer's Guide</a>. Looking for <a href="{other}">{other_t}</a>?</p>{sub}{vendetta}{list}{modern}</article>"#))

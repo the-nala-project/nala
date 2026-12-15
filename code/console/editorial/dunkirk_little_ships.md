@@ -1,0 +1,168 @@
+# The Little Ships of Dunkirk
+
+## The story, short
+In May 1940 the British army and its French allies were trapped on the beaches at Dunkirk, in France, with the German army closing in. The water off the beaches was too shallow for big warships to come in close. So Britain sent everything that floated.
+
+From 26 May to 4 June, about 850 private boats crossed the Channel from Ramsgate, roughly 40 nautical miles, alongside the Royal Navy: motor yachts, river launches, fishing boats, Thames barges, lifeboats, ferries and pleasure steamers. Most were crewed by Navy men and volunteers, not their owners. They ran soldiers off the beaches to the bigger ships offshore, or carried them all the way home, under bombs and gunfire. More than 200 of them never came back.
+
+One of them was Sundowner, a 52 foot motor yacht. Her owner, Charles Lightoller, had been the senior surviving officer of the Titanic. At 66 he took her across himself, with his son and a Sea Scout, and came home with about 130 soldiers packed aboard. Nobody wrote that script; it happened.
+
+More than 330,000 men got out. The army lived to fight again, and the boats became the Little Ships of Dunkirk.
+
+Some are still afloat. Their owners formed the Association of Dunkirk Little Ships after a return crossing in 1965, and every five years the boats cross to Dunkirk again under their own power. Only a proven Dunkirk ship may fly the Dunkirk Jack: the cross of St George defaced with the arms of Dunkirk.
+
+## The roster: 10 to 50 metres (33 to 164 ft)
+
+A few went under sail: the Thames sailing barges Cabby, Dawn, Ena, Greta, Pudge, Tollesbury and Beatrice Maud, and the Hillyard ketches Cygnet and Windsong.
+
+Every boat here crossed to Dunkirk in 1940 and is documented by the Association of Dunkirk Little Ships (adls.org.uk); each name goes to its page there.
+
+| Boat | Length | Builder | Built |
+|---|---|---|---|
+| [Abdy Beauclerk](https://www.adls.org.uk/abdy-beauclerk) | 41 ft | J. Samuel White | 1931 |
+| [Aberdonia](https://www.adls.org.uk/aberdonia) | 48 ft | Thornycroft |  |
+| [Alusia](https://www.adls.org.uk/alusia) | 45 ft | Rampart |  |
+| [Amazone](https://www.adls.org.uk/amazone) | 72 ft | De Vries Lentsch |  |
+| [Angele Aline](https://www.adls.org.uk/angele-aline) | 55 ft | L. Bennay |  |
+| [Aquabelle](https://www.adls.org.uk/aquabelle) | 45 ft | Wm Osborne |  |
+| [Atlantide](https://www.adls.org.uk/atlantide) | 122 ft | Philip & Sons | 1930 |
+| [Beatrice Maud](https://www.adls.org.uk/beatrice-maud-1) | 88 ft |  | 1910 |
+| [Blue Bird Of 1938](https://www.adls.org.uk/bluebird-1938) | 107 ft | Goole Shipbuilding Co Ltd |  |
+| [Bluebird Of Chelsea](https://www.adls.org.uk/bluebird-of-chelsea) | 52 ft | Thornycroft |  |
+| [Bou Saada](https://www.adls.org.uk/bou-saada) | 33 ft | W King & Sons |  |
+| [Bounty](https://www.adls.org.uk/bounty) | 78 ft | Camper & Nicholson |  |
+| [Braymar](https://www.adls.org.uk/braymar) | 49 ft | Courtney & Newhook | 1910 |
+| [Breda](https://www.adls.org.uk/breda-1) | 52 ft | J W Brooke & Co Ltd | 1931 |
+| [Brown Owl](https://www.adls.org.uk/brown-owl) | 42 ft | J A Silver | 1928 |
+| [Cabby](https://www.adls.org.uk/cabby) | 92 ft | London & Rochester Trading Co. |  |
+| [Captain Christensen](https://www.adls.org.uk/captain-christensen) | 48 ft | J S White |  |
+| [Caronia Ss70](https://www.adls.org.uk/copy-of-cachalot) | 39 ft | Peake | 1927 |
+| [Challenge](https://www.adls.org.uk/challenge) | 110 ft | Alexander Hall | 1931 |
+| [Chantecler](https://www.adls.org.uk/copy-of-caronia-ss70-2-1) | 50 ft | De Boer |  |
+| [Charles Cooper Henderson](https://www.adls.org.uk/copy-of-chantecler-2) | 41 ft | Groves & Gutteridge |  |
+| [Charles Dibdin](https://www.adls.org.uk/charles-dibdin) | 41 ft | Groves & Gutteridge |  |
+| [Chico](https://www.adls.org.uk/copy-of-charles-cooper-henderson-2) | 73 ft | J.N. Miller & Son Ltd | 1932 |
+| [Cordelia](https://www.adls.org.uk/copy-of-chumley-2) | 34 ft | Staniland |  |
+| [Count Dracula](https://www.adls.org.uk/count-dracula) | 50 ft | German Imperial Navy |  |
+| [Cygnet](https://www.adls.org.uk/cygnet) | 45 ft | Hillyard |  |
+| [Cyril And Lilian Bishop](https://www.adls.org.uk/copy-of-cordelia-2) | 35 ft | J. S. White |  |
+| [Davia](https://www.adls.org.uk/copy-of-gay-venture) | 52 ft | James Silver |  |
+| [Dawn](https://www.adls.org.uk/dawn) | 82 ft | Cook |  |
+| [De Mok I](https://www.adls.org.uk/de-mok-i) | 118 ft | Dutch Navy yard | 1939 |
+| [Defender](https://www.adls.org.uk/defender) | 42 ft | Haywood | 1920 |
+| [Devon Belle](https://www.adls.org.uk/devonbelle) | 60 ft | Ferris & Blank |  |
+| [Dorian](https://www.adls.org.uk/dorian) | 41 ft | Portsmouth Navy Yard | 1918 |
+| [Doutelle](https://www.adls.org.uk/doutelle) | 36 ft | J A Silver |  |
+| [Dowager](https://www.adls.org.uk/dowager) | 41 ft | Groves & Gutteridge |  |
+| [Dragonfly](https://www.adls.org.uk/dragonfly) | 35 ft | Thornycroft | 1933 |
+| [Eila Ii](https://www.adls.org.uk/eila-ii) | 70 ft | G de Vries Lentsch |  |
+| [Elizabeth Green](https://www.adls.org.uk/elizabeth-green) | 43 ft | H. Milland |  |
+| [Elvin](https://www.adls.org.uk/elvin) | 35 ft | Clapson & Sons | 1937 |
+| [Ena](https://www.adls.org.uk/ena) | 88 ft | McLearon |  |
+| [Endeavour](https://www.adls.org.uk/endevour) | 34 ft | Cole & Wiggins | 1926 |
+| [Eothen](https://www.adls.org.uk/eothen) | 80 ft | Electric Launch Co |  |
+| [Ethel Maud](https://www.adls.org.uk/ethel-maud) | 80 ft | Howard | 1889 |
+| [Falcon Ii](https://www.adls.org.uk/falcon-ii) | 58 ft | Vosper | 1898 |
+| [Fedalma Ii](https://www.adls.org.uk/fedalma-ii) | 47 ft | C. H. Fox & Son | 1936 |
+| [Felicity](https://www.adls.org.uk/felicity) | 35 ft | Davis Boatyard |  |
+| [Ferry Nymph](https://www.adls.org.uk/ferry-nymph) | 41 ft | J. Harvey | 1939 |
+| [Fleury Ii](https://www.adls.org.uk/fluery-ii) | 33 ft | E. F. Elkins | 1936 |
+| [Forty Two](https://www.adls.org.uk/forty-two) | 46 ft | Strood Boatbuilders |  |
+| [Gainsborough Trader](https://www.adls.org.uk/gainsborough-trader) | 71 ft | Richard Dunston Ltd |  |
+| [Gay Crusader](https://www.adls.org.uk/gay-crusader) | 35 ft | Gibbs |  |
+| [Gay Venture](https://www.adls.org.uk/gayventure) | 45 ft | Watercraft of Molesey |  |
+| [Gentle Ladye](https://www.adls.org.uk/gentle-ladye) | 40 ft | Thornycroft | 1931 |
+| [Gerfalcon](https://www.adls.org.uk/gerfalcon) | 34 ft | William Osborne | 1937 |
+| [Girl Guide](https://www.adls.org.uk/girl-guide) | 35 ft | Rowhedge Iron Works |  |
+| [Glala](https://www.adls.org.uk/glala) | 77 ft | Camper & Nicholson |  |
+| [Glenway](https://www.adls.org.uk/glenway) | 86 ft | James Little | 1913 |
+| [Greta](https://www.adls.org.uk/greta) | 80 ft | Stone |  |
+| [Grey Mist](https://www.adls.org.uk/grey-mist) | 116 ft | Camper & Nicholsons |  |
+| [Happy Return Fe5](https://www.adls.org.uk/happy-return-fe5) | 39 ft | Richard Kitto |  |
+| [Hilfranor](https://www.adls.org.uk/hilfranor) | 41 ft | Walton Yacht and Launch Works |  |
+| [Hurlingham](https://www.adls.org.uk/hurlingham) | 101 ft | Salter Bros. |  |
+| [Iorana](https://www.adls.org.uk/iorana) | 40 ft | D. Hillyard |  |
+| [Jane Hanna Ln98](https://www.adls.org.uk/janehanna) | 35 ft | Thames Iron Works |  |
+| [Jeff](https://www.adls.org.uk/jeff) | 39 ft | J. Mears |  |
+| [Kingwood](https://www.adls.org.uk/kingwood) | 106 ft | Salter Bros. | 1915 |
+| [Lady Cable](https://www.adls.org.uk/lady-cable) | 40 ft | Morgan Giles Ltd |  |
+| [Lady Gay](https://www.adls.org.uk/lady-gay) | 36 ft | E G King & Son |  |
+| [Lady Lou](https://www.adls.org.uk/lady-lou) | 40 ft | Rampart | 1936 |
+| [Lady Sylvia](https://www.adls.org.uk/lady-sylvia) | 45 ft | Launch & Boat Co. |  |
+| [Lamouette](https://www.adls.org.uk/lamouette) | 45 ft | The Admiralty |  |
+| [Lazy Days](https://www.adls.org.uk/lazy-days) | 34 ft | Cliff & Jones | 1930 |
+| [Lijns](https://www.adls.org.uk/lijns) | 42 ft | de Vries Lentsch Jr | 1934 |
+| [Louise Stephens](https://www.adls.org.uk/louise-stephens) | 46 ft | J S White |  |
+| [Lucy Lavers](https://www.adls.org.uk/lucy-lavers) | 35 ft | Groves & Gutteridge |  |
+| [Lurline](https://www.adls.org.uk/lurline) | 37 ft | Howard | 1914 |
+| [Maid Marion](https://www.adls.org.uk/maid-marion) | 39 ft | P. Mitchell | 1925 |
+| [Maimonde](https://www.adls.org.uk/maimonde) | 45 ft | Saunders Roe | 1937 |
+| [Marchioness](https://www.adls.org.uk/marchioness) | 85 ft | Salter Bros |  |
+| [Margo Ii](https://www.adls.org.uk/margo-ii) | 34 ft | Hoyle Boatbuilding Co | 1931 |
+| [Marsayru](https://www.adls.org.uk/marsayru) | 40 ft | Timmer & Zoon |  |
+| [Mary Jane](https://www.adls.org.uk/mary-jane) | 42 ft |  |  |
+| [Mary Scott](https://www.adls.org.uk/mary-scott) | 46 ft | J. S. White |  |
+| [Massey Shaw](https://www.adls.org.uk/massey-shaw) | 78 ft | J. S. White |  |
+| [Matoya](https://www.adls.org.uk/matoya) | 50 ft | J Husk & Son |  |
+| [Michael Stephens](https://www.adls.org.uk/michael-stephens) | 46 ft | J. S. White |  |
+| [Mimosa](https://www.adls.org.uk/mimosa) | 48 ft | Thornycroft |  |
+| [Minoru Ii](https://www.adls.org.uk/minoru-ii) | 40 ft | George Feltham | 1921 |
+| [Minotaur](https://www.adls.org.uk/minotaur) | 45 ft |  |  |
+| [Moiena](https://www.adls.org.uk/moiena) | 55 ft | James Silver |  |
+| [Monarch](https://www.adls.org.uk/monarch) | 40 ft | Haywoods |  |
+| [Mtb 102](https://www.adls.org.uk/mtb-102) | 68 ft | Vosper |  |
+| [Nancibelle](https://www.adls.org.uk/nancibelle) | 40 ft | Sittingbourne Ship Co | 1930 |
+| [New Britannic](https://www.adls.org.uk/new-britannic) | 54 ft | Frank Maynard | 1930 |
+| [Noneta](https://www.adls.org.uk/noneta) | 63 ft | J Samuel White |  |
+| [Nottac](https://www.adls.org.uk/nottac) | 38 ft | Thornycroft |  |
+| [Nyula](https://www.adls.org.uk/nyula) | 40 ft | Walton Yacht & Launch Works |  |
+| [Omega](https://www.adls.org.uk/omega) | 43 ft | H.M. Dockyard |  |
+| [Ona Ii](https://www.adls.org.uk/ona-ii) | 36 ft | Staniland & Co. | 1931 |
+| [Our Lizzie](https://www.adls.org.uk/our-lizzie) | 46 ft | Oliver | 1920 |
+| [Papillon](https://www.adls.org.uk/papillon) | 33 ft | Leslie W Harris | 1930 |
+| [Peggotty](https://www.adls.org.uk/peggotty) | 37 ft | R. J. Perkins & Sons | 1937 |
+| [Princess Freda](https://www.adls.org.uk/princess-freda) | 63 ft | T. C. Letcher | 1926 |
+| [Providence](https://www.adls.org.uk/providence) | 38 ft | Gilbert & Pascoe |  |
+| [Pudge](https://www.adls.org.uk/pudge) | 92 ft | London & Rochester Trading Co. | 1922 |
+| [Queen Boadicea Ii](https://www.adls.org.uk/queen-boadicea) | 65 ft | Thornycroft | 1936 |
+| [Rania](https://www.adls.org.uk/rania) | 45 ft | Rampart |  |
+| [Reda](https://www.adls.org.uk/janthea) | 45 ft | Whisstocks | 1938 |
+| [Regal Lady](https://www.adls.org.uk/regal-lady) | 84 ft | Fellows & Co. |  |
+| [Resolute](https://www.adls.org.uk/resolute) | 36 ft | Haywards | 1927 |
+| [Rfc 113](https://www.adls.org.uk/rfc113) | 47 ft | British Power Boat Company | 1938 |
+| [Riis I](https://www.adls.org.uk/riis-i) | 57 ft | McGruer & Co. | 1920 |
+| [Rygate Ii](https://www.adls.org.uk/rygate-ii) | 40 ft | Gibbs of Teddington | 1937 |
+| [Salvor](https://www.adls.org.uk/salvor) | 40 ft | Blackwell |  |
+| [Silver Queen](https://www.adls.org.uk/silver-queen) | 40 ft | Horn Bros. | 1926 |
+| [Smolt](https://www.adls.org.uk/smolt) | 39 ft | Gibbs | 1936 |
+| [Snow Bunting](https://www.adls.org.uk/snow-bunting) | 38 ft | R J Prior |  |
+| [Southern Queen](https://www.adls.org.uk/southern-queen) | 51 ft | Short Bros. | 1926 |
+| [Stenoa](https://www.adls.org.uk/stenoa) | 45 ft | J. S. White |  |
+| [Sundowner](https://www.adls.org.uk/sundowner) | 52 ft | The Admiralty |  |
+| [Tahilla](https://www.adls.org.uk/tahilla) | 60 ft | Thornycroft | 1922 |
+| [Tantalus](https://www.adls.org.uk/tantalus) | 35 ft | Richardson |  |
+| [Tarifa](https://www.adls.org.uk/tarifa) | 48 ft | Thornycroft |  |
+| [Thamesa](https://www.adls.org.uk/thamesa) | 40 ft | J. Samuel White |  |
+| [The King](https://www.adls.org.uk/the-king) | 81 ft | H. Tagg |  |
+| [Tigris I](https://www.adls.org.uk/tigris1) | 80 ft |  |  |
+| [Tollesbury](https://www.adls.org.uk/tollesbury) | 84 ft | H. Felton | 1901 |
+| [Tom Tit](https://www.adls.org.uk/tom-tit) | 40 ft | K. R. Skentelbery |  |
+| [Tranquil Dawn](https://www.adls.org.uk/tranquil-dawn) | 48 ft | Enterprise Small Craft | 1937 |
+| [Trimilia](https://www.adls.org.uk/trimila) | 48 ft | Saunders |  |
+| [Vanguard](https://www.adls.org.uk/vanguard) | 45 ft | R & J Prior |  |
+| [Vere](https://www.adls.org.uk/vere) | 40 ft |  | 1905 |
+| [Viscount](https://www.adls.org.uk/viscount) | 106 ft | Salter Bros. |  |
+| [Wairakei Ii](https://www.adls.org.uk/wairakei-ii) | 52 ft | James Silver |  |
+| [Wanda](https://www.adls.org.uk/wanda) | 35 ft | E. F. Elkins |  |
+| [Warrior](https://www.adls.org.uk/warrior) | 64 ft | Camper & Nicholson | 1912 |
+| [Watchful](https://www.adls.org.uk/watchful) | 88 ft | Fellows & Co. |  |
+| [White Marlin](https://www.adls.org.uk/white-marlin) | 50 ft | Thornycroft |  |
+| [Windsong](https://www.adls.org.uk/windsong) | 44 ft | David Hillyard | 1931 |
+| [Woodland Lily](https://www.adls.org.uk/copy-of-windsong) | 41 ft | Andrews | 1903 |
+## Missed one?
+This list is a start, not the last word. If you know a Little Ship that isn't here, or what became of one that is, where she sank, who saved her, where she lies today, tell the curator: nalayachtpedigree@gmail.com.
+
+## The idea never died. Ask Louisiana.
+
+When Katrina drowned New Orleans in 2005, men with bass boats and jon boats on trailers drove in and started pulling people off rooftops, often ahead of anyone official. By the Louisiana floods of 2016 they had a name, the Cajun Navy, and in Houston after Harvey in 2017 they came by the hundreds. No pedigree, no varnish, no Dunkirk Jack. Billy Bob and Bubba Jim, a tank of gas and a boat they owned, going out when it counted. The curator tips his hat.
+

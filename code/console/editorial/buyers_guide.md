@@ -191,6 +191,15 @@ Where you plan to sail decides what gear she needs. On a boat bound for Maine, r
 
 So before you compare two prices, write down what your own waters ask for, and see which boat already has it. Then ask whether it works, how old it is, and whether the owner has used it in real fog. Try it at the dock, and again under way.
 
+## Pick the yard before you pick the boat
+By the curator's reckoning, six marinas in ten, even in New England, will rob you, mostly on service. A slip that runs $700 in Tampa Bay runs $1,400 up here. The marina has half a year to make its money, and it does.
+
+The labor is worse. The curator has paid $85 an hour for a kid to power wash a bottom, plus the environmental surcharge, plus the tax, plus the "service fee", and the kid still did a poor job. Don't expect anything skilled, a diesel say, for less than $125 an hour, with the same extras on top. Then come the muddy boots on the deck, the trade debris left behind, the job done wrong anyway, and the sulk when you call them back to fix it, as though you're the bad guy for asking.
+
+The curator's own lesson came with JESSICA, his Tartan 34C. He paid a supposedly good yard in Eliot, Maine, over $800 to frame and shrink-wrap her for the winter. The yard subbed it out. Heavy wet snow came, the frame hadn't been built right, and it collapsed. Then the yard charged him to clean it up, and his pristine varnish sat out in the weather for the rest of the season. Don't worry, they said, we won't use those guys next year. As if he'd be back.
+
+Be careful who you go to. And steer clear of the lowball number: that's the one that comes back as grief.
+
 ## The old boats keep winning
 <!-- The curator, Dec 13 2026. Race winners checked against bermudarace.com. -->
 "Them Cal 40s rock," the curator says. He has the record on his side.

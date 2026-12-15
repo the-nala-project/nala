@@ -18,6 +18,7 @@ const GUIDES: &[(&str, &str)] = &[
     ("insurance", include_str!("../editorial/insurance.md")),
     ("rigs", include_str!("../editorial/rigs.md")),
     ("ranger-1937", include_str!("../editorial/ranger_1937.md")),
+    ("dunkirk-little-ships", include_str!("../editorial/dunkirk_little_ships.md")),
 ];
 /// Guides every class page links to, whatever the class
 const FOR_EVERY_CLASS: &[&str] = &["insurance"];
@@ -34,12 +35,44 @@ pub fn guide(slug: &str) -> Option<(String, String)> {
         if let Some(t) = l.strip_prefix("## ") { flush(&mut cur, &mut h); h += &format!("<h2>{}</h2>", esc(t)); }
         else if let Some(t) = l.strip_prefix("# ") { title = t.to_string(); }
         else if l.starts_with("classes:") || l.starts_with("<!--") { continue; }
+        else if l.starts_with('|') { flush(&mut cur, &mut h); h += &table_row(l); }
         else if l.is_empty() { flush(&mut cur, &mut h); }
         else { if !cur.is_empty() { cur.push(' '); } cur += l; }
     }
     flush(&mut cur, &mut h);
+    let h = close_tables(&h);
     let body = format!(r#"<article class="report"><p class="kicker">Nala Guide</p><h1>{}</h1>{h}</article>"#, esc(&title));
     Some((title, body))
+}
+
+/// One markdown table line as an HTML row: the "|---|" line is dropped, the first line after a non-table line is the header.
+/// A cell "[text](https://...)" becomes a link; everything else is escaped.
+fn table_row(l: &str) -> String {
+    let cells: Vec<&str> = l.trim().trim_matches('|').split('|').map(str::trim).collect();
+    if cells.iter().all(|c| !c.is_empty() && c.chars().all(|ch| ch == '-' || ch == ':')) { return String::new(); }
+    let cell = |c: &str| -> String {
+        if let (Some(t), Some(u)) = (c.strip_prefix('[').and_then(|r| r.split_once("](")), c.strip_suffix(')')) {
+            let url = &u[u.find("](").map(|i| i + 2).unwrap_or(0)..];
+            if url.starts_with("https://") { return format!(r#"<a href="{}">{}</a>"#, esc(url), esc(t.0)); }
+        }
+        esc(c)
+    };
+    format!("<tr>{}</tr>", cells.iter().map(|c| format!("<td>{}</td>", cell(c))).collect::<String>())
+}
+
+/// Wraps each run of table rows in a table, its first row as the header.
+fn close_tables(h: &str) -> String {
+    let mut out = String::new();
+    let mut rest = h;
+    while let Some(i) = rest.find("<tr>") {
+        out += &rest[..i];
+        let run_end = { let mut j = i; while rest[j..].starts_with("<tr>") { j += rest[j..].find("</tr>").unwrap() + 5; } j };
+        let run = &rest[i..run_end];
+        let first_end = run.find("</tr>").unwrap() + 5;
+        out += &format!("<table>{}{}</table>", run[..first_end].replace("<td>", "<th>").replace("</td>", "</th>"), &run[first_end..]);
+        rest = &rest[run_end..];
+    }
+    out + rest
 }
 
 /// The explainers a class page links to, as (slug, title): those whose "classes:" line names the class,
@@ -78,7 +111,7 @@ pub fn ocean_races() -> Vec<(String, String)> {
 
 /// The essays at the foot of the Buyer's Guide, in reading order: (anchor, heading)
 const ESSAYS: &[(&str, &str)] = &[("condo-or-passage", "Condo or passage?"), ("speak-boat", "Does your broker speak boat?"), ("two-wheels", "What two wheels are telling you"), ("fix-first", "What to fix first"), ("get-at-it", "Can you get at it?"), ("duesenberg", "Every one is a Duesenberg"),
-    ("paint-last", "Paint comes last"), ("accustomed-to", "The style she is accustomed to"), ("barn-find", "Is the yacht barn find a myth?"), ("jib-and-jigger", "Jib and jigger"), ("yard-bills", "Even the pros guess low"), ("where-to-sail", "Where will you sail her?"), ("old-boats-win", "The old boats keep winning"), ("on-a-budget", "Pedigree on a budget")];
+    ("paint-last", "Paint comes last"), ("accustomed-to", "The style she is accustomed to"), ("barn-find", "Is the yacht barn find a myth?"), ("jib-and-jigger", "Jib and jigger"), ("yard-bills", "Even the pros guess low"), ("where-to-sail", "Where will you sail her?"), ("pick-the-yard", "Pick the yard before you pick the boat"), ("old-boats-win", "The old boats keep winning"), ("on-a-budget", "Pedigree on a budget")];
 pub fn buyers_essays() -> String {
     ESSAYS.iter().map(|(id, t)| {
         let film = match *id {
@@ -225,5 +258,20 @@ mod tests {
         assert!(super::buyers_essays().contains("alden-44-solid-sole.jpg"));
         // every section in the file is on the page
         assert_eq!(super::ESSAYS.len(), super::BUYERS.lines().filter(|l| l.starts_with("## ")).count());
+    }
+}
+
+#[cfg(test)]
+mod dunkirk_tests {
+    #[test]
+    fn dunkirk_roster_is_a_linked_table() {
+        let (title, h) = super::guide("dunkirk-little-ships").unwrap();
+        assert_eq!(title, "The Little Ships of Dunkirk");
+        assert_eq!(h.matches("<table>").count(), 1);
+        assert!(h.contains("<th>Boat</th>"));
+        assert!(h.contains(r#"<td><a href="https://www.adls.org.uk/windsong">Windsong</a></td><td>44 ft</td>"#), "{}", &h[h.find("Windsong").unwrap_or(0).saturating_sub(80)..][..200]);
+        assert_eq!(h.matches("<tr>").count(), 141);
+        assert!(!h.contains("|---"));
+        assert!(h.contains("<h2>The idea never died. Ask Louisiana.</h2>"));
     }
 }
