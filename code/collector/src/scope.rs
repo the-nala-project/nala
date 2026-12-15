@@ -31,8 +31,8 @@ pub fn load(path: &str) -> Result<Vec<Rule>> {
 /// Returns (url, kind) for listings in scope. kind is "sail", "motorsailer", "check" or "power".
 pub fn filter(rules: &[Rule], site: &Url, urls: Vec<Url>) -> Result<Vec<(Url, String)>> {
     let host = site.host_str().unwrap_or("").trim_start_matches("www.");
-    let ours: Vec<&Rule> = rules.iter().filter(|r| r.site == host).collect();
-    if ours.is_empty() {
+    let ours: Vec<&Rule> = rules.iter().filter(|r| r.site == host || r.site == "*").collect();   // "*": every site (one row per builder we add)
+    if !ours.iter().any(|r| r.site == host) {
         bail!("no sail scope rules for {host}: add its sail makes to data/scope/sail_slugs.csv (sailboats only)");
     }
     Ok(urls

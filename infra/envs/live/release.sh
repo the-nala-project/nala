@@ -27,10 +27,12 @@ SNAP="$BK/pages_$(date +%Y-%m-%d_%H%M)"; mkdir -p "$SNAP"
 say "every public page as it is now, for step 8"; python3 -I tools/page_snap.py snap https://yachtpedigree.com "$SNAP/before.json"
 python3 -I tools/page_snap.py watch https://yachtpedigree.com "$SNAP/down.log" 7200 & WATCH=$!; trap 'kill $WATCH 2>/dev/null || true' EXIT
 say "1 push";                    git push origin "$BR"
+SHA=$(git rev-parse HEAD)   # what was pushed is what gets built and deployed (Dec 15 2026: commits made during the page check left the images unbuilt)
 say "2 build images on GitHub (several minutes)"
 gh workflow run images --ref "$BR"; sleep 15
 RUN=$(gh run list --workflow images --branch "$BR" --limit 1 --json databaseId -q '.[0].databaseId')
 gh run watch "$RUN" --exit-status >/dev/null || die "image build failed: gh run view $RUN --log-failed"
+[ "$(gh run view "$RUN" --json headSha -q .headSha)" = "$SHA" ] || die "image build $RUN is not for $SHA"
 echo "images built: nala-web, nala-collector, nala-pgdump :$SHA"
 
 say "4+5 scraper image, infrastructure, migrations (up.sh)"
