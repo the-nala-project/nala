@@ -1,12 +1,16 @@
 # Nala Project savepoint
-NOW Dec 15 2026, 17:15: quick release 437bc15 LIVE and checked (BJ: "Yes, go ahead", then "Yes, release it")
+NOW Dec 15 2026, 17:42: quick release e1100df LIVE and checked (BJ: "Yes, add it", "Yes, release it")
+- RELEASED 17:40: "About the curator" link right under the home page picture. Checked 6 of 6 reads. Backup: quick_2026-12-15_1734. Roll back: deploy_app.sh 437bc15.
+- LESSON: first run stopped on /voyages counts (985 on one live copy, 986 on the other). Waited until 12 reads agreed, ran again, passed.
+- LESSON: ask BJ to add AND release in one question; he should not have to say yes twice for one small change.
+
+EARLIER Dec 15 2026, 17:15: quick release 437bc15 LIVE and checked (BJ: "Yes, go ahead", then "Yes, release it")
 - LOADED 16:57: Whitby 42 class, 98 boats (83 Whitby, 15 Fort Myers), Ted Brewer, both yards, two pictures. Complete backup before it: flashback_2026-12-15_1650 and dev_2026-12-15_1650_before.
 - RELEASED 17:10 with quick.sh (6 min): Whitby 42 notes; Whitby Boat Works, Ted Brewer and Bristol Yachts write-ups; "and yet" in the Great Lakes piece on /builders; Whitby 42 on /builders/great-lakes.
 - Checked on live, 6 reads each: all shown, both pictures answer. Backup: quick_2026-12-15_1703. Roll back: deploy_app.sh 0ba0ee0.
 - LESSON: a load with pictures (add_images.sh) counts as destructive: tell BJ and set BEFORE=1 from the start (PLAN=1 shows it).
 - LESSON: a second class card beside a first one is read as one line, so the page check says the first card dropped. It had not. Show BJ the line before starting.
 - Not started: Brewer 12.8 and Brewer 44 as classes of their own. Held Whitby boats: data/curation/whitby_42_pending.md. Pictures stay on this Mac (data/curation/whitby_42_pics).
-- COMMITTED, NOT LIVE (BJ: "Yes, add it"): "About the curator" link right under the home page picture. Page for quick.sh: /. Waiting for his release word.
 
 EARLIER Dec 15 2026, 16:25: quick release 0ba0ee0 LIVE and checked (BJ: "Yes, release it")
 - RELEASED 16:20 with quick.sh (6 min): /finder films beside their words; $200,000 all-in minimum on / , /finder and /services/owners; "Boatyard pirates" with the collapsed frame and the forgotten teak trim.
