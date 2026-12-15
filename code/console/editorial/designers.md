@@ -51,6 +51,8 @@ William Starling Burgess was born in Boston on Christmas Day 1878, into the trad
 
 Starling matched him. He drew the J-Class defenders Enterprise in 1930 and Rainbow in 1934, then Ranger in 1937 with a young Olin Stephens.
 
+Harold Vanderbilt, who paid for and sailed Ranger, put Burgess, then 58, together with Stephens, not yet 30. Each drew lines, and tank tests at Hoboken picked model 77-C. Bath Iron Works built her in steel and launched her in May 1937, 135 feet overall on an 87-foot waterline. She beat Sopwith's Endeavour II four races to none at Newport, the last America's Cup sailed in J-Class yachts. She was scrapped in 1941. A steel replica, Ranger J5, built in Denmark on her lines and launched in 2003, still races with the J-Class.
+
 In 1926 and 1927 the German yard Abeking & Rasmussen built fourteen 10 Metres to his design for New York Yacht Club sailors. Two are known to survive, Branta and Sally, and they still race each other out of San Diego. In 1928 his staysail schooner Niña, built on Cape Cod, won the race across the Atlantic to Santander, Spain, and then became the first American yacht to win the Fastnet. His Atlantic class, from the same years, is still raced.
 
 He lost both parents in 1891, when he was twelve.
