@@ -1,0 +1,57 @@
+diff -ruN h1/code/console/editorial/designers.md gl/code/console/editorial/designers.md
+--- a/code/console/editorial/designers.md	2026-12-14 10:58:02
++++ b/code/console/editorial/designers.md	2026-12-14 12:42:59
+@@ -34,6 +34,15 @@
+ 
+ Olin Stephens sailed aboard Stormy Weather again in 2007, in his late nineties.
+ 
++## W. Starling Burgess
++William Starling Burgess was born in Boston on Christmas Day 1878, into the trade. His father, Edward Burgess, designed three America's Cup defenders in a row: Puritan in 1885, Mayflower in 1886 and Volunteer in 1887.
++
++Starling matched him. He drew the J-Class defenders Enterprise in 1930 and Rainbow in 1934, then Ranger in 1937 with a young Olin Stephens.
++
++In 1926 and 1927 the German yard Abeking & Rasmussen built fourteen 10 Metres to his design for New York Yacht Club sailors. Two are known to survive, Branta and Sally, and they still race each other out of San Diego. In 1928 his staysail schooner Niña, built on Cape Cod, won the race across the Atlantic to Santander, Spain, and then became the first American yacht to win the Fastnet. His Atlantic class, from the same years, is still raced.
++
++He built aeroplanes as well as yachts. His Marblehead company built under licence from the Wright brothers, and in 1915 he won the Collier Trophy for a seaplane. He died in 1947.
++
+ ## Stephens Waring Yacht Design
+ A Brooklin, Maine office known for spirit-of-tradition yachts: mid-century profiles (spoon bows, graceful counters, low sheerlines) built with modern composites and cores, efficient foils and often a lifting centerboard in the Ted Hood tradition. Their work includes Ginger, Wisp, Bequia and Anna, built by Brooklin Boat Yard, Artisan Boatworks and Lyman-Morse.
+ 
+diff -ruN h1/code/console/src/directory.rs gl/code/console/src/directory.rs
+--- a/code/console/src/directory.rs	2026-12-14 11:30:59
++++ b/code/console/src/directory.rs	2026-12-14 12:42:59
+@@ -179,6 +179,9 @@
+         format!(r#"<a href="/class/{slug}"><img src="/img/{id}" alt="{n} brochure" loading="lazy"><span>{n}</span></a>"#, n = esc(name), slug = crate::public::slug(name))).collect::<String>()))
+ }
+ 
++/// Designers on /designers for their own sake: (anchor, name as in editorial/designers.md). No class of theirs is on file.
++const HISTORIC: &[(&str, &str)] = &[("starling-burgess", "W. Starling Burgess")];
++
+ /// Public /designers: every designer with an accepted role or an accepted class they designed
+ pub async fn designers(conn: &mut PgConnection) -> Result<String> {
+     let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
+@@ -192,14 +195,19 @@
+               OR EXISTS (SELECT 1 FROM core.relationship r WHERE r.from_entity = p.entity_id AND r.rel_type = 'designed' AND r.status = 'accepted' AND r.recorded_to IS NULL))
+           ORDER BY p.label", fact("website"))))
+         .fetch_all(&mut *conn).await?;
+-    let mut rows = rows;
+-    rows.sort_by(|a, b| { let (x, y): (String, String) = (a.get(1), b.get(1));   // BJ Dec 3: by last name; then A to Z
+-        surname_key(&x).cmp(&surname_key(&y)).then_with(|| crate::order::natural_cmp(&x, &y)) });
++    let mut rows: Vec<(String, String, String, String)> = rows.iter().map(|r| (r.get(0), r.get(1), r.get(2), r.get(3))).collect();
++    for (anchor, name) in HISTORIC {   // a great name with a write-up but no class on file (BJ Dec 14: Starling Burgess)
++        if !rows.iter().any(|r| r.1 == *name) { rows.push((anchor.to_string(), name.to_string(), String::new(), String::new())); }
++    }
++    rows.sort_by(|a, b| surname_key(&a.1).cmp(&surname_key(&b.1)).then_with(|| crate::order::natural_cmp(&a.1, &b.1)));   // BJ Dec 3: by last name; then A to Z
+     let mut h = String::from(r#"<article class="report"><p class="kicker">Pedigreed Yacht Guide</p><h1>The designers</h1>
+ <p class="lede">The naval architects behind the classes, with the boats of theirs we keep, and where to read more about their work.</p>"#);
+     h += DIR_CSS;
+-    for r in rows {
+-        let (id, name, web, note): (String, String, String, String) = (r.get(0), r.get(1), r.get(2), r.get(3));
++    for (id, name, web, note) in rows {
++        if HISTORIC.iter().any(|x| x.0 == id) {
++            h += &format!(r#"<section class="dir" id="d-{id}"><h3 style="font-size:1em">{}</h3>{}</section>"#, esc(&name), crate::editorial::bio(&name));
++            continue;
++        }
+         let designed = classes(conn, &id, true).await?;
+         let bio = crate::editorial::bio(&name);
+         let read = crate::editorial::reading(&name);

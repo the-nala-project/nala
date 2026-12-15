@@ -1,0 +1,48 @@
+diff -ru a/code/console/editorial/buyers_guide.md b/code/console/editorial/buyers_guide.md
+--- a/code/console/editorial/buyers_guide.md	2026-12-13 16:31:12
++++ b/code/console/editorial/buyers_guide.md	2026-12-13 16:47:42
+@@ -109,9 +109,21 @@
+ 
+ Ask before you buy: How long has she been ashore, and was she covered? Where did the water on the sole come from? Is that the original wiring, and what would this yard charge to replace it? What did the last owner spend on her in an ordinary year? Then take the asking price, add the work, and add three years of keeping her properly. That's what she costs. If you can carry that number, you may be the best thing that ever happened to her. If you can't, let her wait for somebody who can.
+ 
++## Jib and jigger
++<!-- The curator, Dec 13 2026. The $50,000 is his estimate. -->
++Why would anybody want a second mast? It's one more spar to keep up, one more sail to buy, and more wire to look after. The curator's answer is what happens when the weather turns.
++
++"The beauty of a yawl is its balance," he says. "When it is really blowing and you are shorthanded, you go 'jib and jigger'." The jigger is the mizzen, the little sail at the back. The big mainsail stays put away. A small jib or staysail pulls forward, the mizzen steadies her aft, and the boat stays on her feet. "Superb balance, and the boat is not overpowered."
++
++It isn't free. "It takes work, though, to set three sails properly."
++
++So if you're looking at a yawl, make sure all of her is there. Some have had the mizzen taken out to save the trouble, and they're still advertised as yawls. Putting one back means a spar, a boom, rigging and a sail. For a Bermuda 40, the curator puts it at about $50,000. That's his estimate and not a yard's quote, so get the quote before you make the offer.
++
+ ## Even the pros guess low
+ 
+ I kept my Tartan 34C at Brewer Pilots Point in Westbrook, Connecticut (it's Safe Harbor Pilots Point now), as nice a yard as I've ever been in, and Connecticut shoreline prices come with it. The first time they did my varnish, the bill was $1,500. The second time they told me they needed $3,000 for the same work. They hadn't known how many hours were in it.
++
++It happened with an engine, too. The estimate for my new Westerbeke was $12,000. The final bill was between $23,000 and $24,000.
+ 
+ If a good yard can be off by half on a job it has already seen, be careful with your own guess on a boat you've just met. Materials are easy to price. Labor is where the money goes. Where the yard is matters too. The same job can cost a lot less a few harbors away.
+ 
+diff -ru a/code/console/src/editorial.rs b/code/console/src/editorial.rs
+--- a/code/console/src/editorial.rs	2026-12-13 16:31:12
++++ b/code/console/src/editorial.rs	2026-12-13 16:31:12
+@@ -71,7 +71,7 @@
+ 
+ /// The essays at the foot of the Buyer's Guide, in reading order: (anchor, heading)
+ const ESSAYS: &[(&str, &str)] = &[("condo-or-passage", "Condo or passage?"), ("two-wheels", "What two wheels are telling you"), ("fix-first", "What to fix first"), ("get-at-it", "Can you get at it?"), ("duesenberg", "Every one is a Duesenberg"),
+-    ("paint-last", "Paint comes last"), ("accustomed-to", "The style she is accustomed to"), ("yard-bills", "Even the pros guess low"), ("where-to-sail", "Where will you sail her?"), ("on-a-budget", "Pedigree on a budget")];
++    ("paint-last", "Paint comes last"), ("accustomed-to", "The style she is accustomed to"), ("jib-and-jigger", "Jib and jigger"), ("yard-bills", "Even the pros guess low"), ("where-to-sail", "Where will you sail her?"), ("on-a-budget", "Pedigree on a budget")];
+ pub fn buyers_essays() -> String {
+     ESSAYS.iter().map(|(id, t)| {
+         let film = if *id == "get-at-it" { crate::videos::fill_films("{FILM:5MyGU_3W3WA|Walt Schulz goes through a Shannon 43, 22 years after she was built|Shannon Boat Company}") } else { String::new() };
+diff -ru a/code/console/src/finder.rs b/code/console/src/finder.rs
+--- a/code/console/src/finder.rs	2026-12-13 16:31:12
++++ b/code/console/src/finder.rs	2026-12-13 16:31:12
+@@ -351,6 +351,7 @@
+ <p><a href="#duesenberg">Why no two are alike: every one is a Duesenberg</a></p>
+ <p><a href="#paint-last">Paint comes last</a></p>
+ <p><a href="#accustomed-to">The style she is accustomed to</a></p>
++<p><a href="#jib-and-jigger">Jib and jigger: why a yawl has two masts</a></p>
+ <p><a href="#yard-bills">Even the pros guess low</a></p>
+ <p><a href="#where-to-sail">Where will you sail her?</a></p>
+ <p><a href="#on-a-budget">Pedigree on a budget</a></p>"##, if power { "power" } else { "sailing" });

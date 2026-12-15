@@ -52,7 +52,7 @@ header.pub nav {{ overflow:visible; max-height:none; min-height:0; flex-wrap:wra
 @media (max-width: 760px) {{ header.pub {{ flex-wrap:wrap; gap:8px; padding:12px 16px; }} header.pub nav {{ width:100%; gap:4px 16px; font-size:15px; }}
   header.pub nav a {{ padding:4px 0; }} .report table {{ display:block; max-width:100%; overflow-x:auto; }} .report h1 {{ font-size:38px; overflow-wrap:anywhere; }} main {{ padding:0 16px 32px !important; }} }}
 </style></head><body style="height:auto;display:block">
-<header class="pub"><h1><a href="/" class="home">Pedigreed Yacht Guide<small class="powered">Powered by Nala</small></a></h1><nav><a href="/">Home</a><a href="/sail">Sail</a><a href="/finder">Finder</a><a href="/fleet">Fleet</a><a href="/voyages">Where in the World</a><a href="/power">Power</a><a href="/builders">Builders</a><a href="/designers">Designers</a><a href="/services">Services</a><a href="/pricing">Pricing</a><a href="/account">Account</a></nav></header>
+<header class="pub"><h1><a href="/" class="home">Pedigreed Yacht Guide<small class="powered">Powered by Nala</small></a></h1><nav><a href="/">Home</a><a href="/sail">Sail</a><a href="/finder">Finder</a><a href="/fleet">Fleet</a><a href="/voyages">Where in the World</a><a href="/power">Power</a><a href="/builders">Builders</a><a href="/designers">Designers</a><a href="/services">Yard and Refit Services</a><a href="/pricing">Pricing</a><a href="/account">Account</a></nav></header>
 <main style="display:block;padding:0 24px 40px">{}</main>{}</body></html>"#,
         esc(title), esc(title), crate::stripe::public_url().trim_end_matches('/'), crate::CSS, crate::report::REPORT_CSS, body, crate::site::footer())
 }
@@ -147,6 +147,8 @@ async fn builder_tiles(conn: &mut PgConnection, kind: &str, page: &str) -> Resul
 pub async fn class_cards(conn: &mut PgConnection, kind: &str, style: Option<&str>) -> Result<(i64, String)> {
     let rows = sqlx::query("SELECT g.design_id::text, g.design, g.hulls_on_file, g.first_year, g.last_year, count(*) OVER () FROM gold.design_production g
           WHERE g.hulls_on_file > 0 AND gold.design_kind(g.design_id) = $1
+            AND NOT EXISTS (SELECT 1 FROM core.claim a WHERE a.entity_id = g.design_id AND a.attribute = 'admission_status'
+                   AND a.value_text = 'rejected' AND a.status = 'accepted' AND a.recorded_to IS NULL)
             AND ($2::text IS NULL OR EXISTS (SELECT 1 FROM core.claim ps WHERE ps.entity_id = g.design_id AND ps.attribute = 'power_style'
              AND ps.value_text = $2 AND ps.status = 'accepted' AND ps.recorded_to IS NULL))
           ORDER BY g.hulls_on_file DESC, g.design").bind(kind).bind(style).fetch_all(&mut *conn).await?;
@@ -346,6 +348,65 @@ A boat whose tanks have already been done is worth more than one whose tanks hav
 <li><b>Teak below.</b> Acres of it, beautifully fitted. Some sailors love it; others find it dark and dreary. Go below on a gray day before you decide,
 and bring whoever will be living aboard with you.</li></ul>
 <p class="muted">Free Class Profiles; a full Hull Dossier on any boat is available to buy. See all <a href="/sail">sailing yachts</a>.</p></article>"#))
+}
+
+/// /builders/great-lakes (BJ Dec 14 2026): the sweet water yards and how tied up they are with the classic boats. The yards stay on
+/// /builders and the classes on /sail and /power as well. (heading, place, class names starting with, what we say)
+const GREAT_LAKES: &[(&str, &str, &[&str], &str)] = &[
+    ("Tartan", "Grand River and Fairport Harbor, Ohio, on Lake Erie", &["Tartan "], "Gordon Douglass and Ray McLeod built small racing boats at Grand River. In 1960 they joined with Charlie Britton
+to build a 27-foot cruising boat in the new material, fiberglass, and went to Sparkman &amp; Stephens for the design. Good Old Boat magazine calls the Tartan 27 that firm's first
+design for fiberglass. She came out in 1961 and 712 were built. After a fire took the plant in January 1971, Britton formed Tartan Marine and carried on. Sparkman &amp; Stephens
+drew the larger Tartans below too. Ted Hood, of Marblehead, Massachusetts, drew another for the yard, the Black Watch 37."),
+    ("Kanter", "St. Thomas, Ontario, near Lake Erie", &["Kanter "], "Manfred Kanter learned his trade as an apprentice in Germany, then started his own yard in Ontario, building in welded metal, one owner at a time.
+Chuck Paine, of Camden, Maine, drew his aluminum passagemakers, the 53 <em>Cancan</em> and the Bougainvillea 62 among them: Maine on paper, Ontario in metal."),
+    ("Gozzard", "Goderich, Ontario, on Lake Huron", &["Gozzard "], "Ted Gozzard came from Sheffield, England, a carpenter and joiner. He started Bayfield Boat Yard in 1970, then his own yard in Goderich,
+where he shaped his hulls by carving a wooden model and trusting his eye. Clipper bow, bowsprit, a sweeping sheer. The family still runs the yard."),
+    ("C&amp;C", "Niagara-on-the-Lake and Oakville, Ontario, on Lake Ontario", &["C&C "], "George Cuthbertson and George Cassian opened a design office in 1961. In 1969 it joined with three boatyards, Hinterhoeller, Bruckmann and
+Belleville Marine, to become C&amp;C Yachts. They built a second plant in Middletown, Rhode Island, and drew boats for others: the <a href=\"/class/baltic-39\">Baltic 39</a>, built in Finland,
+is a Great Lakes design. After the fire of 1994 the name went to Tartan's owners in Ohio."),
+    ("Whitby", "Whitby, Ontario, on Lake Ontario", &["Alberg 37"], "Kurt Hansen came from Denmark and started out importing boats. In 1960 he bought a plant in Whitby and went into fiberglass. For the Alberg 30 and the
+Alberg 37 he used Carl Alberg, the same man who drew the Cape Dorys for Massachusetts."),
+    ("Palmer Johnson", "Sturgeon Bay, Wisconsin, on Lake Michigan", &["Palmer Johnson "], "The yard goes back to 1918. Pat Haggerty, of Texas Instruments, bought it in 1961, and under him it became known for building in aluminum.
+The Sturgeon Bay yard closed in 2015."),
+    ("Burger", "Manitowoc, Wisconsin, on Lake Michigan", &["Burger "], "Henry Burger started out in 1863 building Mackinaw fishing boats. In 1938 the Burger yard launched <em>Tamaris</em>, an 81-foot ketch it calls the country's first
+all-welded steel auxiliary. In 1957 came <em>Dyna</em>, a 58-foot aluminum yawl by Sparkman &amp; Stephens, which the yard says was the first Great Lakes yacht to win the Newport to Bermuda Race.
+The doors shut in November 1990. It opened again in February 1993 and is still building."),
+];
+
+pub async fn great_lakes(conn: &mut PgConnection) -> Result<String> {
+    let mut body = String::new();
+    for (yard, place, starts, about) in GREAT_LAKES {
+        let starts: Vec<String> = starts.iter().map(|s| s.to_string()).collect();
+        let mut rows: Vec<(String, i64, Option<i32>, Option<i32>)> = sqlx::query_as(
+            "SELECT d.label, count(*), min(h.y), max(h.y) FROM core.entity d JOIN LATERAL (
+                    SELECT (SELECT c.value_num::int FROM core.claim c WHERE c.entity_id = r.from_entity AND c.attribute = 'year_built'
+                              AND c.recorded_to IS NULL AND c.status <> 'rejected' ORDER BY c.status = 'accepted' DESC LIMIT 1) AS y
+                      FROM core.relationship r JOIN core.entity x ON x.entity_id = r.from_entity AND x.merged_into IS NULL
+                     WHERE r.to_entity = d.entity_id AND r.rel_type = 'instance_of_design' AND r.recorded_to IS NULL AND r.status <> 'rejected'
+                       AND NOT EXISTS (SELECT 1 FROM core.claim a WHERE a.entity_id = r.from_entity AND a.attribute = 'admission_status'
+                                         AND a.value_text = 'rejected' AND a.status = 'accepted' AND a.recorded_to IS NULL)) h ON true
+              WHERE d.entity_type = 'design' AND d.merged_into IS NULL AND EXISTS (SELECT 1 FROM unnest($1::text[]) s WHERE starts_with(d.label, s))
+                AND NOT gold.is_modern(d.entity_id)
+                AND NOT EXISTS (SELECT 1 FROM core.claim a WHERE a.entity_id = d.entity_id AND a.attribute = 'admission_status'
+                       AND a.value_text = 'rejected' AND a.status = 'accepted' AND a.recorded_to IS NULL)
+              GROUP BY d.label").bind(&starts).fetch_all(&mut *conn).await?;
+        rows.sort_by(|a, b| crate::order::natural_cmp(&a.0, &b.0));
+        let cards: String = rows.iter().map(|(l, n, a, b)| card(l, l, *n, *a, *b)).collect();
+        body += &format!(r#"<h2 id="{}">{yard}</h2><p class="muted">{place}</p><p>{about}</p>"#, slug(&yard.replace("&amp;", "&")));
+        if !cards.is_empty() { body += &format!(r#"<div class="classes">{cards}</div>"#); }
+    }
+    Ok(format!(r#"<article class="report"><p class="kicker"><a href="/builders">Builders</a> › Great Lakes</p><h1>The Sweet Water Seas</h1>
+<p class="lede">Some of the finest salt water yachts in this collection were built a long way from salt water, on the shores of the Great Lakes.</p>
+<p>Follow any one of these yards back and you run into the same names that run through the New England boats. Sparkman &amp; Stephens drew for Ohio and Wisconsin.
+Chuck Paine drew in Maine for a builder in Ontario. Carl Alberg drew for Massachusetts and for Ontario. Ted Hood of Marblehead drew for Ohio.
+And it ran the other way too: C&amp;C of Ontario opened a plant in Rhode Island. The designers, the builders and the boats went back and forth, and the two traditions are hard to pull apart.</p>
+<h2 id="materials">New ways to build</h2>
+<p>The lakes were also where a good deal of the new was tried: welded steel and aluminum at Manitowoc, and fiberglass at Grand River, when many yards were still planking in wood.</p>
+{body}
+<h2 id="fresh-water">Why a fresh water boat is worth looking for</h2>
+<p>The season on the lakes is short, and fresh water is far easier on a boat than salt. In the curator's view, a boat that has spent most of her life on the Great Lakes comes out of it much better than
+her sister on the coast, and is worth a premium. Built there is not the same as kept there, though: plenty of these boats went straight to the sea. Ask where she has lived, year by year, and have the surveyor check.</p>
+<p class="muted">These yards are also listed with <a href="/builders">all the builders</a>.</p></article>"#))
 }
 
 /// /power/trawlers: the power classes whose style is trawler (power_style), classic then 2000 on

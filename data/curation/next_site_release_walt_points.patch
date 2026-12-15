@@ -1,0 +1,72 @@
+--- a/code/console/editorial/buyers_guide.md
++++ b/code/console/editorial/buyers_guide.md
+@@ -28,6 +28,32 @@
+ 
+ Your surveyor may change the order for a particular boat, and should. But when an advertisement brags about $40,000 of new electronics, ask what they're wired to. A new plotter on an old harness is a warning, not an upgrade. A seller with receipts for a rewire may have the better boat, even if she photographs worse.
+ 
++## Can you get at it?
++<!-- Walt Schulz's points, from the Shannon Boat Company film 5MyGU_3W3WA (2023). Asked for by the curator Dec 13 2026. -->
++A Shannon 43 sank at a yard on the Chesapeake. The water came up over the cushions with diesel fuel floating in it. Walt Schulz, president of Shannon since the company started, brought her back, 22 years after she was new. Then he stood in her cabin with a small camera and showed why it could be done.
++
++He worked in boat yards to pay for his schooling, and says he "learned nothing in school learned everything in my boat yards." What he saw there was boats 20, 30 and 40 years old that needed work, and the work went well only if you could get at it. So he drew his own boats around the day they'd come apart.
++
++Nobody asks about this at a boat show. Here is what to ask on any boat, whoever built her.
++
++Can the tanks come out? Walt gives a fuel tank about 20 years. On most boats the tanks are under the cabin floor. If the floor lifts and the tank fits through the companionway, it's a yard job. If the cabin has to be sawed apart first, it's a much bigger bill.
++
++Can the engine come out? His goes out through the companionway with a forklift or a small crane. Ask how hers would go, and who has done it.
++
++Is the cabin sole solid wood, or wallpaper? That's his word for paper-thin veneer. Once water or diesel gets into it, it's finished. Solid wood can be cleaned and refinished. Look at the edges, and lift a hatch.
++
++Is it boat wire or car wire? Automotive wire is bare copper, made for cars. Boat wire is tinned copper: every strand is coated with tin, to stand up to salt and damp. Car wire costs less, and Walt says this is where a builder can cheat, because it all looks neat and color-coded at the boat show. Read the printing on the jacket, and have the electrician look at a cut end. Tinned strands are silver. Bare ones are copper-colored, or black if the salt has been at them. Gorgeous teak tells you nothing about the wire behind it.
++
++Where does the wire run? Walt ran his up high under the deck, behind covers that come off, not down in the bilge. When this boat went under, that helped save her. The end connections are the first to go when water gets in, so look at those too.
++
++Can you reach the bolts? The bedding under the cleats, rails and ports dries out on every boat, so in time they all leak. Walt's ports are bolted and come out, and his overhead panels lift off to show the nuts. If the headliner has to be cut to reach a cleat, that's in your price too.
++
++Are there screws you can see? His rule is that a screw in plain sight means you'll need to get in there someday. A wood plug over the screw means you shouldn't have to.
++
++Does she breathe? A cabin sweats like a glass of iced tea. Shut her up on a rainy day with no air moving, Walt says, and you feel like you're "living in a doorway with a bottle of Ripple in your hand." That can happen on a very expensive boat. He left a half-inch air space behind the panels so the damp can dry out. Open a locker that has been shut for a while and smell it.
++
++Bring this list to the survey. A boat you can get at can be put right. On one you can't, every job starts with a saw.
++
+ ## Every one is a Duesenberg
+ In the 1930s the fastest and most expensive American car you could buy was a Duesenberg. What the factory built was a chassis: frame, engine and running gear. The body was made to order, often by a coachbuilder the owner chose. Most of those chassis were built by 1930, just as the Depression hit, and it took until 1937 to sell and body them all. Fewer than 500 were made. Mechanically they're close relatives. The coachwork is another story.
+ 
+--- a/code/console/src/editorial.rs
++++ b/code/console/src/editorial.rs
+@@ -70,10 +70,13 @@
+ pub fn builder_bio(name: &str) -> String { paras(BUILDERS, name) }
+ 
+ /// The essays at the foot of the Buyer's Guide, in reading order: (anchor, heading)
+-const ESSAYS: &[(&str, &str)] = &[("condo-or-passage", "Condo or passage?"), ("fix-first", "What to fix first"), ("duesenberg", "Every one is a Duesenberg"),
++const ESSAYS: &[(&str, &str)] = &[("condo-or-passage", "Condo or passage?"), ("fix-first", "What to fix first"), ("get-at-it", "Can you get at it?"), ("duesenberg", "Every one is a Duesenberg"),
+     ("paint-last", "Paint comes last"), ("yard-bills", "Even the pros guess low"), ("where-to-sail", "Where will you sail her?"), ("on-a-budget", "Pedigree on a budget")];
+ pub fn buyers_essays() -> String {
+-    ESSAYS.iter().map(|(id, t)| format!(r#"<section id="{id}"><h2>{t}</h2>{}</section>"#, paras(BUYERS, t))).collect()
++    ESSAYS.iter().map(|(id, t)| {
++        let film = if *id == "get-at-it" { crate::videos::fill_films("{FILM:5MyGU_3W3WA|Walt Schulz goes through a Shannon 43, 22 years after she was built|Shannon Boat Company}") } else { String::new() };
++        format!(r#"<section id="{id}"><h2>{t}</h2>{}{film}</section>"#, paras(BUYERS, t))
++    }).collect()
+ }
+ 
+ fn paras(text: &str, name: &str) -> String {
+@@ -86,7 +89,7 @@
+             on = h.trim().eq_ignore_ascii_case(name.trim());
+             continue;
+         }
+-        if !on || line.starts_with('#') { continue; }
++        if !on || line.starts_with('#') || line.starts_with("<!--") { continue; }
+         if line.trim().is_empty() {
+             if !cur.is_empty() { paras.push(std::mem::take(&mut cur)); }
+         } else {
+--- a/code/console/src/finder.rs
++++ b/code/console/src/finder.rs
+@@ -346,6 +346,7 @@
+ Then open the Class Profile, and buy the Hull Dossier on the boat you're serious about.</p>
+ <p><a href="#condo-or-passage">Before you shop: condo or passage?</a></p>
+ <p><a href="#fix-first">What to fix first</a></p>
++<p><a href="#get-at-it">Can you get at it?</a></p>
+ <p><a href="#duesenberg">Why no two are alike: every one is a Duesenberg</a></p>
+ <p><a href="#paint-last">Paint comes last</a></p>
+ <p><a href="#yard-bills">Even the pros guess low</a></p>

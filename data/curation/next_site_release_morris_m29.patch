@@ -1,0 +1,11 @@
+--- a/code/console/src/public.rs
++++ b/code/console/src/public.rs
+@@ -111,7 +111,7 @@
+ const RENAMED: &[(&str, &str)] = &[("lyman-morse-46", "lyman-morse-seguin-44-46"), ("lyman-morse-49", "lyman-morse-seguin-49"),
+     ("ta-shing-44", "mason-44"), ("ta-shing-63", "nordhavn-62"), ("ta-shing-63-2000-on", "nordhavn-62-2000-on"),
+     ("ta-shing-64", "nordhavn-64"), ("ta-shing-68", "nordhavn-68"),
+-    ("lyman-morse-52", "lyman-morse-seguin-52")]; // used only once the class is renamed
++    ("morris-leigh-30-2000-on", "morris-m29"), ("lyman-morse-52", "lyman-morse-seguin-52")]; // used only once the class is renamed
+ 
+ /// A class id from a slug or an id (old links keep working); the class with the most hulls wins a shared slug
+ pub async fn class_id(conn: &mut PgConnection, key: &str) -> Result<Option<String>> {

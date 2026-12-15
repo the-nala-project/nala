@@ -739,7 +739,7 @@ async fn systems(conn: &mut PgConnection, hull: &str, built: Option<String>, fil
         let mut how = Vec::new();
         for r in ev.iter().take(3) {
             let (yy, basis, detail, mention, st): (i32, String, Option<String>, Option<String>, String) = (r.get(1), r.get(2), r.get(4), r.get(5), r.get(6));
-            let detail = detail.unwrap_or_default();
+            let detail = boat_word(&detail.unwrap_or_default());
             let what = match basis.as_str() {
                 "era" => format!("{} named in a listing: sold from {}", esc(&detail), r.get::<Option<i32>, _>(9).unwrap_or(yy)),
                 "engine" => format!("Engine records: {} {yy}", esc(&detail)),
@@ -873,4 +873,23 @@ Data Liberation Project), matched on this boat's Coast Guard number or hull iden
             if lost { " <b>(boat lost)</b>" } else { "" });
     }
     Ok(h + "</table>" + note)
+}
+
+/// Our own labels use boat words (BJ, Dec 14 2026): galley, head, berth, sole. "Ceiling" is a boat word (hull-side slats), never swapped.
+/// Quoted listing text is left as the broker wrote it.
+fn boat_word(w: &str) -> String {
+    match w.to_lowercase().as_str() {
+        "toilet" | "toilets" | "bathroom" | "bathrooms" | "restroom" => "head".into(),
+        "kitchen" => "galley".into(),
+        "bed" | "beds" | "bedroom" => "berth".into(),
+        "floor" | "floors" | "cabin floor" => "cabin sole".into(),
+        "stairs" | "staircase" => "companionway".into(),
+        _ => w.to_string(),
+    }
+}
+
+#[cfg(test)]
+mod boat_word_tests {
+    #[test]
+    fn swaps() { assert_eq!(super::boat_word("toilet"), "head"); assert_eq!(super::boat_word("Kitchen"), "galley"); assert_eq!(super::boat_word("dodger"), "dodger"); }
 }

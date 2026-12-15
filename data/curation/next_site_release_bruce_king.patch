@@ -1,0 +1,26 @@
+diff -ruN h1/code/console/editorial/designers.md gl/code/console/editorial/designers.md
+--- a/code/console/editorial/designers.md	2026-12-14 14:52:29
++++ b/code/console/editorial/designers.md	2026-12-14 15:14:12
+@@ -91,3 +91,10 @@
+ Bob Perry opened his office in Seattle in 1974. The Valiant 40 made his name: a canoe stern that looked like an old double-ender, with a fin keel and a rudder on a skeg underneath. People started calling that kind of boat a performance cruiser.
+ 
+ The Valiants were built in this country, first by Uniflite in Bellingham, Washington, and from 1984 in Texas. But the yards of Taiwan came to him too, and he became their man: the Baba 35 and 40 from Ta Shing, the Passport 40, the Tayana 37.
++
++## Bruce King
++Bruce King, born in California in 1939, studied physics, took the Westlawn course in yacht design and apprenticed with Hugh Angelman. Most sailors met him through Ericson: he drew some two dozen of their production boats, the 32 among them. When Ericson closed, Pacific Seacraft took over some of the molds and built the last of the 32s.
++
++Then he went the other way. Whitehawk, a wooden ketch of more than a hundred feet, was launched in Rockland, Maine, in 1978 and took her looks from L. Francis Herreshoff's Ticonderoga. She led to Whitefin, Signe, Hetairos, Antonisa and Scheherazade: traditional above the water, modern below it. He moved to Maine in 1981.
++
++Hinckley owners know him too. He drew the original 36-foot Picnic Boat, launched in 1994, with the lines of a Maine lobster boat.
+diff -ruN h1/code/console/src/directory.rs gl/code/console/src/directory.rs
+--- a/code/console/src/directory.rs	2026-12-14 14:52:29
++++ b/code/console/src/directory.rs	2026-12-14 15:14:12
+@@ -180,7 +180,7 @@
+ }
+ 
+ /// Designers on /designers for their own sake: (anchor, name as in editorial/designers.md). No class of theirs is on file.
+-const HISTORIC: &[(&str, &str)] = &[("starling-burgess", "W. Starling Burgess"), ("bill-lapworth", "Bill Lapworth"), ("jim-taylor", "Jim Taylor")];
++const HISTORIC: &[(&str, &str)] = &[("starling-burgess", "W. Starling Burgess"), ("bill-lapworth", "Bill Lapworth"), ("jim-taylor", "Jim Taylor"), ("bruce-king", "Bruce King")];
+ 
+ /// Public /designers: every designer with an accepted role or an accepted class they designed
+ pub async fn designers(conn: &mut PgConnection) -> Result<String> {

@@ -1,0 +1,57 @@
+diff -ruN a/code/console/editorial/buyers_guide.md b/code/console/editorial/buyers_guide.md
+--- a/code/console/editorial/buyers_guide.md	2026-12-14 19:14:53
++++ b/code/console/editorial/buyers_guide.md	2026-12-14 19:22:00
+@@ -17,7 +17,7 @@
+ 
+ Take two boats with the same name. The Sparkman & Stephens Tartan 37 carried 7,500 pounds of lead in a 15,500 pound boat: 48 percent. The new Tartan 37, with the centerboard, carries 5,000 in 13,625: 37 percent. She is ten inches shorter and three inches wider.
+ 
+-What the flare buys: a bigger cockpit, a real cabin aft, a boat that stands up early and goes fast off the wind. Most boats are sold at the dock, and at the dock a real kitchen wins. Nobody feels a following sea at a boat show.
++What the flare buys: a bigger cockpit, a real cabin aft, a boat that stands up early and goes fast off the wind. Most boats are sold at the dock, and at the dock a big galley wins. Nobody feels a following sea at a boat show.
+ 
+ What it costs: heeled over, a wide stern lifts, and the rudder can lift with it. In a steep following sea the same width gives the wave more to push on, and she wants to round up.
+ 
+@@ -49,6 +49,8 @@
+ If the broker you've selected to find your pedigreed yacht is still calling deck prisms "little skylights", galleys kitchens, heads bathrooms, berths beds and cabin soles floors, you might want to reassess.
+ 
+ Not that perfect jargon is everything, but at least work with someone who is willing to learn the proper nomenclature. This isn't a used Saturn, or a shiny new copier for the office.
++
++One loose term still amuses me. Some sailors will freak out if you call a fender a bumper. I've put mine out so many times that I just yell at the crew, "Put the bumper out," and skip the "Huh, what?" When you need a bumper, you need it now. There's no time for a linguistics class.
+ 
+ It matters for a practical reason, too. A broker who calls the sole a floor may not know to lift a board and show you the edge.
+ 
+diff -ruN a/code/console/src/report.rs b/code/console/src/report.rs
+--- a/code/console/src/report.rs	2026-12-14 19:14:53
++++ b/code/console/src/report.rs	2026-12-14 19:14:53
+@@ -739,7 +739,7 @@
+         let mut how = Vec::new();
+         for r in ev.iter().take(3) {
+             let (yy, basis, detail, mention, st): (i32, String, Option<String>, Option<String>, String) = (r.get(1), r.get(2), r.get(4), r.get(5), r.get(6));
+-            let detail = detail.unwrap_or_default();
++            let detail = boat_word(&detail.unwrap_or_default());
+             let what = match basis.as_str() {
+                 "era" => format!("{} named in a listing: sold from {}", esc(&detail), r.get::<Option<i32>, _>(9).unwrap_or(yy)),
+                 "engine" => format!("Engine records: {} {yy}", esc(&detail)),
+@@ -873,4 +873,23 @@
+             if lost { " <b>(boat lost)</b>" } else { "" });
+     }
+     Ok(h + "</table>" + note)
++}
++
++/// Our own labels use boat words (BJ, Dec 14 2026): galley, head, berth, sole. "Ceiling" is a boat word (hull-side slats), never swapped.
++/// Quoted listing text is left as the broker wrote it.
++fn boat_word(w: &str) -> String {
++    match w.to_lowercase().as_str() {
++        "toilet" | "toilets" | "bathroom" | "bathrooms" | "restroom" => "head".into(),
++        "kitchen" => "galley".into(),
++        "bed" | "beds" | "bedroom" => "berth".into(),
++        "floor" | "floors" | "cabin floor" => "cabin sole".into(),
++        "stairs" | "staircase" => "companionway".into(),
++        _ => w.to_string(),
++    }
++}
++
++#[cfg(test)]
++mod boat_word_tests {
++    #[test]
++    fn swaps() { assert_eq!(super::boat_word("toilet"), "head"); assert_eq!(super::boat_word("Kitchen"), "galley"); assert_eq!(super::boat_word("dodger"), "dodger"); }
+ }

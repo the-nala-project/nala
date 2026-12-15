@@ -1,0 +1,101 @@
+diff -ru rel5/code/console/src/main.rs rel8/code/console/src/main.rs
+--- rel5/code/console/src/main.rs	2026-12-13 09:49:03
++++ rel8/code/console/src/main.rs	2026-12-13 10:59:05
+@@ -163,6 +163,7 @@
+             .route("/power", get(public_power))
+             .route("/sail/motor-sailors", get(public_motor_sailors))
+             .route("/motor-sailors", get(|| async { axum::response::Redirect::permanent("/sail/motor-sailors") }))
++            .route("/sail/far-east-built", get(public_far_east))
+             .route("/power/trawlers", get(public_trawlers))
+             .route("/legal/{page}", get(public_legal))
+             .route("/guide/{page}", get(public_guide))
+@@ -709,6 +710,11 @@
+ async fn public_motor_sailors(State(app): State<App>) -> Result<Html<String>, AppError> {
+     let mut conn = app.pool.acquire().await?;
+     Ok(Html(public::page("Classic Motor Sailors", &public::motor_sailors(&mut conn).await?)))
++}
++
++async fn public_far_east(State(app): State<App>) -> Result<Html<String>, AppError> {
++    let mut conn = app.pool.acquire().await?;
++    Ok(Html(public::page("New England Style, Far East Built", &public::far_east(&mut conn).await?)))
+ }
+ 
+ async fn public_builders(State(app): State<App>, axum::extract::Query(q): axum::extract::Query<KindQ>) -> Result<Html<String>, AppError> {
+diff -ru rel5/code/console/src/public.rs rel8/code/console/src/public.rs
+--- rel5/code/console/src/public.rs	2026-12-13 07:25:49
++++ rel8/code/console/src/public.rs	2026-12-13 10:59:05
+@@ -267,7 +267,7 @@
+     let art = if kind == "power" { crate::stock::power_banner("power list", None, esc) } else { String::new() };
+     // motor sailors are a part of sail, trawlers a part of power: no tabs of their own (BJ Dec 2)
+     let sub = if kind == "power" { r#"<p class="subcats"><b>Within power:</b> <a href="/power/trawlers">Trawlers →</a></p>"# }
+-              else { r#"<p class="subcats"><b>Within sail:</b> <a href="/sail/motor-sailors">Classic Motor Sailors →</a></p>"# };
++              else { r#"<p class="subcats"><b>Within sail:</b> <a href="/sail/motor-sailors">Classic Motor Sailors →</a> · <a href="/sail/far-east-built">New England Style, Far East Built →</a></p>"# };
+     Ok(format!(r#"<article class="report"><p class="kicker">Pedigreed Yacht Guide</p><h1>{title}</h1>{art}<p class="muted">{n} classes with hulls on file,
+ by yard, A to Z. Free Class Profiles; a full Hull Dossier on any boat is available to buy. Not sure where to start? Try the <a href="/finder">Classic Buyer's Guide</a>. Looking for <a href="{other}">{other_t}</a>?</p>{sub}{list}{modern}</article>"#))
+ }
+@@ -296,6 +296,53 @@
+ when a source explicitly calls her a motor sailor. Many sailors move to one in later years.</p>
+ <p class="muted">{} classes. Free Class Profiles; a full Hull Dossier on any boat is available to buy. Looking for <a href="/sail">sailing yachts</a> or
+ <a href="/power">power yachts</a>?</p>{list}</article>"#, rows.len()))
++}
++
++/// /sail/far-east-built (BJ Dec 13 2026): Mason and Hylas, New England style boats built in Taiwan, as a group of their own. The
++/// classes stay on /sail too. Little Harbor is NOT here, though some were built in Taiwan: BJ keeps her classes together as one set.
++/// (heading, class names starting with, what we say)
++const FAR_EAST: &[(&str, &str, &str)] = &[
++    ("Mason", "Mason ", "Drawn by Al Mason, whose long career included work with Carl Alberg, John Alden, Philip Rhodes and Sparkman &amp; Stephens, and built by Ta Shing
++in Tainan, Taiwan. The 43 came first, in 1978; the 44 followed in 1985."),
++    ("Hylas", "Hylas ", "Built by Queen Long Marine in Kaohsiung, Taiwan, under the Hylas name since 1984. The 49 grew out of a Sparkman &amp; Stephens design,
++the Stevens 47. Larger boats that followed, such as the 54 and the 70, were drawn by German Frers."),
++];
++
++pub async fn far_east(conn: &mut PgConnection) -> Result<String> {
++    let mut body = String::new();
++    for (yard, starts, about) in FAR_EAST {
++        let rows: Vec<(String, i64, Option<i32>, Option<i32>)> = sqlx::query_as(
++            "SELECT d.label, count(*), min(h.y), max(h.y) FROM core.entity d JOIN LATERAL (
++                    SELECT (SELECT c.value_num::int FROM core.claim c WHERE c.entity_id = r.from_entity AND c.attribute = 'year_built'
++                              AND c.recorded_to IS NULL AND c.status <> 'rejected' ORDER BY c.status = 'accepted' DESC LIMIT 1) AS y
++                      FROM core.relationship r JOIN core.entity x ON x.entity_id = r.from_entity AND x.merged_into IS NULL
++                     WHERE r.to_entity = d.entity_id AND r.rel_type = 'instance_of_design' AND r.recorded_to IS NULL AND r.status <> 'rejected'
++                       AND NOT EXISTS (SELECT 1 FROM core.claim a WHERE a.entity_id = r.from_entity AND a.attribute = 'admission_status'
++                                         AND a.value_text = 'rejected' AND a.status = 'accepted' AND a.recorded_to IS NULL)) h ON true
++              WHERE d.entity_type = 'design' AND d.merged_into IS NULL AND starts_with(d.label, $1)
++                AND NOT EXISTS (SELECT 1 FROM core.claim a WHERE a.entity_id = d.entity_id AND a.attribute = 'admission_status'
++                       AND a.value_text = 'rejected' AND a.status = 'accepted' AND a.recorded_to IS NULL)
++              GROUP BY d.label").bind(*starts).fetch_all(&mut *conn).await?;
++        if rows.is_empty() { continue }
++        let mut rows = rows;
++        rows.sort_by(|a, b| crate::order::natural_cmp(&a.0, &b.0));
++        let cards: String = rows.iter().map(|(l, n, a, b)| card(l, l, *n, *a, *b)).collect();
++        body += &format!(r#"<h2 id="{}">{yard}</h2><p>{about}</p><div class="classes">{cards}</div>"#, slug(yard));
++    }
++    Ok(format!(r#"<article class="report"><p class="kicker"><a href="/sail">Sail</a> › Far East built</p><h1>New England Style, Far East Built</h1>
++<p class="lede">These yachts have the look and manners of the New England cruising boats on the rest of this site, but they were built in Taiwan.
++We give them a page of their own so that it is plain where they come from.</p>{body}
++<h2 id="reputation">The reputation, good and bad</h2>
++<p>When the first boats came out of Taiwan, the word on the docks was that the yards laid up good, heavy hulls and did fantastic joiner work,
++but had not yet learned corrosion or mechanical systems. This is what was said of the early Taiwan boats as a whole, not a finding on any Mason or Hylas.
++Ask about it, boat by boat.</p>
++<ul><li><b>Fuel tanks.</b> Many early boats had black iron tanks. They rust, often from the outside in, where water gets down to them from the deck.
++On some boats the cabin sole has to be torn out to replace them. Ask what her tanks are made of, how old they are, and how they would come out.
++A boat whose tanks have already been done is worth more than one whose tanks have not.</li>
++<li><b>Metal and wiring.</b> Have the surveyor look hard at the fittings, the plumbing and the wiring, and ask what has been replaced since she was new.</li>
++<li><b>Teak below.</b> Acres of it, beautifully fitted. Some sailors love it; others find it dark and dreary. Go below on a gray day before you decide,
++and bring whoever will be living aboard with you.</li></ul>
++<p class="muted">Free Class Profiles; a full Hull Dossier on any boat is available to buy. See all <a href="/sail">sailing yachts</a>.</p></article>"#))
+ }
+ 
+ /// /power/trawlers: the power classes whose style is trawler (power_style), classic then 2000 on
+diff -ru rel5/code/console/src/site.rs rel8/code/console/src/site.rs
+--- rel5/code/console/src/site.rs	2026-12-13 09:40:10
++++ rel8/code/console/src/site.rs	2026-12-13 10:59:05
+@@ -195,7 +195,7 @@
+     let base = crate::stripe::public_url();
+     let mut urls = vec![format!("{base}/"), format!("{base}/about"), format!("{base}/kittery-point"), format!("{base}/voyages"), format!("{base}/pricing"), format!("{base}/builders"), format!("{base}/designers")];
+     urls.extend(LEGAL_PAGES.iter().map(|(p, _)| format!("{base}/legal/{p}")));
+-    urls.push(format!("{base}/sail")); urls.push(format!("{base}/power")); urls.push(format!("{base}/sail/motor-sailors")); urls.push(format!("{base}/power/trawlers"));
++    urls.push(format!("{base}/sail")); urls.push(format!("{base}/power")); urls.push(format!("{base}/sail/motor-sailors")); urls.push(format!("{base}/sail/far-east-built")); urls.push(format!("{base}/power/trawlers"));
+     urls.extend(crate::editorial::guide_slugs().map(|g| format!("{base}/guide/{g}")));
+     urls.extend(["", "/research", "/brokers", "/owners", "/resources"].iter().map(|p| format!("{base}/services{p}")));
+     for name in sqlx::query_scalar::<_, String>("SELECT design FROM gold.design_production WHERE hulls_on_file > 0")

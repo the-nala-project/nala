@@ -1,0 +1,42 @@
+diff -ruN h0/code/console/editorial/buyers_guide.md h1/code/console/editorial/buyers_guide.md
+--- a/code/console/editorial/buyers_guide.md	2026-12-14 10:41:17
++++ b/code/console/editorial/buyers_guide.md	2026-12-14 10:57:02
+@@ -109,6 +109,26 @@
+ 
+ Ask before you buy: How long has she been ashore, and was she covered? Where did the water on the sole come from? Is that the original wiring, and what would this yard charge to replace it? What did the last owner spend on her in an ordinary year? Then take the asking price, add the work, and add three years of keeping her properly. That's what she costs. If you can carry that number, you may be the best thing that ever happened to her. If you can't, let her wait for somebody who can.
+ 
++## Is the yacht barn find a myth?
++<!-- The curator, Dec 14 2026. Boats, ports and owners left out on purpose. -->
++Every car man knows the story. Somebody slides open a barn door in Vermont, and there under the hay and the pigeon droppings sits a sports car worth a fortune. Does it happen with yachts? The curator's answer: mostly, no.
++
++A car in a dry barn can wait. A boat can't. Rain finds its way below, the wiring goes green, and the yard sends a bill every month. By the time anybody "discovers" her, she has usually been getting more expensive for years.
++
++Here are two that looked the part.
++
++The Bermuda 40. Black hull shining, varnish bright, one of the great names in American yachting. She was advertised as low as $80,000, which is little money for a Bermuda 40. But she stood outdoors with no cover, with a badly stained cabin sole, rust, and what looked to be her first wiring. The name was doing the selling.
++
++The Bristol 40. A yawl, about 1980, and by the account of the people who filmed her she was finished at the Crosby Yacht Yard in Osterville, on Cape Cod, with teak and joiner work you don't see on an ordinary Bristol. She had been out of the water more than five years and had bulkhead work waiting. They asked $35,000, and later $15,000.
++
++The curator would take the Bristol. She has a bit less glamor and more return. Less of the price is for the name, so more of your money is left for the boat. Her faults were in plain sight, and the people showing her talked about them. And the thing that makes her special, the Crosby woodwork, is still there.
++
++That doesn't make her cheap. Bulkheads hold a boat together, and a yard has to price that work before anybody calls $15,000 a bargain. Nobody should count on getting it all back when they sell, on either boat.
++
++So is it a myth? Mostly. What you can find, once in a while, is an honest old boat at an honest price, with a list of work that somebody has written down. That's not a barn find. That's just a fair deal, and it's rarer than it should be.
++
++Ask before you buy: Why did she stop sailing, and when? Was she covered? What does the surveyor say about the bulkheads, the deck and the wiring? What would this yard charge, in writing, to put her right? What do sisters in good order sell for? If the price and the work together come to more than a good sister, buy the sister, unless this one has something the sister never will.
++
+ ## Jib and jigger
+ <!-- The curator, Dec 13 2026. The $50,000 is his estimate. -->
+ Why would anybody want a second mast? It's one more spar to keep up, one more sail to buy, and more wire to look after. The curator's answer is what happens when the weather turns.
+diff -ruN h0/code/console/src/editorial.rs h1/code/console/src/editorial.rs
+--- a/code/console/src/editorial.rs	2026-12-14 10:41:17
++++ b/code/console/src/editorial.rs	2026-12-14 10:57:02
+@@ -71,7 +71,7 @@
+ 
+ /// The essays at the foot of the Buyer's Guide, in reading order: (anchor, heading)
+ const ESSAYS: &[(&str, &str)] = &[("condo-or-passage", "Condo or passage?"), ("two-wheels", "What two wheels are telling you"), ("fix-first", "What to fix first"), ("get-at-it", "Can you get at it?"), ("duesenberg", "Every one is a Duesenberg"),
+-    ("paint-last", "Paint comes last"), ("accustomed-to", "The style she is accustomed to"), ("jib-and-jigger", "Jib and jigger"), ("yard-bills", "Even the pros guess low"), ("where-to-sail", "Where will you sail her?"), ("old-boats-win", "The old boats keep winning"), ("on-a-budget", "Pedigree on a budget")];
++    ("paint-last", "Paint comes last"), ("accustomed-to", "The style she is accustomed to"), ("barn-find", "Is the yacht barn find a myth?"), ("jib-and-jigger", "Jib and jigger"), ("yard-bills", "Even the pros guess low"), ("where-to-sail", "Where will you sail her?"), ("old-boats-win", "The old boats keep winning"), ("on-a-budget", "Pedigree on a budget")];
+ pub fn buyers_essays() -> String {
+     ESSAYS.iter().map(|(id, t)| {
+         let film = match *id {

@@ -70,8 +70,8 @@ pub fn bio(name: &str) -> String { paras(BIOS, name) }
 pub fn builder_bio(name: &str) -> String { paras(BUILDERS, name) }
 
 /// The essays at the foot of the Buyer's Guide, in reading order: (anchor, heading)
-const ESSAYS: &[(&str, &str)] = &[("condo-or-passage", "Condo or passage?"), ("two-wheels", "What two wheels are telling you"), ("fix-first", "What to fix first"), ("get-at-it", "Can you get at it?"), ("duesenberg", "Every one is a Duesenberg"),
-    ("paint-last", "Paint comes last"), ("accustomed-to", "The style she is accustomed to"), ("jib-and-jigger", "Jib and jigger"), ("yard-bills", "Even the pros guess low"), ("where-to-sail", "Where will you sail her?"), ("old-boats-win", "The old boats keep winning"), ("on-a-budget", "Pedigree on a budget")];
+const ESSAYS: &[(&str, &str)] = &[("condo-or-passage", "Condo or passage?"), ("speak-boat", "Does your broker speak boat?"), ("two-wheels", "What two wheels are telling you"), ("fix-first", "What to fix first"), ("get-at-it", "Can you get at it?"), ("duesenberg", "Every one is a Duesenberg"),
+    ("paint-last", "Paint comes last"), ("accustomed-to", "The style she is accustomed to"), ("barn-find", "Is the yacht barn find a myth?"), ("jib-and-jigger", "Jib and jigger"), ("yard-bills", "Even the pros guess low"), ("where-to-sail", "Where will you sail her?"), ("old-boats-win", "The old boats keep winning"), ("on-a-budget", "Pedigree on a budget")];
 pub fn buyers_essays() -> String {
     ESSAYS.iter().map(|(id, t)| {
         let film = match *id {
@@ -79,8 +79,19 @@ pub fn buyers_essays() -> String {
             "old-boats-win" => crate::videos::fill_films("{FILM:Q72I9M_M0aA|Why $3 Million Carbon Race Boats Keep Losing the Newport Bermuda Race to 60-Year-Old Designs|Yachts & Boats}"),
             _ => String::new(),
         };
-        format!(r#"<section id="{id}"><h2>{t}</h2>{}{film}</section>"#, paras(BUYERS, t))
+        let mut body = paras(BUYERS, t);
+        if *id == "get-at-it" { body = after_para(&body, "Is the cabin sole solid wood, or wallpaper?", SOLE); }
+        format!(r#"<section id="{id}"><h2>{t}</h2>{body}{film}</section>"#)
     }).collect()
+}
+
+/// The edge of an Alden 44's cabin sole, a frame of Captain Q's film; the curator's picture and caption (Dec 14 2026)
+const SOLE: &str = r#"<figure style="margin:18px 0"><img src="/stock/alden-44-solid-sole.jpg" loading="lazy" style="width:100%;max-width:640px;border-radius:6px" alt="The edge of an Alden 44 cabin sole board: the teak and holly strips run through its full thickness"><figcaption style="color:var(--muted);font-size:14px;margin-top:6px">Why would you want a solid cabin sole? Nearly forty years later, here's the answer. This is a 1984 <a href="/class/alden-44">Alden 44</a>. Look at the edge of the board: the teak and holly go all the way through. As Walt Schulz says, it ain't wallpaper veneer. <a href="https://www.youtube.com/watch?v=5CJ7wAdE_18&amp;t=1430s" target="_blank" rel="noopener">See it in the film</a></figcaption></figure>"#;
+
+/// `add` put in right after the paragraph that starts with `start` (unchanged when there is none)
+fn after_para(html: &str, start: &str, add: &str) -> String {
+    let at = html.find(&format!("<p>{start}")).and_then(|i| html[i..].find("</p>").map(|j| i + j + 4));
+    match at { Some(i) => format!("{}{add}{}", &html[..i], &html[i..]), None => html.to_string() }
 }
 
 fn paras(text: &str, name: &str) -> String {
@@ -204,6 +215,7 @@ mod tests {
         assert!(t.starts_with("What a cheap classic really costs") && b.contains("<h2>Why we count all in</h2>") && !b.contains("<!--"));
         assert!(b.contains("We are leaving out her own name"));
         for (_, t) in super::ESSAYS { assert!(super::paras(super::BUYERS, t).matches("<p>").count() >= 3, "{t}"); }
+        assert!(super::buyers_essays().contains("alden-44-solid-sole.jpg"));
         // every section in the file is on the page
         assert_eq!(super::ESSAYS.len(), super::BUYERS.lines().filter(|l| l.starts_with("## ")).count());
     }

@@ -1,0 +1,53 @@
+diff -ru a/code/console/editorial/buyers_guide.md b/code/console/editorial/buyers_guide.md
+--- a/code/console/editorial/buyers_guide.md	2026-12-13 22:59:13
++++ b/code/console/editorial/buyers_guide.md	2026-12-13 22:59:13
+@@ -137,6 +137,18 @@
+ 
+ So before you compare two prices, write down what your own waters ask for, and see which boat already has it. Then ask whether it works, how old it is, and whether the owner has used it in real fog. Try it at the dock, and again under way.
+ 
++## The old boats keep winning
++<!-- The curator, Dec 13 2026. Race winners checked against bermudarace.com. -->
++"Them Cal 40s rock," the curator says. He has the record on his side.
++
++The Newport Bermuda Race is sailed on handicap, so a small old boat can beat a big new one if she's sailed well. The St. David's Lighthouse Trophy goes to the winner of the biggest division, the amateurs. It has been raced for ten times since 2006, and boats designed around the 1960s have won nine of them. Four went to a Cal 40: Sinn Fein in 2006 and 2008, Illusion in 2022 and Nicole in 2026. Another Cal 40, Thunderbird, won the whole race back in 1966.
++
++Carina, a 48-footer designed in 1969, won three. A Columbia 50 won one. And in 2014 it was Actaea, a Hinckley Bermuda 40. The one modern winner was an Xp 44, in 2016.
++
++The Cal 40 was drawn by Bill Lapworth and built in California. She isn't one of the boats we track. But in 2026 a couple of them were on the market at $68,000, and that's the lesson. A new race boat costs millions. A proven old design costs what a good truck does.
++
++The price only gets you the boat, though. She's sixty years old, so ask what has been done to the deck, the rigging, the engine and the rudder, and have a surveyor look before you fall in love.
++
+ ## Pedigree on a budget
+ 
+ You don't need Swan money to own a boat with a pedigree.
+diff -ru a/code/console/src/editorial.rs b/code/console/src/editorial.rs
+--- a/code/console/src/editorial.rs	2026-12-13 22:59:13
++++ b/code/console/src/editorial.rs	2026-12-13 22:59:13
+@@ -71,10 +71,14 @@
+ 
+ /// The essays at the foot of the Buyer's Guide, in reading order: (anchor, heading)
+ const ESSAYS: &[(&str, &str)] = &[("condo-or-passage", "Condo or passage?"), ("two-wheels", "What two wheels are telling you"), ("fix-first", "What to fix first"), ("get-at-it", "Can you get at it?"), ("duesenberg", "Every one is a Duesenberg"),
+-    ("paint-last", "Paint comes last"), ("accustomed-to", "The style she is accustomed to"), ("jib-and-jigger", "Jib and jigger"), ("yard-bills", "Even the pros guess low"), ("where-to-sail", "Where will you sail her?"), ("on-a-budget", "Pedigree on a budget")];
++    ("paint-last", "Paint comes last"), ("accustomed-to", "The style she is accustomed to"), ("jib-and-jigger", "Jib and jigger"), ("yard-bills", "Even the pros guess low"), ("where-to-sail", "Where will you sail her?"), ("old-boats-win", "The old boats keep winning"), ("on-a-budget", "Pedigree on a budget")];
+ pub fn buyers_essays() -> String {
+     ESSAYS.iter().map(|(id, t)| {
+-        let film = if *id == "get-at-it" { crate::videos::fill_films("{FILM:5MyGU_3W3WA|Walt Schulz goes through a Shannon 43, 22 years after she was built|Shannon Boat Company}") } else { String::new() };
++        let film = match *id {
++            "get-at-it" => crate::videos::fill_films("{FILM:5MyGU_3W3WA|Walt Schulz goes through a Shannon 43, 22 years after she was built|Shannon Boat Company}"),
++            "old-boats-win" => crate::videos::fill_films("{FILM:Q72I9M_M0aA|Why $3 Million Carbon Race Boats Keep Losing the Newport Bermuda Race to 60-Year-Old Designs|Yachts & Boats}"),
++            _ => String::new(),
++        };
+         format!(r#"<section id="{id}"><h2>{t}</h2>{}{film}</section>"#, paras(BUYERS, t))
+     }).collect()
+ }
+diff -ru a/code/console/src/finder.rs b/code/console/src/finder.rs
+--- a/code/console/src/finder.rs	2026-12-13 22:59:13
++++ b/code/console/src/finder.rs	2026-12-13 22:59:13
+@@ -354,6 +354,7 @@
+ <p><a href="#jib-and-jigger">Jib and jigger: why a yawl has two masts</a></p>
+ <p><a href="#yard-bills">Even the pros guess low</a></p>
+ <p><a href="#where-to-sail">Where will you sail her?</a></p>
++<p><a href="#old-boats-win">The old boats keep winning: the Cal 40 and the Bermuda Race</a></p>
+ <p><a href="#on-a-budget">Pedigree on a budget</a></p>"##, if power { "power" } else { "sailing" });
+     let questions = if power { form_power(a) } else { form(a) };
+     if !a.answered() { return Ok(h + &questions + &crate::editorial::buyers_essays() + "</article>") }

@@ -1,0 +1,38 @@
+--- a/code/console/src/directory.rs
++++ b/code/console/src/directory.rs
+@@ -135,6 +135,7 @@
+         if !built.is_empty() { card += &format!("<p><b>Classes on file:</b> {built}</p>"); }
+         let drew = classes(conn, &id, true).await?;   // a yard that also drew boats for others: C&C and the Baltic 39 (BJ Dec 12)
+         if !drew.is_empty() { card += &format!("<p><b>Designed for other yards:</b> {drew}</p>"); }
++        card += &brochures(conn, &id).await?;
+         card += &crate::videos::entity_block(conn, &id).await?;
+         if !st.is_empty() { card += &format!("<p><b>Where the molds and plans went</b></p><ul>{}</ul>", st.join("")); }
+         card += "</section>";
+@@ -150,6 +151,18 @@
+     Ok(h)
+ }
+ 
++/// The yard's own brochures (BJ Dec 13 2026): a class picture that also carries the yard (party_id). The cover shows here, and opens the
++/// class page, where the rest of the brochure is.
++async fn brochures(conn: &mut PgConnection, party: &str) -> Result<String> {
++    let rows: Vec<(i64, String)> = sqlx::query_as("SELECT i.image_id, d.label
++            FROM bronze.image i JOIN core.entity d ON d.entity_id = i.design_id AND d.merged_into IS NULL
++           WHERE i.status = 'accepted' AND i.party_id::text = $1 AND i.depicts = 'sistership' ORDER BY d.label, i.sort, i.image_id LIMIT 12")
++        .bind(party).fetch_all(&mut *conn).await?;
++    if rows.is_empty() { return Ok(String::new()) }
++    Ok(format!(r#"<p><b>From the yard's own brochures</b></p><div class="brochures">{}</div>"#, rows.iter().map(|(id, name)|
++        format!(r#"<a href="/class/{slug}"><img src="/img/{id}" alt="{n} brochure" loading="lazy"><span>{n}</span></a>"#, n = esc(name), slug = crate::public::slug(name))).collect::<String>()))
++}
++
+ /// Public /designers: every designer with an accepted role or an accepted class they designed
+ pub async fn designers(conn: &mut PgConnection) -> Result<String> {
+     let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
+@@ -186,7 +199,7 @@
+     Ok(h)
+ }
+ 
+-const DIR_CSS: &str = r#"<style>.dir::after{content:"";display:block;clear:both}.dir img.mark{float:right;margin:4px 0 8px 16px;border-radius:4px}.dir{border-top:1px solid var(--line);padding:10px 0 4px}.dir h3{margin:0 0 2px}.dir p{margin:4px 0}.dir ul{margin:4px 0 8px 18px}</style>"#;
++const DIR_CSS: &str = r#"<style>.dir::after{content:"";display:block;clear:both}.dir img.mark{float:right;margin:4px 0 8px 16px;border-radius:4px}.dir{border-top:1px solid var(--line);padding:10px 0 4px}.dir h3{margin:0 0 2px}.dir p{margin:4px 0}.dir ul{margin:4px 0 8px 18px}.brochures{display:flex;flex-wrap:wrap;gap:14px;margin:6px 0 10px}.brochures a{width:150px;max-width:44%;font-size:.9em}.brochures img{width:100%;height:auto;display:block;border-radius:4px;margin-bottom:3px}</style>"#;
+ 
+ /// Sort key for a designer: the family name. "Bill Tripp Jr." -> tripp, "Ted Hood Design Group" -> hood, "G. H. Stadel & Son" -> stadel,
+ /// "McCurdy & Rhodes" -> mccurdy (a partnership goes by its first name), "Van de Stadt" -> stadt.

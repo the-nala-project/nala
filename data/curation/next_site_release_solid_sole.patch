@@ -1,0 +1,44 @@
+The picture itself is binary and NOT in this patch. Before building: cp business/pictures/alden_44_solid_sole_close.jpg code/console/static/stock/alden-44-solid-sole.jpg
+
+diff -ruN h1/code/console/src/editorial.rs gl/code/console/src/editorial.rs
+--- a/code/console/src/editorial.rs	2026-12-14 18:21:23
++++ b/code/console/src/editorial.rs	2026-12-14 18:24:08
+@@ -79,10 +79,21 @@
+             "old-boats-win" => crate::videos::fill_films("{FILM:Q72I9M_M0aA|Why $3 Million Carbon Race Boats Keep Losing the Newport Bermuda Race to 60-Year-Old Designs|Yachts & Boats}"),
+             _ => String::new(),
+         };
+-        format!(r#"<section id="{id}"><h2>{t}</h2>{}{film}</section>"#, paras(BUYERS, t))
++        let mut body = paras(BUYERS, t);
++        if *id == "get-at-it" { body = after_para(&body, "Is the cabin sole solid wood, or wallpaper?", SOLE); }
++        format!(r#"<section id="{id}"><h2>{t}</h2>{body}{film}</section>"#)
+     }).collect()
+ }
+ 
++/// The edge of an Alden 44's cabin sole, a frame of Captain Q's film; the curator's picture and caption (Dec 14 2026)
++const SOLE: &str = r#"<figure style="margin:18px 0"><img src="/stock/alden-44-solid-sole.jpg" loading="lazy" style="width:100%;max-width:640px;border-radius:6px" alt="The edge of an Alden 44 cabin sole board: the teak and holly strips run through its full thickness"><figcaption style="color:var(--muted);font-size:14px;margin-top:6px">Why would you want a solid cabin sole? Nearly forty years later, here's the answer. This is a 1984 <a href="/class/alden-44">Alden 44</a>. Look at the edge of the board: the teak and holly go all the way through. As Walt Schulz says, it ain't wallpaper veneer. <a href="https://www.youtube.com/watch?v=5CJ7wAdE_18&amp;t=1430s" target="_blank" rel="noopener">See it in the film</a></figcaption></figure>"#;
++
++/// `add` put in right after the paragraph that starts with `start` (unchanged when there is none)
++fn after_para(html: &str, start: &str, add: &str) -> String {
++    let at = html.find(&format!("<p>{start}")).and_then(|i| html[i..].find("</p>").map(|j| i + j + 4));
++    match at { Some(i) => format!("{}{add}{}", &html[..i], &html[i..]), None => html.to_string() }
++}
++
+ fn paras(text: &str, name: &str) -> String {
+     let mut on = false;
+     let mut paras: Vec<String> = Vec::new();
+@@ -204,6 +215,7 @@
+         assert!(t.starts_with("What a cheap classic really costs") && b.contains("<h2>Why we count all in</h2>") && !b.contains("<!--"));
+         assert!(b.contains("We are leaving out her own name"));
+         for (_, t) in super::ESSAYS { assert!(super::paras(super::BUYERS, t).matches("<p>").count() >= 3, "{t}"); }
++        assert!(super::buyers_essays().contains("alden-44-solid-sole.jpg"));
+         // every section in the file is on the page
+         assert_eq!(super::ESSAYS.len(), super::BUYERS.lines().filter(|l| l.starts_with("## ")).count());
+     }
+diff -ruN h1/code/console/static/stock/credits.csv gl/code/console/static/stock/credits.csv
+--- a/code/console/static/stock/credits.csv	2026-12-14 10:58:02
++++ b/code/console/static/stock/credits.csv	2026-12-14 18:24:08
+@@ -13,3 +13,4 @@
+ aphrodite-commuter-1937.jpg,"Aphrodite, commuter yacht by the Purdy Boat Company (1937)",Mr.choppers,CC BY-SA 4.0,"https://commons.wikimedia.org/wiki/File:Aphrodite_(1937;_Watch_Hill,_RI),_starboard_side.jpg",power
+ flying-cloud-monk-1937.jpg,"Flying Cloud, motor yacht by Ed Monk Sr. (1937)",Joe Mabel,CC BY-SA 3.0,https://commons.wikimedia.org/wiki/File:Flying_Cloud_(boat)_01.jpg,power:trawler
+ pilar-hemingway-fisherman.jpg,"Pilar, Ernest Hemingway's fishing boat",Natalie Maynor,CC BY 2.0,https://commons.wikimedia.org/wiki/File:Pilar_(Ernest_Hemingway%27s_boat)_Cuba.jpg,power:sportfisherman
++alden-44-solid-sole.jpg,"Cabin sole of a 1984 Alden 44, solid teak and holly",Credit pending,Credit pending,https://www.youtube.com/watch?v=5CJ7wAdE_18,guide

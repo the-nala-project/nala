@@ -1,0 +1,15 @@
+diff -ru /private/tmp/claude-501/s/869936777946/scratchpad/h1/code/console/src/directory.rs /private/tmp/claude-501/s/869936777946/scratchpad/gl/code/console/src/directory.rs
+--- a/code/console/src/directory.rs	2026-12-14 10:58:02
++++ b/code/console/src/directory.rs	2026-12-14 11:04:51
+@@ -110,7 +110,10 @@
+ <p class="lede">The yards behind the classes: the ones still building and servicing their boats, and the ones that closed, with where their
+ molds and plans went. An owner of an older boat often needs exactly this: who can still work on her, and who holds her drawings.</p>
+ <h2>The Sweet Water Seas</h2><p>Tartan, Kanter, Gozzard, C&amp;C, Whitby, Palmer Johnson and Burger all built on the Great Lakes, and their story is bound up with the New England boats:
+-the same designers drew for both. <a href="/builders/great-lakes">Read about the Great Lakes builders →</a></p>"#);
++the same designers drew for both. <a href="/builders/great-lakes">Read about the Great Lakes builders →</a></p>
++<h2 id="finns">Why the Finns are here</h2><p>This is mostly a New England collection, so why Swan and Baltic? The curator's answer: the same blue water character, and the same design pedigree.</p>
++<p>Fifteen of the Swan classes on file here, the 36, 41, 44, 47 and 65 among them, came off the boards at Sparkman &amp; Stephens, the New York office that also drew for Hinckley, Morris and Tartan. Baltic was started by men who left the Swan yard, and its first boats were drawn by C&amp;C of Ontario.</p>
++<p>They were built to go offshore and come home again, and that's the test for every sailboat here. Where she was built comes second.</p>"#);
+     // a yard we have no status for is never listed as closed (BJ Dec 12: Gozzard is very much in business)
+     let (mut open, mut closed, mut unknown) = (String::new(), String::new(), String::new());
+     let mut rows = rows;   // A to Z, numbers by value (BJ Dec 9)

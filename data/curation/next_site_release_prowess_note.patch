@@ -1,0 +1,13 @@
+diff -ruN h1/code/console/editorial/vintage_customs.html gl/code/console/editorial/vintage_customs.html
+--- a/code/console/editorial/vintage_customs.html	2026-12-14 18:26:31
++++ b/code/console/editorial/vintage_customs.html	2026-12-14 18:27:19
+@@ -101,7 +101,8 @@
+ <h3>Prowess, 1947: a schooner's hull, a cutter's rig</h3>
+ <p>Walter McInnis and Albert Eldredge opened their Boston design office in 1926, straight from the Lawley yard. McInnis did the drawing and Eldredge ran the business. The office is remembered for its Coast Guard boats.</p>
+ <p>McInnis drew this hull in the 1920s for his Eastward class of schooners. Twenty years later the Stockden yard in Detroit built one more, and Prowess was launched in 1947. She is rigged as a cutter, to a sail plan thought to have come from John Alden.</p>
+-<p>In the 1980s she was almost completely renewed. The bad wood came out of her, frames, floors, backbone and planking, and she got a new deck, trunk cabin, interior, systems and rig. In 2023 she was given to the Maine Island Trail Association, to be sold for its work. The film was made in 2025, when she was ashore in Maine and looking for her next owner. Her survey says the chainplates have to be renewed, so a buyer should put that in the price.</p>
++<p>In the 1980s she was almost completely renewed. The bad wood came out of her, frames, floors, backbone and planking, and she got a new deck, trunk cabin, interior, systems and rig. In 2023 she was given to the Maine Island Trail Association, to be sold for its work. The film was made in 2025, when she was ashore in Maine and looking for her next owner. Her survey says the chainplates have to be renewed.</p>
++<p><b>The curator's note:</b> A real heartbreaker. She's beautiful, but she needs new chainplates, and the estimate runs to $20,000. You know what that means once they open her up.</p>
+ <p class="muted">47 ft overall, 38 ft on the waterline, draft 6 ft 6 in. Her beam is given as 11 ft in one record and 12 ft in another.</p>
+ {FILM:iPb-1uvQ3fE|Prowess, a 1947 Eldredge-McInnis cutter|BoatFools Sailing}
+ 

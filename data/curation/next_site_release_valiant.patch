@@ -1,0 +1,12 @@
+diff -ruN h1/code/console/editorial/builders.md gl/code/console/editorial/builders.md
+--- a/code/console/editorial/builders.md	2026-12-14 10:58:02
++++ b/code/console/editorial/builders.md	2026-12-14 15:01:15
+@@ -48,3 +48,8 @@
+ It did not last. The company was sold in 1981, went bankrupt in 1986, changed hands again and shut in 1990. New owners brought it back in 1992, and a fire destroyed the Niagara-on-the-Lake plant in April 1994. The company that owned Tartan bought the name in 1996 and moved the building to Fairport, Ohio.
+ 
+ C&C also drew boats for other yards. The Baltic 39 is the one to know here: designed by C&C in 1977, built by Baltic in Finland, 74 of them, and one of the first production boats worked out on a computer.
++
++## Valiant Yachts
++Nathan Rothman set out to build boats in 1972 and asked his friend Bob Perry to draw him one. The answer was the Valiant 40, built by Uniflite in Bellingham, Washington. In 1984 Rich Worstell, who had been selling them, bought the molds and moved the work to Lake Texoma, Texas, where Valiants were built until 2011. They are American boats.
++
++Ask which yard built her. Uniflite used a fire-retardant resin from about 1976 to 1981, and many of those hulls blistered, above the waterline as well as below. It shows in the price. A blistered boat can be a bargain or a very large yard bill, and a survey by someone who knows these hulls will tell you which. Worstell changed the resin when he took over in 1984.

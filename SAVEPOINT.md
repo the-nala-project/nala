@@ -1,5 +1,13 @@
 # Nala Project savepoint
-NOW Dec 13 2026, 17:55: website release 2 (e1cf510) LIVE and checked; the approved boat loads come next
+NOW Dec 14 2026, evening: release 3 (vintage customs, guide pieces, boat words, TENACIOUS + Koch lawn piece) committed, release running
+- BJ: "yes on nine removals" (Services menu item; Nordhavn sail-to-power moves; old Yahoo-address lines; old "The firm of Olin and Rod Stephens drew" paragraph;
+  Perry's old one-line note; old /about Pacific Seacraft line; Oyster 53/55/56 DS cards; "cabin floor"; "By designer" line on /sail/vintage-customs).
+- 27 patches applied (data/curation/next_site_release_*.patch, barn_find through koch_lawn) + alden-44-solid-sole.jpg. Tests 31 passed.
+- RULES added Dec 14: boat words in our own voice (galley, head, berth, cabin sole; "ceiling" = hull-side slats); formal address in letters (Mr./Ms. Surname);
+  backups after major releases and BEFORE anything destructive (c86e85b).
+- AFTER: DB back to B1ms is destructive-flagged (BEFORE=1, tell BJ first).
+
+EARLIER Dec 13 2026, 17:55: website release 2 (e1cf510) LIVE and checked; the approved boat loads come next
 - RELEASED 17:46:57 (BJ: "Yes, run it", after seeing the 928 replaced lines): e1cf510 next/sell, POINT=1: vintage power pictures, Sail or Power on /voyages, draft rule,
   Captain Nemo page (/kittery-point), "the curator" naming. Site always answered, home yards none lost.
   BACKUP COMPLETE (after) 17:52:12 flashback_2026-12-13_1747 + dev_2026-12-13_1747_after.

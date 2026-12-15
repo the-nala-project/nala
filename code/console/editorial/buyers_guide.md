@@ -17,7 +17,7 @@ This is no knock on Tartan, who built both boats here and built the first one ri
 
 Take two boats with the same name. The Sparkman & Stephens Tartan 37 carried 7,500 pounds of lead in a 15,500 pound boat: 48 percent. The new Tartan 37, with the centerboard, carries 5,000 in 13,625: 37 percent. She is ten inches shorter and three inches wider.
 
-What the flare buys: a bigger cockpit, a real cabin aft, a boat that stands up early and goes fast off the wind. Most boats are sold at the dock, and at the dock a real kitchen wins. Nobody feels a following sea at a boat show.
+What the flare buys: a bigger cockpit, a real cabin aft, a boat that stands up early and goes fast off the wind. Most boats are sold at the dock, and at the dock a big galley wins. Nobody feels a following sea at a boat show.
 
 What it costs: heeled over, a wide stern lifts, and the rudder can lift with it. In a steep following sea the same width gives the wave more to push on, and she wants to round up.
 
@@ -44,6 +44,30 @@ Fifth, the toys: charging and batteries, then the autopilot, the electronics and
 
 Your surveyor may change the order for a particular boat, and should. But when an advertisement brags about $40,000 of new electronics, ask what they're wired to. A new plotter on an old harness is a warning, not an upgrade. A seller with receipts for a rewire may have the better boat, even if she photographs worse.
 
+## Does your broker speak boat?
+<!-- The curator's words (first two paragraphs) and piece, approved Dec 14 2026. -->
+If the broker you've selected to find your pedigreed yacht is still calling deck prisms "little skylights", galleys kitchens, heads bathrooms, berths beds and cabin soles floors, you might want to reassess.
+
+Not that perfect jargon is everything, but at least work with someone who is willing to learn the proper nomenclature. This isn't a used Saturn, or a shiny new copier for the office.
+
+One loose term still amuses me. Some sailors will freak out if you call a fender a bumper. I've put mine out so many times that I just yell at the crew, "Put the bumper out," and skip the "Huh, what?" When you need a bumper, you need it now. There's no time for a linguistics class.
+
+It matters for a practical reason, too. A broker who calls the sole a floor may not know to lift a board and show you the edge.
+
+So ask a few things:
+
+Have you sold one of these before? What goes wrong with them?
+
+Is the cabin sole solid, or veneer? Show me the edge.
+
+When was the standing rigging last replaced, and where's the bill?
+
+What don't you like about her?
+
+A good one answers straight, and says "I don't know, I'll find out" when that's the truth. Then goes and finds out.
+
+And remember who the listing broker works for: the seller. The good ones are honest about a boat anyway, but get your own survey.
+
 ## Can you get at it?
 <!-- Walt Schulz's points, from the Shannon Boat Company film 5MyGU_3W3WA (2023). Asked for by the curator Dec 13 2026. -->
 A Shannon 43 sank at a yard on the Chesapeake. The water came up over the cushions with diesel fuel floating in it. Walt Schulz, president of Shannon since the company started, brought her back, 22 years after she was new. Then he stood in her cabin with a small camera and showed why it could be done.
@@ -52,7 +76,7 @@ He worked in boat yards to pay for his schooling, and says he "learned nothing i
 
 Nobody asks about this at a boat show. Here is what to ask on any boat, whoever built her.
 
-Can the tanks come out? Walt gives a fuel tank about 20 years. On most boats the tanks are under the cabin floor. If the floor lifts and the tank fits through the companionway, it's a yard job. If the cabin has to be sawed apart first, it's a much bigger bill.
+Can the tanks come out? Walt gives a fuel tank about 20 years. On most boats the tanks are under the cabin sole. If the sole lifts and the tank fits through the companionway, it's a yard job. If the cabin has to be sawed apart first, it's a much bigger bill.
 
 Can the engine come out? His goes out through the companionway with a forklift or a small crane. Ask how hers would go, and who has done it.
 
@@ -108,6 +132,30 @@ So the money goes where it shows. The hull gets polished and the varnish gets do
 There's no such thing as a barn find in these boats. If a Bermuda 40 is cheap, there's a reason, and the seller knows what it is.
 
 Ask before you buy: How long has she been ashore, and was she covered? Where did the water on the sole come from? Is that the original wiring, and what would this yard charge to replace it? What did the last owner spend on her in an ordinary year? Then take the asking price, add the work, and add three years of keeping her properly. That's what she costs. If you can carry that number, you may be the best thing that ever happened to her. If you can't, let her wait for somebody who can.
+
+## Is the yacht barn find a myth?
+<!-- The curator, Dec 14 2026. Boats, ports and owners left out on purpose. -->
+Every car man knows the story. Somebody slides open a barn door in Vermont, and there under the hay and the pigeon droppings sits a sports car worth a fortune. Does it happen with yachts? The curator's answer: mostly, no.
+
+A car in a dry barn can wait. A boat can't. Rain finds its way below, the wiring goes green, and the yard sends a bill every month. By the time anybody "discovers" her, she has usually been getting more expensive for years.
+
+Here are two that looked the part.
+
+The Bermuda 40. Black hull shining, varnish bright, one of the great names in American yachting. She was advertised as low as $80,000, which is little money for a Bermuda 40. But she stood outdoors with no cover, with a badly stained cabin sole, rust, and what looked to be her first wiring. The name was doing the selling.
+
+The Bristol 40. A yawl, about 1980, and by the account of the people who filmed her she was finished at the Crosby Yacht Yard in Osterville, on Cape Cod, with teak and joiner work you don't see on an ordinary Bristol. She had been out of the water more than five years and had bulkhead work waiting. They asked $35,000, and later $15,000.
+
+The curator would take the Bristol. She has a bit less glamor and more return. Less of the price is for the name, so more of your money is left for the boat. Her faults were in plain sight, and the people showing her talked about them. And the thing that makes her special, the Crosby woodwork, is still there.
+
+That doesn't make her cheap. Bulkheads hold a boat together, and a yard has to price that work before anybody calls $15,000 a bargain. Nobody should count on getting it all back when they sell, on either boat.
+
+There's one more thing in that film, and it's the shed. The curator can't look at it without feeling it. It's a proper shop, heated and well equipped, and it appears an older man was working away in there, carefully, putting her right. It appears he died before he could finish. What was left was a boat in pieces, with all kinds of things still needing attention. But the work he had under way looked pretty good. Broken dream, broken boat.
+
+So if you ever do slide open that door, look around before you look at the price. Somebody loved her. The work he got done is part of what you're buying, and so is the work he didn't.
+
+So is it a myth? Mostly. What you can find, once in a while, is an honest old boat at an honest price, with a list of work that somebody has written down. That's not a barn find. That's just a fair deal, and it's rarer than it should be.
+
+Ask before you buy: Why did she stop sailing, and when? Was she covered? What does the surveyor say about the bulkheads, the deck and the wiring? What would this yard charge, in writing, to put her right? What do sisters in good order sell for? If the price and the work together come to more than a good sister, buy the sister, unless this one has something the sister never will.
 
 ## Jib and jigger
 <!-- The curator, Dec 13 2026. The $50,000 is his estimate. -->

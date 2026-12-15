@@ -1,0 +1,125 @@
+diff --git a/code/console/editorial/about.html b/code/console/editorial/about.html
+index 1898cc8..b6fc7e9 100644
+--- a/code/console/editorial/about.html
++++ b/code/console/editorial/about.html
+@@ -3,8 +3,8 @@
+ <p>Back then "the yacht club" was a fieldstone foundation festooned with plaques, a keg refrigerator, a men's and a ladies' room, a hot shower, gear such as oars and sails, and of course the bar. All the same, we had a robust multi-fleet program: <a href="https://www.piperboatworks.com/new-merrymac-sailboats.html">MerryMacs</a>, <a href="https://goodoldboat.com/saildata/boat/international-470/">470s</a>, <a href="https://en.wikipedia.org/wiki/505_%28dinghy%29">505s</a> and one-designs all had their own Sunday afternoon classes. My dad sailed a <a href="https://www.listingsport.com/sailboats/evanson-p-boat/celebrity">Celebrity</a>, a sloop from the Evanson boat company inspired by the Dutch racing scows of the 1920s. Eventually I got my own MerryMac, and I crewed on the trapeze on all sorts of racing boats, including once a Flying Dutchman.</p>
+ <p>My first command, though, was a 14-foot Amesbury skiff, the tender to the 20-footer. Now and then my dad would move the Celebrity's six-horse long-shaft Johnson over and let me tool about the harbor. I'd caught the bug. At 12 I got my first sailboat for Christmas: a mustard-yellow MerryMac with a blue-and-white striped mainsail. It was cool for 1972, yah baby!</p>
+ <p>My first keelboat was a pretty distressed Grampian 26 that I restored myself, making many rookie mistakes and learning a ton about the systems on a cruising boat. I bought her off Lake Winnipesaukee (fresh water), and when I sanded off her poor paint job I found a significantly lower waterline. Oh crap, I thought: she's waterlogged from osmosis, and I've bought a rotten hull as well. I lay awake over it. Then I remembered that the seller had bought her out of Newburyport. Salt water! Even on a 26-footer, fresh or salt makes a difference in where she settles. No lesson ever came in clearer. You learn a lot that way with sailboats, as it is so easy to look like a fool on one.</p>
+-<p>One of my most memorable moments as a child was meeting the legendary <a href="https://archive.org/details/how-to-build-a-wooden-boat">Bud McIntosh</a> at his boat shop in Eliot, Maine. My dad knew him somehow, and on winter Sunday afternoons we went several times to his building barn. He had a railway trestle into the river where he launched his wooden designs. As a little eight- or nine-year-old I remember jumping around in the framing of an enormous schooner he was building while he and my dad talked. Once I fell, straddled a beam, and discovered that manhood could be quite painful at times. And one thing for the record: Bud's shop was in Eliot, Maine, not Dover, New Hampshire. Dover is just across the river, but I know, because I was there. My MerryMac came from the same family: she was designed by Bud's younger brother, <a href="https://www.piperboatworks.com/history-of-the-merrymac.html">Ned McIntosh</a>.</p>
++<p>One of my most memorable moments as a child was meeting the legendary <a href="https://archive.org/details/how-to-build-a-wooden-boat">Bud McIntosh</a> at his boat shop in Eliot, Maine. My dad knew him somehow, and on winter Sunday afternoons we went several times to his building barn. He had a railway trestle into the river where he launched his wooden designs. As a little eight- or nine-year-old I remember jumping around in the framing of an enormous schooner he was building while he and my dad talked. Once I fell, straddled a beam, and discovered that manhood could be quite painful at times. And one thing for the record: Bud's shop was in Eliot, Maine, not Dover, New Hampshire. Dover is just across the river, but I know, because I was there. My MerryMac came from the same family: she was designed by Bud's younger brother, <a href="https://www.piperboatworks.com/history-of-the-merrymac.html">Ned McIntosh</a>. <a href="/kittery-point">More on that schooner, and other Kittery Point memories →</a></p>
+ <p>Next came a 1972 Tartan 34C, bought in Westport, Connecticut. She had been raced hard and needed love, and I gave it to her: about $25,000 to buy, $150,000 of yard work, and she was a dream yacht for me. Then I moved to Hawaii for a while, couldn't justify shipping her out that way and hadn't time for a passage, so I sadly parted with her. Somebody got a deal.</p>
+ <p>My most recent boat was a Pacific Seacraft 32 Regatta edition, one of only a few built from the Ericson 32 molds they got after Ericson went out of business. She was turnkey and sweet. She pointed incredibly, and the fit and finish was superb.</p>
+ <p>Now, in decrepitude, I am on the hard, trying to preserve and curate the heritage, traditions and history that shaped my sailing life and many others.</p>
+-<p>— BJ</p></article>
++<p>— The curator</p></article>
+diff --git b/code/console/editorial/kittery_celebrity.html b/code/console/editorial/kittery_celebrity.html
+new file mode 100644
+index 0000000..d201d21
+--- /dev/null
++++ b/code/console/editorial/kittery_celebrity.html
+@@ -0,0 +1,14 @@
++<article class="report"><p class="kicker">The curator's dad's boat</p><h1>Celebrity</h1>
++<p>My dad's boat was a Celebrity named <em>Roseanne</em>, sail number 666. George Sherwood lettered her transom.</p>
++<h2>The class</h2>
++<table><tbody>
++<tr><th>Design</th><td>Stan Evanson and Johann Wester, based on the Dutch 16 square metre class</td></tr>
++<tr><th>Builder</th><td>P. Evanson Boat Co., from about 1952</td></tr>
++<tr><th>Length overall</th><td>19 ft 9 in</td></tr>
++<tr><th>Waterline</th><td>15 ft 9 in</td></tr>
++<tr><th>Beam</th><td>6 ft 4 in</td></tr>
++<tr><th>Draft</th><td>10 in board up, 3 ft 3 in board down</td></tr>
++<tr><th>Sail area</th><td>172 sq ft</td></tr>
++<tr><th>Rig</th><td>Centerboard sloop; a fixed-keel version was also built</td></tr>
++</tbody></table>
++<p><a href="/kittery-point">← The Captain Nemo boat</a></p></article>
+diff --git b/code/console/editorial/kittery_point.html b/code/console/editorial/kittery_point.html
+new file mode 100644
+index 0000000..3f95988
+--- /dev/null
++++ b/code/console/editorial/kittery_point.html
+@@ -0,0 +1,22 @@
++<article class="report"><p class="kicker">The curator's childhood memories</p><h1>The Captain Nemo boat</h1>
++<p>It was probably 1968 or '69. In the winter my father would take us along to his grocery store in Dover, New Hampshire. He'd do the books, and my brother and I would raise hell, running around the aisles with the dog.</p>
++<p>One day he said he had a treat for us. We drove across the river to Eliot, Maine, to Mr. McIntosh's barn. It had a railway slipway that ran right into the building. The boats were built upright in there, in their cradles, and launched from where they stood.</p>
++<p>Our families were friends. Bud's father ran McIntosh College, the business school in Dover, and my oldest sister and my older brother both went there. Bud went to Dartmouth, then built wooden boats.</p>
++<p>This one was a schooner, and a big one. My dad and his best friend, George Sherwood, stood there discussing Bud's latest project. The owner was a musician, it seemed, and they were building an acoustic organ into her. It had to go in before the deck went on. So to me she was the Captain Nemo boat.</p>
++<p>I was eight or nine, and I can't remember her name. But I remember watching her come along. At first she was a giant whale's skeleton. Then, visit by visit, she turned into a magnificent schooner, fifty feet and more.</p>
++<p>We went several times to check her progress. That boat is also where I found out that being a man can hurt. I was jumping around on her with my brother, missed, and came down astride a beam. I knew I couldn't cry or bawl, or I wouldn't get to go back. So I toughed it out.</p>
++<p>I remember my dad and George saying Bud had to tear out part of the side of the barn to get her out and down the slipway. She was right on the edge of what he could build in there.</p>
++<p><em>Do you know her? If you remember a McIntosh schooner with an organ below, <a href="mailto:{CONTACT}">write to us</a>.</em></p>
++<h2>George Sherwood and Waltzing Matilda</h2>
++<p>George Sherwood of Dover was probably my father's best friend. He'd joined the Navy at seventeen, served in the Pacific on the minelayer <em>Terror</em>, and came home with a Purple Heart. He made signs: hand lettered, gilded and carved. The one that stood in front of Cap'n Simeon's Galley at Kittery Point, I watched him carve in his shop.</p>
++<p>He built himself a boat in that shop too: <em>Waltzing Matilda</em>, 21 feet, to a design by Bud McIntosh. I sailed on her many times. She was lightly rigged, so he could handle her alone. My dad always said his Celebrity carried more sail than <em>Waltzing Matilda</em>, and that George should go bigger.</p>
++<p>She had a little wood stove in the cabin, with the requisite Charlie Noble. Among traditional Mainers that's a "chimbley." One day I scolded Mr. Sherwood because some old ashes were making the boat untidy. Everyone laughed and said the Captain runs a tight ship. My dad and his friends called me the Captain after that.</p>
++<p>Dad's boat was <em>Roseanne</em>, sail number 666, and Mr. Sherwood lettered her transom. <a href="/kittery-point/celebrity">The curator's dad's boat →</a></p>
++<h2>Just Trees</h2>
++<p>I remember one other boat of Bud's design, built by someone else. She was called <em>Just Trees</em>, and I was aboard on her maiden voyage, when her planks were still swelling and she was taking water. Her owner had spare car batteries he kept swapping in to keep the bilge pump running. We went through a few, and I was counting. She was fine, just tightening up. But I was thinking: uh, Dad, is it supposed to be leaking that much?</p>
++<h2>The Pepperrell Cove Water Ski Club</h2>
++<p>Frank Frisbee was the de facto major domo of Kittery Point. He was born upstairs over the family store, Frisbee's Market, which opened in 1828. He and his brother Dave ran the store and Cap'n Simeon's Galley, and Frank was landlord to our yacht club too.</p>
++<p>He and his wife Evelyn also had the water ski club. Frank was elected its president at the first meeting, in 1955, and he won the state mixed doubles six years out of seven. They had a ski jump right there in the cove, the kind Fonzie used to jump the shark, and on the Fourth of July and Labor Day they put on a show. There were clowns, a hula, and skiers stacked up in a pyramid.</p>
++<p>Mrs. Frisbee had been a water ski girl in Florida. I remember pictures of her standing on top of the other skiers, stacked up like cheerleaders, all of them towed along behind the first Ski Nautique I ever saw.</p>
++<p>— The curator</p>
++<p><a href="/about">About the curator →</a></p></article>
+diff --git a/code/console/src/main.rs b/code/console/src/main.rs
+index 957608e..cb98ef3 100644
+--- a/code/console/src/main.rs
++++ b/code/console/src/main.rs
+@@ -167,6 +167,8 @@ async fn main() -> Result<()> {
+             .route("/legal/{page}", get(public_legal))
+             .route("/guide/{page}", get(public_guide))
+             .route("/about", get(|| async { Html(public::page("About the curator", site::ABOUT)) }))
++            .route("/kittery-point", get(|| async { Html(public::page("The Captain Nemo boat", &site::kittery_point())) }))
++            .route("/kittery-point/celebrity", get(|| async { Html(public::page("Celebrity: the curator's dad's boat", site::KITTERY_CELEBRITY)) }))
+             .route("/services", get(|| async { Html(public::page("Services", &services::overview())) }))
+             .route("/services/{page}", get(services_get).post(services_post))
+             .route("/robots.txt", get(|| async { ([(axum::http::header::CONTENT_TYPE, "text/plain")], site::robots()) }))
+@@ -2037,7 +2039,7 @@ impl IntoResponse for AppError {
+ 
+ pub(crate) const CSS: &str = r#"
+ @import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap');
+-/* Nala boardroom look (BJ Nov 27): mahogany, brass and ivory; serif for titles, clean sans + tabular figures for data. Light and dark. */
++/* Nala boardroom look (curator Nov 27): mahogany, brass and ivory; serif for titles, clean sans + tabular figures for data. Light and dark. */
+ :root { --bg:#f4eee3; --panel:#fbf8f2; --fg:#2a1d16; --muted:#7a6858; --line:#e2d6c3; --navy:#3a1c12; --navy2:#55291a; --brass:#b08d57;
+         --brass-ink:#8a6a37; --ok:#2f5d3a; --no:#8b2e24; --accent:#7a3b1e; --chip:#efe6d6; --shadow:0 1px 2px rgba(58,28,18,.06), 0 2px 8px rgba(58,28,18,.06);
+         --serif:"Cormorant Garamond", Georgia, "Times New Roman", serif; --sans:"Source Sans 3", -apple-system, "Helvetica Neue", Arial, sans-serif; }
+@@ -2107,12 +2109,12 @@ pre { background:var(--chip); padding:12px; border-radius:8px; white-space:pre-w
+   section { order:-1; overflow:visible; border-bottom:1px solid var(--line); padding:4px 16px 24px; }
+   nav { border-right:0; max-height:50vh; }
+ }
+-/* compass rose (BJ): one faint brass rose, fixed behind the page */
++/* compass rose (curator): one faint brass rose, fixed behind the page */
+ body::before { content:""; position:fixed; z-index:-1; pointer-events:none; width:min(86vh, 86vw); aspect-ratio:1; right:-12vh; bottom:-14vh;
+   background:url('data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 600 600%22 fill=%22none%22 stroke=%22%23b08d57%22 stroke-width=%221.2%22%3E %3Ccircle cx=%22300%22 cy=%22300%22 r=%22278%22/%3E%3Ccircle cx=%22300%22 cy=%22300%22 r=%22250%22/%3E%3Ccircle cx=%22300%22 cy=%22300%22 r=%2290%22/%3E %3Cg stroke-width=%221%22%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(0.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(11.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(22.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(33.75 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(45.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(56.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(67.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(78.75 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(90.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(101.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(112.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(123.75 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(135.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(146.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(157.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(168.75 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(180.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(191.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(202.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(213.75 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(225.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(236.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(247.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(258.75 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(270.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(281.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(292.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(303.75 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(315.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(326.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(337.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(348.75 300 300)%22/%3E%3C/g%3E %3Cg stroke-linejoin=%22round%22%3E%3Cpath d=%22M300 60 L326 274 L300 300 L274 274 Z%22/%3E%3Cpath d=%22M300 540 L326 326 L300 300 L274 326 Z%22/%3E %3Cpath d=%22M60 300 L274 274 L300 300 L274 326 Z%22/%3E%3Cpath d=%22M540 300 L326 274 L300 300 L326 326 Z%22/%3E %3Cg transform=%22rotate(45 300 300)%22%3E%3Cpath d=%22M300 130 L314 286 L300 300 L286 286 Z%22/%3E%3Cpath d=%22M300 470 L314 314 L300 300 L286 314 Z%22/%3E %3Cpath d=%22M130 300 L286 286 L300 300 L286 314 Z%22/%3E%3Cpath d=%22M470 300 L314 286 L300 300 L314 314 Z%22/%3E%3C/g%3E%3C/g%3E %3Cpath d=%22M292 18 L292 2 L308 18 L308 2%22 stroke-width=%222%22/%3E%3C/svg%3E') center/contain no-repeat; opacity:.13; }
+ @media (prefers-color-scheme: dark) { body::before { opacity:.09; } }
+ /* boardroom overrides */
+-/* pictures are shown WHOLE (BJ Dec 1: the crops cut sail plans and paintings); only the home page hero keeps its cropped strip */
++/* pictures are shown WHOLE (curator Dec 1: the crops cut sail plans and paintings); only the home page hero keeps its cropped strip */
+ figure.banner { margin:14px 0 8px; position:relative; } figure.banner img { width:100%; height:auto; max-height:min(62vh, 560px); object-fit:contain; display:block;
+   border-radius:4px; border-bottom:3px solid var(--brass); filter:sepia(.18) saturate(.9) contrast(1.02); }
+ figure.banner.hero img { height:clamp(180px, 30vh, 340px); max-height:none; object-fit:cover; }
+diff --git a/code/console/src/site.rs b/code/console/src/site.rs
+index ed19f79..3ed00c8 100644
+--- a/code/console/src/site.rs
++++ b/code/console/src/site.rs
+@@ -168,6 +168,11 @@ pub const LEGAL_PAGES: &[(&str, &str)] = &[("terms", "Terms"), ("privacy", "Priv
+ /// The curator's own story (BJ Dec 2)
+ pub const ABOUT: &str = include_str!("../editorial/about.html");
+ 
++/// /kittery-point: BJ's own boyhood stories, worded and approved by him Dec 13 2026
++pub fn kittery_point() -> String { include_str!("../editorial/kittery_point.html").replace("{CONTACT}", CONTACT) }
++/// The curator's dad's boat, linked only from the Captain Nemo page (BJ Dec 13 2026)
++pub const KITTERY_CELEBRITY: &str = include_str!("../editorial/kittery_celebrity.html");
++
+ /// Footer on every public page
+ pub fn footer() -> String {
+     let links: Vec<String> = LEGAL_PAGES.iter().map(|(p, t)| format!(r#"<a href="/legal/{p}">{t}</a>"#)).collect();
+@@ -188,7 +193,7 @@ pub fn robots() -> String {
+ /// Sitemap: the landing page, pricing, legal pages and every Class Profile
+ pub async fn sitemap(conn: &mut PgConnection) -> Result<String> {
+     let base = crate::stripe::public_url();
+-    let mut urls = vec![format!("{base}/"), format!("{base}/about"), format!("{base}/voyages"), format!("{base}/pricing"), format!("{base}/builders"), format!("{base}/designers")];
++    let mut urls = vec![format!("{base}/"), format!("{base}/about"), format!("{base}/kittery-point"), format!("{base}/voyages"), format!("{base}/pricing"), format!("{base}/builders"), format!("{base}/designers")];
+     urls.extend(LEGAL_PAGES.iter().map(|(p, _)| format!("{base}/legal/{p}")));
+     urls.push(format!("{base}/sail")); urls.push(format!("{base}/power")); urls.push(format!("{base}/sail/motor-sailors")); urls.push(format!("{base}/power/trawlers"));
+     urls.extend(crate::editorial::guide_slugs().map(|g| format!("{base}/guide/{g}")));

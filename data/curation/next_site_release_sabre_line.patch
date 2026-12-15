@@ -1,0 +1,13 @@
+diff -ru /private/tmp/claude-501/s/869936777946/scratchpad/h1/code/console/src/directory.rs /private/tmp/claude-501/s/869936777946/scratchpad/gl/code/console/src/directory.rs
+--- a/code/console/src/directory.rs	2026-12-14 11:08:57
++++ b/code/console/src/directory.rs	2026-12-14 11:30:49
+@@ -134,6 +134,9 @@
+             match status.as_str() { "active" => "Still in business", "defunct" => "Closed", _ => "Today's status not checked yet" },
+             if loc.is_empty() { String::new() } else { format!(" · {}", esc(&loc)) });
+         card += &crate::editorial::builder_bio(&name);
++        if name == "Sabre Yachts" && kind == "sail" {   // BJ Dec 14
++            card += "<p>Sabre made her name in sailboats. Today she builds only power boats.</p>";
++        }
+         let read = crate::editorial::reading(&name);   // the yard's further-reading links (editorial/reading.csv)
+         if !read.is_empty() { card += &format!(r#"<p><b>Further reading</b></p><ul>{read}</ul>"#); }
+         if !svc.is_empty() { card += &format!("<p><b>Today:</b> {}</p>", esc(&svc.replace(';', ","))); }

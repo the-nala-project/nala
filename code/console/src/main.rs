@@ -164,11 +164,12 @@ async fn main() -> Result<()> {
             .route("/sail/motor-sailors", get(public_motor_sailors))
             .route("/motor-sailors", get(|| async { axum::response::Redirect::permanent("/sail/motor-sailors") }))
             .route("/sail/far-east-built", get(public_far_east))
+            .route("/builders/great-lakes", get(public_great_lakes))
             .route("/sail/vintage-customs", get(|| async { Html(public::page("Vintage customs and small runs", &site::vintage_customs())) }))
             .route("/power/trawlers", get(public_trawlers))
             .route("/legal/{page}", get(public_legal))
             .route("/guide/{page}", get(public_guide))
-            .route("/about", get(|| async { Html(public::page("About the curator", site::ABOUT)) }))
+            .route("/about", get(|| async { Html(public::page("About the curator", &videos::fill_films(site::ABOUT))) }))
             .route("/kittery-point", get(|| async { Html(public::page("The Captain Nemo boat", &site::kittery_point())) }))
             .route("/kittery-point/celebrity", get(|| async { Html(public::page("Celebrity: the curator's dad's boat", site::KITTERY_CELEBRITY)) }))
             .route("/services", get(|| async { Html(public::page("Services", &services::overview())) }))
@@ -711,6 +712,11 @@ async fn public_trawlers(State(app): State<App>) -> Result<Html<String>, AppErro
 async fn public_motor_sailors(State(app): State<App>) -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;
     Ok(Html(public::page("Classic Motor Sailors", &public::motor_sailors(&mut conn).await?)))
+}
+
+async fn public_great_lakes(State(app): State<App>) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    Ok(Html(public::page("The Sweet Water Seas: Great Lakes Yacht Builders", &public::great_lakes(&mut conn).await?)))
 }
 
 async fn public_far_east(State(app): State<App>) -> Result<Html<String>, AppError> {

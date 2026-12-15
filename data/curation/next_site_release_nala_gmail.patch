@@ -1,0 +1,12 @@
+diff -ru /private/tmp/claude-501/s/869936777946/scratchpad/h1/code/console/src/site.rs /private/tmp/claude-501/s/869936777946/scratchpad/gl/code/console/src/site.rs
+--- a/code/console/src/site.rs	2026-12-14 10:58:02
++++ b/code/console/src/site.rs	2026-12-14 11:55:33
+@@ -86,7 +86,7 @@
+ 
+ /// Who runs the site, how to reach us, which law governs, and the date of the current legal pages (BJ, Nov 30 2026)
+ pub const OPERATOR: &str = "Bernard Lachance, doing business as Pedigreed Yacht Guide";
+-pub const CONTACT: &str = "bjl_sailor@yahoo.com";
++pub const CONTACT: &str = "nalayachtpedigree@gmail.com";
+ pub const LAW: &str = "Florida";
+ pub const LEGAL_UPDATED: &str = "December 1, 2026";
+ 

@@ -1,0 +1,39 @@
+diff -ruN h1/code/console/editorial/designers.md gl/code/console/editorial/designers.md
+--- a/code/console/editorial/designers.md	2026-12-14 13:05:24
++++ b/code/console/editorial/designers.md	2026-12-14 14:52:25
+@@ -71,3 +71,23 @@
+ George Cuthbertson and George Cassian opened their design office in Ontario in 1961. Red Jacket, launched in 1966 with a balsa-cored hull, made their name by winning the Southern Ocean Racing Conference. Manitou took the Canada's Cup in 1969. Rob Ball was chief designer from 1973 until he left in 1989.
+ 
+ They drew for other yards as well as their own. The Baltic 39, Baltic's best seller, is a C&C design, and so was the first Baltic, the 46.
++
++## W.I.B. Crealock
++Bill Crealock (1920 to 2009) was a Briton who learned his trade in a Glasgow ship-design office and took yacht design classes in the evenings. Then he went sailing with friends and wrote a book about it, Vagabonding Under Sail. He settled in Southern California in 1959.
++
++He drew boats for people who meant to go somewhere. The Westsail 42 is his, and so are the Crealock 34 and 37 and the little Dana 24 that Pacific Seacraft built. The 37 went into the American Sailboat Hall of Fame in 2002.
++
++## Bill Lapworth
++C. William Lapworth was born in Detroit in 1919, studied naval architecture at the University of Michigan and came to California with the Navy in the Second World War. He stayed, and drew the Cal boats for Jensen Marine of Costa Mesa.
++
++The one everybody remembers is the Cal 40 of 1963: light for her day, with a fin keel and the rudder standing on its own well aft. In 1966 Vincent Learson's Thunderbird won the Bermuda Race over a fleet of 167, and five of her sisters finished in the top twenty. Lapworth died in 2006. That same summer a Cal 40 won the Bermuda Race again.
++
++## Jim Taylor
++Jim Taylor spent 1974 to 1978 in Ted Hood's design office, where he worked on the changes to Courageous for her 1977 defense of the America's Cup. In November 1978 he opened his own office in Marblehead, Massachusetts.
++
++Sabre owners know him best. The partnership began with the Sabre 362 in the early 1990s and ran about twenty years, through the 402, 452, 426 and 386. Taylor drew the hull, the keel and rudder and the rig, and worked out the rest with Sabre's own team in Maine.
++
++## Robert Perry
++Bob Perry opened his office in Seattle in 1974. The Valiant 40 made his name: a canoe stern that looked like an old double-ender, with a fin keel and a rudder on a skeg underneath. People started calling that kind of boat a performance cruiser.
++
++The Valiants were built in this country, first by Uniflite in Bellingham, Washington, and from 1984 in Texas. But the yards of Taiwan came to him too, and he became their man: the Baba 35 and 40 from Ta Shing, the Passport 40, the Tayana 37.
+diff -ruN h1/code/console/src/directory.rs gl/code/console/src/directory.rs
+--- a/code/console/src/directory.rs	2026-12-14 12:43:13
++++ b/code/console/src/directory.rs	2026-12-14 14:52:25
+@@ -180,7 +180,7 @@
+ }
+ 
+ /// Designers on /designers for their own sake: (anchor, name as in editorial/designers.md). No class of theirs is on file.
+-const HISTORIC: &[(&str, &str)] = &[("starling-burgess", "W. Starling Burgess")];
++const HISTORIC: &[(&str, &str)] = &[("starling-burgess", "W. Starling Burgess"), ("bill-lapworth", "Bill Lapworth"), ("jim-taylor", "Jim Taylor")];
+ 
+ /// Public /designers: every designer with an accepted role or an accepted class they designed
+ pub async fn designers(conn: &mut PgConnection) -> Result<String> {

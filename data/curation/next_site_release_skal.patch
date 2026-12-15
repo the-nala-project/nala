@@ -1,0 +1,41 @@
+--- a/code/console/editorial/vintage_customs.html	2026-12-13 23:30:55
++++ b/code/console/editorial/vintage_customs.html	2026-12-13 23:30:55
+@@ -1,7 +1,7 @@
+ <article class="report"><p class="kicker"><a href="/sail">Sail</a> › Vintage customs</p><h1>Vintage customs and small runs</h1>
+ <p class="lede">Through 1965 many of the finest yachts were built one at a time, or a handful at a time, for people who knew exactly what they wanted.
+ They belong to the people who drew them, so that is how we group them. Each boat shows who built the hull and who built the interior, because it was not always the same yard.</p>
+-<p><b>By designer:</b> <a href="#herreshoff">Nathanael Herreshoff</a> · <a href="#anker">Johan Anker</a> · <a href="#sparkman-stephens">Sparkman &amp; Stephens</a> · <a href="#alden">John Alden</a> · <a href="#mcintosh">Bud McIntosh</a> · <a href="#french">Robert S. French</a></p>
++<p><b>By designer:</b> <a href="#herreshoff">Nathanael Herreshoff</a> · <a href="#anker">Johan Anker</a> · <a href="#sparkman-stephens">Sparkman &amp; Stephens</a> · <a href="#rivals">Philip Rhodes</a> · <a href="#alden">John Alden</a> · <a href="#mcintosh">Bud McIntosh</a> · <a href="#french">Robert S. French</a></p>
+ <h2>Four ways to keep a classic</h2>
+ <p>One has been rebuilt to her original drawings. One is still raced hard. One has been kept as she was launched. One has been brought quietly up to date.
+ All four are right, and between them they show what owning a classic can mean.</p>
+@@ -41,6 +41,29 @@
+ <p>Keeping her that way took real work. A bronze beam went in under the mast step in 1960, she was refastened in 1993, and a Westerbeke diesel replaced her original Gray Marine engine. The skill was in doing it without it showing.</p>
+ {FILM:MPPn7d7BYlY|Courageous - Sparkman and Stephens Sloop|Evelyn Smith}
+ 
++<h2 id="rivals">Old rivals: Dorade and Skål</h2>
++<p>Two wooden yachts came out of American yards in 1930, one drawn by Olin Stephens and one by Philip Rhodes. Both sailed that year's Bermuda Race. In 1931 they raced each other across the Atlantic and came in first and second. One became the most famous ocean racer there is. The other was nearly forgotten. Both are still here.</p>
++<table><tr><th></th><th>Dorade</th><th>Skål</th></tr>
++<tr><th>Designer</th><td>Olin Stephens, Sparkman &amp; Stephens</td><td>Philip Rhodes</td></tr>
++<tr><th>Built by</th><td>Minneford, City Island, New York</td><td>Casey, Fairhaven, Massachusetts</td></tr>
++<tr><th>Launched</th><td>1930</td><td>1930</td></tr>
++<tr><th>First rig</th><td>yawl</td><td>gaff cutter</td></tr>
++<tr><th>Length</th><td>52 ft</td><td>48 ft on deck</td></tr>
++<tr><th>Waterline</th><td>37 ft 3 in</td><td>37 ft 6 in</td></tr>
++<tr><th>Beam</th><td>10 ft 3 in</td><td>12 ft 6 in</td></tr>
++<tr><th>Draft</th><td>8 ft</td><td>7 ft</td></tr>
++<tr><th>1931 Transatlantic Race</th><td>first</td><td>second</td></tr></table>
++<h3>Dorade: the one everybody knows</h3>
++<p>She is long, deep and narrow. In 1931 she took the northern course and was across in 17 days, and her crew came home to a parade in New York. She won the Fastnet Race that same summer and again in 1933, and her class in the Bermuda Race in 1932. The vent box on the deck of nearly every cruising boat since, the one that lets air below and keeps the water out, is called a Dorade after her.</p>
++<p>She moved west and won the race to Honolulu in 1936. She was restored in Italy in 1997. In 2013, at 83, she went back and won the Honolulu race again. This film takes you aboard that same year.</p>
++{FILM:LKrWfebAJIY|Dorade Tour|Transpac2013}
++<h3>Skål: the one who came second</h3>
++<p>Two well-known yachtsmen ordered her for the 1930 Bermuda Race, and she was 11th of 42 starters in weather that sent many of them home.</p>
++<p>Richard F. Lawrence bought her for the Atlantic race. She was beamier than Dorade, one of the smallest boats in a fleet of ten, with an old-fashioned gaff rig and eight people aboard. She stayed south with the fleet and at one stage made 823 miles in four days. She came up on Plymouth in close to a gale with her topsail still set, and passed two steamers on the way in.</p>
++<p>She stayed in England, and one family sailed her for almost 40 years. By the time she reached Hubert Stagnol's yard in Brittany she was very tired. Four out of five of her oak frames were replaced, and she got a new deck and a new deckhouse to the original design. In 2007 she beat the famous Pen Duick in a classic race at Bénodet. She has since traded the heavy gaff rig for a lighter one.</p>
++{FILM:0d25v5dCBqI|SKAL, vintage sailing yacht, second only to Dorade in the 1931 Transatlantic Race|Sandeman Yacht Company}
++<p>In 2015, 84 years after the Atlantic, the two of them raced each other again at Saint-Tropez.</p>
++
+ <h2 id="alden">John G. Alden</h2>
+ <h3>Bounding Home, 1964: bring her up to date</h3>
+ <p>Alden's office drew her as design 992, the Caravelle. Her glass hull was molded by Halmatic in England in 1963 and shipped to Denmark, where Paul Molich's yard built the deck, the house and the interior. She was delivered in 1964 as Excalibur, the first of 18, built for Jack Merrill, then Commodore of the Cruising Club of America. She sailed the Bermuda Race in 1966, 1968, 1970 and 1972.</p>

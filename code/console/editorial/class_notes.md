@@ -23,6 +23,8 @@ The Hinckley Sou'wester 42 (later updated as the Sou'wester 43) is a classic lux
 
 A number were finished inside in ash: very blonde, light and European-looking for a Maine boat. A nod to the competition, I suspect; most European yachts now use European oak, as teak has become too dear.
 
+Serene, in the film on this page (its title calls her Mirage), is one of them: American ash rather than teak. She looks very Euro contemporary, but with traditional Hinckley joinery and furniture. Very cool looking, and quite bright.
+
 ### Key specifications
 | Specification | Measurement |
 | Designer / builder | McCurdy & Rhodes / Henry R. Hinckley & Co. |
@@ -273,3 +275,22 @@ The IOR boats are beasts upwind but squirrely downwind. The broker in the film s
 German Frers drew her, and Nautor built 46 from 1996 to 2006. The standard boat has a fin keel and draws 8'10".
 
 The 13 feet in the table belongs to one boat, hull 009. She has a centerboard: 6'6" with the board up and 13 feet with it down. Her broker says she is the only Swan 56 built that way.
+
+## Sparkman & Stephens 61
+### I double dare ya
+It starts with old friends and a few stories. TENACIOUS comes up, and somebody shakes his head over the state she's in. "Go ahead," says one. "I dare ya." "I double dare ya," says the other. And the next thing you know you have a $400,000 refit going.
+
+She would be worth the dare. She is a Sparkman & Stephens 61, launched in 1972 as DORA IV. Ted Turner renamed her TENACIOUS and won the 1979 Fastnet in her, the year of the storm. Then Warren Brown of Bermuda named her WAR BABY and took her to Antarctica, Greenland, Spitsbergen and Easter Island.
+
+She has been ashore in Holland since 2005. The restoration got as far as new plating, frames and floors, and part of the interior. The engine is out of her. The sails, the deck gear and much of the old joinery are in shipping containers. In May 2026 she went to an online auction as a project.
+
+The good news is that she's aluminum, and much of the heavy work on the hull has been done.
+
+Then you need fifteen of your very best, closest friends to sail her fast. I'm joking about the count, but then again, not really. If you ask me, that's where the old question "How many does she sleep?" comes from: you have to put your deck apes somewhere. Hydraulics help.
+
+Would you?
+
+### Two America's Cup boats on the lawn
+Ted Turner (just another billionaire) skippered his own boat to win the America's Cup in 1977, and was aboard TENACIOUS for every mile of the 1979 Fastnet. Then there is the other kind, the one who gets carried up Everest by Sherpas and has his picture taken at the top. In 2005 the Museum of Fine Arts in Boston put on "The Things I Love," Bill Koch's show of his collection. Out on the lawn stood America3 and Il Moro di Venezia, both heeled fifteen degrees on guy wires and frozen at the mark. America3 is rounding ahead, and Il Moro is ducking her stern. In 1992 Buddy Melges did most of the steering. On the grass, Koch got to win it all by himself. There's nothing wrong with making a killing. Buying the glory, and staging yourself as the hero, is something else. Most of us settle for a half model over the fireplace.
+
+See it on the Rodger Martin Design website: rodgermartindesign.com/portfolio/mfa-sculpture

@@ -30,9 +30,30 @@ Since 2009 he has drawn small daysailers: the Paine 14, Levant 15, York 18 and B
 Ted Fontaine worked alongside Ted Hood at Little Harbor before founding his own office. His designs include the Friendship and Surfari series and the Morris 57.
 
 ## Sparkman & Stephens
-The firm of Olin and Rod Stephens drew Dorade and Stormy Weather, the yachts that changed ocean racing in the 1930s, the J-Class Ranger with Starling Burgess, the 12-Metres Vim and Courageous, and production boats such as the Tartan 27, 34C and 41 and the early Nautor's Swans.
+The firm drew Dorade and Stormy Weather, the yachts that changed ocean racing in the 1930s, the J-Class Ranger with Starling Burgess, the 12-Metres Vim and Courageous, and production boats such as the Tartan 27, 34C and 41 and the early Nautor's Swans.
+
+Ask who Sparkman and Stephens were and most sailors will say two brothers, Olin and Rod. They were both Stephens. The Sparkman was Drake Sparkman, a yacht broker, and his name came first because the business was his first.
+
+Drake served as a Navy ensign in the First World War, on convoy duty across the Atlantic. Home again, he worked for a boat builder, then for an insurance firm, and in 1923 he joined Roger Haddock, who designed, sold and insured yachts in New York. Haddock retired in 1927 and Drake took over the business in his own name. He could sail, too: Victory class champion from 1923 to 1925, and a Larchmont Yacht Club man.
+
+Olin Stephens was about twenty. He had left MIT in his first year and was learning to draw boats in other men's offices. In 1928 Drake sat down to dinner with Olin and his father, a New York coal merchant. The Rudder told the story six years later: Drake "played a hunch."
+
+The new design office began as a desk at the Nevins yard on City Island. Drake's New York office sold and insured the yachts. Design No. 1 was a 21-foot sailboat for the juniors of Long Island Sound, later known as the Manhasset Bay One Design. In the fall of 1929, with Wall Street crashing, they made it a company: Drake, his brother James, James Murray, Olin and Rod.
+
+That same year the Stephens family sold the coal business, and Olin's father ordered a 52-foot yawl from his son. She was Dorade. In 1931 she won the race across the Atlantic and then the Fastnet, and nobody asked who Olin Stephens was again.
+
+Drake did the selling, Olin the drawing, and Rod saw that the boats were built and rigged right. Drake died in 1964. His name is still first on the door.
 
 Olin Stephens sailed aboard Stormy Weather again in 2007, in his late nineties.
+
+## W. Starling Burgess
+William Starling Burgess was born in Boston on Christmas Day 1878, into the trade. His father, Edward Burgess, designed three America's Cup defenders in a row: Puritan in 1885, Mayflower in 1886 and Volunteer in 1887.
+
+Starling matched him. He drew the J-Class defenders Enterprise in 1930 and Rainbow in 1934, then Ranger in 1937 with a young Olin Stephens.
+
+In 1926 and 1927 the German yard Abeking & Rasmussen built fourteen 10 Metres to his design for New York Yacht Club sailors. Two are known to survive, Branta and Sally, and they still race each other out of San Diego. In 1928 his staysail schooner Niña, built on Cape Cod, won the race across the Atlantic to Santander, Spain, and then became the first American yacht to win the Fastnet. His Atlantic class, from the same years, is still raced.
+
+He built aeroplanes as well as yachts. His Marblehead company built under licence from the Wright brothers, and in 1915 he won the Collier Trophy for a seaplane. He died in 1947.
 
 ## Stephens Waring Yacht Design
 A Brooklin, Maine office known for spirit-of-tradition yachts: mid-century profiles (spoon bows, graceful counters, low sheerlines) built with modern composites and cores, efficient foils and often a lifting centerboard in the Ted Hood tradition. Their work includes Ginger, Wisp, Bequia and Anna, built by Brooklin Boat Yard, Artisan Boatworks and Lyman-Morse.
@@ -50,3 +71,30 @@ The Buenos Aires office behind many Nautor's Swans and Hallberg-Rassys.
 George Cuthbertson and George Cassian opened their design office in Ontario in 1961. Red Jacket, launched in 1966 with a balsa-cored hull, made their name by winning the Southern Ocean Racing Conference. Manitou took the Canada's Cup in 1969. Rob Ball was chief designer from 1973 until he left in 1989.
 
 They drew for other yards as well as their own. The Baltic 39, Baltic's best seller, is a C&C design, and so was the first Baltic, the 46.
+
+## W.I.B. Crealock
+Bill Crealock (1920 to 2009) was a Briton who learned his trade in a Glasgow ship-design office and took yacht design classes in the evenings. Then he went sailing with friends and wrote a book about it, Vagabonding Under Sail. He settled in Southern California in 1959.
+
+He drew boats for people who meant to go somewhere. The Westsail 42 is his, and so are the Crealock 34 and 37 and the little Dana 24 that Pacific Seacraft built. The 37 went into the American Sailboat Hall of Fame in 2002.
+
+## Bill Lapworth
+C. William Lapworth was born in Detroit in 1919, studied naval architecture at the University of Michigan and came to California with the Navy in the Second World War. He stayed, and drew the Cal boats for Jensen Marine of Costa Mesa.
+
+The one everybody remembers is the Cal 40 of 1963: light for her day, with a fin keel and the rudder standing on its own well aft. In 1966 Vincent Learson's Thunderbird won the Bermuda Race over a fleet of 167, and five of her sisters finished in the top twenty. Lapworth died in 2006. That same summer a Cal 40 won the Bermuda Race again.
+
+## Jim Taylor
+Jim Taylor spent 1974 to 1978 in Ted Hood's design office, where he worked on the changes to Courageous for her 1977 defense of the America's Cup. In November 1978 he opened his own office in Marblehead, Massachusetts.
+
+Sabre owners know him best. The partnership began with the Sabre 362 in the early 1990s and ran about twenty years, through the 402, 452, 426 and 386. Taylor drew the hull, the keel and rudder and the rig, and worked out the rest with Sabre's own team in Maine.
+
+## Robert Perry
+Bob Perry opened his office in Seattle in 1974. The Valiant 40 made his name: a canoe stern that looked like an old double-ender, with a fin keel and a rudder on a skeg underneath. People started calling that kind of boat a performance cruiser.
+
+The Valiants were built in this country, first by Uniflite in Bellingham, Washington, and from 1984 in Texas. But the yards of Taiwan came to him too, and he became their man: the Baba 35 and 40 from Ta Shing, the Passport 40, the Tayana 37.
+
+## Bruce King
+Bruce King, born in California in 1939, studied physics, took the Westlawn course in yacht design and apprenticed with Hugh Angelman. Most sailors met him through Ericson: he drew some two dozen of their production boats, the 32 among them. When Ericson closed, Pacific Seacraft took over some of the molds and built the last of the 32s.
+
+Then he went the other way. Whitehawk, a wooden ketch of more than a hundred feet, was launched in Rockland, Maine, in 1978 and took her looks from L. Francis Herreshoff's Ticonderoga. She led to Whitefin, Signe, Hetairos, Antonisa and Scheherazade: traditional above the water, modern below it. He moved to Maine in 1981.
+
+Hinckley owners know him too. He drew the original 36-foot Picnic Boat, launched in 1994, with the lines of a Maine lobster boat.

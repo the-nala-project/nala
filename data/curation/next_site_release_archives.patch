@@ -1,0 +1,415 @@
+diff -ruN -x t rel5/code/console/editorial/archives.md rel6/code/console/editorial/archives.md
+--- rel5/code/console/editorial/archives.md	1969-12-31 19:00:00
++++ rel6/code/console/editorial/archives.md	2026-12-13 10:07:07
+@@ -0,0 +1,183 @@
++<!-- The archive page (/archives), BJ Dec 13 2026: free, for other researchers. Each entry checked on the source's own page or a catalogue, Dec 13 2026.
++"## slug | name | address", then "for:" the designers and builders on our site it covers, "class:" if it is about one class only (shown on that class page alone), then paragraphs; "Access:" starts the how-to-use line. "# " starts a section. -->
++
++# Plans and designers' papers
++
++## mit-alden | John G. Alden Collection, MIT Museum | https://mitmuseum.mit.edu/collections/collection/john-g-alden-collection
++for: John G. Alden
++The design records of the Alden firm, which worked from 1909 to 2008: plans, offsets, specifications, contracts and equipment lists.
++Access: by appointment in Cambridge, Massachusetts, with a finding aid and an online index. The museum can supply digital copies of some plans. Quote the Alden design number and say how you will use them.
++
++## alden-designs | Alden Designs, the design index | https://www.aldendesigns.com/
++for: John G. Alden
++The old Alden office's own site, now pointing to MIT: a database of designs by number, featured designs and an owners' registry. Start here to find the design number before you write to the museum.
++Access: free online.
++
++## mit-herreshoff | Haffenreffer-Herreshoff Collection, MIT Museum | https://mitmuseum.mit.edu/collections/collection/haffenreffer-herreshoff-collection
++for: Nathanael G. Herreshoff; Herreshoff Manufacturing Company
++About 14,000 plans from the Herreshoff Manufacturing Company of Bristol, Rhode Island, with the construction record and the offsets.
++Access: online and by appointment.
++
++## mit-nautical | Hart Nautical Collections, MIT Museum | https://mitmuseum.mit.edu/collections/collection/nautical
++The wider collection the two above belong to, some 120,000 plans. It also holds the yacht designers Frank C. Paine, George Owen, F. Spaulding Dunbar and Arthur Binney; what survives of William Hand's plans (many were lost in the 1938 hurricane); and about 1,700 sheets from the George Lawley & Son yard, saved by Walter McInnis.
++Access: by appointment, part of it online.
++
++## mystic-ss | Sparkman & Stephens Collection, Mystic Seaport Museum | https://archivesspace.mysticseaport.org/repositories/3/resources/354
++for: Sparkman & Stephens
++The firm's plans in order from design number 1, dated 1929. This is the place to ask for the drawings of an S&S boat.
++Access: through the Daniel S. Gregory Ships Plans Library in Mystic, Connecticut. Copies are sold to owners, builders, restorers and researchers.
++
++## mystic-plans | Ships Plans Collections, Mystic Seaport Museum | https://research.mysticseaport.org/ships-plans-collections/
++More than a hundred collections of plans, listed by name. Among the yacht designers and yards: Charles D. Mower, W. Starling Burgess, Arthur C. Robb, Winthrop L. Warner, Britt Brothers, Charles L. Seabury and Consolidated Shipbuilding.
++Access: the list is free online; copies by request.
++
++## mystic-lfh | L. Francis Herreshoff Collection, Mystic Seaport Museum | https://archivesspace.mysticseaport.org/repositories/2/resources/271
++for: L. Francis Herreshoff
++The papers of the designer of Ticonderoga, in the G. W. Blunt White Library.
++Access: the finding aid is free online; the papers by request.
++
++## herreshoff-museum | Herreshoff Marine Museum library and archives | https://herreshoff.org/library/
++for: Nathanael G. Herreshoff; Herreshoff Manufacturing Company
++The family's own museum, on the site of the yard in Bristol, Rhode Island. Its Chronicle newsletters from 1979 to 2001 are online.
++Access: by appointment, for research only; nothing is lent. Requests go in on the museum's form.
++
++## herreshoff-catalogue | Herreshoff Catalogue Raisonné | https://herreshoff.info
++for: Nathanael G. Herreshoff; Herreshoff Manufacturing Company
++An entry for every boat the Herreshoff yard built, with the documents behind it. The model for how a yard's work should be recorded.
++Access: free online, for research use.
++
++## great-lakes | Great Lakes Museum, Kingston, Ontario | https://www.marmuseum.ca/
++for: C&C Yachts; George Cuthbertson; Hinterhoeller Yachts
++George Cuthbertson gave the museum most of his design files from the 1950s to 1973. The later C&C drawings, to 1996, followed from Tim Jackett of Tartan, which had bought C&C's assets. George Hinterhoeller's drawings and company files are here too. Good Old Boat magazine tells the story in "Drawing on History".
++Access: write to the museum, long known as the Marine Museum of the Great Lakes.
++
++## peabody-essex | Phillips Library, Peabody Essex Museum | https://www.pem.org/visit/library
++for: Carl Alberg
++The directory of maritime museums lists selected Carl Alberg designs here, and work by other New England yacht designers, Samuel S. Crocker among them. Alberg 30 owners report that the plans of that boat are not among them.
++Access: reading room in Rowley, Massachusetts, open to all by appointment. Some plans are restricted; ask first.
++
++## maine-maritime | Maine Maritime Museum, Bath | https://www.mainemaritimemuseum.org/research/
++Documents and drawings from Maine's yards and designers.
++Access: the museum answers short questions free of charge, and charges by the hour for long searches. Allow four weeks.
++
++## penobscot | Penobscot Marine Museum, Searsport | https://penobscotmarinemuseum.org/
++Boat plans, photographs and a library on the Maine coast, with finding aids and a photograph database online.
++Access: online and by appointment.
++
++## bowdoin | Bowdoin College, Brunswick, Maine | https://archivesspace.bowdoin.edu/repositories/2/resources/766
++The Donald and Miriam MacMillan collection, which includes papers on the building, use and restoration of the Arctic schooner Bowdoin. The college's Arctic museum holds photographs and films of her voyages.
++Access: the finding aid is free online; papers through the college's Special Collections.
++
++## ship-plans-directory | Ship Plans Directory, Council of American Maritime Museums | https://councilofamericanmaritimemuseums.org/?p=16439
++Which museum holds whose plans, museum by museum. If your designer is not on this page, look here next.
++Access: free online. Some of the staff names are out of date.
++
++# Registers: who owned her, what she was called
++
++## lloyds-yachts | Lloyd's Register of Yachts, 1878 to 2001 | https://hec.lrfoundation.org.uk/archive-library/lloyds-register-of-yachts-online
++More than 110 volumes of the British register: names, former names, owners, builders, designers and dimensions, year by year.
++Access: free and searchable online.
++
++## american-yachts | American yacht registers, Mystic Seaport Museum | https://research.mysticseaport.org/item/yachts/
++The American Yacht List from 1874 to 1891, and Lloyd's Register of American Yachts for 1903 and 1906, with a searchable index. Large maritime libraries hold the later printed volumes.
++Access: free online.
++
++## coast-guard | National Vessel Documentation Center, U.S. Coast Guard | https://www.dco.uscg.mil/Our-Organization/Assistant-Commandant-for-Prevention-Policy-CG-5P/National-Vessel-Documentation-Center/
++The record of every documented American yacht. Her abstract of title shows each bill of sale, mortgage and change of name.
++Access: order the abstract by her official number, for a fee.
++
++# Magazines and photographs
++
++## magazine-index | Index to Yachting, MotorBoating and The Rudder, Mystic Seaport Museum | https://research.mysticseaport.org/indexes/periodicals/
++Find the article about her by boat name, designer, builder or length. The Rudder is covered from 1891 to 1950, Yachting from 1923 to 1958 and MotorBoating from 1931 to 1975.
++Access: the index is free online. It gives month, year and page; the magazines themselves are in libraries.
++
++## rosenfeld | The Rosenfeld Collection, Mystic Seaport Museum | https://research.mysticseaport.org/?p=16304
++Nearly a million photographs from 1881 to 1992, the great record of American yachting. About 125,000 are catalogued.
++Access: search online; prints are sold by the museum.
++
++## stebbins | Nathaniel L. Stebbins photographs, Historic New England | https://www.historicnewengland.org/explore/collections-access/gusn/171304/
++About 6,700 prints and 2,500 negatives by the Boston marine photographer, most from 1900 to 1922: sailing yachts, steam yachts and America's Cup boats.
++Access: the pictures are scanned and free to search online.
++
++## library-of-congress | Library of Congress, Detroit Publishing Company photographs | https://www.loc.gov/pictures/collection/det/
++Racing yachts, America's Cup defenders and steam yachts from the 1880s to the early 1900s. One set of four albums alone, LOT 3020, has some 800 prints.
++Access: free online.
++
++# Yacht clubs
++
++## nyyc | New York Yacht Club | https://nyyc.org/clubhouses
++Founded in 1844. The Model Room on 44th Street holds more than a thousand full and half models, among them every America's Cup challenge the club sailed. The club has a second house in Newport.
++Access: a private club. Write first.
++
++## seawanhaka | Seawanhaka Corinthian Yacht Club records, Mystic Seaport Museum | https://research.mysticseaport.org/coll/coll198/
++Some 80,000 items from 1872 to 1998: minutes, letters, scrapbooks, race results and America's Cup papers from the Oyster Bay club.
++Access: the finding aid is free online; the records by request.
++
++## cca | Cruising Club of America records, Mystic Seaport Museum | https://research.mysticseaport.org/?p=1753
++The club's records from 1921 to 2005, with race records and yacht logbooks. The place to look for a boat that sailed the Bermuda Race.
++Access: the finding aid is free online; the records by request.
++
++## new-bedford | New Bedford Yacht Club records, New Bedford Whaling Museum | https://whalingmuseum.org/?p=7774
++Annual reports, secretaries' reports and other papers of the Buzzards Bay club.
++Access: the finding aid is free online; the records by request.
++
++## eastern-point | Eastern Point Yacht Club collection, Cape Ann Museum | https://capeannmuseum.quartexcollections.com/resources/finding-aids/eastern-point-yacht-club-finding-aid
++The Gloucester, Massachusetts club's papers from 1930 to 2016.
++Access: the finding aid is free online; the records by request.
++
++## corinthians | The Corinthians | https://thecorinthians.org/
++An association of amateur sailors on the East Coast, founded in 1934.
++Access: we know of no public archive; write to the association.
++
++## sailing-museum | The Sailing Museum, Newport, Rhode Island | https://thesailingmuseum.org/
++Home of the National Sailing Hall of Fame, with short lives of designers and sailors online.
++Access: open to visitors.
++
++## harvard | Harvard University Archives | https://hollisarchives.lib.harvard.edu/
++The archives list records of the Harvard Yacht Club from 1894 to 1947. We have found no yacht designer's papers there.
++Access: search the catalogue online; reading room by arrangement.
++
++## columbia | Columbia University, Rare Book and Manuscript Library | https://findingaids.library.columbia.edu/archives/cul-13261431
++One small treasure: the diaries of Jerome W. Frank's summer canoe cruises of 1886 and 1887.
++Access: book the reading room at least seven days ahead.
++
++# Builders and owners' associations
++
++## b40-association | Bermuda 40 Association | https://b40association.org
++for: Hinckley
++class: Bermuda 40
++The owners of the Hinckley Bermuda 40, with the history of the class.
++Access: the history is open; the rest is for members.
++
++## hinckley-history | Hinckley Yachts, the company history | https://www.hinckleyyachts.com/about/history/
++for: Hinckley
++From the Manset Boatyard of 1928 to today, told by the company.
++Access: free online.
++
++## ss-swan | S&S Swan Association | https://www.classicswan.org/
++for: Nautor's Swan; Sparkman & Stephens
++class: Swan
++Owners of the Swans that Sparkman & Stephens drew. Their archive has some 30,000 files, original drawings included.
++Access: part is open to all; the rest is free to owners who join.
++
++## hallberg-rassy | Hallberg-Rassy, previous models | https://www.hallberg-rassy.com/yachts/previous-models
++for: Hallberg-Rassy
++Every model the yard has built, with years, numbers built, drawings and brochures. Every builder should do this.
++Access: free online.
++
++## alberg-30 | The Alberg 30 Site | https://www.alberg30.org/
++for: Carl Alberg; Whitby Boat Works
++class: Alberg 30
++Drawings, brochures and articles on Alberg's best-known Canadian boat, kept by her owners.
++Access: free online.
++
++## ericson | EricsonYachts.org | https://www.ericsonyachts.org/
++for: Ericson Yachts
++The owners' gathering place for Ericson boats.
++Access: free online.
++
++## chuck-paine | Chuck Paine Yacht Design | https://chuckpaine.com/
++for: Chuck Paine
++The designer's own site, with his designs and his books.
++Access: free online.
+diff -ruN -x t rel5/code/console/src/archives.rs rel6/code/console/src/archives.rs
+--- rel5/code/console/src/archives.rs	1969-12-31 19:00:00
++++ rel6/code/console/src/archives.rs	2026-12-13 10:06:38
+@@ -0,0 +1,105 @@
++//! /archives: where the records of classic yachts are kept, free for other researchers (BJ Dec 13 2026). The text is
++//! editorial/archives.md; an entry's "for:" names tie it to our designer, builder and class pages.
++
++use anyhow::Result;
++use sqlx::PgConnection;
++
++use crate::esc;
++
++const TEXT: &str = include_str!("../editorial/archives.md");
++
++struct Entry { section: &'static str, slug: &'static str, name: &'static str, url: &'static str, covers: Vec<&'static str>, class: &'static str, paras: Vec<&'static str>, access: &'static str }
++
++fn entries() -> Vec<Entry> {
++    let mut out: Vec<Entry> = Vec::new();
++    let mut section = "";
++    for l in TEXT.lines().map(str::trim) {
++        if let Some(head) = l.strip_prefix("## ") {
++            let mut p = head.split(" | ").map(str::trim);
++            out.push(Entry { section, slug: p.next().unwrap_or(""), name: p.next().unwrap_or(""), url: p.next().unwrap_or(""),
++                covers: Vec::new(), class: "", paras: Vec::new(), access: "" });
++        } else if let Some(s) = l.strip_prefix("# ") { section = s; }
++        else if let Some(e) = out.last_mut().filter(|_| !l.is_empty()) {
++            if let Some(f) = l.strip_prefix("for:") { e.covers = f.split(';').map(str::trim).collect(); }
++            else if let Some(c) = l.strip_prefix("class:") { e.class = c.trim(); }
++            else if let Some(a) = l.strip_prefix("Access:") { e.access = a.trim(); }
++            else { e.paras.push(l); }
++        }
++    }
++    out
++}
++
++/// "Where the records are" links for a designer or a yard ("" when we list none)
++pub fn for_party(name: &str) -> String {
++    let l: Vec<String> = entries().iter().filter(|e| e.covers.iter().any(|c| c.eq_ignore_ascii_case(name.trim())))
++        .map(|e| format!(r##"<a href="/archives#{}">{}</a>"##, e.slug, esc(e.name))).collect();
++    if l.is_empty() { String::new() } else { format!("<p><b>Plans and records:</b> {}</p>", l.join(" · ")) }
++}
++
++/// The same for a class page: its designers' and yards' archives, each once, as list items
++pub fn for_class(label: &str, names: &[String]) -> String {
++    entries().iter().filter(|e| label.contains(e.class) && e.covers.iter().any(|c| names.iter().any(|n| c.eq_ignore_ascii_case(n.trim()))))
++        .map(|e| format!(r##"<li><a href="/archives#{}">{}</a></li>"##, e.slug, esc(e.name))).collect()
++}
++
++fn anchor(s: &str) -> String { s.split([':', ',']).next().unwrap_or(s).to_lowercase().replace(' ', "-").replace('\'', "") }
++
++pub async fn page(conn: &mut PgConnection) -> Result<String> {
++    // our own pages for the names an entry covers: a yard first, else a designer (the same rules as the two directories)
++    let known: Vec<(String, String, bool)> = sqlx::query_as("SELECT p.entity_id::text, p.label,
++              EXISTS (SELECT 1 FROM core.claim c WHERE c.entity_id = p.entity_id AND c.attribute = 'party_role' AND c.value_text = 'builder'
++                       AND c.status = 'accepted' AND c.recorded_to IS NULL)
++              OR EXISTS (SELECT 1 FROM core.relationship r WHERE r.to_entity = p.entity_id AND r.rel_type = 'built_by' AND r.status = 'accepted' AND r.recorded_to IS NULL)
++           FROM core.entity p WHERE p.entity_type = 'party' AND p.merged_into IS NULL")
++        .fetch_all(&mut *conn).await?;
++    let es = entries();
++    let mut sections: Vec<&str> = Vec::new();
++    for e in &es { if !sections.contains(&e.section) { sections.push(e.section); } }
++    let mut h = String::from(r##"<style>.arch { border-top:1px solid var(--line); padding:14px 0; scroll-margin-top:16px; max-width:820px } .arch h3 { margin:0 0 6px } .arch p { margin:6px 0 } .arch .how { color:var(--muted) }
++article.report h2 { scroll-margin-top:16px }</style><article class="report"><p class="kicker">Pedigreed Yacht Guide</p><h1>Where the records are</h1>
++<p class="lede">Plans, registers, photographs and club papers: the places that keep the history of classic yachts, what each one holds, and how to get in. Free, for owners, writers and other researchers.</p>
++<h2 id="start">Where to start</h2><ul>
++<li><b>You own her and want her drawings.</b> Find her designer under <a href="#plans-and-designers-papers">plans</a>, and have the design number ready when you write.</li>
++<li><b>You want her past names and owners.</b> Start with the <a href="#registers">registers</a>, year by year, then order her Coast Guard abstract of title.</li>
++<li><b>You want to see her under sail.</b> Try the <a href="#magazines-and-photographs">magazine index and the photographs</a>.</li>
++<li><b>She raced.</b> Look in the <a href="#yacht-clubs">yacht clubs'</a> papers.</li></ul>"##);
++    h += &format!(r#"<p><b>On this page:</b> {}</p>"#, sections.iter().map(|s| format!(r##"<a href="#{}">{}</a>"##, anchor(s), esc(s.split(':').next().unwrap_or(s)))).collect::<Vec<_>>().join(" · "));
++    for s in sections {
++        h += &format!(r#"<h2 id="{}">{}</h2>"#, anchor(s), esc(s));
++        for e in es.iter().filter(|e| e.section == s) {
++            let ours: Vec<String> = e.covers.iter().filter_map(|c| known.iter().find(|k| k.1.eq_ignore_ascii_case(c)))
++                .map(|(id, l, yard)| if *yard { format!(r##"<a href="/builders#b-{id}">{}</a>"##, esc(l)) } else { format!(r##"<a href="/designers#d-{id}">{}</a>"##, esc(l)) }).collect();
++            h += &format!(r#"<section class="arch" id="{}"><h3><a href="{}" rel="noopener" target="_blank">{}</a></h3>{}<p class="how"><b>How to use it:</b> {}</p>{}</section>"#,
++                e.slug, esc(e.url), esc(e.name), e.paras.iter().map(|p| format!("<p>{}</p>", esc(p))).collect::<String>(), esc(e.access),
++                if ours.is_empty() { String::new() } else { format!("<p><b>On our pages:</b> {}</p>", ours.join(" · ")) });
++        }
++    }
++    h += r#"<h2>Know another?</h2><p>If you keep an archive, a class association or a yard's old drawings, or know who does, <a href="/services/research">tell us</a> and we will add it. Nobody pays to be listed.</p>
++<p class="foot">Each entry was checked in December 2026. Holdings, fees and opening hours change; ask the archive before you travel.</p></article>"#;
++    Ok(h)
++}
++
++#[cfg(test)]
++mod tests {
++    #[test]
++    fn entries_are_whole() {
++        let es = super::entries();
++        assert_eq!(es.len(), super::TEXT.lines().filter(|l| l.starts_with("## ")).count());
++        let mut seen = std::collections::HashSet::new();
++        for e in &es {
++            assert!(e.url.starts_with("https://") && !e.name.is_empty() && !e.paras.is_empty() && !e.access.is_empty() && !e.section.is_empty(), "{}", e.slug);
++            assert!(seen.insert(e.slug), "{} twice", e.slug);
++        }
++        // the jump links written into the page's opening
++        for a in ["plans-and-designers-papers", "registers", "magazines-and-photographs", "yacht-clubs"] { assert!(es.iter().any(|e| super::anchor(e.section) == a), "{a}"); }
++    }
++    #[test]
++    fn ties_to_our_pages() {
++        assert_eq!(super::for_party("Sparkman & Stephens").matches("<a ").count(), 2);
++        assert!(super::for_party("carl alberg").contains("/archives#peabody-essex") && super::for_party("Nobody").is_empty());
++        let ss = ["Nautor's Swan".to_string(), "Sparkman & Stephens".to_string()];
++        assert_eq!(super::for_class("Swan 48", &ss).matches("<li>").count(), 2);
++        assert_eq!(super::for_class("Tartan 34C", &ss[1..]).matches("<li>").count(), 1);   // the Swan owners' archive is for Swans only
++        assert!(!super::for_class("Hinckley Sou'wester 42", &["Hinckley".into()]).contains("b40"));
++    }
++}
+diff -ruN -x t rel5/code/console/src/class.rs rel6/code/console/src/class.rs
+--- rel5/code/console/src/class.rs	2026-12-13 06:19:01
++++ rel6/code/console/src/class.rs	2026-12-13 10:05:52
+@@ -119,6 +119,7 @@
+           WHERE r.from_entity = $1::uuid AND r.rel_type = 'built_by' AND r.status = 'accepted' AND r.recorded_to IS NULL ORDER BY 1")
+         .bind(design).fetch_all(&mut *conn).await?;
+     let mut read = crate::editorial::reading(&label);
++    let kept = crate::archives::for_class(&label, &designers.iter().map(|(_, l, _)| l.clone()).chain(yards.iter().cloned()).collect::<Vec<_>>());
+     for y in yards {
+         let b = crate::editorial::builder_bio(&y);
+         if !b.is_empty() { h += &format!("<h2>About {}</h2>{b}", esc(&y)); }
+@@ -126,6 +127,10 @@
+     }
+     if !read.is_empty() {
+         h += &format!(r#"<h2>Further reading</h2><ul>{read}</ul><p class="muted"><small>Articles belong to their publishers; we link rather than copy.</small></p>"#);
++    }
++
++    if !kept.is_empty() {
++        h += &format!(r#"<h2>Plans and records</h2><p class="muted">Archives and associations that keep her designer's or builder's records.</p><ul>{kept}</ul>"#);
+     }
+ 
+     // class specifications from the hulls (median, range, how many hulls report it)
+diff -ruN -x t rel5/code/console/src/directory.rs rel6/code/console/src/directory.rs
+--- rel5/code/console/src/directory.rs	2026-12-12 21:11:49
++++ rel6/code/console/src/directory.rs	2026-12-13 10:04:38
+@@ -130,6 +130,7 @@
+         card += &crate::editorial::builder_bio(&name);
+         let read = crate::editorial::reading(&name);   // the yard's further-reading links (editorial/reading.csv)
+         if !read.is_empty() { card += &format!(r#"<p><b>Further reading</b></p><ul>{read}</ul>"#); }
++        card += &crate::archives::for_party(&name);
+         if !svc.is_empty() { card += &format!("<p><b>Today:</b> {}</p>", esc(&svc.replace(';', ","))); }
+         if !web.is_empty() { card += &format!("<p><b>Website:</b> {}</p>", site(&web)); }
+         if !built.is_empty() { card += &format!("<p><b>Classes on file:</b> {built}</p>"); }
+@@ -176,11 +177,12 @@
+         let read = crate::editorial::reading(&name);
+         let portrait = crate::images::mark(conn, &id, "portrait", &name, 220).await?;
+         let vids = crate::videos::entity_block(conn, &id).await?;
+-        h += &format!(r#"<section class="dir" id="d-{id}">{portrait}<h3 style="font-size:1em">{}</h3>{}{}{}{}{vids}</section>"#, esc(&name),
++        h += &format!(r#"<section class="dir" id="d-{id}">{portrait}<h3 style="font-size:1em">{}</h3>{}{}{}{}{}{vids}</section>"#, esc(&name),
+             if !bio.is_empty() { bio } else if note.is_empty() { String::new() } else { format!("<p>{}</p>", esc(&note)) },
+             if web.is_empty() { String::new() } else { format!("<p><b>More:</b> {}</p>", site(web.split("; ").next().unwrap_or(""))) },
+             if designed.is_empty() { String::new() } else { format!("<p><b>Classes on file:</b> {designed}</p>") },
+-            if read.is_empty() { String::new() } else { format!("<p><b>Further reading:</b></p><ul>{read}</ul>") });
++            if read.is_empty() { String::new() } else { format!("<p><b>Further reading:</b></p><ul>{read}</ul>") },
++            crate::archives::for_party(&name));
+     }
+     h += r#"<p class="foot">Designers' write-ups and drawings belong to them; we link to them rather than copy them.</p></article>"#;
+     Ok(h)
+diff -ruN -x t rel5/code/console/src/main.rs rel6/code/console/src/main.rs
+--- rel5/code/console/src/main.rs	2026-12-13 09:49:03
++++ rel6/code/console/src/main.rs	2026-12-13 10:04:38
+@@ -8,6 +8,7 @@
+ //! Try it without writing:      ... -p console -- --dry-run   (each click is rolled back)
+ 
+ mod tidy;
++mod archives;
+ mod curators;
+ mod pagecache;
+ mod entry;
+@@ -159,6 +160,7 @@
+             .route("/market/{key}", get(public_market))
+             .route("/builders", get(public_builders))
+             .route("/designers", get(public_designers))
++            .route("/archives", get(public_archives))
+             .route("/sail", get(public_sail))
+             .route("/power", get(public_power))
+             .route("/sail/motor-sailors", get(public_motor_sailors))
+@@ -244,6 +246,7 @@
+         .route("/ais-bulk/{decision}", post(ais_bulk))
+         .route("/builders", get(public_builders))
+         .route("/designers", get(public_designers))
++        .route("/archives", get(public_archives))
+         .route("/journal/{id}/{decision}", post(journal_decide));
+     // loaders and one-click batch jobs stay on BJ's Mac
+     if gate.is_none() {
+@@ -714,6 +717,11 @@
+ async fn public_builders(State(app): State<App>, axum::extract::Query(q): axum::extract::Query<KindQ>) -> Result<Html<String>, AppError> {
+     let mut conn = app.pool.acquire().await?;
+     Ok(Html(public::page("Builders", &(public::crumbs("") + &directory::builders(&mut conn, q.kind.as_deref().unwrap_or("sail")).await?))))
++}
++
++async fn public_archives(State(app): State<App>) -> Result<Html<String>, AppError> {
++    let mut conn = app.pool.acquire().await?;
++    Ok(Html(public::page("Where the records are: archives for classic yachts", &archives::page(&mut conn).await?)))
+ }
+ 
+ async fn public_designers(State(app): State<App>) -> Result<Html<String>, AppError> {
+diff -ruN -x t rel5/code/console/src/services.rs rel6/code/console/src/services.rs
+--- rel5/code/console/src/services.rs	2026-12-12 21:11:49
++++ rel6/code/console/src/services.rs	2026-12-13 10:04:38
+@@ -168,6 +168,7 @@
+ <h2>Before you buy</h2><ul>
+ <li>Check her Coast Guard documentation yourself on the <a href="https://www.dco.uscg.mil/Our-Organization/Assistant-Commandant-for-Prevention-Policy-CG-5P/National-Vessel-Documentation-Center/" rel="noopener" target="_blank">National Vessel Documentation Center</a> (liens and ownership history are on the abstract of title).</li>
+ <li>Get insurance quotes before you close: some insurers want a recent survey for older boats, and some won't write boats past a certain age.</li></ul>
++<h2>Her history</h2><p>Looking for her drawings, past names or old photographs? See <a href="/archives">Where the records are</a>.</p>
+ <p class="muted">Know a surveyor, yard or insurer who really knows classic yachts? <a href="/services/research">Tell us</a>.</p>"#,
+         tabs("resources")))
+ }
+diff -ruN -x t rel5/code/console/src/site.rs rel6/code/console/src/site.rs
+--- rel5/code/console/src/site.rs	2026-12-13 09:40:10
++++ rel6/code/console/src/site.rs	2026-12-13 10:04:38
+@@ -177,7 +177,7 @@
+ pub fn footer() -> String {
+     let links: Vec<String> = LEGAL_PAGES.iter().map(|(p, t)| format!(r#"<a href="/legal/{p}">{t}</a>"#)).collect();
+     format!(r#"<footer style="padding:18px 28px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap">
+-<span>Pedigreed Yacht Guide · Powered by Nala</span><a href="/about">About</a><a href="/pricing">Pricing</a>{}{}</footer>"#, links.join(""), curators_link())
++<span>Pedigreed Yacht Guide · Powered by Nala</span><a href="/about">About</a><a href="/archives">Archives</a><a href="/pricing">Pricing</a>{}{}</footer>"#, links.join(""), curators_link())
+ }
+ 
+ /// The discreet Curators link (BJ Dec 2): only once the curators app has an address
+@@ -193,7 +193,7 @@
+ /// Sitemap: the landing page, pricing, legal pages and every Class Profile
+ pub async fn sitemap(conn: &mut PgConnection) -> Result<String> {
+     let base = crate::stripe::public_url();
+-    let mut urls = vec![format!("{base}/"), format!("{base}/about"), format!("{base}/kittery-point"), format!("{base}/voyages"), format!("{base}/pricing"), format!("{base}/builders"), format!("{base}/designers")];
++    let mut urls = vec![format!("{base}/"), format!("{base}/about"), format!("{base}/kittery-point"), format!("{base}/voyages"), format!("{base}/pricing"), format!("{base}/builders"), format!("{base}/designers"), format!("{base}/archives")];
+     urls.extend(LEGAL_PAGES.iter().map(|(p, _)| format!("{base}/legal/{p}")));
+     urls.push(format!("{base}/sail")); urls.push(format!("{base}/power")); urls.push(format!("{base}/sail/motor-sailors")); urls.push(format!("{base}/power/trawlers"));
+     urls.extend(crate::editorial::guide_slugs().map(|g| format!("{base}/guide/{g}")));

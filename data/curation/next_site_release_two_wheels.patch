@@ -1,0 +1,46 @@
+--- a/code/console/editorial/buyers_guide.md
++++ b/code/console/editorial/buyers_guide.md
+@@ -9,6 +9,22 @@
+ 
+ So be honest about how you'll use her. If most of your nights will be at a dock with shore power, a classic will annoy you and you'll be bad for her. If you want to go somewhere, read on.
+ 
++## What two wheels are telling you
++<!-- The curator, Dec 13 2026. Figures: the S&S Tartan 37 brochure; tartanyachts.com/models/tartan-37 read that day. -->
++The curator does not like two wheels, least of all on a boat under 40 feet. "That just means their transoms are too wide for a real following sea, and they are relying on beam rather than ballast for initial righting moment." The builders, he says, "trade safety and good sailing qualities for lightness, speed and room, by flaring the stern."
++
++This is no knock on Tartan, who built both boats here and built the first one right. They are the example because the name is the same and the figures are published.
++
++Take two boats with the same name. The Sparkman & Stephens Tartan 37 carried 7,500 pounds of lead in a 15,500 pound boat: 48 percent. The new Tartan 37, with the centerboard, carries 5,000 in 13,625: 37 percent. She is ten inches shorter and three inches wider.
++
++What the flare buys: a bigger cockpit, a real cabin aft, a boat that stands up early and goes fast off the wind. Most boats are sold at the dock, and at the dock a real kitchen wins. Nobody feels a following sea at a boat show.
++
++What it costs: heeled over, a wide stern lifts, and the rudder can lift with it. In a steep following sea the same width gives the wave more to push on, and she wants to round up.
++
++In fairness: the new boat has a carbon mast and boom, which saves weight where it hurts most. Some wide boats have two rudders for this very reason. And two wheels alone prove nothing: look at the stern.
++
++Ask before you buy: One rudder or two? What is the ballast, as a share of her weight? What is her limit of positive stability? And sail her in a breeze with the sea behind her, not just to windward on a flat day.
++
+ ## What to fix first
+ Is it a good idea to hang $30,000 or $40,000 of electronics, smart chargers, inverters, lithium batteries, a bow thruster and an autopilot on a forty-year-old DC wiring harness that has spent its life in salt air? You'd be surprised how many people think so.
+ 
+--- a/code/console/src/editorial.rs
++++ b/code/console/src/editorial.rs
+@@ -70,7 +70,7 @@
+ pub fn builder_bio(name: &str) -> String { paras(BUILDERS, name) }
+ 
+ /// The essays at the foot of the Buyer's Guide, in reading order: (anchor, heading)
+-const ESSAYS: &[(&str, &str)] = &[("condo-or-passage", "Condo or passage?"), ("fix-first", "What to fix first"), ("get-at-it", "Can you get at it?"), ("duesenberg", "Every one is a Duesenberg"),
++const ESSAYS: &[(&str, &str)] = &[("condo-or-passage", "Condo or passage?"), ("two-wheels", "What two wheels are telling you"), ("fix-first", "What to fix first"), ("get-at-it", "Can you get at it?"), ("duesenberg", "Every one is a Duesenberg"),
+     ("paint-last", "Paint comes last"), ("yard-bills", "Even the pros guess low"), ("where-to-sail", "Where will you sail her?"), ("on-a-budget", "Pedigree on a budget")];
+ pub fn buyers_essays() -> String {
+     ESSAYS.iter().map(|(id, t)| {
+--- a/code/console/src/finder.rs
++++ b/code/console/src/finder.rs
+@@ -345,6 +345,7 @@
+ <p class="muted">Seven plain questions. We rank the {} classes on file and say why: each answer for or against her, and what we don't know yet.
+ Then open the Class Profile, and buy the Hull Dossier on the boat you're serious about.</p>
+ <p><a href="#condo-or-passage">Before you shop: condo or passage?</a></p>
++<p><a href="#two-wheels">What two wheels are telling you</a></p>
+ <p><a href="#fix-first">What to fix first</a></p>
+ <p><a href="#get-at-it">Can you get at it?</a></p>
+ <p><a href="#duesenberg">Why no two are alike: every one is a Duesenberg</a></p>

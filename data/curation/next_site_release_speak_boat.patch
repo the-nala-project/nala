@@ -1,0 +1,53 @@
+diff -ruN h1/code/console/editorial/buyers_guide.md gl/code/console/editorial/buyers_guide.md
+--- a/code/console/editorial/buyers_guide.md	2026-12-14 11:34:30
++++ b/code/console/editorial/buyers_guide.md	2026-12-14 18:21:08
+@@ -44,6 +44,28 @@
+ 
+ Your surveyor may change the order for a particular boat, and should. But when an advertisement brags about $40,000 of new electronics, ask what they're wired to. A new plotter on an old harness is a warning, not an upgrade. A seller with receipts for a rewire may have the better boat, even if she photographs worse.
+ 
++## Does your broker speak boat?
++<!-- The curator's words (first two paragraphs) and piece, approved Dec 14 2026. -->
++If the broker you've selected to find your pedigreed yacht is still calling deck prisms "little skylights", galleys kitchens, heads bathrooms, berths beds and cabin soles floors, you might want to reassess.
++
++Not that perfect jargon is everything, but at least work with someone who is willing to learn the proper nomenclature. This isn't a used Saturn, or a shiny new copier for the office.
++
++It matters for a practical reason, too. A broker who calls the sole a floor may not know to lift a board and show you the edge.
++
++So ask a few things:
++
++Have you sold one of these before? What goes wrong with them?
++
++Is the cabin sole solid, or veneer? Show me the edge.
++
++When was the standing rigging last replaced, and where's the bill?
++
++What don't you like about her?
++
++A good one answers straight, and says "I don't know, I'll find out" when that's the truth. Then goes and finds out.
++
++And remember who the listing broker works for: the seller. The good ones are honest about a boat anyway, but get your own survey.
++
+ ## Can you get at it?
+ <!-- Walt Schulz's points, from the Shannon Boat Company film 5MyGU_3W3WA (2023). Asked for by the curator Dec 13 2026. -->
+ A Shannon 43 sank at a yard on the Chesapeake. The water came up over the cushions with diesel fuel floating in it. Walt Schulz, president of Shannon since the company started, brought her back, 22 years after she was new. Then he stood in her cabin with a small camera and showed why it could be done.
+@@ -52,7 +74,7 @@
+ 
+ Nobody asks about this at a boat show. Here is what to ask on any boat, whoever built her.
+ 
+-Can the tanks come out? Walt gives a fuel tank about 20 years. On most boats the tanks are under the cabin floor. If the floor lifts and the tank fits through the companionway, it's a yard job. If the cabin has to be sawed apart first, it's a much bigger bill.
++Can the tanks come out? Walt gives a fuel tank about 20 years. On most boats the tanks are under the cabin sole. If the sole lifts and the tank fits through the companionway, it's a yard job. If the cabin has to be sawed apart first, it's a much bigger bill.
+ 
+ Can the engine come out? His goes out through the companionway with a forklift or a small crane. Ask how hers would go, and who has done it.
+ 
+diff -ruN h1/code/console/src/editorial.rs gl/code/console/src/editorial.rs
+--- a/code/console/src/editorial.rs	2026-12-14 10:58:02
++++ b/code/console/src/editorial.rs	2026-12-14 18:21:08
+@@ -70,7 +70,7 @@
+ pub fn builder_bio(name: &str) -> String { paras(BUILDERS, name) }
+ 
+ /// The essays at the foot of the Buyer's Guide, in reading order: (anchor, heading)
+-const ESSAYS: &[(&str, &str)] = &[("condo-or-passage", "Condo or passage?"), ("two-wheels", "What two wheels are telling you"), ("fix-first", "What to fix first"), ("get-at-it", "Can you get at it?"), ("duesenberg", "Every one is a Duesenberg"),
++const ESSAYS: &[(&str, &str)] = &[("condo-or-passage", "Condo or passage?"), ("speak-boat", "Does your broker speak boat?"), ("two-wheels", "What two wheels are telling you"), ("fix-first", "What to fix first"), ("get-at-it", "Can you get at it?"), ("duesenberg", "Every one is a Duesenberg"),
+     ("paint-last", "Paint comes last"), ("accustomed-to", "The style she is accustomed to"), ("barn-find", "Is the yacht barn find a myth?"), ("jib-and-jigger", "Jib and jigger"), ("yard-bills", "Even the pros guess low"), ("where-to-sail", "Where will you sail her?"), ("old-boats-win", "The old boats keep winning"), ("on-a-budget", "Pedigree on a budget")];
+ pub fn buyers_essays() -> String {
+     ESSAYS.iter().map(|(id, t)| {

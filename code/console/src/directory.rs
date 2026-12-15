@@ -27,6 +27,12 @@ async fn classes(conn: &mut PgConnection, party: &str, designed: bool) -> Result
 
 /// Links to classes; those we hold no boats for yet are named after the others and say so
 async fn class_links(conn: &mut PgConnection, rows: &[(String, String)], by_name: bool) -> Result<String> {
+    // classes the curator has set aside (admission_status rejected) are not listed
+    let ids: Vec<String> = rows.iter().map(|r| r.0.clone()).collect();
+    let aside: std::collections::HashSet<String> = sqlx::query_scalar("SELECT entity_id::text FROM core.claim WHERE attribute = 'admission_status' AND value_text = 'rejected'
+            AND status = 'accepted' AND recorded_to IS NULL AND entity_id = ANY($1::text[]::uuid[])").bind(&ids).fetch_all(&mut *conn).await?.into_iter().collect();
+    let kept: Vec<(String, String)> = rows.iter().filter(|r| !aside.contains(&r.0)).cloned().collect();
+    let rows = &kept[..];
     if rows.is_empty() { return Ok(String::new()) }
     let ids: Vec<String> = rows.iter().map(|r| r.0.clone()).collect();
     let with: std::collections::HashSet<String> = sqlx::query_scalar("SELECT DISTINCT r.to_entity::text FROM core.relationship r JOIN core.entity e ON e.entity_id = r.from_entity AND e.merged_into IS NULL
@@ -58,7 +64,8 @@ async fn built_of_kind(conn: &mut PgConnection, party: &str, designed: bool, kin
              WHERE r.to_entity = $1::uuid AND r.rel_type = 'built_by' AND r.status = 'accepted' AND r.recorded_to IS NULL AND d.entity_type = 'design'
                AND NOT gold.is_modern(d.entity_id)   -- modern versions (2000 on) are set aside for now (migration 69)
                AND (EXISTS (SELECT 1 FROM core.claim v WHERE v.entity_id = d.entity_id AND v.attribute = 'vessel_type' AND v.value_text = 'power'
-                             AND v.status = 'accepted' AND v.recorded_to IS NULL)) = ($2 = 'power')
+                             AND v.status = 'accepted' AND v.recorded_to IS NULL)
+                    OR d.label LIKE 'Nordhavn %') = ($2 = 'power')   -- Nordhavn is a power house, her motorsailer too (BJ Dec 14)
              ORDER BY 2").bind(party).bind(k).fetch_all(&mut *conn).await?;
         return Ok(class_links(conn, &rows, false).await?);
     }
@@ -108,7 +115,12 @@ pub async fn builders(conn: &mut PgConnection, kind: &str) -> Result<String> {
         .fetch_all(&mut *conn).await?;
     let mut h = String::from(r#"<article class="report"><p class="kicker">Pedigreed Yacht Guide</p><h1>The builders</h1>
 <p class="lede">The yards behind the classes: the ones still building and servicing their boats, and the ones that closed, with where their
-molds and plans went. An owner of an older boat often needs exactly this: who can still work on her, and who holds her drawings.</p>"#);
+molds and plans went. An owner of an older boat often needs exactly this: who can still work on her, and who holds her drawings.</p>
+<h2>The Sweet Water Seas</h2><p>Tartan, Kanter, Gozzard, C&amp;C, Whitby, Palmer Johnson and Burger all built on the Great Lakes, and their story is bound up with the New England boats:
+the same designers drew for both. <a href="/builders/great-lakes">Read about the Great Lakes builders →</a></p>
+<h2 id="finns">Why the Finns are here</h2><p>This is mostly a New England collection, so why Swan and Baltic? The curator's answer: the same blue water character, and the same design pedigree.</p>
+<p>Fifteen of the Swan classes on file here, the 36, 41, 44, 47 and 65 among them, came off the boards at Sparkman &amp; Stephens, the New York office that also drew for Hinckley, Morris and Tartan. Baltic was started by men who left the Swan yard, and its first boats were drawn by C&amp;C of Ontario.</p>
+<p>They were built to go offshore and come home again, and that's the test for every sailboat here. Where she was built comes second.</p>"#);
     // a yard we have no status for is never listed as closed (BJ Dec 12: Gozzard is very much in business)
     let (mut open, mut closed, mut unknown) = (String::new(), String::new(), String::new());
     let mut rows = rows;   // A to Z, numbers by value (BJ Dec 9)
@@ -128,11 +140,21 @@ molds and plans went. An owner of an older boat often needs exactly this: who ca
             match status.as_str() { "active" => "Still in business", "defunct" => "Closed", _ => "Today's status not checked yet" },
             if loc.is_empty() { String::new() } else { format!(" · {}", esc(&loc)) });
         card += &crate::editorial::builder_bio(&name);
+        if name == "Sabre Yachts" && kind == "sail" {   // BJ Dec 14
+            card += "<p>Sabre made her name in sailboats. Today she builds only power boats.</p>";
+        }
         let read = crate::editorial::reading(&name);   // the yard's further-reading links (editorial/reading.csv)
         if !read.is_empty() { card += &format!(r#"<p><b>Further reading</b></p><ul>{read}</ul>"#); }
         if !svc.is_empty() { card += &format!("<p><b>Today:</b> {}</p>", esc(&svc.replace(';', ","))); }
         if !web.is_empty() { card += &format!("<p><b>Website:</b> {}</p>", site(&web)); }
         if !built.is_empty() { card += &format!("<p><b>Classes on file:</b> {built}</p>"); }
+        if name == "Nordhavn" {   // the trawlers are filed under the yard that built them for her
+            let by: Vec<(String, String)> = sqlx::query_as("SELECT DISTINCT d.entity_id::text, d.label FROM core.relationship r
+                  JOIN core.entity d ON d.entity_id = r.from_entity AND d.merged_into IS NULL AND d.label LIKE 'Nordhavn %'
+                  JOIN core.entity y ON y.entity_id = r.to_entity AND y.label = 'Ta Shing'
+                 WHERE r.rel_type = 'built_by' AND r.status = 'accepted' AND r.recorded_to IS NULL AND NOT gold.is_modern(d.entity_id) ORDER BY 2").fetch_all(&mut *conn).await?;
+            if !by.is_empty() { card += &format!("<p><b>Built for Nordhavn by Ta Shing:</b> {}</p>", class_links(conn, &by, false).await?); }
+        }
         let drew = classes(conn, &id, true).await?;   // a yard that also drew boats for others: C&C and the Baltic 39 (BJ Dec 12)
         if !drew.is_empty() { card += &format!("<p><b>Designed for other yards:</b> {drew}</p>"); }
         card += &brochures(conn, &id).await?;
@@ -163,6 +185,9 @@ async fn brochures(conn: &mut PgConnection, party: &str) -> Result<String> {
         format!(r#"<a href="/class/{slug}"><img src="/img/{id}" alt="{n} brochure" loading="lazy"><span>{n}</span></a>"#, n = esc(name), slug = crate::public::slug(name))).collect::<String>()))
 }
 
+/// Designers on /designers for their own sake: (anchor, name as in editorial/designers.md). No class of theirs is on file.
+const HISTORIC: &[(&str, &str)] = &[("starling-burgess", "W. Starling Burgess"), ("bill-lapworth", "Bill Lapworth"), ("jim-taylor", "Jim Taylor"), ("bruce-king", "Bruce King")];
+
 /// Public /designers: every designer with an accepted role or an accepted class they designed
 pub async fn designers(conn: &mut PgConnection) -> Result<String> {
     let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
@@ -176,14 +201,19 @@ pub async fn designers(conn: &mut PgConnection) -> Result<String> {
               OR EXISTS (SELECT 1 FROM core.relationship r WHERE r.from_entity = p.entity_id AND r.rel_type = 'designed' AND r.status = 'accepted' AND r.recorded_to IS NULL))
           ORDER BY p.label", fact("website"))))
         .fetch_all(&mut *conn).await?;
-    let mut rows = rows;
-    rows.sort_by(|a, b| { let (x, y): (String, String) = (a.get(1), b.get(1));   // BJ Dec 3: by last name; then A to Z
-        surname_key(&x).cmp(&surname_key(&y)).then_with(|| crate::order::natural_cmp(&x, &y)) });
+    let mut rows: Vec<(String, String, String, String)> = rows.iter().map(|r| (r.get(0), r.get(1), r.get(2), r.get(3))).collect();
+    for (anchor, name) in HISTORIC {   // a great name with a write-up but no class on file (BJ Dec 14: Starling Burgess)
+        if !rows.iter().any(|r| r.1 == *name) { rows.push((anchor.to_string(), name.to_string(), String::new(), String::new())); }
+    }
+    rows.sort_by(|a, b| surname_key(&a.1).cmp(&surname_key(&b.1)).then_with(|| crate::order::natural_cmp(&a.1, &b.1)));   // BJ Dec 3: by last name; then A to Z
     let mut h = String::from(r#"<article class="report"><p class="kicker">Pedigreed Yacht Guide</p><h1>The designers</h1>
 <p class="lede">The naval architects behind the classes, with the boats of theirs we keep, and where to read more about their work.</p>"#);
     h += DIR_CSS;
-    for r in rows {
-        let (id, name, web, note): (String, String, String, String) = (r.get(0), r.get(1), r.get(2), r.get(3));
+    for (id, name, web, note) in rows {
+        if HISTORIC.iter().any(|x| x.0 == id) {
+            h += &format!(r#"<section class="dir" id="d-{id}"><h3 style="font-size:1em">{}</h3>{}</section>"#, esc(&name), crate::editorial::bio(&name));
+            continue;
+        }
         let designed = classes(conn, &id, true).await?;
         let bio = crate::editorial::bio(&name);
         let read = crate::editorial::reading(&name);

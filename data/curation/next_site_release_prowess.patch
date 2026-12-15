@@ -1,0 +1,27 @@
+diff -ruN h1/code/console/editorial/vintage_customs.html gl/code/console/editorial/vintage_customs.html
+--- a/code/console/editorial/vintage_customs.html	2026-12-14 16:22:20
++++ b/code/console/editorial/vintage_customs.html	2026-12-14 18:26:24
+@@ -1,7 +1,7 @@
+ <article class="report"><p class="kicker"><a href="/sail">Sail</a> › Vintage customs</p><h1>Vintage customs and small runs</h1>
+ <p class="lede">Through 1965 many of the finest yachts were built one at a time, or a handful at a time, for people who knew exactly what they wanted.
+ They belong to the people who drew them, so that is how we group them. Each boat shows who built the hull and who built the interior, because it was not always the same yard.</p>
+-<p><b>By designer:</b> <a href="#herreshoff">Nathanael Herreshoff</a> · <a href="#anker">Johan Anker</a> · <a href="#sparkman-stephens">Sparkman &amp; Stephens</a> · <a href="#rivals">Philip Rhodes</a> · <a href="#alden">John Alden</a> · <a href="#luders">Luders</a> · <a href="#mcintosh">Bud McIntosh</a> · <a href="#french">Robert S. French</a></p>
++<p><b>By designer:</b> <a href="#herreshoff">Nathanael Herreshoff</a> · <a href="#anker">Johan Anker</a> · <a href="#sparkman-stephens">Sparkman &amp; Stephens</a> · <a href="#rivals">Philip Rhodes</a> · <a href="#alden">John Alden</a> · <a href="#eldredge-mcinnis">Eldredge-McInnis</a> · <a href="#luders">Luders</a> · <a href="#mcintosh">Bud McIntosh</a> · <a href="#french">Robert S. French</a></p>
+ <h2>Four ways to keep a classic</h2>
+ <p>One has been rebuilt to her original drawings. One is still raced hard. One has been kept as she was launched. One has been brought quietly up to date.
+ All four are right, and between them they show what owning a classic can mean.</p>
+@@ -96,6 +96,14 @@
+ <p>Alden's office drew her as design 992, the Caravelle. Her glass hull was molded by Halmatic in England in 1963 and shipped to Denmark, where Paul Molich's yard built the deck, the house and the interior. She was delivered in 1964 as Excalibur, the first of 18, built for Jack Merrill, then Commodore of the Cruising Club of America. She sailed the Bermuda Race in 1966, 1968, 1970 and 1972.</p>
+ <p>Today there is a chartplotter in a varnished teak pod, four instrument displays in the cockpit, radar, an autopilot and an electric windlass. The mast, boom and rigging were new in 2009. Yet she still has a solid-fuel stove, an ice box and the Kelvin White compass she was built with, rebuilt in 2023. There is no AC power aboard at all.</p>
+ {FILM:nq7gkfpbAjw|Alden Caravelle 42 - Walkthrough|East Coast Yacht Sales}
++
++<h2 id="eldredge-mcinnis">Eldredge-McInnis</h2>
++<h3>Prowess, 1947: a schooner's hull, a cutter's rig</h3>
++<p>Walter McInnis and Albert Eldredge opened their Boston design office in 1926, straight from the Lawley yard. McInnis did the drawing and Eldredge ran the business. The office is remembered for its Coast Guard boats.</p>
++<p>McInnis drew this hull in the 1920s for his Eastward class of schooners. Twenty years later the Stockden yard in Detroit built one more, and Prowess was launched in 1947. She is rigged as a cutter, to a sail plan thought to have come from John Alden.</p>
++<p>In the 1980s she was almost completely renewed. The bad wood came out of her, frames, floors, backbone and planking, and she got a new deck, trunk cabin, interior, systems and rig. In 2023 she was given to the Maine Island Trail Association, to be sold for its work. The film was made in 2025, when she was ashore in Maine and looking for her next owner. Her survey says the chainplates have to be renewed, so a buyer should put that in the price.</p>
++<p class="muted">47 ft overall, 38 ft on the waterline, draft 6 ft 6 in. Her beam is given as 11 ft in one record and 12 ft in another.</p>
++{FILM:iPb-1uvQ3fE|Prowess, a 1947 Eldredge-McInnis cutter|BoatFools Sailing}
+ 
+ <h2 id="luders">Luders</h2>
+ <h3>Dyon, 1924: keep her in the family</h3>

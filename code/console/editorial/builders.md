@@ -17,6 +17,13 @@ The two yards are easy to confuse. Bayfield is the one that closed, after a fire
 
 The boats share a look: clipper bow, bowsprit, a sweeping sheer and a cutter rig. The 36 was the first sailboat to carry the Gozzard name, and the 41, 31, 44 and 37 followed. The yard also built motor yachts, including the Pilgrim 40 and the 41, 51 and 53 foot models.
 
+## Kanter Yachts
+Manfred Kanter served his apprenticeship in Germany, then started his own yard in St. Thomas, Ontario, near Lake Erie, at the end of the 1970s. The yard builds in welded metal: cruising yachts for one owner at a time, and working vessels too, search-and-rescue boats among them.
+
+His idea of a proper vessel is one fast enough to outrun a storm and strong enough to sail through one, that can be sailed short-handed and carry her own stores a long way.
+
+Chuck Paine, of Camden, Maine, drew several of the sailing yachts. The 53 Cancan was welded in aluminum, with water ballast that moved from side to side at the push of a button. The Bougainvillea 62 followed the same thinking in a bigger boat.
+
 ## Pacific Seacraft
 Pacific Seacraft is building again, on the other side of the country from where it started. The company began in Southern California in the mid-1970s, made its name with heavy offshore cruisers, many of them drawn by Bill Crealock, and went bankrupt in 2007.
 
@@ -41,3 +48,8 @@ C&C began as a design office, opened in Ontario by George Cuthbertson and George
 It did not last. The company was sold in 1981, went bankrupt in 1986, changed hands again and shut in 1990. New owners brought it back in 1992, and a fire destroyed the Niagara-on-the-Lake plant in April 1994. The company that owned Tartan bought the name in 1996 and moved the building to Fairport, Ohio.
 
 C&C also drew boats for other yards. The Baltic 39 is the one to know here: designed by C&C in 1977, built by Baltic in Finland, 74 of them, and one of the first production boats worked out on a computer.
+
+## Valiant Yachts
+Nathan Rothman set out to build boats in 1972 and asked his friend Bob Perry to draw him one. The answer was the Valiant 40, built by Uniflite in Bellingham, Washington. In 1984 Rich Worstell, who had been selling them, bought the molds and moved the work to Lake Texoma, Texas, where Valiants were built until 2011. They are American boats.
+
+Ask which yard built her. Uniflite used a fire-retardant resin from about 1976 to 1981, and many of those hulls blistered, above the waterline as well as below. It shows in the price. A blistered boat can be a bargain or a very large yard bill, and a survey by someone who knows these hulls will tell you which. Worstell changed the resin when he took over in 1984.

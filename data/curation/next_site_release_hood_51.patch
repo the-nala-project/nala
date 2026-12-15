@@ -1,0 +1,28 @@
+diff --git a/code/console/src/class.rs b/code/console/src/class.rs
+index 541c498..4d84f7b 100644
+--- a/code/console/src/class.rs
++++ b/code/console/src/class.rs
+@@ -81,6 +81,9 @@ pub async fn render(conn: &mut PgConnection, design: &str) -> Result<String> {
+     // the Seguin 52s are near one-offs: no one set of figures fits them (BJ Dec 13 2026)
+     let era_note = if base == "Lyman-Morse Seguin 52" { format!(r#"{era_note}<p>Four were built: Southerly in 1990, Aoife in 1994, Whizzbang in 1999 and Nala in 2004.
+         Each is close to a one-off on a shared hull form, so the length and beam belong to the boat, not the class. Identified by the curator as part of the Seguin series.</p>"#) } else { era_note };
++    // the four 51s are known by both names (BJ Dec 13 2026)
++    let era_note = if base == "Little Harbor 51" { format!(r#"{era_note}<p>Also known as the Ted Hood 51, or Hood Pilothouse 51.
++        Four were built by Ted Hood Yacht Builders, hulls one to four, from 1995 to 1997.</p>"#) } else { era_note };
+     let mut h = format!(r#"<article class="report"><p class="kicker">{}</p><h1>The {}</h1>{era_note}@@METER@@@@KPIS@@@@BANNER@@"#,
+         if modern { "Nala Class Profile · Post-millennial classic" } else { "Nala Class Profile" }, esc(&label));
+ 
+diff --git a/code/console/src/public.rs b/code/console/src/public.rs
+index f4da7b6..8d89dac 100644
+--- a/code/console/src/public.rs
++++ b/code/console/src/public.rs
+@@ -111,7 +111,8 @@ pub const SLUG_SQL: &str = "trim(both '-' from regexp_replace(lower(d.label), '[
+ const RENAMED: &[(&str, &str)] = &[("lyman-morse-46", "lyman-morse-seguin-44-46"), ("lyman-morse-49", "lyman-morse-seguin-49"),
+     ("ta-shing-44", "mason-44"), ("ta-shing-63", "nordhavn-62"), ("ta-shing-63-2000-on", "nordhavn-62-2000-on"),
+     ("ta-shing-64", "nordhavn-64"), ("ta-shing-68", "nordhavn-68"),
+-    ("morris-leigh-30-2000-on", "morris-m29"), ("lyman-morse-52", "lyman-morse-seguin-52")]; // used only once the class is renamed
++    ("morris-leigh-30-2000-on", "morris-m29"),
++    ("little-harbor-51-pilothouse", "little-harbor-51"), ("lyman-morse-52", "lyman-morse-seguin-52")]; // used only once the class is renamed
+ 
+ /// A class id from a slug or an id (old links keep working); the class with the most hulls wins a shared slug
+ pub async fn class_id(conn: &mut PgConnection, key: &str) -> Result<Option<String>> {

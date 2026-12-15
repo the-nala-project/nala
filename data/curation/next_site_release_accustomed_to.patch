@@ -1,0 +1,51 @@
+diff -ru a/code/console/editorial/buyers_guide.md b/code/console/editorial/buyers_guide.md
+--- a/code/console/editorial/buyers_guide.md	2026-12-13 16:10:45
++++ b/code/console/editorial/buyers_guide.md	2026-12-13 16:10:45
+@@ -91,6 +91,24 @@
+ 
+ And don't walk past the sister ship with chalky gelcoat and a new Yanmar. The expensive part may already be done, and you can paint her whenever you like.
+ 
++## The style she is accustomed to
++<!-- The curator, Dec 13 2026. Boat, port and owner left out on purpose. -->
++The curator was shown around a Bermuda 40 on film, a yawl from the 1970s, and couldn't get her out of his head. Black hull, shining. Varnish that somebody had kept up. Then below: a badly stained cabin sole, rust, and what looked to be the wiring she was born with, fifty years old.
++
++She was standing on the hard, in the open, with no cover on her. "You don't do that to a boat like this unless you are broke."
++
++"She is not in good shape for what she is," he says. "Someone bought her and can't afford to keep her in the style she is accustomed to."
++
++We don't know her owner's story, and it may be a kinder one. Illness, age and bad luck put good boats ashore too. But it's an old tale, and a buyer should know how it goes. The price of a great boat comes down until somebody can reach it. The cost of keeping her never comes down at all. She was built to a standard, and the yard bills to that standard whether you paid top dollar for her or $80,000.
++
++"The Awlgrip sure is pretty, and the exterior varnish is great, though," he says. "I can smell the apple pie baking." It's the oldest trick in selling a house: put a pie in the oven before the buyers come, and nobody asks about the roof.
++
++So the money goes where it shows. The hull gets polished and the varnish gets done, and the wiring waits another year. Then the cover doesn't get bought, the rain finds a way in, and the sole tells on everybody.
++
++There's no such thing as a barn find in these boats. If a Bermuda 40 is cheap, there's a reason, and the seller knows what it is.
++
++Ask before you buy: How long has she been ashore, and was she covered? Where did the water on the sole come from? Is that the original wiring, and what would this yard charge to replace it? What did the last owner spend on her in an ordinary year? Then take the asking price, add the work, and add three years of keeping her properly. That's what she costs. If you can carry that number, you may be the best thing that ever happened to her. If you can't, let her wait for somebody who can.
++
+ ## Even the pros guess low
+ 
+ I kept my Tartan 34C at Brewer Pilots Point in Westbrook, Connecticut (it's Safe Harbor Pilots Point now), as nice a yard as I've ever been in, and Connecticut shoreline prices come with it. The first time they did my varnish, the bill was $1,500. The second time they told me they needed $3,000 for the same work. They hadn't known how many hours were in it.
+diff -ru a/code/console/src/editorial.rs b/code/console/src/editorial.rs
+--- a/code/console/src/editorial.rs	2026-12-13 16:10:45
++++ b/code/console/src/editorial.rs	2026-12-13 16:10:45
+@@ -71,7 +71,7 @@
+ 
+ /// The essays at the foot of the Buyer's Guide, in reading order: (anchor, heading)
+ const ESSAYS: &[(&str, &str)] = &[("condo-or-passage", "Condo or passage?"), ("two-wheels", "What two wheels are telling you"), ("fix-first", "What to fix first"), ("get-at-it", "Can you get at it?"), ("duesenberg", "Every one is a Duesenberg"),
+-    ("paint-last", "Paint comes last"), ("yard-bills", "Even the pros guess low"), ("where-to-sail", "Where will you sail her?"), ("on-a-budget", "Pedigree on a budget")];
++    ("paint-last", "Paint comes last"), ("accustomed-to", "The style she is accustomed to"), ("yard-bills", "Even the pros guess low"), ("where-to-sail", "Where will you sail her?"), ("on-a-budget", "Pedigree on a budget")];
+ pub fn buyers_essays() -> String {
+     ESSAYS.iter().map(|(id, t)| {
+         let film = if *id == "get-at-it" { crate::videos::fill_films("{FILM:5MyGU_3W3WA|Walt Schulz goes through a Shannon 43, 22 years after she was built|Shannon Boat Company}") } else { String::new() };
+diff -ru a/code/console/src/finder.rs b/code/console/src/finder.rs
+--- a/code/console/src/finder.rs	2026-12-13 16:10:45
++++ b/code/console/src/finder.rs	2026-12-13 16:10:45
+@@ -350,6 +350,7 @@
+ <p><a href="#get-at-it">Can you get at it?</a></p>
+ <p><a href="#duesenberg">Why no two are alike: every one is a Duesenberg</a></p>
+ <p><a href="#paint-last">Paint comes last</a></p>
++<p><a href="#accustomed-to">The style she is accustomed to</a></p>
+ <p><a href="#yard-bills">Even the pros guess low</a></p>
+ <p><a href="#where-to-sail">Where will you sail her?</a></p>
+ <p><a href="#on-a-budget">Pedigree on a budget</a></p>"##, if power { "power" } else { "sailing" });
