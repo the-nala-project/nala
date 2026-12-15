@@ -84,6 +84,9 @@ These yachts are what is left of that tradition. Each one has a story.</p>
 and Bertram sportfishermen, Grand Banks trawlers, Burger motor yachts. They are here too, kept apart from the sailboats.</p>"#;
     h += r#"<p class="lede"><a href="/voyages"><b>Where has she been?</b></a> Pick a boat and see her story on a map: where she was built,
 her races, her films, the port on her papers, and her stops from AIS, in US waters so far.</p>"#;
+    // $200,000 all in is a minimum, counting the work (BJ Dec 15 2026)
+    h += r#"<p class="lede"><a href="/guide/cheap-classic"><b>How does a boat get in?</b></a> Good designer, good yard, and a general rule of at least $200,000 all in: the price
+plus what it takes to put her right. It isn't a rule about asking prices. A $60,000 boat that needs $140,000 of work counts.</p>"#;
     h += r#"<h2 id="classes">The builders</h2><p class="muted">This is a curated collection of some of the finest sail and motor yachts from a mostly bygone era of excellence. We have tried to document and preserve the history and tradition of the men and the boats, and of those who still strive to continue the legacy. Pick a builder to see the boats. You'll find sections on the designers and a rich collection of provenance for many individual hulls. We invite you to find your old girl and help tell her story by adding what you know about her. YachtPedigree is both a repository of classic yachts and a research tool for anyone looking to buy a classic with provenance.</p>"#;
     for (kind, title, all) in [("sail", "Sailing yachts", "/sail"), ("power", "Power yachts", "/power")] {
         let (n, list) = builder_tiles(conn, kind, all).await?;

@@ -322,7 +322,8 @@ fn form(a: &Ask) -> String {
     format!(r#"<form class="finder" method="get" action="/finder">
 <fieldset><legend>Where do you sail?</legend>{}</fieldset>
 <fieldset><legend>Who handles the boat?</legend>{}{CAPTAIN}</fieldset>
-<fieldset><legend>All-in budget to get her sailing (price plus the first year's work)</legend><label>$ <input name="budget" inputmode="numeric" size="10" placeholder="150,000" value="{}"></label></fieldset>
+<fieldset><legend>All-in budget to get her sailing (price plus the first year's work)</legend><label>$ <input name="budget" inputmode="numeric" size="10" placeholder="200,000" value="{}"></label>
+<p class="muted"><small>Nala's general rule is at least $200,000 all in: the price plus what it takes to put her right. <a href="/guide/cheap-classic">Why</a></small></p></fieldset>
 <fieldset><legend>Which era speaks to you?</legend>{}</fieldset>
 <fieldset><legend>Sloop, cutter, yawl or ketch?</legend>{}</fieldset>
 <fieldset><legend>How do you feel about varnish?</legend>{}</fieldset>

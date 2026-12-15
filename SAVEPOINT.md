@@ -4,7 +4,7 @@ NOW Dec 15 2026, 15:40: quick release 4f50051 LIVE and checked (BJ: "Yes, releas
 - Checked on live, 6 reads each: all five shown. Backup: quick_2026-12-15_1529 (code and earlier version). Roll back: deploy_app.sh a61335b.
 - LESSON: a class page's first curator's note adds a button to its jump menu, and the page check reads the old menu line as dropped. Show BJ that line before starting.
 - APPROVED BY BJ ("Yes, stage it"), committed, NOT LIVE, goes in the next run: on /finder "Can you get at it?" each film now sits beside its words (Walt after the first paragraph, the Alden 44 sole film with its own play button from 23:50, leaking ports under "Terror"). Page for quick.sh: /finder
-- OPEN WITH BJ: is $200,000 all in a minimum, counting work already done? On his yes it goes on the home page, the Finder (budget box still suggests 150,000) and for sellers. Today: /guide/cheap-classic and /guide/do-you-really-want-to.
+- $200,000 ALL IN IS A MINIMUM (BJ Dec 15: "yes 200k is all in", minimum), counting work done or still needed. Committed, NOT LIVE, goes in the next run: home page line "How does a boat get in?", Finder budget box (hint now 200,000) and /services/owners "Does she qualify?". Pages for quick.sh: / /finder /services/owners
 
 EARLIER Dec 15 2026, 14:55: quick release a61335b LIVE and checked (BJ: "Yes, release it")
 - RELEASED 14:53 with quick.sh (6 min): "Back to the builder" on /services (seven builders that refit, with the Robert Frost line), a Refits line on six builder pages. Approved change: "Robinhood Marine Center" to "Derecktor Robinhood".

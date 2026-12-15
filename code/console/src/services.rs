@@ -90,6 +90,8 @@ in one place a buyer can trust: her pedigree, her Coast Guard record, and the re
 <li>A history page for your boat, linked from her class page.</li>
 <li>Your refits and upgrades recorded with their dates (we never publish owners' names).</li>
 <li>Her place in the class: how many survive, what sister ships have asked.</li></ul>
+<h2>Does she qualify?</h2><p>Nala's general rule is at least $200,000 all in, counting the work she's had or still needs. A low asking price doesn't rule her out.
+<a href="/guide/cheap-classic">Why the rule</a></p>
 <h2>Price</h2><p><b>Free for founding owners while we launch.</b> Tell us about her below.</p>"#,
             "Which boat? (name, model and year)", "What has been done to her? Refits, repowers, new rig, sails..."),
         _ => return None,
