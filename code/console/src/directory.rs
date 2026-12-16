@@ -202,7 +202,7 @@ async fn brochures(conn: &mut PgConnection, party: &str) -> Result<String> {
 }
 
 /// Designers on /designers for their own sake: (anchor, name as in editorial/designers.md). No class of theirs is on file.
-const HISTORIC: &[(&str, &str)] = &[("starling-burgess", "W. Starling Burgess"), ("bill-lapworth", "Bill Lapworth"), ("jim-taylor", "Jim Taylor"), ("bruce-king", "Bruce King"), ("philip-rhodes", "Philip L. Rhodes"), ("doug-peterson", "Doug Peterson")];
+const HISTORIC: &[(&str, &str)] = &[("starling-burgess", "W. Starling Burgess"), ("bill-lapworth", "Bill Lapworth"), ("jim-taylor", "Jim Taylor"), ("bruce-king", "Bruce King"), ("philip-rhodes", "Philip L. Rhodes"), ("doug-peterson", "Doug Peterson"), ("william-fife", "William Fife")];
 
 /// Public /designers: every designer with an accepted role or an accepted class they designed
 pub async fn designers(conn: &mut PgConnection) -> Result<String> {

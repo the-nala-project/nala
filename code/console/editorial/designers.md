@@ -124,3 +124,14 @@ He liked a fin keel with the rudder on a skeg. When an owner wanted a full keel,
 
 ## G. H. Stadel & Son
 Co-designer of the Shannon 38, with Walt Schulz. Schulz began in 1974 working with naval architect George Stadel, and their 38-foot ketch made her debut at the Annapolis sailboat show in October 1975.
+
+## William Fife
+William Fife III (1857 to 1944) was the third William Fife to build boats on the beach at Fairlie, on Scotland's Firth of Clyde. He designed about 600 yachts. Two of them, Shamrock in 1899 and Shamrock III in 1903, were Sir Thomas Lipton's challengers for the America's Cup. Neither won it, and nobody holds that against him.
+
+He is said to have refused to build any yacht that was not "fast and bonnie". After a boat of his named Dragon did well in the late 1880s, he took the dragon for his mark. A gold one at the bow still tells you whose boat you are looking at.
+
+The ones that are left are among the most admired classics afloat: Moonbeam, Mariquita, Tuiga, Cambria, Hallowe'en and the schooner Altair among them.
+
+He drew smaller boats too. Here is Rosemary III, 38 feet, from 1925. She was restored to her original plans, not refitted into something new. Her story is under Vintage customs and small runs, on the Sail page.
+
+{FILM:beaELuToWs4|Rosemary III|Classic Yacht TV}
