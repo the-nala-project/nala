@@ -345,6 +345,7 @@ pub async fn page(conn: &mut PgConnection, a: &Ask) -> Result<String> {
     let mut h = format!(r##"<article class="report finder-page"><p class="kicker">Classic Buyer's Guide</p><p class="tabs">{tabs}</p><h1>Which classic is right for you?</h1>
 <p class="muted">Seven plain questions. We rank the {} classes on file and say why: each answer for or against her, and what we don't know yet.
 Then open the Class Profile, and buy the Hull Dossier on the boat you're serious about.</p>
+<p><a href="/guide/who-yah-got">Who yah got? Good boats, side by side</a></p>
 <p><a href="/guide/do-you-really-want-to">Do you really want to do this? The bad cop and the good cop</a></p>
 <p><a href="#condo-or-passage">Before you shop: condo or passage?</a></p>
 <p><a href="#speak-boat">Does your broker speak boat?</a></p>

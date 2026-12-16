@@ -20,6 +20,7 @@ const GUIDES: &[(&str, &str)] = &[
     ("insurance", include_str!("../editorial/insurance.md")),
     ("rigs", include_str!("../editorial/rigs.md")),
     ("racing-rules", include_str!("../editorial/racing_rules.md")),
+    ("who-yah-got", include_str!("../editorial/who_yah_got.md")),
     ("ranger-1937", include_str!("../editorial/ranger_1937.md")),
     ("dunkirk-little-ships", include_str!("../editorial/dunkirk_little_ships.md")),
 ];
@@ -274,6 +275,9 @@ mod tests {
         // the boat in the buyer's guide stays unnamed, and the guide is linked from /services/resources, not from class pages
         let (t, b) = super::guide("do-you-really-want-to").unwrap();
         assert!(t == "Do you really want to do this?" && b.matches("<h2>The bad cop").count() == 4 && b.matches("<h2>The good cop").count() == 7 && !b.contains("<!--"));
+        let (t, b) = super::guide("who-yah-got").unwrap();
+        assert!(t.starts_with("Who yah got?") && b.matches("<table>").count() == 2 && b.matches("youtube-nocookie.com/embed/").count() == 4 && !b.contains("<!--") && !b.contains("](/"));
+        assert!(super::guides_for("Sabre 38").iter().any(|g| g.0 == "who-yah-got"));
         let (t, b) = super::guide("cheap-classic").unwrap();
         assert!(t.starts_with("What a cheap classic really costs") && b.contains("<h2>Why we count all in</h2>") && !b.contains("<!--"));
         assert!(b.contains("We are leaving out her own name"));
