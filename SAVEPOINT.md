@@ -1,5 +1,10 @@
 # Nala Project savepoint
-NOW Dec 15 2026, 17:42: quick release e1100df LIVE and checked (BJ: "Yes, add it", "Yes, release it")
+NOW Dec 15 2026, 19:40: two Swans LOADED on live and checked (BJ: "yes swans next"). Data only, code still e1100df.
+- XANADU (Swan 59, 1990) and NOONMARK VI (Swan 56, 1998, 2010 Bermuda Race win), each with her film. Test-run on staging first. Boats and films shown on both class pages, 6 of 6 reads. Small add-only, no backup of its own.
+- Still kept off, doubtful: "last of 59" Swan 59s (our page says 21), XANADU's rally win, NOONMARK VI's other race results.
+- SHANNON, TOMORROW (BJ: "we are going to move forward tomorrow regardless"; "he didn't sign up to be an editorial review board"): no more waiting for the factory's yes. Work list: business/outreach/2026-12-15_bill_ramos_counts_received.md. BJ still sees the list of boats that change class before any move.
+
+EARLIER Dec 15 2026, 17:42: quick release e1100df LIVE and checked (BJ: "Yes, add it", "Yes, release it")
 - RELEASED 17:40: "About the curator" link right under the home page picture. Checked 6 of 6 reads. Backup: quick_2026-12-15_1734. Roll back: deploy_app.sh 437bc15.
 - LESSON: first run stopped on /voyages counts (985 on one live copy, 986 on the other). Waited until 12 reads agreed, ran again, passed.
 - LESSON: ask BJ to add AND release in one question; he should not have to say yes twice for one small change.
@@ -33,9 +38,7 @@ EARLIER Dec 15 2026, 10:40: quick release f97260d LIVE and checked (BJ: "Yes, re
 - Checked on live: new section shown, 140 ships still linked; 16 pages compared again after the swap, only the approved line changed. Backup: quick_2026-12-15_1031 (code and earlier version).
 - LESSON: the old copies answered for about 30 s after the swap, so the script's own last check read the old page. quick.sh now waits for them to go (not used in a release yet).
 - Dunkirk: email to the Association SENT; posts 2 to 7 are BJ's to make, he says "posted" for each. Next: YBW Classics.
-- NEXT RUN (BJ Dec 15: "these go in next run"), each through mutate.sh, small, not test-run yet: data/curation/swan_59_xanadu_live.sh (XANADU 1990 + film),
-  data/curation/swan_56_noonmark_vi_live.sh (NOONMARK VI 1998 + film + 2010 Bermuda win). Doubtful, kept off: "last of 59" Swan 59s (our page says 21), XANADU's rally win.
-- SHANNON: factory build counts received Dec 15, private until the factory says yes; several Shannon classes are named by measured length and need boats moved (BJ sees the list first). See business/outreach/LOG.md, last line.
+- NEXT RUN Swans and SHANNON: see the top entry.
 - NEXT: NY40 class load; GRAMPUS on Swan 47; Ranger newsreel link; Curator Unfiltered after BJ's intro.
 
 EARLIER Dec 15 2026, 10:00: quick release d04a377 LIVE and checked (BJ: "Yes, build and release")
