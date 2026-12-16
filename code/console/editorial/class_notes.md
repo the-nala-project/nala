@@ -316,3 +316,27 @@ The tanks. The original water tank vents often needed replumbing, and on one boa
 
 ### Where she was built
 Most came from Whitby, Ontario. The hull numbers in the 200s came from Fort Myers, Florida, under license. From about 234 the Fort Myers boats are Brewer 12.8s, a later version, and are not counted here.
+
+## Shannon 28
+Shannon counts 60 of them, built from 1978 to 1984. The hull numbers show one straggler: number 60 was not finished until 1988. Build counts from Bill Ramos, Shannon Boat Company.
+
+## Shannon 32
+This is the Shoalsailer 32. Shannon built nine, from 2000 to 2004. Build counts from Bill Ramos, Shannon Boat Company.
+
+## Shannon 38
+Shannon built 99, from 1975 to 1984, nine of them Pilot 38s. Then came the Shannon 37, 16 boats from 1985 to 1994, and the numbering carried straight on: the last 37 is number 116. So read the hull number: NHN38 is a 38, and NHN37 is a 37, whatever the listing says. Build counts from Bill Ramos, Shannon Boat Company.
+
+## Shannon 39
+Shannon built nine, from 1994 to 2009. Build counts from Bill Ramos, Shannon Boat Company.
+
+## Shannon 43
+Shannon built 52, from 1985 to 2003, two of them Pilot 43s. Some are on paper as a Shannon 44. If the hull number starts with NHN43, she is a 43. Build counts from Bill Ramos, Shannon Boat Company.
+
+## Shannon 47/52
+Shannon built seven, from 1999 to 2006. One was a Global 52 and two were 52 RDPs. Build counts from Bill Ramos, Shannon Boat Company.
+
+## Shannon 50
+Shannon counts the 50 and the 51 together: 19 boats, from 1981 to 1988. Build counts from Bill Ramos, Shannon Boat Company.
+
+## Shannon 51
+Shannon counts the 50 and the 51 together: 19 boats, from 1981 to 1988. Build counts from Bill Ramos, Shannon Boat Company.

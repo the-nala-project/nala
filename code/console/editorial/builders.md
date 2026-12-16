@@ -79,6 +79,17 @@ The yard made its name with two boats by Carl Alberg, the Alberg 30 and the Albe
 
 The yard sold 233 of them before it stopped building in the late 1980s. From 1979 Fort Myers Yacht & Shipbuilding, in Florida, built about 32 more under license, then went on to its own versions of the same hull, the Brewer 12.8 and the Brewer 44.
 
+## Shannon Yachts
+Walk forward on an early Shannon and look down. That diamond pattern did not come from a catalog. Walt Schulz took the diamond plate bed from a truck body and spent hours with a Dremel, angling the edges of every diamond. Square edges would have locked the deck in the mold for good. Each diamond needed a little draft to let go. (As told by Bill Ramos, Shannon Boat Company.)
+
+The yard in Bristol, Rhode Island, never built many boats: 366 in all, by its own count.
+
+Sail, 290 boats. Shannon 28: 60. Shannon 37: 16. Shannon 38: 99, nine of them Pilot 38s, and one 38 HPS in 2013. Shannon 39: 9. Shannon 43: 52, two of them Pilot 43s. Shannon 46: 1. Shannon 47/52: 7. Shannon 50/51: 19. Shannon 53/55 HPS: 8. Shoalsailer 32: 9. Shoalsailer 35: 9.
+
+Power, 76 boats. Brendan 28: 14. Brendan 32: 38. Voyager 36: 17. Shannon 38 SRD: 4. Voyager 44/45: 2. Defiance 46: 1.
+
+The hull number says which model she is. It starts with NHN, then the model, then her number in the run: NHN43052 is Shannon 43 number 52, the last one. Boats from before about 1983 carry an SBC number instead. Build counts from Bill Ramos, Shannon Boat Company.
+
 ## Riva
 Not New England, no. The curator calls Riva the Italian Hinckley: a family run yard that built fishing boats, then the most glamorous powerboats of the 1960s.
 
