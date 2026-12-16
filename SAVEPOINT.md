@@ -1,11 +1,14 @@
 # Nala Project savepoint
-NOW Dec 15 2026, 23:15: live is bf186ce. "Who yah got?", Walt first on the Shannon 38, William Fife and ROSEMARY III are LIVE and checked.
+NOW Dec 16 2026, 00:10: live is 1786461. The 10 Metres page (/guide/ten-metres, TRUMP story with BJ's dad, his yes) is LIVE and checked, linked from racing rules and Ocean races.
+- LOADED: AURA (Bermuda 40, 1968) with BJ's verdict as the caption, and MERLIN (Ocean Cruising 40, 1981), each film on her own page and her class page. Small, no backup needed.
+- Roll back the release: deploy_app.sh bf186ce81ab5c89b5afe5bf0ebd868f99a8e7be2. Backup: quick_2026-12-15_2357.
+- TRUMP research parked by BJ; trail is in the private notes.
+- WAITING FOR BJ: (1) Sabre 38 length and beam on live are the 386's (38.60 x 12.70, right is 37.83 x 11.50); fix needs BEFORE=1. (2) The Hank Hinckley write-up calls the OC 40 and the Bermuda 40 "close to the same boat"; MERLIN's picture looks like a fin keel with a separate rudder.
+
+EARLIER, Dec 15 2026, 23:15: live was bf186ce. "Who yah got?", Walt first on the Shannon 38, William Fife and ROSEMARY III are LIVE and checked.
 - LOADED: AFFINITY (Swan 36, 1989), TURNING POINT (Swan 38, 1977), six class films (Swan 41, Shannon 43, Hinckley 38, three on the Tartan 37).
 - RELEASED 23:03 with quick.sh; /class/shannon-38 designer line changed with BJ's yes. Roll back: deploy_app.sh 8727a6c4e5bc54846f31c3ee782f864f6afaf676.
 - LESSON: call quick.sh directly; through "mutate.sh bash infra/..." it counts as major and makes a full backup (it did: dev_2026-12-15_2236_after). Wait for live's saved class pages (up to 25 min) after a boat load, or the comparison stops on "Similar classes".
-- NEXT, BUILT AND COMMITTED, NOT LIVE: /guide/ten-metres (the 10 Metres, with the TRUMP story), linked from the racing rules guide and Ocean races. Needs BJ's yes to push, his dad is in the story. Then: infra/envs/live/quick.sh /guide/ten-metres /guide/racing-rules /ocean-races
-- TRUMP research parked by BJ; trail is in the private notes.
-- WAITING FOR BJ: Sabre 38 length and beam on live are the 386's (38.60 x 12.70, right is 37.83 x 11.50); fix needs BEFORE=1.
 
 EARLIER, Dec 15 2026, 21:55: SHANNON, the film boats and PATRICIAN TIGER are LIVE and checked. Live is 8727a6c.
 - LOADED 21:23: 63 Shannon class moves (complete backup first: flashback_2026-12-15_2116). Emptied class pages still open, 0 boats. Doubtful ones left where they were.
