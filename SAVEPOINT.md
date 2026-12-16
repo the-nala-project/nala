@@ -1,4 +1,11 @@
 # Nala Project savepoint
+MAJOR RELEASE WAITING ON ONE YES (Dec 16 2026). Live code is still 8c92e62; nothing pushed, migration 95 not on live, no backup yet.
+- Already on live: Concordia 39 and 41 and their 26 boats (concordia_live.sh, adds only). Do not load them again.
+- The page check stopped the release: the tab row on /class/concordia-39 and -41 gains "Curator's notes" in front; its eight tabs all stay. BJ has been shown it. On his yes, put both printed lines in the APPROVED_DROPS file with the "Two matches so far" line and run POINT=1 release.sh again.
+- Added to it: the seven links on /sail moved from the top to "More about sail" at the foot, with a jump link at the top (BJ: "I want all these but they should not be heading up the page").
+- Later, looks only, not asked for yet: pages feel long; small yards side by side, film lists two across. The 1200 px column stays (hero_guard).
+- Brooklin letter sent by BJ Dec 16. Reader stays off until they answer.
+
 QUEUED FOR THE NEXT MAJOR RELEASE (BJ, Dec 16 2026: "Stage the Ssabre dimension correction for later but don;t deploy yet"). FULL BACKUP FIRST: mutate.sh with BEFORE=1, "BACKUP COMPLETE" seen before anything runs.
 - Sabre 38 (class f6bef0da-e010-4e5f-9291-a4f3a94b33fa) shows 38.60 x 12.70 (claims 83680 loa_ft, 83679 beam_ft, median of 217 registered boats). Those are the Sabre 386's figures.
 - DO NOT load 37.83 x 11.50 for the whole class, as first told to BJ: that is the Mark I only. Coast Guard file, checked Dec 16: Mark I 1981-86 = 37.8 x 11.5 (57 boats); Mark II 1987-95 = 38.7 x 12.3 (91 boats, nine of them built 1987); three filed here are really 386s by size (2004-2007, 38.6 x 12.7).
