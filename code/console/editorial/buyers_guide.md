@@ -30,6 +30,18 @@ Is it a good idea to hang $30,000 or $40,000 of electronics, smart chargers, inv
 
 It's backwards. The money goes on the part you can see, and the part that can burn the boat stays forty years old. Salt works its way up inside old copper, so a wire can look fine outside and be black and brittle inside. The harness was sized for cabin lights, a radio and a pump. A 12-volt bow thruster can draw several hundred amps. New gear on its own new, properly sized and fused cables is another matter, but the old harness is still aboard.
 
+The curator has a warning of his own, with apologies to Bob Newhart in The Librarian. The new man reaches for the Ark of the Covenant.
+
+"Uh... I wouldn't touch that."
+
+"Is it the wrath of God?"
+
+"No, no. That's from a Swan. It's Euro. 230 volt. You'd be what we called, back in the day... smited."
+
+The joke has a real question in it. European boats are normally wired for 230-volt shore power, and American docks supply 120 or 240. Some European boats were wired for American owners when new, and some were converted later, not always all the way through.
+
+Ask before you buy: Is her shore power 230 volt or 120? Has anyone converted her, and did they do the whole boat or only the plug? Have a marine electrician find out before you plug her in.
+
 This is the order the curator would spend the money in:
 
 First, keep the water out and the rig up: seacocks, hoses, stern gear, rudder, keel bolts, chainplates and standing rigging.

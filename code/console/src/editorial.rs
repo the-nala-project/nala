@@ -165,6 +165,10 @@ pub fn buyers_essays() -> String {
             _ => String::new(),
         };
         let mut body = paras(BUYERS, t);
+        if *id == "fix-first" {
+            // the Swan sketch (BJ Dec 16 2026): the scene it plays on, right under the punch line
+            body = after_para(&body, &esc("\"No, no. That's from a Swan."), &crate::videos::fill_films("{FILM:Ui8wCHvnNWg|The scene it plays on: Bob Newhart, the new librarian and the Ark (2004)|TNT}"));
+        }
         if *id == "get-at-it" {
             // each film beside the words it belongs to (BJ Dec 15 2026: he read the page and could not find them)
             body = after_para(&body, "A Shannon 43 sank", &crate::videos::fill_films("{FILM:5MyGU_3W3WA|Walt Schulz goes through a Shannon 43, 22 years after she was built|Shannon Boat Company}"));
@@ -346,6 +350,8 @@ mod tests {
         for (_, t) in super::ESSAYS { assert!(super::paras(super::BUYERS, t).matches("<p>").count() >= 3, "{t}"); }
         assert!(super::buyers_essays().contains("alden-44-solid-sole.jpg"));
         for film in ["Yaozi2rRAWo", "5MyGU_3W3WA", "embed/5CJ7wAdE_18?autoplay=1&amp;rel=0&amp;start=1430"] { assert!(super::buyers_essays().contains(film), "{film}"); }
+        let e = super::buyers_essays();
+        assert!(e.find("smited").unwrap() < e.find("embed/Ui8wCHvnNWg").unwrap() && e.find("embed/Ui8wCHvnNWg").unwrap() < e.find("The joke has a real question").unwrap());
         // every section in the file is on the page
         assert_eq!(super::ESSAYS.len(), super::BUYERS.lines().filter(|l| l.starts_with("## ")).count());
     }
