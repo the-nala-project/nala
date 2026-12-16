@@ -19,6 +19,7 @@
 
 ## The people
 /luminaries | Luminaries of American yachting | Dennis Conner, Buddy Melges, Ted Turner and the others who sailed so hard that the sport never looked the same after.
+/designers#d-061a8577-236a-4b1f-aadc-e08c237e24fe | Olin and Rod Stephens and the duck boats: S&S in the Second World War | The office that drew Dorade also drew the jeep that swims and the Army's duck. Then Rod took a duck out through the surf one night and saved seven men.
 /guide/carolina-sportfishermen | The Carolina sport fishermen: the builders | As Maine is to classic sailing yachts, North Carolina is to the sport fisherman.
 /builders/great-lakes | The Great Lakes builders | The Sweet Water Seas: yards on the lakes whose story is bound up with the New England boats.
 /kittery-point | The Captain Nemo boat | The curator's childhood memories of Bud McIntosh's barn and the big schooner that grew inside it.

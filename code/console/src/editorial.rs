@@ -286,7 +286,7 @@ mod tests {
         assert_eq!(super::reading("Nautor's Swan").matches("<li>").count(), 4);
         assert!(super::reading("Ron Holland").contains("nautorswan.com/company/heritage") && super::bio("Ron Holland").contains("Garuda"));
         assert!(super::reading("Hatteras Yachts").contains("samsmarine.com"));
-        assert_eq!(super::reading("Sparkman & Stephens").matches("<li>").count(), 5);
+        assert_eq!(super::reading("Sparkman & Stephens").matches("<li>").count(), 6);
     }
 
     #[test]

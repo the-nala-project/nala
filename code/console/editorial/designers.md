@@ -42,6 +42,16 @@ The new design office began as a desk at the Nevins yard on City Island. Drake's
 
 That same year the Stephens family sold the coal business, and Olin's father ordered a 52-foot yawl from his son. She was Dorade. In 1931 she won the race across the Atlantic and then the Fastnet, and nobody asked who Olin Stephens was again.
 
+Then came the war, and the yacht designers went to work on trucks. The Army wanted a jeep that could swim, and Rod drew the hull for it. Ford built more than 12,000 of them in 1942 and 1943.
+
+Next it wanted something bigger, to carry men and supplies from ship to shore where there was no dock. Rod drew that one with Dennis Puleston, a British deep-water sailor on the S&S payroll, and Frank Speir of MIT. General Motors had the first one running about six weeks after it got the job. Underneath it was an ordinary Army truck, with a hull wrapped around it, a propeller and a rudder. It was 31 feet long and carried 5,000 pounds of cargo or about 25 men, at 50 mph on the road and about 6 in the water. The driver could let air out of the tires to get across soft sand. DUKW was General Motors' code for it. The troops called it the duck.
+
+Some in the Army didn't want it. Then, in a gale on the night of December 2, 1942, a Coast Guard yawl called Rose went aground off Highland Light on Cape Cod with seven men aboard. The sea was too rough for a surfboat. Two ducks happened to be in Provincetown for trials. Rod went out in one through the surf and had the crew back on the beach in under six minutes. By morning the yawl was gone. The Secretary of War told President Roosevelt it was probably the first time an Army truck had ever rescued a naval vessel, and some of the arguing stopped.
+
+About 21,000 ducks were built. They went ashore in Sicily and at Normandy, and over the coral reefs at Saipan and Guam. Rod was awarded the Medal of Freedom for his part in it. After the war plenty of them went on to carry tourists.
+
+The firm had a go at PT boats as well. In 1939 it won the Navy's design contest for a 70-foot torpedo boat, and Higgins of New Orleans built two, stretched to 81 feet. They were a disappointment, and Higgins went on to a design of his own. The duck was the one that counted.
+
 Drake did the selling, Olin the drawing, and Rod saw that the boats were built and rigged right. Drake died in 1964. His name is still first on the door.
 
 Olin Stephens sailed aboard Stormy Weather again in 2007, in his late nineties.
