@@ -5,7 +5,11 @@ QUEUED FOR THE NEXT MAJOR RELEASE (BJ, Dec 16 2026: "Stage the Ssabre dimension 
 - Stray classes to fold in: Sabre 38 MkI (99d74d79, 2 boats), Mk Ii (16a2f789, 1), MK II (494ec398, 1), Sabre Sabre 38 Mk Ii (9a424ff4, 1).
 - WAITING ON BJ: split into Mark I and Mark II, or one page showing both sizes. The load is NOT written yet; nothing on live or staging was changed.
 
-NOW Dec 16 2026, 06:25: live is d22a47b (BJ: "Yes, release all"). LIVE and checked: electrons opening on Yanks and Dutchmen; new 10 Metre heading (1907 to 1938); Riva legacy and the duck boats on Tall Sea Tales; S&S in the Second World War and the Boston duck boat parades in the S&S entry on Designers (David Portnoy credited on BJ's word).
+NOW Dec 16 2026, 06:42: live is 9495b82 (BJ: "Yes, add and release"). LIVE and checked: "So where are all the French boats?" on Who yah got, with a link to poor ZARIK.
+- Released with quick.sh, no data loaded. Roll back: deploy_app.sh d22a47b61d131302d8b2d90a0a8333ff4f446117.
+- Mode unchanged: no new pages or tabs; corrections, data, outreach. NEXT: letter to Lyman-Morse; Sabre 38 waits on BJ, see the queue above.
+
+EARLIER, Dec 16 2026, 06:25: live was d22a47b (BJ: "Yes, release all"). LIVE and checked: electrons opening on Yanks and Dutchmen; new 10 Metre heading (1907 to 1938); Riva legacy and the duck boats on Tall Sea Tales; S&S in the Second World War and the Boston duck boat parades in the S&S entry on Designers (David Portnoy credited on BJ's word).
 - Released with quick.sh, no data loaded. Approved drops: the old 10 Metre heading and its tab title. Roll back: deploy_app.sh 28870952d65311e2682ddca42e2a3a9168917c19.
 - Changing a guide's heading also changes its browser tab title: list both as approved drops (the first run stopped on that, nothing changed).
 - Put aside, kept private: the stretched duck boat accidents as an allegory for unwise design changes.
