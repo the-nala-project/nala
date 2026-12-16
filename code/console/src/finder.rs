@@ -347,6 +347,7 @@ pub async fn page(conn: &mut PgConnection, a: &Ask) -> Result<String> {
 Then open the Class Profile, and buy the Hull Dossier on the boat you're serious about.</p>
 <p><a href="/guide/who-yah-got">Who yah got? Good boats, side by side</a></p>
 <p><a href="/guide/do-you-really-want-to">Do you really want to do this? The bad cop and the good cop</a></p>
+<p><a href="/guide/where-dreams-meet-heartbreak">Where dreams meet heartbreak: poor ZARIK</a></p>
 <p><a href="#condo-or-passage">Before you shop: condo or passage?</a></p>
 <p><a href="#speak-boat">Does your broker speak boat?</a></p>
 <p><a href="#good-witch">Are you a good witch, or a bad witch?</a></p>

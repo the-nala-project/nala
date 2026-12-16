@@ -25,6 +25,8 @@ Meanwhile the storage bill comes every month, your friends are out sailing, and 
 ## The bad cop: how it usually ends
 It ends with half a boat. The money runs out, or the patience, or the marriage, and she sits in the back of the yard in pieces with a tarp blowing off her. A boat taken apart is worth less than the tired one you bought, and nobody wants to finish another person's project.
 
+[See it happen: where dreams meet heartbreak, poor ZARIK](/guide/where-dreams-meet-heartbreak)
+
 Beware. Be very aware.
 
 Still here? Good. The other cop would like a word.

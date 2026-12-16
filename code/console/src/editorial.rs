@@ -17,6 +17,7 @@ const GUIDES: &[(&str, &str)] = &[
     ("centerboards", include_str!("../editorial/centerboards.md")),
     ("cheap-classic", include_str!("../editorial/cheap_classic.md")),
     ("do-you-really-want-to", include_str!("../editorial/do_you_really.md")),
+    ("where-dreams-meet-heartbreak", include_str!("../editorial/dreams_heartbreak.md")),
     ("insurance", include_str!("../editorial/insurance.md")),
     ("rigs", include_str!("../editorial/rigs.md")),
     ("racing-rules", include_str!("../editorial/racing_rules.md")),
