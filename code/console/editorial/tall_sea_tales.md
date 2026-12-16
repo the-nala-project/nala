@@ -13,6 +13,7 @@
 /guide/ten-metres | The 10 Metres: the ones still with us | Racing yachts of the 1910s and 1920s, 50 to 60 feet long, and the survivors we can name.
 /guide/ranger-1937 | Ranger and the 1937 America's Cup | The 135 foot J-Class yacht drawn by Starling Burgess and Olin Stephens for Harold Vanderbilt.
 /guide/who-yah-got | Who yah got? | The Yanks vs. the Euroweanies. Two good boats, one mooring, one check.
+/builders?kind=power#b-riva | The Riva legacy: the Italian Hinckley | A storm on an Italian lake in 1842, four generations of one family, and the mahogany Aquarama that people call the Ferrari of the boat world.
 /guide/chris-craft-runabouts | The American Rivas: Chris-Craft's mahogany runabouts | Before there was an Aquarama there was a Chris-Craft.
 /guide/dunkirk-little-ships | The Little Ships of Dunkirk | In 1940 Britain sent everything that floated, and brought its army home.
 
