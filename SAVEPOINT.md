@@ -1,5 +1,8 @@
 # Nala Project savepoint
-LIVE NOW, Dec 16 2026, 10:21: 711ef662e5d89b98033ed5f80af77bf135fd0bad (BJ: "Yes, release it"). MAJOR, POINT=1. "RELEASED", nothing lost, the site always answered. BACKUP COMPLETE 10:26: flashback_2026-12-16_1021 + dev_2026-12-16_1021_after.
+LIVE NOW, Dec 16 2026, 12:48: 8c0443af90b9973070ffd8bf603de44ce1736254 (BJ: "release it"). Quick release, nothing lost, no backup (small). LIVE and checked: "Weekend toys that went to war for Britannia" with the 1958 film on /guide/dunkirk-little-ships. Roll back to 711ef662e5d89b98033ed5f80af77bf135fd0bad.
+- FOUND, not fixed: the yard name American Marine is not tied to Grand Banks, so the old wooden boats and the Grand Banks 42 are missing. About 35 Coast Guard boats to check one by one; waits on BJ.
+
+EARLIER, Dec 16 2026, 10:21: live was 711ef662e5d89b98033ed5f80af77bf135fd0bad (BJ: "Yes, release it"). MAJOR, POINT=1. "RELEASED", nothing lost, the site always answered. BACKUP COMPLETE 10:26: flashback_2026-12-16_1021 + dev_2026-12-16_1021_after.
 - LIVE: Concordia section, two class notes, Abeking & Rasmussen; Luders 16, Bill Luders, LOVISA, MICKEY FINN; Swan 41 vs. Tartan 42; the seven links on /sail at the foot under "More about sail"; migration 95; new scraper image (broker_sites.csv now inside). Concordia boats were loaded 09:07: do not load again.
 - Sandeman, Brooklin, Artisan, Concordia readers: PAUSED. Brooklin letter sent Dec 16, waiting. The older brokers run next Mon Dec 21, 06:00 UTC: check that Curtis Stokes, Knot 10 and North Point work. CMAF still has its own fault.
 - First try (09:33) stopped at the image build: .dockerignore did not list data/broker_sites.csv. A new COPY in infra/docker needs its line in .dockerignore.
