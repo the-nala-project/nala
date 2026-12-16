@@ -1,5 +1,8 @@
 # Nala Project savepoint
-NOW Dec 16 2026, 02:23: live is ab1b500. LIVE and checked: LADY LAY (Swan 48) and VANDA II (1966 Bermuda 40) on "Where dreams meet heartbreak"; JUSTICE and two more A'DORA BLUE films on /power; "Chris-Craft, the American Rivas" (/guide/chris-craft-runabouts) and its entry on Builders.
+NOW Dec 16 2026, 02:48: live is d8a9339. VANDA II's heading on "Where dreams meet heartbreak" now reads "The broker said she had great bones ..." (BJ's words; the old heading was the one approved drop).
+- Released with quick.sh, no data loaded. Roll back: deploy_app.sh ab1b500bea5dc288e20d8a89995ab492fbff3b79.
+
+EARLIER, Dec 16 2026, 02:23: live was ab1b500. LIVE and checked: LADY LAY (Swan 48) and VANDA II (1966 Bermuda 40) on "Where dreams meet heartbreak"; JUSTICE and two more A'DORA BLUE films on /power; "Chris-Craft, the American Rivas" (/guide/chris-craft-runabouts) and its entry on Builders.
 - Released with quick.sh, no data loaded. Roll back: deploy_app.sh 442fb819583b669c9282da0b64c684511a4563ca.
 - VANDA II: USCG 512123, relaunched summer 2024, last film September 2024 in Mission Bay. OPEN: her Mackinac results; first owner's name seen only in a search result, left off.
 
