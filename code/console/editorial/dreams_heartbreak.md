@@ -1,10 +1,12 @@
 # Where dreams meet heartbreak: poor ZARIK
-classes: Nautor Swan 57; Nautor Swan 57 CC; Nautor Swan 57 RS
-<!-- The curator, Dec 16 2026. His words kept: the title, "Here is what a dream yacht can become...", "She was just rotting under all that pretty", "makes firewood just like any other lumber", "freakin OUCH". ZARIK: films QNaQXUhZF3A (July 2025) and u0hS32riNZ8 (Nov 2026), and the listing at woodenships.co.uk/sailing-yacht/eugene-cornu-bermudan-ketch/, read Dec 16 2026. KAIROS: film V0PYMY-Ie_k and its description. No owner named. -->
+classes: Nautor Swan 57; Nautor Swan 57 CC; Nautor Swan 57 RS; Nautor Swan 48; Hinckley Bermuda 40
+<!-- The curator, Dec 16 2026. His words kept: the title, "Here is what a dream yacht can become...", "She was just rotting under all that pretty", "makes firewood just like any other lumber", "freakin OUCH". ZARIK: films QNaQXUhZF3A (July 2025) and u0hS32riNZ8 (Nov 2026), and the listing at woodenships.co.uk/sailing-yacht/eugene-cornu-bermudan-ketch/, read Dec 16 2026. KAIROS: film V0PYMY-Ie_k and its description. No owner named. Added the same day: LADY LAY (film HIzxNpcou54) and VANDA II (films ghOjyFu-Cwo, Ohhn0dddcIQ, hxv9aT3amk8, LZmz3fwvFQY, ZSSFJ7Rg5IM, HLLUsQ058tE, 4Wkbh-1VTxM; Coast Guard list Nov 2026, official number 512123). His words kept: "a Swan done right", "she has great bones", "dreaming pedigree on a beer budget", the holding tank question. First owner's name seen only in a search result, so left off. -->
 
 Two beautiful boats went into two good yards for big refits. One came out gleaming. The other is sitting in a tent with a hole in her.
 
 Watch the films in order. It's the order that gets you.
+
+Then there are two more: a Swan done right, and a Hinckley with great bones. Put the four together and you have pretty much the whole spectrum of dreaming pedigree.
 
 ## The dream: KAIROS
 KAIROS is a Swan 57, drawn by Sparkman & Stephens and built by Nautor in 1982. In 2021 she went into Yachtwerft Glückstadt, in Germany, for a major deck and hull refit. The whole job is here in under 15 minutes.
@@ -60,6 +62,58 @@ By his account the hull is fundamentally sound. The planking is good apart from 
 
 The surprises are out in the open now, and the yard can put a price on finishing her. The next owner knows more about this boat than the last one did. It's still a very big job. But somebody should do it, because look at the first film again. That's the same boat.
 
+## A Swan done right: LADY LAY
+LADY LAY is a Swan 48, drawn by Sparkman & Stephens and built by Nautor in 1975. Her owner had looked over the whole market, and nothing out there did it. So instead of settling, the owner took on a project.
+
+She went to Younique Yachts in the Netherlands and was completely rebuilt. Listen to how it was done, because that's the lesson. They talked every week. The owner went to the yard every month. Before anybody cut anything expensive, the yard built the new cockpit and the interior in plywood, so the owner could stand in them, walk around and change things.
+
+The owner worried about it, too: what right do I have to mess with an icon? That's the right question to ask. The people who never ask it are the ones to worry about.
+
+The owner compares it to having a suit made by a good tailor. It isn't the cheapest way to get dressed. But now she's sailing, and by the owner's account everything else in the harbor looks a little lacking.
+
+{FILM:HIzxNpcou54|Swan 48 rebuild with the owner: the full story of LADY LAY|Younique Yachts}
+
+## She has great bones: VANDA II
+Now the other end of the spectrum: dreaming pedigree on a beer budget.
+
+VANDA II is a Hinckley Bermuda 40, built in 1966. She has plaques aboard from the Chicago to Mackinac race, so somebody once sailed her hard and was proud of it. When her new owner found her she was lying in what they call a ship graveyard.
+
+In this film, from December 2022, you get the tour. The plan is to fix her up and sail around the world. The budget is $30,000 to $40,000: about $10,000 for rigging, $10,000 to $15,000 for electrics, and $10,000 for everything else. There's a leak in the centerboard trunk. There's talk of solar panels and maybe a bowsprit. And twice on the tour the new owner is still looking for the holding tank.
+
+If you can't find the holding tank on a 40-foot boat, what does that tell you?
+
+{FILM:ghOjyFu-Cwo|A 1966 Hinckley Bermuda 40: the tour of VANDA II, December 2022|Vanda Crew Sailing}
+
+## How does a Hinckley go this bad?
+Slowly, and with help. No one film tells the whole story, but the rebuild films show some of it.
+
+Somebody before this owner had cut about two feet off her stern and built a new transom, by the new owner's account in a backyard. There were holes in it. The deck was peppered with more holes, from years of hardware bolted on. Windows and hatches leaked. Add a graveyard berth and no money, and even a Hinckley gives up a little every year.
+
+Then her insides came out. The new owner gutted her and did the work alone, with a regular job to pay for it: grinding, glassing, painting, and new rigging learned by working in a rig shop. It took the better part of three years. Whatever you think of the plan, that's a lot of heart.
+
+## What happened to her
+She made it back to the water. In the summer of 2024 VANDA II was launched, black with gold stripes, with no finished interior and a composting toilet. The holding tank never did turn up.
+
+{FILM:LZmz3fwvFQY|VANDA II just before her launch, June 2024|Vanda Crew Sailing}
+
+On her first sail the engine quit in San Diego Bay. With only the mainsail up, they sailed her under the Coronado Bridge and got the anchor down. The trouble was a fuel pump that blocked the fuel, and then a filter put in backwards. The new owner found it, fixed it, and told everybody about it.
+
+{FILM:ZSSFJ7Rg5IM|VANDA II's first sail, summer 2024|Vanda Crew Sailing}
+
+That September she sailed up the coast to Mission Bay, about ten hours in the ocean. The last film we found shows her at anchor there, with supper cooking on a can of Sterno because the stove was broken. After that, nothing.
+
+The Coast Guard still had her on its list in November 2026, with San Diego as her home port. We don't know if she ever left to go around the world. If you know where she is, tell the curator.
+
+So the great bones were real. After all that, a hull from 1966 went back in the ocean and sailed. But the Hinckley interior is gone, and so is the stern she was born with. A lot of what makes people pay for a Hinckley went with them.
+
+## Four boats, four endings
+| | What went in | What came out |
+|---|---|---|
+| KAIROS | A good boat, a good yard | Gleaming |
+| LADY LAY | A good boat, a good yard, and an owner there every month | The boat the owner always wanted |
+| ZARIK | A beauty with rot underneath | An open hull looking for somebody new |
+| VANDA II | Great bones, hard work and a small budget | Sailing in 2024, with no finished interior |
+
 ## What to take from it
 Pretty is on the outside. Varnish and a fine deck tell you somebody loved her. They can't tell you what's happening underneath.
 
@@ -68,6 +122,8 @@ ZARIK had been surveyed in 2023 and again in 2025. Surveyors look at what they c
 Rain gets in from above. On a wooden boat, look hardest at the cockpit, the corners, and whatever is under them.
 
 If the number for finding the worst would make you walk away, walk away now, while she's still in one piece. It's kinder to both of you.
+
+The other lesson comes from VANDA II. A great name on the stern doesn't make her cheap to fix. It makes her worth fixing properly, and properly costs what it costs.
 
 ## Be sure
 Here is what a dream yacht can become. Not for the faint of heart nor weak of wallet. Be sure you know what you are getting into.

@@ -286,7 +286,9 @@ mod tests {
         assert!(body.contains("<h2>The catch</h2>") && !body.contains("classes:") && !body.contains("<!--"));
         assert!(super::guide("nope").is_none());
         // centerboard guide where it fits, the insurance guide on every class
-        assert_eq!(super::guides_for("Hinckley Bermuda 40").len(), 3);
+        assert_eq!(super::guides_for("Hinckley Bermuda 40").len(), 4);
+        let (_, b) = super::guide("where-dreams-meet-heartbreak").unwrap();
+        assert!(b.matches("youtube-nocookie.com/embed/").count() == 7 && b.matches("<table>").count() == 2 && !b.contains("{FILM") && !b.contains("<!--"));
         let (t, b) = super::guide("racing-rules").unwrap();
         assert!(t.starts_with("Racing rules") && b.contains("youtube-nocookie.com/embed/oECeEgEbp6s") && b.contains(r#"<a href="/ocean-races">"#) && !b.contains("{FILM") && !b.contains("](/"));
         assert!(super::guides_for("S&S 39").iter().any(|g| g.0 == "racing-rules"));
