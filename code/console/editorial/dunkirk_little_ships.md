@@ -23,6 +23,22 @@ Freshbrook is a ringer: a Navy water carrier launched in November 1941, a year a
 
 Heron, a 1930s cabin cruiser, is a character in the story: the boat Attenborough's man Holden takes over himself. The Association lists a real motor boat named Heron at Dunkirk, but nothing found so far says she is the one on the screen. Silver Star is not on the Association's list at all. If you know what either boat really was, tell the curator: nalayachtpedigree@gmail.com.
 
+## Moonraker, and the ones still afloat
+
+Moonraker is a racing sloop, 27 feet 6 inches long, designed and built in 1911 by A. Burgoine of Kingston upon Thames. Splined mahogany, a drop keel, a ton and a half all up. She is too small for the roster below, and she went to Dunkirk anyway.
+
+What does a little racing sloop do at an evacuation? Nobody wrote it down. The best guess, told in this film, is that a bigger boat towed her over and she worked as a floating step: she sits so low that a man in the water could climb aboard her, then up the side of something larger.
+
+{FILM:fz8jTTLG3uA|The Little Ships that rescued thousands at Dunkirk|BFBS Forces News}
+
+She was identified as a Dunkirk ship in the 1960s and joined the first return crossing in 1965. Later she was left to rot on the hard at Heybridge Basin until the custodian of another Little Ship took her on in 2007: new top planks, frame repairs, a new deck. In 2025, at 114 years old, she went back to Dunkirk.
+
+Also in the film, and on the roster: Endeavour, a Leigh-on-Sea cockle boat built in 1926. She lifted soldiers off the beach and out of the harbor, had her rudder smashed, and came home to Ramsgate on a tow line with her men aboard. The motor cruiser Lady Lou. And Breda, built in 1931 as Dab II, which crossed three times in six days and brought back Dutch soldiers from the town of Breda on the last trip. Her restoration took thirty-five new planks.
+
+Nobody really owns a Little Ship. As the film says of one of them, she is "in the custody of" her current custodian, who keeps her going and hands her on.
+
+Source: the Association of Dunkirk Little Ships (adls.org.uk/moonraker, /endevour and /breda-1).
+
 ## The man who took Sundowner
 
 Charles Lightoller was second officer of the Titanic, 38 years old in April 1912. He loaded lifeboats on the port side until the sea came over the deck, then went into the water himself. The inrush pinned him against a ventilator grating until a blast from below blew him clear. He came up beside an upturned collapsible lifeboat and climbed onto its hull, where about 30 men stood through the night until other lifeboats took them off. About 1,500 people died. He was the senior officer to live, and he answered for it at two inquiries.
