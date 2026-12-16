@@ -3,6 +3,7 @@
 
 ## How they're built
 /west | WEST: the iceboat glue that changed boatbuilding | Three brothers in Michigan wanted a better iceboat. What they worked out, soaking wood in epoxy and gluing it into one solid shell, changed how wooden boats are built and repaired.
+/guide/materials-and-techniques | Materials and techniques | The Gougeon brothers and their book, then how boats get built: carvel, cold molding, hand lay-up, vacuum bagging and the rest.
 /guide/yanks-and-dutchmen | These Yanks and Dutchmen do it right for you | A yard in Maine and a yard in the Netherlands build your boat out of plywood first, and ask you to come and walk around in it.
 /guide/centerboards | Centerboards: shoal draft without giving up the windward work | How a long shoal keel and a board that drops let a deep-sea yacht into thin water.
 /guide/rigs | Rigs: sloop, cutter, ketch, yawl and schooner | What each one is, and how to tell them apart.

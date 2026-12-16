@@ -15,6 +15,7 @@ const CLASS_NOTES: &str = include_str!("../editorial/class_notes.md");
 /// On a line of its own: {FILM:id|title|channel} is a film, [words](/page) a link to one of our pages.
 const GUIDES: &[(&str, &str)] = &[
     ("centerboards", include_str!("../editorial/centerboards.md")),
+    ("materials-and-techniques", include_str!("../editorial/materials_techniques.md")),
     ("cheap-classic", include_str!("../editorial/cheap_classic.md")),
     ("do-you-really-want-to", include_str!("../editorial/do_you_really.md")),
     ("where-dreams-meet-heartbreak", include_str!("../editorial/dreams_heartbreak.md")),
