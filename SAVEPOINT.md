@@ -1,9 +1,13 @@
 # Nala Project savepoint
-NOW Dec 16 2026, 00:10: live is 1786461. The 10 Metres page (/guide/ten-metres, TRUMP story with BJ's dad, his yes) is LIVE and checked, linked from racing rules and Ocean races.
+NOW Dec 16 2026, 00:44: live is 7440c1f. The Swan film batch is LIVE and checked: AVISTA, KISWALA, ALBIREO, RED BEAUTY, BACCHUS, PHACO, and LUCKY STAR with her own class page (/class/de-dood-s-s-42) and the feature on the Swan page.
+- Loaded 00:33 (small, add only), page text released 00:43 with quick.sh. Backup: quick_2026-12-16_0037. Roll back: deploy_app.sh 1786461252a7ec5bd90c91c5f007eb3c9eef9f26.
+- Left blank on purpose: RED BEAUTY's year; hull numbers for KISWALA, BACCHUS, PHACO.
+- WAITING FOR BJ: (1) Ray Hunt on designers and Hunt Yachts on builders, text shown to him; (2) the North Carolina sport fisherman builders page: yard entries drafted, BJ writes the history blurb himself.
+
+EARLIER, Dec 16 2026, 00:10: live was 1786461. The 10 Metres page (/guide/ten-metres, TRUMP story with BJ's dad, his yes) is LIVE and checked, linked from racing rules and Ocean races.
 - LOADED: AURA (Bermuda 40, 1968) with BJ's verdict as the caption, and MERLIN (Ocean Cruising 40, 1981), each film on her own page and her class page, both checked live. MERLIN's load had a complete backup first (2026-12-16_0004) because mutate.sh took the "rM" in the film id for a delete command.
 - Roll back the release: deploy_app.sh bf186ce81ab5c89b5afe5bf0ebd868f99a8e7be2. Backup: quick_2026-12-15_2357.
 - TRUMP research parked by BJ; trail is in the private notes.
-- NEXT FILM BATCH (BJ sends 5 to 10 at once; his yes Dec 16 to go live with that batch): AVISTA, 1977 Swan 411, hull 10, new boat, film Noq3YMwuKJU. Ready: `infra/envs/live/mutate.sh bash data/curation/swan_411_avista_live.sh`. NOT loaded yet.
 - WAITING FOR BJ: (1) Sabre 38 length and beam on live are the 386's (38.60 x 12.70, right is 37.83 x 11.50); fix needs BEFORE=1. (2) The Hank Hinckley write-up calls the OC 40 and the Bermuda 40 "close to the same boat"; MERLIN's picture looks like a fin keel with a separate rudder.
 
 EARLIER, Dec 15 2026, 23:15: live was bf186ce. "Who yah got?", Walt first on the Shannon 38, William Fife and ROSEMARY III are LIVE and checked.
