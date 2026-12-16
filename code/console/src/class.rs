@@ -56,7 +56,11 @@ async fn propulsion(conn: &mut PgConnection, design: &str) -> Result<String> {
 pub async fn render(conn: &mut PgConnection, design: &str) -> Result<String> {
     let label: String = sqlx::query_scalar("SELECT label FROM core.entity WHERE entity_id = $1::uuid")
         .bind(design).fetch_one(&mut *conn).await?;
-    let designers = linked(conn, design, "designed", false).await?;
+    let mut designers = linked(conn, design, "designed", false).await?;
+    // a co-designer comes after the designer, and says so (BJ Dec 15 2026: Walt Schulz first on the Shannon 38)
+    let co: Vec<String> = sqlx::query_scalar("SELECT from_entity::text FROM core.relationship WHERE to_entity = $1::uuid AND rel_type = 'designed'
+          AND status = 'accepted' AND recorded_to IS NULL AND note LIKE 'co-designer%'").bind(design).fetch_all(&mut *conn).await?;
+    designers.sort_by_key(|d| co.contains(&d.0));
     let mut filled: Vec<(&str, bool)> = Vec::new();
 
     // post-millennial classics (migration 69): say so, and link the classic class and its "(2000 on)" twin both ways
@@ -103,7 +107,7 @@ pub async fn render(conn: &mut PgConnection, design: &str) -> Result<String> {
     filled.push(("Lineage", !designers.is_empty() || !builders.is_empty() || !class_builders.is_empty()));
     h += "<h2>Lineage</h2><table>";
     h += &format!("<tr><th>Designer</th><td>{}</td></tr>", if designers.is_empty() { "<em>no record on file</em>".into() }
-        else { designers.iter().map(|(id, l, s)| format!(r##"<a href="/designers#d-{id}">{}</a> {}"##, esc(l), badge(s))).collect::<Vec<_>>().join("<br>") });
+        else { designers.iter().map(|(id, l, s)| format!(r##"<a href="/designers#d-{id}">{}</a>{} {}"##, esc(l), if co.contains(id) { ", co-designer" } else { "" }, badge(s))).collect::<Vec<_>>().join("<br>") });
     let parents = linked(conn, design, "derived_from", true).await?;
     if !parents.is_empty() {
         h += &format!("<tr><th>Derived from</th><td>{}</td></tr>", parents.iter().map(|(_, l, s)| format!("{} {}", esc(l), badge(s))).collect::<Vec<_>>().join("<br>"));

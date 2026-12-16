@@ -121,3 +121,6 @@ In 1960 he went to work for Bill Luders in Stamford, Connecticut. He had a hand 
 When the Luders yard closed in 1968 he opened his own office in Brooklin, Maine. The Whitby 42 followed, and he said it was the boat that established him as a designer of production boats. The Morgan 382 came later.
 
 He liked a fin keel with the rudder on a skeg. When an owner wanted a full keel, he would cut away as much of it as the owner would stand for. Sailors still call that cutaway the Brewer bite. He died at 88, at home in Agassiz, British Columbia.
+
+## G. H. Stadel & Son
+Co-designer of the Shannon 38, with Walt Schulz. Schulz began in 1974 working with naval architect George Stadel, and their 38-foot ketch made her debut at the Annapolis sailboat show in October 1975.
