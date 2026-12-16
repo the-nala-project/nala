@@ -1,10 +1,10 @@
 # Who yah got?
-classes: Nautor Swan 38; Sabre 38; Nautor Swan 41; Tartan 41
+classes: Nautor Swan 38; Sabre 38; Nautor Swan 41; Tartan 41; Tartan 42
 <!-- BJ, Dec 15 2026: "Who Yah git? Swan 38 vs Sabre 38, like the T41 vs the swan 41, Yanks vs the euroweanies"; all four boats and both comparisons on one page, more to come. To add a match: a "## X vs. Y" section before "So, who yah got?", and its classes on the classes line. The crackers line and "old war horse" are his. Swan figures: class pages. Swan 38 sailing, rudder, Fastnet: David Harding, Yachting Monthly. Sabre 38 (first series) figures: Good Old Boat sail data; history, offset shaft: Allen Penticoff, Good Old Boat 141; rig, what to check: John Kretschmer, Sailing Magazine, Aug 2008. Tartan 41: class page; years and heavy early boats: published guides, which disagree on ballast and number built, so both are left off. Refits: the sellers' and yard's films. -->
 
 The Yanks vs. the Euroweanies. Two good boats, about the same length, made for the same job by different people. You get one mooring and one check. Who yah got?
 
-Two matches so far. More as the curator thinks of them.
+Three matches so far. More as the curator thinks of them.
 
 ## Swan 38 vs. Sabre 38
 Finland against Maine. Both were made to race on Saturday and cruise on Sunday. The Sabre here is the first series; the Mark II that followed is a little longer and about 1,000 pounds heavier.
@@ -64,6 +64,26 @@ In the Tartan's corner: the same designers, the longer waterline, and a name tha
 {FILM:S1aUQOIFlRM|1973 Tartan T-41 walkthrough|California Yacht Sales}
 
 The curator would like to see those two refitted boats on the same starting line.
+
+## Swan 41 vs. Tartan 42
+The curator thinks this may be the fairer fight. The Tartan 42 came out of the same mold as the 41. Tartan lengthened the transom, raised the coachroof and fitted her out for cruising instead of racing.
+
+| | Swan 41 | Tartan 42 |
+|---|---|---|
+| Built by | Nautor, Finland | Tartan, Ohio |
+| Drawn by | Sparkman & Stephens, no. 2150 | Sparkman & Stephens, no. 2095.2 |
+| Built | 1973 to 1977 | 1980 to 1984 |
+| Length | 41.01 ft | 42 ft |
+| Waterline | 30.25 ft | 32 ft |
+| Beam | 11.94 ft | 12.25 ft |
+| Draft | 6.9 ft | 6.92 ft, or 4.9 ft with the Scheel keel |
+| Weight | 23,800 lb | 22,000 lb |
+
+Against the 41, the Swan was nearly three tons heavier. Against the 42 it is less than one. And with the Scheel keel, which most of them have, the Tartan will go into water the Swan can't. Only 34 were built, so finding one is the hard part.
+
+{FILM:x5DA6ILt4es|Tartan 42|Paul Trammell}
+
+[See the Tartan 42s](/class/tartan-42)
 
 ## One small problem with the Euroweanies
 Both Swans were drawn in New York City. The Finns built them, and built them beautifully, but the lines are as Yankee as a parking ticket. And Roger Hewson, the man behind the Sabre from Maine, was a Canadian.

@@ -338,7 +338,7 @@ mod tests {
         let (t, b) = super::guide("ten-metres").unwrap();
         assert!(t.contains("10 Metre class") && b.matches("<table>").count() == 1 && b.contains("Pepperrell Cove") && b.contains("Rapier") && b.contains(r#"<a href="/guide/racing-rules">"#) && !b.contains("<!--") && !b.contains("](/") && !b.contains("**"));
         let (t, b) = super::guide("who-yah-got").unwrap();
-        assert!(t.starts_with("Who yah got?") && b.matches("<table>").count() == 2 && b.matches("youtube-nocookie.com/embed/").count() == 4 && !b.contains("<!--") && !b.contains("](/"));
+        assert!(t.starts_with("Who yah got?") && b.matches("<table>").count() == 3 && b.matches("youtube-nocookie.com/embed/").count() == 5 && !b.contains("<!--") && !b.contains("](/"));
         assert!(super::guides_for("Sabre 38").iter().any(|g| g.0 == "who-yah-got"));
         let (t, b) = super::guide("cheap-classic").unwrap();
         assert!(t.starts_with("What a cheap classic really costs") && b.contains("<h2>Why we count all in</h2>") && !b.contains("<!--"));

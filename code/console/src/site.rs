@@ -182,7 +182,7 @@ pub const KITTERY_CELEBRITY: &str = include_str!("../editorial/kittery_celebrity
 /// /luminaries and /west (BJ Dec 15 2026: "luninaries and west can go as staged")
 pub fn luminaries() -> String { include_str!("../editorial/luminaries.html").replace("{CONTACT}", CONTACT) }
 pub fn west() -> String { include_str!("../editorial/west.html").to_string() }
-pub fn vintage_customs() -> String { crate::videos::fill_films(&include_str!("../editorial/vintage_customs.html").replace("{CONTACT}", CONTACT)) }
+pub fn vintage_customs() -> String { crate::videos::fill_films(&include_str!("../editorial/vintage_customs.html").replace("{CONTACT}", CONTACT)).replace("bTuFU4qlcqU?autoplay=1&amp;rel=0", "bTuFU4qlcqU?autoplay=1&amp;rel=0&amp;start=568") }
 
 /// Footer on every public page
 pub fn footer() -> String {

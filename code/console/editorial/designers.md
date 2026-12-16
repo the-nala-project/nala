@@ -134,6 +134,13 @@ When the Luders yard closed in 1968 he opened his own office in Brooklin, Maine.
 
 He liked a fin keel with the rudder on a skeg. When an owner wanted a full keel, he would cut away as much of it as the owner would stand for. Sailors still call that cutaway the Brewer bite. He died at 88, at home in Agassiz, British Columbia.
 
+## Bill Luders
+A. E. "Bill" Luders Jr. was born in 1909. Illness took him out of naval architecture school early, so he learned in his father's yard in Stamford, Connecticut. At 19 he won the Six Metre championship of Long Island Sound in Totem, a boat of his own design.
+
+With his father he drew the Luders 16, a Six Metre shrunk to fit a yacht club's juniors. He drew the Naval Academy's 44-foot yawls, where midshipmen learned to sail, and the 12-Metre American Eagle of 1964, which Ted Turner later raced offshore.
+
+The yard also built Weatherly, to Philip Rhodes's design. She defended the America's Cup in 1962. Ted Brewer worked there from 1960 until it closed in 1968.
+
 ## G. H. Stadel & Son
 Co-designer of the Shannon 38, with Walt Schulz. Schulz began in 1974 working with naval architect George Stadel, and their 38-foot ketch made her debut at the Annapolis sailboat show in October 1975.
 
