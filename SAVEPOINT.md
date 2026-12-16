@@ -41,7 +41,8 @@ EARLIER Dec 15 2026, 10:40: quick release f97260d LIVE and checked (BJ: "Yes, re
 - Dunkirk: email to the Association SENT; posts 2 to 7 are BJ's to make, he says "posted" for each. Next: YBW Classics.
 - NEXT RUN Swans and SHANNON: see the top entry.
 - LIVE 19:46 Dec 15: 8c8f72e, the Lady K / IOR film off the S&S designer section (BJ). Rollback e1100df.
-- IN HAND: racing rules page at /guide/racing-rules (BJ), waits for his yes to release. The film names no GRAMPUS; ask BJ for her story before her name goes on.
+- LIVE 19:58 Dec 15: ad7442b, /guide/racing-rules, checked 6 of 6. Rollback 8c8f72e. The film names no GRAMPUS; her story goes on when BJ gives it.
+- IN HAND: Riva on /builders?kind=power and a link on /power, waits for BJ's yes. One yard, one entry (BJ): Chris-Craft, Gar Wood ("Garmen"), Lyman, Hacker each get their own later. BJ says runabout, not speedboat.
 - NEXT: NY40 class load; Ranger newsreel link; Curator Unfiltered after BJ's intro.
 
 EARLIER Dec 15 2026, 10:00: quick release d04a377 LIVE and checked (BJ: "Yes, build and release")

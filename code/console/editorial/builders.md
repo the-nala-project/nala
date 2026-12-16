@@ -78,3 +78,16 @@ Kurt Hansen came to Canada from Denmark and started out importing boats. In 1960
 The yard made its name with two boats by Carl Alberg, the Alberg 30 and the Alberg 37. Then, at the Annapolis boat show, Hansen saw a photo of Black Velvet, a boat by a young designer named Ted Brewer, and said, "I want a boat just like that." He got the Whitby 42, though not quite like that: Black Velvet had a fin keel, and Hansen insisted on a full one.
 
 The yard sold 233 of them before it stopped building in the late 1980s. From 1979 Fort Myers Yacht & Shipbuilding, in Florida, built about 32 more under license, then went on to its own versions of the same hull, the Brewer 12.8 and the Brewer 44.
+
+## Riva
+Not New England, no. The curator calls Riva the Italian Hinckley: a family run yard that built fishing boats, then the most glamorous powerboats of the 1960s.
+
+It started with a storm. In 1842 a young shipwright named Pietro Riva repaired the fishing boats it had wrecked on Lake Iseo, in northern Italy, and he stayed to open a yard at Sarnico. His son Ernesto put in the first engines and built bigger boats, for cargo and passengers. After the First World War his grandson Serafino turned the yard to motorboats and raced them.
+
+Serafino's son Carlo took over around 1950. He admired the American Chris-Craft runabouts, and he set out to build a mahogany runabout finer than any of them. The Ariston and the twin engine Tritone came first.
+
+The Aquarama followed in 1962: mahogany under coat after coat of varnish, chromed fittings, a wraparound windshield and a sunbathing deck over two big V8s. She ran 26 to 29 feet and topped out at 40 to 50 knots, depending on the engines. People call her the Ferrari of the boat world. Later versions were the Super Aquarama, the Lungo and the Aquarama Special. About 765 were built in all, the last in 1996.
+
+Sophia Loren had one. So did Brigitte Bardot. Ferruccio Lamborghini ordered his in 1968 with two of his own V12s in her, the only one built that way.
+
+Carlo Riva sold the yard in 1969 to an American company, Whittaker, and left a few years later. The first fiberglass Rivas came out that same year. The Ferretti Group has owned the name since 2000 and still builds yachts under it in Italy.

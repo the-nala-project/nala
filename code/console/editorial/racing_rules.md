@@ -1,5 +1,5 @@
 # Racing rules, and how they shaped the boats
-classes: Hinckley Bermuda 40; Block Island 40; S&S 39
+classes: Hinckley Bermuda 40; Hinckley Bermuda 40 MKII; Hinckley Bermuda 40 MKIII; Hinckley Bermuda 40 Mk Ii; Block Island 40; S&S 39
 <!-- BJ asked for this page Dec 15 2026. FINISTERRE, the book and the spinnaker are his words. Rule history: Ted Brewer, Good Old Boat; the Offshore Racing Congress history; SORC: Sports Illustrated, Jan 26 1976. -->
 
 Put two different boats on the same starting line and the longer one usually gets home first. So the clubs measure the boats, or watch how they sail, and give the slower one time. That is a rating rule.

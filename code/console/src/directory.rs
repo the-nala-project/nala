@@ -98,6 +98,10 @@ pub async fn stories(conn: &mut PgConnection, party: &str) -> Result<Vec<String>
     }).collect())
 }
 
+/// Power yards on /builders for their own sake: (anchor, name as in editorial/builders.md, place, website). No class of theirs is on
+/// file, and all are in business. One yard, one entry (BJ Dec 15 2026: Riva first; Chris-Craft, Gar Wood, Lyman and Hacker to follow).
+const POWER_YARDS: &[(&str, &str, &str, &str)] = &[("riva", "Riva", "Sarnico, Italy", "https://www.riva-yacht.com")];
+
 /// Public /builders?kind=sail|power: every yard with an accepted builder role or an accepted class it built, on a Sail or a
 /// Power tab (BJ Dec 2: sorted by sail and power, but many yards build both). A yard that builds both is on each tab with only
 /// that tab's classes; a yard with no class on file goes on Power when it is a power-only builder (ref.power_builder), else Sail.
@@ -123,10 +127,19 @@ the same designers drew for both. <a href="/builders/great-lakes">Read about the
 <p>They were built to go offshore and come home again, and that's the test for every sailboat here. Where she was built comes second.</p>"#);
     // a yard we have no status for is never listed as closed (BJ Dec 12: Gozzard is very much in business)
     let (mut open, mut closed, mut unknown) = (String::new(), String::new(), String::new());
-    let mut rows = rows;   // A to Z, numbers by value (BJ Dec 9)
-    rows.sort_by(|a, b| crate::order::natural_cmp(&a.get::<String, _>(1), &b.get::<String, _>(1)));
-    for r in rows {
-        let (id, name, status, loc, web, svc): (String, String, String, String, String, String) = (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4), r.get(5));
+    let mut rows: Vec<(String, String, String, String, String, String)> = rows.iter().map(|r| (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4), r.get(5))).collect();
+    if kind == "power" {
+        for (anchor, name, place, web) in POWER_YARDS {
+            if !rows.iter().any(|r| r.1 == *name) { rows.push((anchor.to_string(), name.to_string(), "active".into(), place.to_string(), web.to_string(), String::new())); }
+        }
+    }
+    rows.sort_by(|a, b| crate::order::natural_cmp(&a.1, &b.1));   // A to Z, numbers by value (BJ Dec 9)
+    for (id, name, status, loc, web, svc) in rows {
+        if POWER_YARDS.iter().any(|y| y.0 == id) {
+            open += &format!(r#"<section class="dir" id="b-{id}"><h3>{}</h3><p class="muted">Still in business · {}</p>{}<p><b>Further reading</b></p><ul>{}</ul><p><b>Website:</b> {}</p></section>"#,
+                esc(&name), esc(&loc), crate::editorial::builder_bio(&name), crate::editorial::reading(&name), site(&web));
+            continue;
+        }
         let built = built_of_kind(conn, &id, false, Some(kind)).await?;
         if built.is_empty() {
             let any = classes(conn, &id, false).await?;
