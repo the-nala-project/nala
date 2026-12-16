@@ -324,7 +324,7 @@ mod tests {
         assert!(b.matches(r#"<details class="note""#).count() == 1 && !b.contains("{NOTE"));
         assert!(b.matches("youtube-nocookie.com/embed/").count() == 7 && b.matches("<table>").count() == 2 && !b.contains("{FILM") && !b.contains("<!--"));
         let (t, b) = super::guide("yanks-and-dutchmen").unwrap();
-        assert!(t == "These Yanks and Dutchmen do it right for you" && b.matches("youtube-nocookie.com/embed/").count() == 4 && !b.contains("{FILM") && !b.contains("](/") && !b.contains("<!--"));
+        assert!(t == "These Yanks and Dutchmen do it right for you" && b.matches("youtube-nocookie.com/embed/").count() == 5 && !b.contains("{FILM") && !b.contains("](/") && !b.contains("<!--"));
         let (t, b) = super::guide("racing-rules").unwrap();
         assert!(t.starts_with("Racing rules") && b.contains("youtube-nocookie.com/embed/oECeEgEbp6s") && b.contains(r#"<a href="/ocean-races">"#) && !b.contains("{FILM") && !b.contains("](/"));
         assert!(super::guides_for("S&S 39").iter().any(|g| g.0 == "racing-rules"));

@@ -1,6 +1,6 @@
 # These Yanks and Dutchmen do it right for you
 classes: Nautor Swan 48; Lyman-Morse Seguin 52; Lyman-Morse Seguin 52 (2000 on)
-<!-- The curator's idea and title, Dec 16 2026. Films: 7I9TcprTlzY (lymanmorse, April 2009), 9FTLJs9QNwo (lymanmorse, August 2020), C5qnqxZwfiw (lymanmorse, September 2026), HIzxNpcou54 (Younique Yachts, May 2025). No owner named. Derecktor: nothing found on mock-ups, so not mentioned. -->
+<!-- The curator's idea and title, Dec 16 2026. Films: 7I9TcprTlzY (lymanmorse, April 2009), 9FTLJs9QNwo (lymanmorse, August 2020), C5qnqxZwfiw (lymanmorse, September 2026), HIzxNpcou54 (Younique Yachts, May 2025), 0Ekkl-MvLYc (Yacht Hunters, December 2021). No owner named. Derecktor: nothing found on mock-ups, so not mentioned. -->
 
 Despite state-of-the-art computer-aided design (CAD) and computer-aided manufacturing (CAM), electrons never bump their heads or crane their necks to get through a companionway. That's why the best crafty old yards mix CAD with sawdust, even in the planning phase, using full-size plywood mock-ups.
 
@@ -29,6 +29,15 @@ LADY LAY is a 1975 Swan 48, and Younique rebuilt her from one end to the other. 
 So in the middle of the winter the owner would go to the yard and find the new cockpit standing there in plywood, or the new interior. Some ideas worked and some didn't. Better to find that out in plywood.
 
 {FILM:HIzxNpcou54|Swan 48 rebuild with the owner: the full story of LADY LAY|Younique Yachts}
+
+## The one that nearly got him
+While we're with the Dutchmen, here she is: nearly, and nearly mind you, the curator's last boat. She's a 2002 Puffin 42, and she was lying at Dover Point, New Hampshire.
+
+She's round-built in steel, with a centerboard. That's the hard way to do it. Flat plates and corners are easier, but the Dutch roll the steel to the curve, and you'd have to knock on her to know she isn't fiberglass.
+
+Captain Q gave her the highest rating he had ever given a boat. The curator came within an inch of signing. She's gorgeous, but she's entirely too Dutch for our classes, so you'll only find her here.
+
+{FILM:0Ekkl-MvLYc|A 2002 Puffin 42, Dutch-built in steel|Yacht Hunters}
 
 ## It's the talking
 The plywood is only half of it. The other half is that they talk to you, and they listen.
