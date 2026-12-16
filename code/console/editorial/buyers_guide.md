@@ -218,7 +218,7 @@ Where you plan to sail decides what gear she needs. On a boat bound for Maine, r
 So before you compare two prices, write down what your own waters ask for, and see which boat already has it. Then ask whether it works, how old it is, and whether the owner has used it in real fog. Try it at the dock, and again under way.
 
 ## Boatyard pirates: pick the yard before you pick the boat
-By the curator's reckoning, six marinas in ten, even in New England, will rob you, mostly on service. A slip that runs $700 in Tampa Bay runs $1,400 up here. The marina has half a year to make its money, and it does.
+By the curator's reckoning, six marinas in ten, even in New England, will rob you, mostly on service. A slip that runs $700 a month in Tampa Bay runs $1,400 a month up here. That's for a 35-foot boat on a seasonal or annual contract. Transient slips and moorings are much more expensive in both regions. Both also add environmental fees and whatever sales and local taxes apply, and you'll pay for water and electricity as well. The marina has half a year to make its money, and it does.
 
 The labor is worse. The curator has paid $85 an hour for a kid to power wash a bottom, plus the environmental surcharge, plus the tax, plus the "service fee", and the kid still did a poor job. Don't expect anything skilled, a diesel say, for less than $125 an hour, with the same extras on top. Then come the muddy boots on the deck, the trade debris left behind, the job done wrong anyway, and the sulk when you call them back to fix it, as though you're the bad guy for asking.
 
