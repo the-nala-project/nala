@@ -366,7 +366,7 @@ mod dunkirk_tests {
         assert_eq!(h.matches("<table>").count(), 1);
         assert!(h.contains("<th>Boat</th>"));
         assert!(h.contains(r#"<td><a href="https://www.adls.org.uk/windsong">Windsong</a></td><td>44 ft</td>"#), "{}", &h[h.find("Windsong").unwrap_or(0).saturating_sub(80)..][..200]);
-        assert_eq!(h.matches("<tr>").count(), 141);
+        assert_eq!(h.matches("<tr>").count(), 181);
         assert!(!h.contains("|---"));
         assert!(h.contains("<h2>The idea never died. Ask Louisiana.</h2>"));
         assert!(h.contains("<h2>Weekend toys that went to war for Britannia</h2>") && h.contains("WU7uWd3AwWo") && !h.contains("{FILM"));
