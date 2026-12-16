@@ -7,6 +7,7 @@
 !code/scrapers.txt
 !bronze_local/images/
 !data/site_policy.csv
+!data/broker_sites.csv
 !data/scope/
 !infra/docker/scrape.sh
 !tools/ais_positions.py
