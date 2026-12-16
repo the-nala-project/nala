@@ -70,6 +70,19 @@ Both Swans were drawn in New York City. The Finns built them, and built them bea
 
 So much for flags.
 
+## So where are all the French boats?
+Somebody is going to ask. The curator will begrudgingly admit that the French build some nice, real boats.
+
+There are the Amels, big ketches from La Rochelle, made to take a couple around the world in comfort. They came with everything, right down to the washing machine, the bathrobes and a hairdryer. The last thing the curator would ever want is a fleet of household appliances in salt air, but there it is. And there are the big aluminum boats, like the ones the Garcia yard in Normandy has built since the 1970s. Those are impressive.
+
+Sailing is something of a national sport over there. There is always some maniac Frenchman out in a 70-foot bare aluminum hull, with a Sterno pot for a galley and a five-gallon bucket for a head, trying to sail around the world alone, upside down or backward.
+
+You think he's kidding. Backward: in 2004 Jean-Luc Van Den Heede went around alone and without stopping, the wrong way, against the wind and the current, in 122 days. The record stood for 22 years, until another Frenchman, Guirec Soudée, did it in 94. Upside down: in January 2009 Jean Le Cam's boat lost her keel bulb and rolled over about 200 miles from Cape Horn. He waited for hours inside the upturned hull, until Vincent Riou, another Frenchman in the same race, came and got him.
+
+As for this library, ZARIK is one of only a few French boats in it. She is the one who was just rotting under all that pretty. The curator rests his case.
+
+[Poor ZARIK](/guide/where-dreams-meet-heartbreak)
+
 ## So, who yah got?
 There isn't a wrong answer. The curator has his pick, and he's not telling. But he would not kick any of them out of his bed for eating crackers in it.
 
