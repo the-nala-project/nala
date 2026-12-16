@@ -1,5 +1,7 @@
 # Nala Project savepoint
-LIVE NOW, Dec 16 2026, 17:21: a073b9b3bf2c57f2ab1667b3600fc4012f099e1a (BJ: "Yes, add and release"). Quick release, nothing lost on the pages compared, no backup (small). LIVE and checked: "One good head beats three" in the Buyer's Guide (/finder#one-good-head), with the Puffin film starting at 19:19. Roll back to 9e11cd9e9d700f50ff42fe6482d461704fde79ba.
+LIVE NOW, Dec 16 2026, 17:48: 50e283ac5cd24bd86e0d3036a394f0976c7ff52b (BJ: "yes"). Quick release, nothing lost on the pages compared, no backup (small). LIVE and checked: the $40,000 paint job film (Be The Captain) under Boatyard pirates in the Buyer's Guide (/finder#pick-the-yard). Roll back to a073b9b3bf2c57f2ab1667b3600fc4012f099e1a.
+
+EARLIER, Dec 16 2026, 17:21: live was a073b9b3bf2c57f2ab1667b3600fc4012f099e1a (BJ: "Yes, add and release"). Quick release, nothing lost on the pages compared, no backup (small). LIVE and checked: "One good head beats three" in the Buyer's Guide (/finder#one-good-head), with the Puffin film starting at 19:19. Roll back to 9e11cd9e9d700f50ff42fe6482d461704fde79ba.
 
 EARLIER, Dec 16 2026, 16:44: live was 9e11cd9e9d700f50ff42fe6482d461704fde79ba (BJ: "relase all pending aproved" and "release the puffin"). Quick release, no backup (small). LIVE and checked: the Puffin 42 with her film on /guide/yanks-and-dutchmen; Moonraker, Miss Margate, the 1943 film and 180 boats on /guide/dunkirk-little-ships. No Puffin class and no builder, on BJ's word. Roll back to dad91332f43cb243691a2b488f9434e88541ba4b.
 - Two tries at 15:47 and 15:54 stopped at the image build: Docker Hub was refusing GitHub. It cleared by itself; nothing to fix here.
