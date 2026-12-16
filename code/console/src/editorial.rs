@@ -176,6 +176,9 @@ pub fn buyers_essays() -> String {
             body = after_para(&body, "Is the cabin sole solid wood, or wallpaper?", &format!("{SOLE}{sole}"));
             body = after_para(&body, "Terror, sheer terror", &crate::videos::fill_films("{FILM:Yaozi2rRAWo|Sailing Rogue 1 EP 3: Water Infiltration Check|Sailing Rogue One}"));
         }
+        if *id == "pick-the-yard" {
+            body = after_para(&body, &esc("The curator isn't the only one."), &crate::videos::fill_films("{FILM:IehwMfg5Rk8|Why I don’t let boatyards touch my sailboat|Be The Captain}"));
+        }
         if *id == "one-good-head" {
             let door = crate::videos::fill_films("{FILM:0Ekkl-MvLYc|Open the door and see for yourself: the head on a 2002 Puffin 42|Yacht Hunters}").replace("autoplay=1&amp;rel=0", "autoplay=1&amp;rel=0&amp;start=1159");
             body = after_para(&body, "That was the deal breaker.", &door);
@@ -354,7 +357,7 @@ mod tests {
         assert!(b.contains("We are leaving out her own name"));
         for (_, t) in super::ESSAYS { assert!(super::paras(super::BUYERS, t).matches("<p>").count() >= 3, "{t}"); }
         assert!(super::buyers_essays().contains("alden-44-solid-sole.jpg"));
-        for film in ["Yaozi2rRAWo", "5MyGU_3W3WA", "embed/5CJ7wAdE_18?autoplay=1&amp;rel=0&amp;start=1430", "embed/0Ekkl-MvLYc?autoplay=1&amp;rel=0&amp;start=1159"] { assert!(super::buyers_essays().contains(film), "{film}"); }
+        for film in ["Yaozi2rRAWo", "5MyGU_3W3WA", "embed/IehwMfg5Rk8", "embed/5CJ7wAdE_18?autoplay=1&amp;rel=0&amp;start=1430", "embed/0Ekkl-MvLYc?autoplay=1&amp;rel=0&amp;start=1159"] { assert!(super::buyers_essays().contains(film), "{film}"); }
         let e = super::buyers_essays();
         assert!(e.find("smited").unwrap() < e.find("embed/Ui8wCHvnNWg").unwrap() && e.find("embed/Ui8wCHvnNWg").unwrap() < e.find("The joke has a real question").unwrap());
         // every section in the file is on the page

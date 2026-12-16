@@ -254,6 +254,8 @@ The curator's own lesson came with JESSICA, his Tartan 34C. He paid a supposedly
 
 Then there was her mast. After a winter season he paid $12,000 to have it unstepped, rebuilt and stepped again: new wiring, the spreaders and the crane serviced, and so on. They put it back, but forgot the two pieces of teak trim at the mast partners, down in the cabin. He called them up and said, in a friendly way, that they'd forgotten to put the interior teak trim back in. Oh, we'll take care of it, they said. They charged him $200 to go out on his boat and re-install it. "Nice," says the curator. "Yeah, that didn't hurt a bit, but you were so gentle."
 
+The curator isn't the only one. Here's a fellow with the story of a $40,000 fiberglass and paint job in Annapolis that was flaking off by the time the boat got south. His answer is to let nobody touch his boat. Ours is to choose the yard as carefully as you choose the boat.
+
 Be careful who you go to. And steer clear of the lowball number: that's the one that comes back as grief.
 
 ## The old boats keep winning
