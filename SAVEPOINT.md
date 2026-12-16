@@ -7,6 +7,7 @@ NOW Dec 15 2026, 21:55: SHANNON, the film boats and PATRICIAN TIGER are LIVE and
 - Checked on live: Shannon lines and her page 6 of 6 reads, all six boat pages open with their films.
 - NEXT PUSH, APPROVED BY BJ ("please remve it in the next puch"): take the film "A $10,000 boat is pure joy" (T_13Q2CaFAU) off the Shannon builder page.
   Do not ask again: BEFORE=1 infra/envs/live/mutate.sh bash data/curation/shannon_joy_film_off_live.sh (complete backup first). Then check /builders?kind=sail. The other Walter Schulz films stay.
+  The same script gives three bargain films plain titles (Pilot 35, Tartan 37, Bristol 40); those films stay. BJ: "not our crowd". Tell him when it goes out.
 - OPEN: SERENITY (1999, Shannon 47/52) is marked modern, so off the Sail list; SATORI is likely listed twice. PATRIOT's 2020 condition notes are not on her page.
 
 EARLIER Dec 15 2026, 21:10: SHANNON pages written and committed (43d3cd9), NOT live. Live is still 34f5123.
