@@ -1,5 +1,12 @@
 # Nala Project savepoint
-NOW Dec 16 2026, 03:12: live is 2c47aa3. LIVE and checked: links to the 10 Metres page on /sail and /sail/vintage-customs.
+QUEUED FOR THE NEXT BIG PUSH, approved by BJ Dec 16 2026:
+- Buyer's Guide (code/console/editorial/buyers_guide.md:221): "A slip that runs $700 in Tampa Bay runs $1,400 up here." becomes "A slip that runs $700 a month in Tampa Bay runs $1,400 a month up here." The old wording is the one approved drop on /finder. Right after it add (BJ's facts): "That's for a 35-foot boat on a seasonal or annual contract. Transient slips and moorings are much more expensive in both regions."
+- Vintage customs (code/console/editorial/vintage_customs.html:154): "The way in can be cheap: Courageous ..." becomes "The way in can be 'cheaper' but it will never be 'cheap': Courageous ..." (BJ's words). The old wording is an approved drop on /sail/vintage-customs.
+
+NOW Dec 16 2026, 03:21: live is 2fd6e1a (BJ: "Yes, build and release"). New page /guide/yanks-and-dutchmen, linked from /sail, the heartbreak page, Swan 48 and both Seguin 52 pages; PATRICIAN TIGER and LUCKY STAR by name on /sail; PATRICIAN TIGER on /sail/vintage-customs. Roll back to 2c47aa3a470896a1699fdbe47c22e27cffa3f57b.
+- WAITING ON BJ: a Stories tab in the top menu, plus better links to /west and /luminaries (today only at the bottom of /sail/vintage-customs).
+
+EARLIER, Dec 16 2026, 03:12: live was 2c47aa3. LIVE and checked: links to the 10 Metres page on /sail and /sail/vintage-customs.
 - Released with quick.sh, no data loaded. Roll back: deploy_app.sh d8a9339847fa3aba936b25697a964929d4f4555a.
 
 EARLIER, Dec 16 2026, 02:48: live was d8a9339. VANDA II's heading on "Where dreams meet heartbreak" now reads "The broker said she had great bones ..." (BJ's words; the old heading was the one approved drop).
