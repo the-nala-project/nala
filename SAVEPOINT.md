@@ -1,10 +1,14 @@
 # Nala Project savepoint
-QUEUED FOR THE NEXT BIG PUSH, approved by BJ Dec 16 2026:
-- Buyer's Guide (code/console/editorial/buyers_guide.md:221): "A slip that runs $700 in Tampa Bay runs $1,400 up here." becomes "A slip that runs $700 a month in Tampa Bay runs $1,400 a month up here." The old wording is the one approved drop on /finder. Right after it add (BJ's facts): "That's for a 35-foot boat on a seasonal or annual contract. Transient slips and moorings are much more expensive in both regions. Both also add environmental fees and whatever sales and local taxes apply, and you'll pay for water and electricity as well."
-- Vintage customs (code/console/editorial/vintage_customs.html:154): "The way in can be cheap: Courageous ..." becomes "The way in can be 'cheaper' but it will never be 'cheap': Courageous ..." (BJ's words). The old wording is an approved drop on /sail/vintage-customs.
+NOW Dec 16 2026, 03:41: POINT RELEASE, live is 2887095 (BJ: "roll out what we got everything that can rool. mark it as a point release"). Tag point-2026-12-16. Checked live.
+- FROM HERE (BJ, Dec 16 2026): no new development, no new pages or tabs. Corrections, filling in data, and outreach to find people who might buy.
+- Live in it: Tall Sea Tales tab (/tall-sea-tales, every piece on one list); Materials & Techniques tab (/guide/materials-and-techniques, Gougeon brothers first); better links to /west and /luminaries; slip costs per month with fees and utilities on /finder; "cheaper but never cheap" on /sail/vintage-customs.
+- Approved drops: the old menu line, and those two old wordings. Nothing is queued now.
+- A new piece goes in code/console/editorial/tall_sea_tales.md the day it goes out (a test fails if a guide is missing).
+- BJ is writing the techniques himself (production molding to carvel); his words replace the short briefs in materials_techniques.md.
+- Roll back: deploy_app.sh 2fd6e1a0229529d7c3f1c4b1c4da0e92575cb460.
+- NEXT: letter to Lyman-Morse (their page is live); general outreach letter; log the Younique reply if it comes. Data: Sabre 38 shows the Sabre 386's length and beam (claims 83680, 83679; right is 37.83 x 11.50), needs BJ's word and BEFORE=1.
 
-NOW Dec 16 2026, 03:21: live is 2fd6e1a (BJ: "Yes, build and release"). New page /guide/yanks-and-dutchmen, linked from /sail, the heartbreak page, Swan 48 and both Seguin 52 pages; PATRICIAN TIGER and LUCKY STAR by name on /sail; PATRICIAN TIGER on /sail/vintage-customs. Roll back to 2c47aa3a470896a1699fdbe47c22e27cffa3f57b.
-- WAITING ON BJ: a Stories tab in the top menu, plus better links to /west and /luminaries (today only at the bottom of /sail/vintage-customs).
+EARLIER, Dec 16 2026, 03:21: live was 2fd6e1a (BJ: "Yes, build and release"). New page /guide/yanks-and-dutchmen, linked from /sail, the heartbreak page, Swan 48 and both Seguin 52 pages; PATRICIAN TIGER and LUCKY STAR by name on /sail; PATRICIAN TIGER on /sail/vintage-customs. Roll back to 2c47aa3a470896a1699fdbe47c22e27cffa3f57b.
 
 EARLIER, Dec 16 2026, 03:12: live was 2c47aa3. LIVE and checked: links to the 10 Metres page on /sail and /sail/vintage-customs.
 - Released with quick.sh, no data loaded. Roll back: deploy_app.sh d8a9339847fa3aba936b25697a964929d4f4555a.
