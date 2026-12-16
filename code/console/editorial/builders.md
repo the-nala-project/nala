@@ -86,7 +86,7 @@ It started with a storm. In 1842 a young shipwright named Pietro Riva repaired t
 
 Serafino's son Carlo took over around 1950. He admired the American Chris-Craft runabouts, and he set out to build a mahogany runabout finer than any of them. The Ariston and the twin engine Tritone came first.
 
-The Aquarama followed in 1962: mahogany under coat after coat of varnish, chromed fittings, a wraparound windshield and a sunbathing deck over two big V8s. She ran 26 to 29 feet and topped out at 40 to 50 knots, depending on the engines. People call her the Ferrari of the boat world. Later versions were the Super Aquarama, the Lungo and the Aquarama Special. About 765 were built in all, the last in 1996.
+The Aquarama followed in 1962: mahogany under coat after coat of varnish, chromed fittings, a wraparound windshield and a sunbathing deck over twin V8s, from 185 to 400 horsepower each. She ran 26 to 29 feet and topped out at 40 to 50 knots, depending on the engines. People call her the Ferrari of the boat world. Later versions were the Super Aquarama, the Lungo and the Aquarama Special. About 765 were built in all, the last in 1996.
 
 Sophia Loren had one. So did Brigitte Bardot. Ferruccio Lamborghini ordered his in 1968 with two of his own V12s in her, the only one built that way.
 
