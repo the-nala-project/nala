@@ -29,6 +29,8 @@ const GUIDES: &[(&str, &str)] = &[
     ("ranger-1937", include_str!("../editorial/ranger_1937.md")),
     ("dunkirk-little-ships", include_str!("../editorial/dunkirk_little_ships.md")),
 ];
+/// The Tall Sea Tales page (/tall-sea-tales; his name for it): every piece on the site, grouped (BJ Dec 16 2026: "these need to be more prominent")
+const STORIES: &str = include_str!("../editorial/tall_sea_tales.md");
 /// Guides every class page links to, whatever the class
 const FOR_EVERY_CLASS: &[&str] = &["insurance"];
 
@@ -107,6 +109,21 @@ pub fn guides_for(class_label: &str) -> Vec<(&'static str, String)> {
 /// The class name says which rig she carries
 fn is_rig_name(s: &str) -> bool {
     s.to_lowercase().split(|c: char| !c.is_alphanumeric()).any(|w| ["sloop", "cutter", "solent", "slutter", "ketch", "yawl", "schooner"].contains(&w))
+}
+
+/// /tall-sea-tales: the pieces by group, each with a line on what it is about.
+pub fn stories() -> String {
+    let mut h = String::from(r#"<article class="report"><p class="kicker">Pedigreed Yacht Guide</p><h1>Tall Sea Tales</h1>
+<p class="lede">The boats, the people who built and sailed them, and the ideas that changed them. All in one place. The name is a joke. The stories are real.</p>"#);
+    for l in STORIES.lines().map(str::trim) {
+        if let Some(g) = l.strip_prefix("## ") { h += &format!("<h2>{}</h2>", esc(g)); }
+        else if l.starts_with('/') {
+            let mut c = l.splitn(3, '|').map(str::trim);
+            let (u, t, about) = (c.next().unwrap_or(""), c.next().unwrap_or(""), c.next().unwrap_or(""));
+            h += &format!(r#"<p><a href="{}"><b>{}</b></a><br>{}</p>"#, esc(u), esc(t), esc(about));
+        }
+    }
+    h + "</article>"
 }
 
 /// Every explainer slug, for the sitemap.
@@ -217,6 +234,9 @@ pub fn class_note(label: &str) -> String {
         else if let Some(v) = l.strip_prefix("> ") {
             flush(&mut cur, &mut rows, &mut h);
             h = match h.strip_suffix("</blockquote>") { Some(x) => format!("{x}<br>{}</blockquote>", esc(v)), None => format!("{h}<blockquote>{}</blockquote>", esc(v)) };
+        }
+        else if let Some((t, u)) = l.strip_prefix('[').and_then(|r| r.strip_suffix(')')).and_then(|r| r.split_once("](/")) {
+            flush(&mut cur, &mut rows, &mut h); h += &format!(r#"<p><a href="/{}">{}</a></p>"#, esc(u), esc(t));
         }
         else if l.is_empty() || l.starts_with('#') { flush(&mut cur, &mut rows, &mut h); }
         else { if !rows.is_empty() { flush(&mut cur, &mut rows, &mut h); } if !cur.is_empty() { cur.push(' '); } cur += l; }
@@ -335,5 +355,13 @@ mod dunkirk_tests {
         assert!(!h.contains("|---"));
         assert!(h.contains("<h2>The idea never died. Ask Louisiana.</h2>"));
         assert!(h.contains("<h2>The man who took Sundowner</h2>") && !h.contains("**") && !h.contains("]("));
+    }
+
+    #[test]
+    fn every_guide_is_on_the_stories_page() {
+        let s = super::stories();
+        for g in super::guide_slugs() { assert!(s.contains(&format!(r#"href="/guide/{g}""#)), "{g} is missing from editorial/tall_sea_tales.md"); }
+        for p in ["/west", "/luminaries"] { assert!(s.contains(&format!(r#"href="{p}""#))); }
+        assert!(super::class_note("De Dood S&S 42").contains(r#"<a href="/west">"#));
     }
 }

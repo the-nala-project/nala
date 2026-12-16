@@ -129,6 +129,8 @@ pub async fn builders(conn: &mut PgConnection, kind: &str) -> Result<String> {
 molds and plans went. An owner of an older boat often needs exactly this: who can still work on her, and who holds her drawings.</p>
 <h2>The Sweet Water Seas</h2><p>Tartan, Kanter, Gozzard, C&amp;C, Whitby, Palmer Johnson and Burger all built on the Great Lakes, and yet their story is bound up with the New England boats:
 the same designers drew for both. <a href="/builders/great-lakes">Read about the Great Lakes builders →</a></p>
+<h2>Wood, glue and an iceboat</h2><p>Many of the finest wooden hulls built today are cold-molded: thin layers of wood glued into one solid shell, with no seams to leak. Three brothers in Michigan who wanted a better iceboat had a lot to do with that.
+<a href="/west">Read about WEST →</a></p>
 <h2 id="finns">Why the Finns are here</h2><p>This is mostly a New England collection, so why Swan and Baltic? The curator's answer: the same blue water character, and the same design pedigree.</p>
 <p>Fifteen of the Swan classes on file here, the 36, 41, 44, 47 and 65 among them, came off the boards at Sparkman &amp; Stephens, the New York office that also drew for Hinckley, Morris and Tartan. Baltic was started by men who left the Swan yard, and its first boats were drawn by C&amp;C of Ontario.</p>
 <p>They were built to go offshore and come home again, and that's the test for every sailboat here. Where she was built comes second.</p>"#);
@@ -230,7 +232,8 @@ pub async fn designers(conn: &mut PgConnection) -> Result<String> {
     }
     rows.sort_by(|a, b| surname_key(&a.1).cmp(&surname_key(&b.1)).then_with(|| crate::order::natural_cmp(&a.1, &b.1)));   // BJ Dec 3: by last name; then A to Z
     let mut h = String::from(r#"<article class="report"><p class="kicker">Pedigreed Yacht Guide</p><h1>The designers</h1>
-<p class="lede">The naval architects behind the classes, with the boats of theirs we keep, and where to read more about their work.</p>"#);
+<p class="lede">The naval architects behind the classes, with the boats of theirs we keep, and where to read more about their work.</p>
+<p>Designers draw the boats. For the people who sailed them hardest, see <a href="/luminaries">Luminaries of American yachting →</a></p>"#);
     h += DIR_CSS;
     for (id, name, web, note) in rows {
         if HISTORIC.iter().any(|x| x.0 == id) {

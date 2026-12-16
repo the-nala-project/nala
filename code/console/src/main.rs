@@ -166,6 +166,7 @@ async fn main() -> Result<()> {
             .route("/sail/far-east-built", get(public_far_east))
             .route("/builders/great-lakes", get(public_great_lakes))
             .route("/luminaries", get(|| async { Html(public::page("Luminaries of American yachting", &site::luminaries())) }))
+            .route("/tall-sea-tales", get(|| async { Html(public::page("Tall Sea Tales", &editorial::stories())) }))
             .route("/west", get(|| async { Html(public::page("WEST: the iceboat glue that changed boatbuilding", &site::west())) }))
             .route("/sail/vintage-customs", get(|| async { Html(public::page("Vintage customs and small runs", &site::vintage_customs())) }))
             .route("/power/{split}", get(public_power_split))

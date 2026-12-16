@@ -317,6 +317,8 @@ Her broker says she came out of a three-year renovation in 2022.
 ### Dipping a Steinway into the ocean
 LUCKY STAR is cold-molded: three layers of mahogany, each 9 millimeters thick, glued up over stringers, with eight coats of varnish on the outside. The topsides are all brightwork. The curator had never seen one, and says NALA may have a rival.
 
+[WEST: how gluing wood into one solid shell changed boatbuilding](/west)
+
 ### Is she a Swan?
 Her broker calls her a Swan 42. The plate on board says Joh. de Dood & Sohn, Bremen, number 550. So she comes from Sparkman & Stephens, who drew the early Swans, but she was built in Germany, in wood, not at Nautor's yard in Finland. Nautor's own Swan 42 came later, in 1980, in fiberglass, and Ron Holland drew that one.
 

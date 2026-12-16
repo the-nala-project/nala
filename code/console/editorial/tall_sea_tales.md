@@ -1,0 +1,30 @@
+# The Tall Sea Tales page (/tall-sea-tales): every piece on the site, in page order. "## <group>", then one line per piece:
+# /page | title | what it is about. A new guide must be added here the day it goes out; a test fails if one is missing.
+
+## How they're built
+/west | WEST: the iceboat glue that changed boatbuilding | Three brothers in Michigan wanted a better iceboat. What they worked out, soaking wood in epoxy and gluing it into one solid shell, changed how wooden boats are built and repaired.
+/guide/yanks-and-dutchmen | These Yanks and Dutchmen do it right for you | A yard in Maine and a yard in the Netherlands build your boat out of plywood first, and ask you to come and walk around in it.
+/guide/centerboards | Centerboards: shoal draft without giving up the windward work | How a long shoal keel and a board that drops let a deep-sea yacht into thin water.
+/guide/rigs | Rigs: sloop, cutter, ketch, yawl and schooner | What each one is, and how to tell them apart.
+
+## The boats
+/guide/where-dreams-meet-heartbreak | Where dreams meet heartbreak: poor ZARIK | Two beautiful boats went into two good yards for big refits. One came out gleaming. The other is sitting in a tent with a hole in her.
+/guide/ten-metres | The 10 Metres: the ones still with us | Racing yachts of the 1910s and 1920s, 50 to 60 feet long, and the survivors we can name.
+/guide/ranger-1937 | Ranger and the 1937 America's Cup | The 135 foot J-Class yacht drawn by Starling Burgess and Olin Stephens for Harold Vanderbilt.
+/guide/who-yah-got | Who yah got? | The Yanks vs. the Euroweanies. Two good boats, one mooring, one check.
+/guide/chris-craft-runabouts | The American Rivas: Chris-Craft's mahogany runabouts | Before there was an Aquarama there was a Chris-Craft.
+/guide/dunkirk-little-ships | The Little Ships of Dunkirk | In 1940 Britain sent everything that floated, and brought its army home.
+
+## The people
+/luminaries | Luminaries of American yachting | Dennis Conner, Buddy Melges, Ted Turner and the others who sailed so hard that the sport never looked the same after.
+/guide/carolina-sportfishermen | The Carolina sport fishermen: the builders | As Maine is to classic sailing yachts, North Carolina is to the sport fisherman.
+/builders/great-lakes | The Great Lakes builders | The Sweet Water Seas: yards on the lakes whose story is bound up with the New England boats.
+/kittery-point | The Captain Nemo boat | The curator's childhood memories of Bud McIntosh's barn and the big schooner that grew inside it.
+
+## Racing
+/guide/racing-rules | Racing rules, and how they shaped the boats | If you want to know why an old racer looks the way she does, ask what rule she was drawn to.
+
+## Before you buy
+/guide/do-you-really-want-to | Do you really want to do this? | Sit down with two cops before you write the check. The bad one goes first.
+/guide/cheap-classic | What a cheap classic really costs: a 1973 Bristol 35 | Pedigree at the price of a used car, and what comes after.
+/guide/insurance | Insuring a classic yacht: what to settle before you make an offer | What the underwriter will ask, and why to ask for a quote first.
