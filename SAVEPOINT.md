@@ -1,4 +1,10 @@
 # Nala Project savepoint
+QUEUED FOR THE NEXT MAJOR RELEASE (BJ, Dec 16 2026: "Stage the Ssabre dimension correction for later but don;t deploy yet"). FULL BACKUP FIRST: mutate.sh with BEFORE=1, "BACKUP COMPLETE" seen before anything runs.
+- Sabre 38 (class f6bef0da-e010-4e5f-9291-a4f3a94b33fa) shows 38.60 x 12.70 (claims 83680 loa_ft, 83679 beam_ft, median of 217 registered boats). Those are the Sabre 386's figures.
+- DO NOT load 37.83 x 11.50 for the whole class, as first told to BJ: that is the Mark I only. Coast Guard file, checked Dec 16: Mark I 1981-86 = 37.8 x 11.5 (57 boats); Mark II 1987-95 = 38.7 x 12.3 (91 boats, nine of them built 1987); three filed here are really 386s by size (2004-2007, 38.6 x 12.7).
+- Stray classes to fold in: Sabre 38 MkI (99d74d79, 2 boats), Mk Ii (16a2f789, 1), MK II (494ec398, 1), Sabre Sabre 38 Mk Ii (9a424ff4, 1).
+- WAITING ON BJ: split into Mark I and Mark II, or one page showing both sizes. The load is NOT written yet; nothing on live or staging was changed.
+
 NOW Dec 16 2026, 03:41: POINT RELEASE, live is 2887095 (BJ: "roll out what we got everything that can rool. mark it as a point release"). Tag point-2026-12-16. Checked live.
 - FROM HERE (BJ, Dec 16 2026): no new development, no new pages or tabs. Corrections, filling in data, and outreach to find people who might buy.
 - Live in it: Tall Sea Tales tab (/tall-sea-tales, every piece on one list); Materials & Techniques tab (/guide/materials-and-techniques, Gougeon brothers first); better links to /west and /luminaries; slip costs per month with fees and utilities on /finder; "cheaper but never cheap" on /sail/vintage-customs.
@@ -6,7 +12,7 @@ NOW Dec 16 2026, 03:41: POINT RELEASE, live is 2887095 (BJ: "roll out what we go
 - A new piece goes in code/console/editorial/tall_sea_tales.md the day it goes out (a test fails if a guide is missing).
 - BJ is writing the techniques himself (production molding to carvel); his words replace the short briefs in materials_techniques.md.
 - Roll back: deploy_app.sh 2fd6e1a0229529d7c3f1c4b1c4da0e92575cb460.
-- NEXT: letter to Lyman-Morse (their page is live); general outreach letter; log the Younique reply if it comes. Data: Sabre 38 shows the Sabre 386's length and beam (claims 83680, 83679; right is 37.83 x 11.50), needs BJ's word and BEFORE=1.
+- NEXT: letter to Lyman-Morse (their page is live); general outreach letter; log the Younique reply if it comes. Data: Sabre 38, see the queue above.
 
 EARLIER, Dec 16 2026, 03:21: live was 2fd6e1a (BJ: "Yes, build and release"). New page /guide/yanks-and-dutchmen, linked from /sail, the heartbreak page, Swan 48 and both Seguin 52 pages; PATRICIAN TIGER and LUCKY STAR by name on /sail; PATRICIAN TIGER on /sail/vintage-customs. Roll back to 2c47aa3a470896a1699fdbe47c22e27cffa3f57b.
 
