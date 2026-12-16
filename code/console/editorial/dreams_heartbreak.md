@@ -94,6 +94,8 @@ Then her insides came out. The new owner gutted her and did the work alone, with
 ## What happened to her
 She made it back to the water. In the summer of 2024 VANDA II was launched, black with gold stripes, with no finished interior and a composting toilet. The holding tank never did turn up.
 
+{NOTE:The curator on composting toilets|One thing the curator would NEVER have on board, on any craft, is a composting toilet. He doesn't care how green it is, or how much plumbing it helps eliminate.|They're sold as "nearly odorless". That is exactly what it smells like, in your head, after one chili dinner aboard. Sewage treatment plant engineers always use that same term: "nearly odorless".}
+
 {FILM:LZmz3fwvFQY|VANDA II just before her launch, June 2024|Vanda Crew Sailing}
 
 On her first sail the engine quit in San Diego Bay. With only the mainsail up, they sailed her under the Coronado Bridge and got the anchor down. The trouble was a fuel pump that blocked the fuel, and then a filter put in backwards. The new owner found it, fixed it, and told everybody about it.

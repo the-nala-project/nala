@@ -12,7 +12,7 @@ const RACES: &str = include_str!("../editorial/ocean_races.md");
 const BUYERS: &str = include_str!("../editorial/buyers_guide.md");
 const CLASS_NOTES: &str = include_str!("../editorial/class_notes.md");
 /// Explainer pages at /guide/<slug>: (slug, text). Text: "# Title", a "classes:" line, then "## Heading" sections and paragraphs.
-/// On a line of its own: {FILM:id|title|channel} is a film, [words](/page) a link to one of our pages.
+/// On a line of its own: {FILM:id|title|channel} is a film, {NOTE:words to click|paragraph|...} a footnote that opens, [words](/page) a link to one of our pages.
 const GUIDES: &[(&str, &str)] = &[
     ("centerboards", include_str!("../editorial/centerboards.md")),
     ("materials-and-techniques", include_str!("../editorial/materials_techniques.md")),
@@ -49,6 +49,13 @@ pub fn guide(slug: &str) -> Option<(String, String)> {
         else if l.starts_with("classes:") || l.starts_with("<!--") { continue; }
         else if l.starts_with('|') { flush(&mut cur, &mut h); h += &table_row(l); }
         else if l.starts_with("{FILM:") { flush(&mut cur, &mut h); h += &crate::videos::fill_films(l); }
+        else if let Some(n) = l.strip_prefix("{NOTE:").and_then(|r| r.strip_suffix('}')) {   // {NOTE:words to click|paragraph|paragraph} opens in place
+            flush(&mut cur, &mut h);
+            let mut parts = n.split('|');
+            h += &format!(r#"<details class="note" style="margin:-.4em 0 1.2em"><summary style="cursor:pointer;color:var(--accent);font-size:.95rem">* {}</summary>"#, esc(parts.next().unwrap_or("")));
+            for t in parts { h += &format!("<p>{}</p>", esc(t)); }
+            h += "</details>";
+        }
         else if let Some((t, u)) = l.strip_prefix('[').and_then(|r| r.strip_suffix(')')).and_then(|r| r.split_once("](/")) {
             flush(&mut cur, &mut h); h += &format!(r#"<p><a href="/{}">{}</a></p>"#, esc(u), esc(t));
         }
@@ -310,6 +317,7 @@ mod tests {
         // centerboard guide where it fits, the insurance guide on every class
         assert_eq!(super::guides_for("Hinckley Bermuda 40").len(), 4);
         let (_, b) = super::guide("where-dreams-meet-heartbreak").unwrap();
+        assert!(b.matches(r#"<details class="note""#).count() == 1 && !b.contains("{NOTE"));
         assert!(b.matches("youtube-nocookie.com/embed/").count() == 7 && b.matches("<table>").count() == 2 && !b.contains("{FILM") && !b.contains("<!--"));
         let (t, b) = super::guide("yanks-and-dutchmen").unwrap();
         assert!(t == "These Yanks and Dutchmen do it right for you" && b.matches("youtube-nocookie.com/embed/").count() == 4 && !b.contains("{FILM") && !b.contains("](/") && !b.contains("<!--"));
