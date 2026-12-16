@@ -118,6 +118,13 @@ Ray Hunt himself died in 1978, twenty years before the first one. What the boats
 
 [Ray Hunt, the designer](/designers)
 
+## Chris-Craft
+The curator calls their mahogany runabouts the American Rivas. Carlo Riva admired them, and set out to build a finer one.
+
+Chris Smith built his first boat in 1874, at 13. By the late 1920s his company in Algonac, Michigan, had runabouts on an assembly line and sold them on the installment plan. The one everybody pictures is the 19-foot barrel back: 433 built, from 1939 to 1942. The Smith family sold the company in 1960, and the name is still on new boats.
+
+[The American Rivas: the films, and what they cost](/guide/chris-craft-runabouts)
+
 ## Scarborough Boatworks
 Ricky Scarborough built his first in 1977 because he needed a commercial fishing boat and could not afford one. Ricky Jr. runs it now.
 

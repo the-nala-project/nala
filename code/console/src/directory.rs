@@ -99,8 +99,9 @@ pub async fn stories(conn: &mut PgConnection, party: &str) -> Result<Vec<String>
 }
 
 /// Power yards on /builders for their own sake: (anchor, name as in editorial/builders.md, place, website). No class of theirs is on
-/// file, and all are in business. One yard, one entry (BJ Dec 15 2026: Riva first; Chris-Craft, Gar Wood, Lyman and Hacker to follow).
+/// file, and all are in business. One yard, one entry (BJ Dec 15 2026: Riva first, then Chris-Craft; Gar Wood, Lyman and Hacker to follow).
 const POWER_YARDS: &[(&str, &str, &str, &str)] = &[("riva", "Riva", "Sarnico, Italy", "https://www.riva-yacht.com"),
+    ("chris-craft", "Chris-Craft", "Founded at Algonac, Michigan", "https://www.chriscraft.com"),
     // the Carolina sport fisherman yards (BJ Dec 16 2026); their story is /guide/carolina-sportfishermen
     ("scarborough", "Scarborough Boatworks", "Wanchese, North Carolina", "https://www.scarboroughboatworks.com"),
     ("jarrett-bay", "Jarrett Bay Boatworks", "North Carolina", "https://www.jarrettbay.com"),
