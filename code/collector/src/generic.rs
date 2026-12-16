@@ -141,7 +141,7 @@ fn apply(l: &mut Listing, kinds: &mut Vec<String>, label: &str, value: &str) {
 }
 
 /// All JSON-LD blocks on the page
-fn json_ld(page: &str) -> Vec<Value> {
+pub fn json_ld(page: &str) -> Vec<Value> {
     let mut out = Vec::new();
     let mut rest = page;
     while let Some(i) = rest.find("application/ld+json") {
@@ -155,7 +155,7 @@ fn json_ld(page: &str) -> Vec<Value> {
 }
 
 /// A JSON-LD value can be one item, a list, or {"@graph": [...]}
-fn items(v: &Value) -> Vec<Value> {
+pub fn items(v: &Value) -> Vec<Value> {
     match v {
         Value::Array(a) => a.iter().flat_map(items).collect(),
         Value::Object(o) if o.contains_key("@graph") => items(&o["@graph"]),
@@ -216,7 +216,7 @@ fn pairs(body: &str) -> Vec<(String, String)> {
 }
 
 /// Visible text split into lines at block boundaries
-fn lines(html: &str) -> Vec<String> {
+pub fn lines(html: &str) -> Vec<String> {
     let mut s = String::with_capacity(html.len() / 4);
     let mut rest = html;
     // drop scripts and styles
@@ -300,16 +300,16 @@ pub fn length_ft(s: &str) -> Option<f64> {
     Some((v * 100.0).round() / 100.0).filter(|v| *v > 1.0 && *v < 400.0)
 }
 
-/// "18,000 lbs", "8 165 kg" -> pounds
-fn weight_lb(s: &str) -> Option<f64> {
+/// "18,000 lbs", "8 165 kg", "12.5 Tonnes" -> pounds
+pub fn weight_lb(s: &str) -> Option<f64> {
     let t = s.to_lowercase();
     let n: String = t.chars().take_while(|c| c.is_ascii_digit() || *c == ',' || *c == '.' || *c == ' ').collect();
     let v: f64 = n.replace([',', ' '], "").parse().ok()?;
-    Some(if t.contains("kg") { v * 2.204_62 } else { v }).map(|v| v.round())
+    Some(if t.contains("kg") { v * 2.204_62 } else if t.contains("tonne") { v * 2_204.62 } else { v }).map(|v| v.round())
 }
 
 /// "$1,300,000", "US$ 289,000", "€450,000", "£" -> (currency, amount)
-fn money(s: &str) -> Option<(&'static str, rust_decimal::Decimal)> {
+pub fn money(s: &str) -> Option<(&'static str, rust_decimal::Decimal)> {
     let t = s.trim();
     let cur = if t.contains('€') || t.to_uppercase().contains("EUR") { "EUR" }
         else if t.contains('£') || t.to_uppercase().contains("GBP") { "GBP" }

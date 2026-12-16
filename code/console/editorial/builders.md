@@ -149,3 +149,8 @@ Paul Spencer, an Oregon Inlet captain, mortgaged the house at 23 to build his fi
 John Bayliss opened the yard in 2002. He came to it from fishing, like the rest of them.
 
 [The Carolina sport fishermen: the builders](/guide/carolina-sportfishermen)
+
+## Abeking & Rasmussen
+The yard at Lemwerder, on the Weser below Bremen, built boats for Americans twice. In 1926 and 1927 it built fourteen 10 Metres for members of the New York Yacht Club. Then from 1950 to 1966 it built 99 of the 103 Concordia yawls for the Howlands' Concordia Company in Massachusetts.
+
+Drayton Cochran, a yachtsman from Oyster Bay, ordered the first one. The war had left the yard with very little yacht work, and it could build her for a good deal less than an American yard.

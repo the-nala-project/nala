@@ -7,6 +7,10 @@ broker-curtis-stokes|Curtis Stokes|broker|https://www.curtisstokes.net listing
 broker-knot10|Knot 10|broker|https://knot10.com boat
 broker-northpoint|North Point Yacht Sales|broker|https://www.northpointyachtsales.com boat
 broker-cmaf|CMAF yacht donation|broker|https://cmafyachtdonation.org post
+broker-sandeman|Sandeman Yacht Company|broker|https://www.sandemanyachtcompany.co.uk /yacht/
+broker-brooklin|Brooklin Boat Yard brokerage|broker|https://brokerage.brooklinboatyard.com sitemap
+broker-artisan|Artisan Boatworks|broker|https://www.artisanboatworks.com boat
+broker-concordia|Concordia Company|broker|https://www.concordiaboats.com /brokerage/
 broker-crusader|Crusader Yacht Sales|hand|its site map does not list its boats
 broker-southpaw|Southpaw Yacht Sales|hand|its site refuses our bot
 registry-uscg|US Coast Guard registry|hand|the Coast Guard site refuses scripts; downloaded by hand

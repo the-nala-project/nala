@@ -4,6 +4,13 @@ QUEUED FOR THE NEXT MAJOR RELEASE (BJ, Dec 16 2026: "Stage the Ssabre dimension 
 - DO NOT load 37.83 x 11.50 for the whole class, as first told to BJ: that is the Mark I only. Coast Guard file, checked Dec 16: Mark I 1981-86 = 37.8 x 11.5 (57 boats); Mark II 1987-95 = 38.7 x 12.3 (91 boats, nine of them built 1987); three filed here are really 386s by size (2004-2007, 38.6 x 12.7).
 - Stray classes to fold in: Sabre 38 MkI (99d74d79, 2 boats), Mk Ii (16a2f789, 1), MK II (494ec398, 1), Sabre Sabre 38 Mk Ii (9a424ff4, 1).
 - WAITING ON BJ: split into Mark I and Mark II, or one page showing both sizes. The load is NOT written yet; nothing on live or staging was changed.
+- CLASSIC BROKERS + CONCORDIA (BJ Dec 16: "use the 200 k ruke to elimnate hulls ... we definitely want the concordias designer builder class"). BUILT, tested on staging, NOT on live, not pushed. Touches the scraper and the database, so release.sh (POINT=1), never quick.sh:
+  - Scraper build fix: data/broker_sites.csv was missing from the collector image; that is why Curtis Stokes, Knot 10 and North Point failed Dec 14.
+  - Readers for Sandeman, Brooklin, Artisan, Concordia (code/collector/src/classic.rs). Sandeman: asking $200,000 AND 35 ft. Artisan and Concordia's other boats: the same. Concordia yawls never knocked out. Brooklin: everything kept, rule trips flagged "your call". Everything lands on the curation list, nothing on the site by itself.
+  - Migration 95: the four schedules PAUSED; Abeking & Rasmussen confirmed as a builder name. Brooklin and Concordia are written to first, then turned on.
+  - ORDER ON LIVE: migration 95, then `infra/envs/live/mutate.sh bash data/curation/concordia_live.sh` (25 boats + 1 for BJ), then the pages: they link to /class/concordia-39 and -41.
+  - Pages: Concordia section on /sail/vintage-customs, two class notes, Abeking & Rasmussen on /builders. The Luders 16 page text below goes out in the same release, with its one approved drop.
+  - CMAF still fails for its own reason ("no listing page came back"): not looked into.
 
 NOW Dec 16 2026, 07:40: LUDERS 16 LOADED ON LIVE (BJ: "please make the esception for the luders-16"). One row in ref.admission_exception, the class (/class/luders-16, 44d1b128), Luders Marine Construction, Bill Luders, TRIES (1947) and FURY, three films. Small add-only load, no backup. Code on live is still 8c92e62.
 - BUILT, TESTED, NOT RELEASED: Luders 16 section, MICKEY FINN line and LOVISA on /sail/vintage-customs; Bill Luders bio on /designers; Swan 41 vs. Tartan 42 on Who yah got. Waits on BJ. quick.sh /sail/vintage-customs /guide/who-yah-got /designers /class/luders-16, with one approved drop: "Two matches so far." becomes "Three matches so far."

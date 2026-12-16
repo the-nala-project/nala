@@ -339,6 +339,26 @@ This is where the Bermuda 40 comes from. Bill Tripp Jr. drew the Block Island 40
 
 Look one generation further back and you find FINISTERRE, the Sparkman & Stephens yawl that won three Bermuda Races in a row.
 
+## Concordia 39
+A hurricane made her. In September 1938 it smashed Llewellyn Howland's old pilot cutter at Padanaram, Massachusetts, and he wanted a boat to replace her: one that could stand up to Buzzards Bay, race, and take the family cruising. Ray Hunt drew her for the Concordia Company, with a large say from Howland and his son Waldo.
+
+The first four were built in Massachusetts. Abeking & Rasmussen, in Germany, built the rest of the 103, the 41s among them, from 1950 to 1966.
+
+### What to look at
+She is planked in mahogany on oak frames, and the youngest is from 1966. Ask when she was last refastened, what has been done to her frames, and who did it. Then have a surveyor who knows wooden boats look at her. We record these boats' history and do not grade their condition.
+
+[The whole story of the Concordia yawls](/sail/vintage-customs#concordia)
+
+## Concordia 41
+The Concordia 39 made longer and a plank deeper, for more room and headroom below. Ray Hunt had one himself: he took Harrier to Cowes in 1955 and won six races out of six.
+
+All of the 41s came from Abeking & Rasmussen, in Germany.
+
+### What to look at
+The same as the 39: the fastenings, the frames, and a surveyor who knows wooden boats. We record these boats' history and do not grade their condition.
+
+[The whole story of the Concordia yawls](/sail/vintage-customs#concordia)
+
 ## Whitby 42
 Not the prettiest girl at the dance. She's large boned but has fine features. She certainly will take you where you want to go, even in a blow.
 

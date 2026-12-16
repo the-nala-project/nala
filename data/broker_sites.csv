@@ -1,8 +1,12 @@
-host,publisher,website,short,tag,by,id_prefix,listing_path,stop,notes
-curtisstokes.net,Curtis Stokes & Associates,https://www.curtisstokes.net,Curtis Stokes,CSA,extractor:curtisstokes-v1,YachtBroker,/listings/,<dt>Lying</dt>,YachtBroker pool; similar-boats strip starts at the first Lying
-knot10.com,Knot 10 Yacht Sales,https://knot10.com,Knot 10,K10,extractor:knot10-v1,Knot10,/boat/,,WordPress
-northpointyachtsales.com,North Point Yacht Sales,https://www.northpointyachtsales.com,North Point,NPY,extractor:northpoint-v1,NorthPoint,/used-pre-owned-boats-for-sale-detail/,,Boats Group-powered site (decision 62: ambiguity not a ban); used boats only
-crusaderyachts.com,Crusader Yacht Sales,https://www.crusaderyachts.com,Crusader,CRU,extractor:crusader-v1,Crusader,/listings/,,WordPress
-nortonyachts.com,Norton Yachts,https://www.nortonyachts.com,Norton,NOR,extractor:norton-v1,Norton,/inventory/,,terms bind scrapers but do not ban (decision 62)
-southpawyachtsales.com,Southpaw Yacht Sales,https://southpawyachtsales.com,Southpaw,SPW,extractor:southpaw-v1,YachtBroker,/yacht-details/,,IYBA search plugin (shared MLS: boats listed by many brokers); YachtBroker id = vessel= in the address
-cmafyachtdonation.org,Cal Poly Maritime Academy Yacht Donation Program,https://cmafyachtdonation.org,CMAF,CMA,extractor:cmaf-v1,CMAF,/,,Donation program; boats are posts at the site root (listing_path / keeps root-level addresses)
+host,publisher,website,short,tag,by,id_prefix,listing_path,stop,notes,mode
+curtisstokes.net,Curtis Stokes & Associates,https://www.curtisstokes.net,Curtis Stokes,CSA,extractor:curtisstokes-v1,YachtBroker,/listings/,<dt>Lying</dt>,YachtBroker pool; similar-boats strip starts at the first Lying,
+knot10.com,Knot 10 Yacht Sales,https://knot10.com,Knot 10,K10,extractor:knot10-v1,Knot10,/boat/,,WordPress,
+northpointyachtsales.com,North Point Yacht Sales,https://www.northpointyachtsales.com,North Point,NPY,extractor:northpoint-v1,NorthPoint,/used-pre-owned-boats-for-sale-detail/,,Boats Group-powered site (decision 62: ambiguity not a ban); used boats only,
+crusaderyachts.com,Crusader Yacht Sales,https://www.crusaderyachts.com,Crusader,CRU,extractor:crusader-v1,Crusader,/listings/,,WordPress,
+nortonyachts.com,Norton Yachts,https://www.nortonyachts.com,Norton,NOR,extractor:norton-v1,Norton,/inventory/,,terms bind scrapers but do not ban (decision 62),
+southpawyachtsales.com,Southpaw Yacht Sales,https://southpawyachtsales.com,Southpaw,SPW,extractor:southpaw-v1,YachtBroker,/yacht-details/,,IYBA search plugin (shared MLS: boats listed by many brokers); YachtBroker id = vessel= in the address,
+cmafyachtdonation.org,Cal Poly Maritime Academy Yacht Donation Program,https://cmafyachtdonation.org,CMAF,CMA,extractor:cmaf-v1,CMAF,/,,Donation program; boats are posts at the site root (listing_path / keeps root-level addresses),
+brokerage.brooklinboatyard.com,Brooklin Boat Yard Brokerage,https://brokerage.brooklinboatyard.com,Brooklin,BBY,extractor:brooklin-v1,Brooklin,/sail/|/power/|/restorations/,,One-offs: everything they list; whatever trips a rule goes to the curation list (BJ Dec 16 2026),brooklin
+sandemanyachtcompany.co.uk,Sandeman Yacht Company,https://www.sandemanyachtcompany.co.uk,Sandeman,SYC,extractor:sandeman-v1,Sandeman,/yacht/,,One-offs: $200000 asking and 35 ft together (BJ Dec 16 2026: for now); no figure = curation list,sandeman
+artisanboatworks.com,Artisan Boatworks,https://www.artisanboatworks.com,Artisan,ABW,extractor:artisan-v1,Artisan,/boat/,,One-offs: $200000 and 35 ft; Concordia yawls always,artisan
+concordiaboats.com,Concordia Company,https://www.concordiaboats.com,Concordia,CON,extractor:concordia-v1,Concordia,/brokerage/,,Concordia yawls always; the rest $200000 and 35 ft,concordia

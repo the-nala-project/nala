@@ -12,6 +12,7 @@ mod scope;
 mod sites;
 mod wellington;
 mod generic;
+mod classic;
 mod sitemap;
 mod uscg;
 mod canada;
@@ -197,7 +198,7 @@ async fn main() -> Result<()> {
             let mut f = fetch::Polite::new(&site).await?;
             let all = listing_urls(&mut f, &site, sitemap.as_ref(), &filter).await?;
             let n = all.len();
-            let urls = scope::filter(&scope_rules, &site, all)?;
+            let urls = classic::in_scope(&scope_rules, &site, all)?;
             for (u, kind) in &urls { println!("{kind}\t{u}"); }
             eprintln!("{} listing URLs, {} in scope ({} dropped as out of scope)", n, urls.len(), n - urls.len());
         }
@@ -206,7 +207,7 @@ async fn main() -> Result<()> {
             eprintln!("policy OK: {} ({})", p.firm, p.verdict);
             let mut f = fetch::Polite::new(&site).await?;
             let all = listing_urls(&mut f, &site, sitemap.as_ref(), &filter).await?;
-            let urls = scope::filter(&scope_rules, &site, all)?;
+            let urls = classic::in_scope(&scope_rules, &site, all)?;
             let dir = format!("bronze_local/{}", site.host_str().unwrap_or("site"));
             std::fs::create_dir_all(&dir)?;
             let mut manifest = std::fs::OpenOptions::new().create(true).append(true).open(format!("{dir}/manifest.jsonl"))?;
@@ -275,7 +276,9 @@ fn parse_saved(dir: &str, summary: bool) -> Result<()> {
             println!("{}", serde_json::to_string_pretty(l)?);
             continue;
         }
-        let (tag, why) = match admit::admit(l) {
+        let mode = Url::parse(&l.source_url).ok().and_then(|u| sites::site_for(u.host_str().unwrap_or(""))).map_or("", |s| s.mode);
+        let verdict = if mode.is_empty() { admit::admit(l) } else { classic::judge(mode, l).into() };
+        let (tag, why) = match verdict {
             admit::Verdict::Pass => ("PASS  ", String::new()),
             admit::Verdict::Exempt(r) => ("EXEMPT", r),
             admit::Verdict::Fail(r) => ("FAIL  ", r),

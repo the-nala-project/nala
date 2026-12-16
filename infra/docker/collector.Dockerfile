@@ -13,6 +13,7 @@ RUN apt-get update && apt-get install -y --no-install-recommends ca-certificates
 WORKDIR /app
 COPY --from=build /src/code/target/release/collector /usr/local/bin/collector
 COPY data/site_policy.csv data/site_policy.csv
+COPY data/broker_sites.csv data/broker_sites.csv
 COPY data/scope/ data/scope/
 COPY code/scrapers.txt scrapers.txt
 COPY tools/ais_positions.py ais_positions.py

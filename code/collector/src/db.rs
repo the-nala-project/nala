@@ -10,6 +10,7 @@
 //! Dry run by default: one transaction, rolled back. `--commit` writes for real.
 
 use crate::admit::{self, Verdict};
+use crate::classic::{self, Judgment};
 use crate::listing::Listing;
 use crate::sites::{self, Site};
 use anyhow::{Context, Result};
@@ -74,7 +75,8 @@ pub async fn load(dir: &str, commit: bool) -> Result<()> {
             .split(|c: char| !c.is_ascii_alphanumeric()).filter(|w| !w.is_empty()).collect::<Vec<_>>().join("-");
         let probe = url::Url::parse(&format!("https://{}/x/{pseudo}", site.host))?;
         let ours = crate::scope::filter(&scope_rules, &probe, vec![probe.clone()]).map(|v| !v.is_empty()).unwrap_or(true);
-        if !ours {
+        let one_offs = !site.mode.is_empty(); // custom boats: classic.rs decides, not the builder list
+        if !ours && !one_offs {
             let slug = l.source_url.trim_end_matches('/').rsplit('/').next().unwrap_or("").to_string();
             st.skipped.push(format!("{slug}: not one of our builders ({} {})", txt(&l.make), txt(&l.model)));
             continue;
@@ -85,7 +87,17 @@ pub async fn load(dir: &str, commit: bool) -> Result<()> {
         st.got_year += l.year.is_some() as u32;
         st.got_price += l.asking_price.is_some() as u32;
         let slug = l.source_url.trim_end_matches('/').rsplit('/').next().unwrap_or("").to_string();
-        if let Verdict::Fail(why) = admit::admit(l) {
+        let mut review: Option<String> = None;
+        if one_offs {
+            match classic::judge(site.mode, l) {
+                Judgment::Skip(why) => {
+                    st.skipped.push(format!("{} {} ({slug}): {why}", txt(&l.boat_name), year(l)));
+                    continue;
+                }
+                Judgment::Review(why) => review = Some(format!("review: {}", why.join("; "))),
+                Judgment::Take => {}
+            }
+        } else if let Verdict::Fail(why) = admit::admit(l) {
             // BJ's exception list (ref.admission_exception, e.g. Sabre 34) overrides the 35 ft rule; admit.rs stays as BJ wrote it
             let model = format!("{} {}", txt(&l.make), txt(&l.model)).trim().to_string();
             let excepted = why.contains("under") && sqlx::query_scalar::<_, bool>(
@@ -99,7 +111,7 @@ pub async fn load(dir: &str, commit: bool) -> Result<()> {
         let words = format!("{} {} {} {}", txt(&l.make), txt(&l.model), txt(&l.builder), slug.replace('-', " ")).to_uppercase();
         let padded = format!(" {} ", words.split(|c: char| !c.is_ascii_alphanumeric()).filter(|w| !w.is_empty()).collect::<Vec<_>>().join(" "));
         // excluded unless an exception word is there (e.g. Nordhavn ... motorsailer)
-        if let Some((p, _)) = power.iter().find(|(p, except)| {
+        if let Some((p, _)) = power.iter().filter(|_| !one_offs).find(|(p, except)| {
             padded.contains(&format!(" {p} ")) && !except.iter().any(|w| words.contains(w.as_str()))
         }) {
             st.skipped.push(format!("{slug}: power boat ({p} is on the power list)"));
@@ -152,8 +164,8 @@ pub async fn load(dir: &str, commit: bool) -> Result<()> {
         ];
         for (attr, v) in hull_facts {
             if let Some(v) = v {
-                let note = s.ambiguous.iter().find(|(a, _)| *a == attr)
-                    .map(|(_, raw)| format!("ambiguous units: page says '{raw}' with no unit (decimal feet, or feet.inches?)"));
+                let note = review.take().or_else(|| s.ambiguous.iter().find(|(a, _)| *a == attr)
+                    .map(|(_, raw)| format!("ambiguous units: page says '{raw}' with no unit (decimal feet, or feet.inches?)")));
                 claim_noted(&mut tx, &hull_id, attr, v, source_id, None, note.as_deref(), &mut st).await?;
             }
         }
@@ -161,20 +173,27 @@ pub async fn load(dir: &str, commit: bool) -> Result<()> {
         // 4. design, designer, builder
         if let (Some(make), Some(model)) = (&l.make, &l.model) {
             let label = format!("{make} {model}");
-            let design_id = match find_entity(&mut tx, "design", &label).await? {
-                Some(id) => id,
+            let known = find_entity(&mut tx, "design", &label).await?;
+            if known.is_none() && one_offs { // a one-off is not a class: the boat keeps its facts and builder, no new model
+                *st.unlinked.entry(format!("model '{label}'")).or_default() += 1;
+            }
+            let design_id = match known {
+                Some(id) => Some(id),
+                None if one_offs => None,
                 None => {
                     let id = entity(&mut tx, "design", &label, &mut st).await?;
                     claim(&mut tx, &id, "design_name", json!(label), source_id, None, &mut st).await?;
                     claim(&mut tx, &id, "brand", json!(make), source_id, None, &mut st).await?;
-                    id
+                    Some(id)
                 }
             };
+            if let Some(design_id) = design_id {
             relationship(&mut tx, &hull_id, &design_id, "instance_of_design", None, source_id, &mut st).await?;
             if let Some(d) = &l.designer {
                 for p in parties(&mut tx, "designer", d, source_id, &mut st).await? {
                     relationship(&mut tx, &p, &design_id, "designed", None, source_id, &mut st).await?;
                 }
+            }
             }
         }
         if let Some(b) = &l.builder {
@@ -189,7 +208,9 @@ pub async fn load(dir: &str, commit: bool) -> Result<()> {
     if st.seen > 0 {
         let pct = |n: u32| 100 * n / st.seen;
         println!("health  {} pages read: LOA {}%  make {}%  year {}%  price {}%", st.seen, pct(st.got_loa), pct(st.got_make), pct(st.got_year), pct(st.got_price));
-        if pct(st.got_loa) < 70 || pct(st.got_make) < 70 {
+        // the wooden-boat sites often leave the length out, so there only a missing year or price means a broken reader
+        let thin = if site.mode.is_empty() { pct(st.got_loa) < 70 || pct(st.got_make) < 70 } else { pct(st.got_make) < 50 || pct(st.got_year) < 50 };
+        if thin {
             println!("WARNING  reader may be broken for {}: the site probably changed its page layout (check data/broker_sites.csv / the reader)", st.publisher);
         }
     }
@@ -197,7 +218,7 @@ pub async fn load(dir: &str, commit: bool) -> Result<()> {
         println!("skipped   {s}");
     }
     for (n, c) in &st.unlinked {
-        println!("unlinked  {n} (x{c}): not confirmed in ref.name_alias");
+        println!("unlinked  {n} (x{c}): not on file or not confirmed in ref.name_alias");
     }
     if commit {
         tx.commit().await?;

@@ -21,6 +21,8 @@ pub struct Site {
     /// generic reader only: path part that marks a listing page, and where the "similar boats" strip starts ("" = none)
     pub listing_path: &'static str,
     pub stop: &'static str,
+    /// "" = the ordinary readers and scope rules; else the one-off brokers (classic.rs): brooklin, sandeman, artisan, concordia
+    pub mode: &'static str,
 }
 
 pub const SITES: [Site; 2] = [
@@ -34,6 +36,7 @@ pub const SITES: [Site; 2] = [
         id_prefix: "YachtBroker",
         listing_path: "",
         stop: "",
+        mode: "",
     },
     Site {
         host: "wellingtonyachts.com",
@@ -45,6 +48,7 @@ pub const SITES: [Site; 2] = [
         id_prefix: "Wellington",
         listing_path: "",
         stop: "",
+        mode: "",
     },
 ];
 
@@ -57,6 +61,7 @@ fn configured() -> &'static [Site] {
         rdr.records().flatten().filter(|r| r.len() >= 9).map(|r| Site {
             host: leak(&r[0]), publisher: leak(&r[1]), website: leak(&r[2]), short: leak(&r[3]), tag: leak(&r[4]),
             by: leak(&r[5]), id_prefix: leak(&r[6]), listing_path: leak(&r[7]), stop: leak(&r[8]),
+            mode: leak(r.get(10).unwrap_or("")),
         }).collect()
     })
 }
@@ -73,7 +78,7 @@ pub fn parse(url: &Url, html: &str) -> Result<Option<Listing>> {
         Some("wellingtonyachts.com") => crate::wellington::parse(url, html),
         Some(_) => {
             let site = site_for(url.host_str().unwrap_or("")).expect("site_for just matched");
-            crate::generic::parse(url, html, site.listing_path, site.stop)
+            if site.mode.is_empty() { crate::generic::parse(url, html, site.listing_path, site.stop) } else { Ok(crate::classic::parse(site, url, html)) }
         }
         None => Ok(None),
     }

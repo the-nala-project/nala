@@ -110,7 +110,8 @@ pub async fn check_all(conn: &mut PgConnection) -> Result<Vec<Boat>> {
         let value_text: Option<String> = f.get(3);
         let Some(b) = boats.get_mut(&id) else { continue };
         let note: Option<String> = f.get(4);
-        if let Some(n) = note.filter(|n| n.starts_with("ambiguous")) {
+        // "review: ..." = the loader's reasons why the curator must decide on this boat himself (classic.rs)
+        if let Some(n) = note.filter(|n| n.starts_with("ambiguous") || n.starts_with("review: ")) {
             b.notes.push(format!("{attr}: {n}"));
         }
         match attr.as_str() {
@@ -185,7 +186,11 @@ pub async fn check_all(conn: &mut PgConnection) -> Result<Vec<Boat>> {
         let mut dups = Vec::new();
         // Unitless decimals: decimal feet, rounded to the inch, marked "~" (BJ Nov 26). Not a block.
         for n in &me.notes {
-            let attr = n.split(':').next().unwrap_or("");
+            let (attr, said) = n.split_once(": ").unwrap_or((n, ""));
+            if let Some(why) = said.strip_prefix("review: ") {
+                flags.push(format!("your call: {why}"));
+                continue;
+            }
             match me.nums.get(attr) {
                 Some(v) => advisories.push(format!("{attr} {} (page gave '{v}' with no unit: read as decimal feet)", ft_in(*v, true))),
                 None => advisories.push(n.clone()),
