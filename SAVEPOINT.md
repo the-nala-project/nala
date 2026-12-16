@@ -1,5 +1,10 @@
 # Nala Project savepoint
-NOW Dec 15 2026, 19:40: two Swans LOADED on live and checked (BJ: "yes swans next"). Data only, code still e1100df.
+NOW Dec 15 2026, 21:10: SHANNON pages written and committed (43d3cd9), NOT live. Live is still 34f5123.
+- quick.sh stopped before any change: (1) the jump menu on 8 Shannon class pages gains "Curator's notes", read as a dropped line; (2) /voyages 987 against 988, live's two copies disagree (wait for 12 equal reads).
+- WAITING FOR BJ: yes to the menu line, and to the list of 63 boats that change class (shown to him Dec 15; hull numbers prove 60). Moves = complete backup first.
+- Ready, waiting for his yes: SPIRIT II and the Tartan 37 centerboard film (data/curation/tartan_37_spirit_ii*).
+
+EARLIER Dec 15 2026, 19:40: two Swans LOADED on live and checked (BJ: "yes swans next"). Data only, code still e1100df.
 - XANADU (Swan 59, 1990) and NOONMARK VI (Swan 56, 1998, 2010 Bermuda Race win), each with her film. Test-run on staging first. Boats and films shown on both class pages, 6 of 6 reads. Small add-only, no backup of its own.
 - Still kept off, doubtful: "last of 59" Swan 59s (our page says 21), XANADU's rally win, NOONMARK VI's other race results.
 - FIRST JOB DEC 16, SHANNON (BJ: "good schedule that"): build counts and the deck story go on the Shannon pages, credited to Bill Ramos, Shannon Boat Company. APPROVED to make and release; do not ask BJ again, and no more notes to Mr. Ramos for sign-off ("too much ask"). He confirmed the story and sent the counts; a later correction gets fixed then.
