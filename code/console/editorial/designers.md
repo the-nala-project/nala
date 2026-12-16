@@ -46,8 +46,6 @@ Drake did the selling, Olin the drawing, and Rod saw that the boats were built a
 
 Olin Stephens sailed aboard Stormy Weather again in 2007, in his late nineties.
 
-{FILM:oECeEgEbp6s|GRAMPUS, a Nautor Swan 47: sailboat capsize? IOR, Episode 126|Lady K Sailing}
-
 ## W. Starling Burgess
 William Starling Burgess was born in Boston on Christmas Day 1878, into the trade. His father, Edward Burgess, designed three America's Cup defenders in a row: Puritan in 1885, Mayflower in 1886 and Volunteer in 1887.
 
