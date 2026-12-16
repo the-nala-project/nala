@@ -11,6 +11,18 @@ More than 330,000 men got out. The army lived to fight again, and the boats beca
 
 Some are still afloat. Their owners formed the Association of Dunkirk Little Ships after a return crossing in 1965, and every five years the boats cross to Dunkirk again under their own power. Only a proven Dunkirk ship may fly the Dunkirk Jack: the cross of St George defaced with the arms of Dunkirk.
 
+## Weekend toys that went to war for Britannia
+
+Plenty of these were somebody's weekend toy. Then they went to war for Britannia. In 1957 Ealing Studios tracked down owners of small boats and filmed the whole thing again, for the picture Dunkirk, with John Mills and Richard Attenborough. It came out in 1958. Watch the transoms: the curator has been reading the names off them.
+
+{FILM:WU7uWd3AwWo|March of the Little Boats, from Dunkirk (1958)|Rod Taylor and Birds}
+
+Massey Shaw is no actor. She is the London fireboat that went over in 1940, back for the picture. She had been to sea once in her life, on delivery. Thirteen volunteers took her, painting over her polished brass on the way down the river, with a compass bought at the last minute that her steel hull threw far off. She ferried about 500 men from the beach out to a paddle steamer and was the last boat off that stretch of sand, at half past three in the morning. She is on the roster below, and she has been restored to running order.
+
+Freshbrook is a ringer: a Navy water carrier launched in November 1941, a year and a half too late for the real thing.
+
+Heron, a 1930s cabin cruiser, is a character in the story: the boat Attenborough's man Holden takes over himself. The Association lists a real motor boat named Heron at Dunkirk, but nothing found so far says she is the one on the screen. Silver Star is not on the Association's list at all. If you know what either boat really was, tell the curator: nalayachtpedigree@gmail.com.
+
 ## The man who took Sundowner
 
 Charles Lightoller was second officer of the Titanic, 38 years old in April 1912. He loaded lifeboats on the port side until the sea came over the deck, then went into the water himself. The inrush pinned him against a ventilator grating until a blast from below blew him clear. He came up beside an upturned collapsible lifeboat and climbed onto its hull, where about 30 men stood through the night until other lifeboats took them off. About 1,500 people died. He was the senior officer to live, and he answered for it at two inquiries.
