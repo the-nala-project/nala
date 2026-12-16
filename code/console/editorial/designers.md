@@ -135,3 +135,12 @@ The ones that are left are among the most admired classics afloat: Moonbeam, Mar
 He drew smaller boats too. Here is Rosemary III, 38 feet, from 1925. She was restored to her original plans, not refitted into something new. Her story is under Vintage customs and small runs, on the Sail page.
 
 {FILM:beaELuToWs4|Rosemary III|Classic Yacht TV}
+
+## C. Raymond Hunt Associates
+Ray Hunt (1908 to 1978) is the crossover: the rare designer who changed both sail and power. He had two years of prep school, no training in naval architecture, and a feel for a hull that nobody could teach. He won the Sears Cup, the junior sailing championship, twice as a boy out of Duxbury, Massachusetts.
+
+Sail: he went into partnership with Waldo Howland in the Concordia Company, Howland selling and Hunt drawing. The Concordia yawl came out of it in 1938, and 103 were built. The International 110 and 210 followed, plywood double-enders that could plane. In 1955 he took his own Concordia 41, Harrier, to England and won all six of her races at Cowes Week. He drew the 12-Metre Easterner for the 1958 America's Cup trials, and the 5.5 Metre that won the gold medal at the 1960 Olympics.
+
+Power: the deep-V hull is his. In 1958 a 23-foot boat he built with it was running as a tender in Newport during the America's Cup. Dick Bertram watched her in nasty water and ordered a 31-footer, named her Moppie, and set the course record in the 1960 Miami-Nassau race. She became the Bertram 31, and most fast offshore powerboats since owe her something. Hunt never got a patent: his drawings had already run in a boating magazine and he filed too late, so anyone could copy the hull, and they did. He also worked out the hull of the first Boston Whaler, shown in New York in 1958.
+
+He and John Deknatel set up C. Raymond Hunt Associates in the 1960s, and the office carries on in New Bedford, Massachusetts. Its hulls are under the Grand Banks Eastbays and the boats of Hunt Yachts, the builder founded in 1998 to build its designs.

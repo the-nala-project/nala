@@ -22,6 +22,7 @@ const GUIDES: &[(&str, &str)] = &[
     ("racing-rules", include_str!("../editorial/racing_rules.md")),
     ("who-yah-got", include_str!("../editorial/who_yah_got.md")),
     ("ten-metres", include_str!("../editorial/ten_metres.md")),
+    ("carolina-sportfishermen", include_str!("../editorial/carolina_sportfishermen.md")),
     ("ranger-1937", include_str!("../editorial/ranger_1937.md")),
     ("dunkirk-little-ships", include_str!("../editorial/dunkirk_little_ships.md")),
 ];
@@ -237,6 +238,18 @@ pub fn reading(key: &str) -> String {
 
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn ray_hunt_and_the_carolina_yards() {   // BJ Dec 16 2026
+        assert!(super::bio("C. Raymond Hunt Associates").contains("the deep-V hull is his"));
+        assert_eq!(crate::directory::surname_key("C. Raymond Hunt Associates"), "hunt");
+        assert!(super::builder_bio("Hunt Yachts").contains(r#"<a href="/designers">Ray Hunt, the designer</a>"#));
+        let (_, page) = super::guide("carolina-sportfishermen").unwrap();
+        assert!(!page.contains("history of the builders goes here"), "the note to ourselves stays off the page");
+        for yard in ["Scarborough Boatworks", "Jarrett Bay Boatworks", "Paul Mann Custom Boats", "Spencer Yachts", "Bayliss Boatworks"] {
+            assert!(page.contains(yard), "{yard}");
+            assert!(super::builder_bio(yard).contains(r#"<a href="/guide/carolina-sportfishermen">"#), "{yard}");
+        }
+    }
     #[test]
     fn bios_and_reading() {
         assert!(super::bio("Ted Hood Design Group").contains("Courageous"));

@@ -110,3 +110,35 @@ The Aquarama followed in 1962: mahogany under coat after coat of varnish, chrome
 Sophia Loren had one. So did Brigitte Bardot. Ferruccio Lamborghini ordered his in 1968 with two of his own V12s in her, the only one built that way.
 
 Carlo Riva sold the yard in 1969 to an American company, Whittaker, and left a few years later. The first fiberglass Rivas came out that same year. The Ferretti Group has owned the name since 2000 and still builds yachts under it in Italy.
+
+## Hunt Yachts
+Hunt Yachts was founded in Massachusetts in 1998 to build the designs of C. Raymond Hunt Associates, the office Ray Hunt left behind. It moved to Portsmouth, Rhode Island in 2004, and Hinckley, the yard next door, later bought it.
+
+Ray Hunt himself died in 1978, twenty years before the first one. What the boats carry is his hull: the deep-V, drawn by the people who inherited it. That is the reason to look at one.
+
+[Ray Hunt, the designer](/designers)
+
+## Scarborough Boatworks
+Ricky Scarborough built his first in 1977 because he needed a commercial fishing boat and could not afford one. Ricky Jr. runs it now.
+
+[The Carolina sport fishermen: the builders](/guide/carolina-sportfishermen)
+
+## Jarrett Bay Boatworks
+It started in 1986, when charter captain Randy Ramsey set out to build himself a 52-footer in a tin shed in Williston, North Carolina, with Omie Tillett's help.
+
+[The Carolina sport fishermen: the builders](/guide/carolina-sportfishermen)
+
+## Paul Mann Custom Boats
+Paul Mann built himself a 53-foot charter boat in 1988, and the other skippers wanted one.
+
+[The Carolina sport fishermen: the builders](/guide/carolina-sportfishermen)
+
+## Spencer Yachts
+Paul Spencer, an Oregon Inlet captain, mortgaged the house at 23 to build his first, a 58-footer called Sizzler.
+
+[The Carolina sport fishermen: the builders](/guide/carolina-sportfishermen)
+
+## Bayliss Boatworks
+John Bayliss opened the yard in 2002. He came to it from fishing, like the rest of them.
+
+[The Carolina sport fishermen: the builders](/guide/carolina-sportfishermen)

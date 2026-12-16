@@ -100,7 +100,13 @@ pub async fn stories(conn: &mut PgConnection, party: &str) -> Result<Vec<String>
 
 /// Power yards on /builders for their own sake: (anchor, name as in editorial/builders.md, place, website). No class of theirs is on
 /// file, and all are in business. One yard, one entry (BJ Dec 15 2026: Riva first; Chris-Craft, Gar Wood, Lyman and Hacker to follow).
-const POWER_YARDS: &[(&str, &str, &str, &str)] = &[("riva", "Riva", "Sarnico, Italy", "https://www.riva-yacht.com")];
+const POWER_YARDS: &[(&str, &str, &str, &str)] = &[("riva", "Riva", "Sarnico, Italy", "https://www.riva-yacht.com"),
+    // the Carolina sport fisherman yards (BJ Dec 16 2026); their story is /guide/carolina-sportfishermen
+    ("scarborough", "Scarborough Boatworks", "Wanchese, North Carolina", "https://www.scarboroughboatworks.com"),
+    ("jarrett-bay", "Jarrett Bay Boatworks", "North Carolina", "https://www.jarrettbay.com"),
+    ("paul-mann", "Paul Mann Custom Boats", "Manns Harbor, North Carolina", "https://www.paulmanncustomboats.com"),
+    ("spencer", "Spencer Yachts", "Wanchese, North Carolina", "https://www.spenceryachtsinc.com"),
+    ("bayliss", "Bayliss Boatworks", "Wanchese, North Carolina", "https://www.baylissboatworks.com")];
 
 /// Public /builders?kind=sail|power: every yard with an accepted builder role or an accepted class it built, on a Sail or a
 /// Power tab (BJ Dec 2: sorted by sail and power, but many yards build both). A yard that builds both is on each tab with only
@@ -258,7 +264,7 @@ const DIR_CSS: &str = r#"<style>.dir::after{content:"";display:block;clear:both}
 /// Sort key for a designer: the family name. "Bill Tripp Jr." -> tripp, "Ted Hood Design Group" -> hood, "G. H. Stadel & Son" -> stadel,
 /// "McCurdy & Rhodes" -> mccurdy (a partnership goes by its first name), "Van de Stadt" -> stadt.
 pub fn surname_key(label: &str) -> String {
-    match label { "Stephens Waring Yacht Design" => return "stephens".into(), _ => {} }
+    match label { "Stephens Waring Yacht Design" => return "stephens".into(), "C. Raymond Hunt Associates" => return "hunt".into(), _ => {} }
     let mut s = label.trim().to_string();
     for tail in [" Design Group", " Yacht Design", " Design", " & Son", " Jr.", " Jr", " Sr."] {
         if let Some(x) = s.strip_suffix(tail) { s = x.to_string(); }
