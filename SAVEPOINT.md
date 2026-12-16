@@ -1,5 +1,7 @@
 # Nala Project savepoint
-LIVE NOW, Dec 16 2026, 12:48: 8c0443af90b9973070ffd8bf603de44ce1736254 (BJ: "release it"). Quick release, nothing lost, no backup (small). LIVE and checked: "Weekend toys that went to war for Britannia" with the 1958 film on /guide/dunkirk-little-ships. Roll back to 711ef662e5d89b98033ed5f80af77bf135fd0bad.
+LIVE NOW, Dec 16 2026, 13:02: dad91332f43cb243691a2b488f9434e88541ba4b (BJ: "do the whole thing on the swan"). Quick release, nothing lost, no backup (small). LIVE and checked: "I wouldn't touch that", the 230-volt Swan sketch and the Librarian clip, in the Buyer's Guide under What to fix first (/finder#fix-first). Roll back to 8c0443af90b9973070ffd8bf603de44ce1736254.
+
+EARLIER, Dec 16 2026, 12:48: live was 8c0443af90b9973070ffd8bf603de44ce1736254 (BJ: "release it"). Quick release, nothing lost, no backup (small). LIVE and checked: "Weekend toys that went to war for Britannia" with the 1958 film on /guide/dunkirk-little-ships. Roll back to 711ef662e5d89b98033ed5f80af77bf135fd0bad.
 - FOUND, not fixed: the yard name American Marine is not tied to Grand Banks, so the old wooden boats and the Grand Banks 42 are missing. About 35 Coast Guard boats to check one by one; waits on BJ.
 
 EARLIER, Dec 16 2026, 10:21: live was 711ef662e5d89b98033ed5f80af77bf135fd0bad (BJ: "Yes, release it"). MAJOR, POINT=1. "RELEASED", nothing lost, the site always answered. BACKUP COMPLETE 10:26: flashback_2026-12-16_1021 + dev_2026-12-16_1021_after.
