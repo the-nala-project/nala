@@ -34,6 +34,10 @@ Lapstrake: each plank overlaps the one below it, and you can see every line of i
 
 Double planking: two layers of planking, with the seams of one covered by the other. It costs more work and gives a smoother, tighter hull.
 
+Steam bending: a straight piece of oak goes into a box full of steam until it turns limber. Then the builder has moments to bend it into the hull before it stiffens. That's how many a wooden boat got her frames, and how she gets new ones. Here's Louis Sauzedde of Wickford, Rhode Island, putting new frames in REMORA, a Herreshoff 12½. Ask of any old wooden boat how many of her frames have been replaced, and who did it.
+
+{FILM:RORoex0TTfY|Steam bending new frames for REMORA, a Herreshoff 12½|Tips from a Shipwright}
+
 [PATRICIAN TIGER, mahogany on oak](/class/sangermani-s-s-56)
 
 ## Wood and glue
