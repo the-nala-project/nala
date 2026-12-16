@@ -50,6 +50,8 @@ Some in the Army didn't want it. Then, in a gale on the night of December 2, 194
 
 About 21,000 ducks were built. They went ashore in Sicily and at Normandy, and over the coral reefs at Saipan and Guam. Rod was awarded the Medal of Freedom for his part in it. After the war plenty of them went on to carry tourists.
 
+Nowhere did the duck have a better second act than Boston. The curator was living there, a Patriots fan from back before they were New England's team, when they were only Boston's, and the red-haired stepchild to the Celtics, the Bruins and the Red Sox. Then between 2002 and 2011 all four of them pulled a world title. For each one the city held a rolling rally: the duck boat operators piled the team aboard and paraded them through the streets, and for the Red Sox in 2004 the ducks went on into the Charles. As the curator remembers it, a rather infamous guy site called Barstool Sports came up with the line "cue the duck boats," meaning another championship was on the horizon. By 2024 there had been thirteen of these parades. Any other duck boat parade copycats out there?
+
 The firm had a go at PT boats as well. In 1939 it won the Navy's design contest for a 70-foot torpedo boat, and Higgins of New Orleans built two, stretched to 81 feet. They were a disappointment, and Higgins went on to a design of his own. The duck was the one that counted.
 
 Drake did the selling, Olin the drawing, and Rod saw that the boats were built and rigged right. Drake died in 1964. His name is still first on the door.
