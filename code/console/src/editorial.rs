@@ -18,6 +18,7 @@ const GUIDES: &[(&str, &str)] = &[
     ("cheap-classic", include_str!("../editorial/cheap_classic.md")),
     ("do-you-really-want-to", include_str!("../editorial/do_you_really.md")),
     ("where-dreams-meet-heartbreak", include_str!("../editorial/dreams_heartbreak.md")),
+    ("yanks-and-dutchmen", include_str!("../editorial/yanks_dutchmen.md")),
     ("insurance", include_str!("../editorial/insurance.md")),
     ("rigs", include_str!("../editorial/rigs.md")),
     ("racing-rules", include_str!("../editorial/racing_rules.md")),
@@ -289,6 +290,8 @@ mod tests {
         assert_eq!(super::guides_for("Hinckley Bermuda 40").len(), 4);
         let (_, b) = super::guide("where-dreams-meet-heartbreak").unwrap();
         assert!(b.matches("youtube-nocookie.com/embed/").count() == 7 && b.matches("<table>").count() == 2 && !b.contains("{FILM") && !b.contains("<!--"));
+        let (t, b) = super::guide("yanks-and-dutchmen").unwrap();
+        assert!(t == "These Yanks and Dutchmen do it right for you" && b.matches("youtube-nocookie.com/embed/").count() == 4 && !b.contains("{FILM") && !b.contains("](/") && !b.contains("<!--"));
         let (t, b) = super::guide("racing-rules").unwrap();
         assert!(t.starts_with("Racing rules") && b.contains("youtube-nocookie.com/embed/oECeEgEbp6s") && b.contains(r#"<a href="/ocean-races">"#) && !b.contains("{FILM") && !b.contains("](/"));
         assert!(super::guides_for("S&S 39").iter().any(|g| g.0 == "racing-rules"));

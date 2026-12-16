@@ -130,5 +130,6 @@ Here is what a dream yacht can become. Not for the faint of heart nor weak of wa
 
 — The Curator
 
+[These Yanks and Dutchmen do it right for you: the mock-up, and LADY LAY](/guide/yanks-and-dutchmen)
 [Do you really want to do this? The bad cop and the good cop](/guide/do-you-really-want-to)
 [Surveyors, insurance and transport](/services/resources)

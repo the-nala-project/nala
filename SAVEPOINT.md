@@ -1,5 +1,8 @@
 # Nala Project savepoint
-NOW Dec 16 2026, 02:48: live is d8a9339. VANDA II's heading on "Where dreams meet heartbreak" now reads "The broker said she had great bones ..." (BJ's words; the old heading was the one approved drop).
+NOW Dec 16 2026, 03:12: live is 2c47aa3. LIVE and checked: links to the 10 Metres page on /sail and /sail/vintage-customs.
+- Released with quick.sh, no data loaded. Roll back: deploy_app.sh d8a9339847fa3aba936b25697a964929d4f4555a.
+
+EARLIER, Dec 16 2026, 02:48: live was d8a9339. VANDA II's heading on "Where dreams meet heartbreak" now reads "The broker said she had great bones ..." (BJ's words; the old heading was the one approved drop).
 - Released with quick.sh, no data loaded. Roll back: deploy_app.sh ab1b500bea5dc288e20d8a89995ab492fbff3b79.
 
 EARLIER, Dec 16 2026, 02:23: live was ab1b500. LIVE and checked: LADY LAY (Swan 48) and VANDA II (1966 Bermuda 40) on "Where dreams meet heartbreak"; JUSTICE and two more A'DORA BLUE films on /power; "Chris-Craft, the American Rivas" (/guide/chris-craft-runabouts) and its entry on Builders.

@@ -1,0 +1,45 @@
+# These Yanks and Dutchmen do it right for you
+classes: Nautor Swan 48; Lyman-Morse Seguin 52; Lyman-Morse Seguin 52 (2000 on)
+<!-- The curator's idea and title, Dec 16 2026. Films: 7I9TcprTlzY (lymanmorse, April 2009), 9FTLJs9QNwo (lymanmorse, August 2020), C5qnqxZwfiw (lymanmorse, September 2026), HIzxNpcou54 (Younique Yachts, May 2025). No owner named. Derecktor: nothing found on mock-ups, so not mentioned. -->
+
+One yard is in Maine. The other is in the Netherlands. One builds new custom boats, and the other takes a famous old Swan and makes her over. But when the job gets serious, they both do the same thing.
+
+They build your boat out of plywood first, and they ask you to come and walk around in it.
+
+## The Yanks: Lyman-Morse
+Lyman-Morse builds a mock-up for every one of its custom yachts. Watch the owner in this first film. The owner had never heard of a mock-up and couldn't see what it was for. Then they walked through it.
+
+After that there was no other way to build a boat. You move this, you move that. Don't like something? Go to lunch, and it's changed when you get back. Only when everybody is happy does the yard do the final drawings.
+
+{FILM:7I9TcprTlzY|Lyman Morse Boatbuilding Mock-Up Process|lymanmorse}
+
+Here's Cabot Lyman, who founded the yard, showing you around the mock-up of the LM46. It's tape, cardboard and a little plywood, and he's proud of how basic it is. The point is to get the designer, the builder, the husband and the wife all on the same page. How big are the bunks? Can you reach the winches from the wheel? Can the kids come charging down the companionway?
+
+{FILM:9FTLJs9QNwo|Touring the Mock-Up of the LM46 at Lyman-Morse|lymanmorse}
+
+And here's what the cardboard turned into: an LM46 under sail at Newport, with two of the Lyman brothers aboard.
+
+{FILM:C5qnqxZwfiw|Sailing Aboard the LM46 Hopgrasser with the Lyman family|lymanmorse}
+
+## The Dutchmen: Younique Yachts
+LADY LAY is a 1975 Swan 48, and Younique rebuilt her from one end to the other. Her owner can read a drawing perfectly well, and says that isn't enough. At some point you have to walk on it and bounce on it.
+
+So in the middle of the winter the owner would go to the yard and find the new cockpit standing there in plywood, or the new interior. Some ideas worked and some didn't. Better to find that out in plywood.
+
+{FILM:HIzxNpcou54|Swan 48 rebuild with the owner: the full story of LADY LAY|Younique Yachts}
+
+## It's the talking
+The plywood is only half of it. The other half is that they talk to you, and they listen.
+
+LADY LAY's owner had a call with the yard every week and was there about once a month, with drawings, pictures and films going back and forth in between. At Lyman-Morse the client has the last word. In both places your ideas go into the boat, and the yard's experience goes into your ideas.
+
+## What to ask your yard
+Before you sign for a custom boat or a big refit, ask three things. Will you build me a mock-up? How often will we talk? When is it too late to change my mind?
+
+The cheapest place to move a bulkhead is in plywood. A yard that does it right will tell you so before you ask.
+
+NALA, the yacht this site is named for, came out of Lyman-Morse in 2004. So yes, the curator is partial.
+
+[See NALA and her sisters, the Seguin 52s](/class/lyman-morse-seguin-52-2000-on)
+
+[Where dreams meet heartbreak: LADY LAY's story, and three others](/guide/where-dreams-meet-heartbreak)
