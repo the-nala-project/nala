@@ -1,5 +1,9 @@
 # Nala Project savepoint
-NOW Dec 16 2026, 01:52: live is 442fb81. LIVE and checked: "Where dreams meet heartbreak: poor ZARIK" (/guide/where-dreams-meet-heartbreak, ZARIK before and after, beside KAIROS); A'DORA BLUE, the 1933 Stephens commuter, under VENDETTA on /power; Captain Nat Herreshoff on /designers; LEGEND and RAREBIT under PILAR.
+NOW Dec 16 2026, 02:23: live is ab1b500. LIVE and checked: LADY LAY (Swan 48) and VANDA II (1966 Bermuda 40) on "Where dreams meet heartbreak"; JUSTICE and two more A'DORA BLUE films on /power; "Chris-Craft, the American Rivas" (/guide/chris-craft-runabouts) and its entry on Builders.
+- Released with quick.sh, no data loaded. Roll back: deploy_app.sh 442fb819583b669c9282da0b64c684511a4563ca.
+- VANDA II: USCG 512123, relaunched summer 2024, last film September 2024 in Mission Bay. OPEN: her Mackinac results; first owner's name seen only in a search result, left off.
+
+EARLIER, Dec 16 2026, 01:52: live was 442fb81. LIVE and checked: "Where dreams meet heartbreak: poor ZARIK" (/guide/where-dreams-meet-heartbreak, ZARIK before and after, beside KAIROS); A'DORA BLUE, the 1933 Stephens commuter, under VENDETTA on /power; Captain Nat Herreshoff on /designers; LEGEND and RAREBIT under PILAR.
 - Released with quick.sh, no data loaded. Roll back: deploy_app.sh edb5c6d23c360f4079f67e1088476ef45fb8743e.
 - First run stopped with nothing changed: a new link added to the end of an old sentence counts as a dropped line. Put new links in their own paragraph.
 - A'DORA BLUE's year: sale listings say 1931, the Classic Yacht Register says 1933; the page says 1933, as BJ has it.
