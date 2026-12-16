@@ -1,10 +1,15 @@
 # Nala Project savepoint
-NOW Dec 16 2026, 01:18: live is edb5c6d. The North Carolina sport fisherman builders page (/guide/carolina-sportfishermen), its five yards plus Hunt Yachts on Builders (power), and C. Raymond Hunt Associates on Designers are LIVE and checked.
+NOW Dec 16 2026, 01:52: live is 442fb81. LIVE and checked: "Where dreams meet heartbreak: poor ZARIK" (/guide/where-dreams-meet-heartbreak, ZARIK before and after, beside KAIROS); A'DORA BLUE, the 1933 Stephens commuter, under VENDETTA on /power; Captain Nat Herreshoff on /designers; LEGEND and RAREBIT under PILAR.
+- Released with quick.sh, no data loaded. Roll back: deploy_app.sh edb5c6d23c360f4079f67e1088476ef45fb8743e.
+- First run stopped with nothing changed: a new link added to the end of an old sentence counts as a dropped line. Put new links in their own paragraph.
+- A'DORA BLUE's year: sale listings say 1931, the Classic Yacht Register says 1933; the page says 1933, as BJ has it.
+- OPEN: KAIROS has no boat record (hull 43) and Yachtwerft Glueckstadt has no yard profile.
+- BJ says Wheeler made LEGEND's hull and Brooklin only the interior; Brooklin's own page and the magazines say Brooklin built her. The text claims neither.
+- WAITING FOR BJ: his history blurb for the Carolina page (goes right under the opening line).
+
+EARLIER, Dec 16 2026, 01:18: live was edb5c6d. The North Carolina sport fisherman builders page (/guide/carolina-sportfishermen), its five yards plus Hunt Yachts on Builders (power), and C. Raymond Hunt Associates on Designers are LIVE and checked.
 - Loaded 01:17 (small, add only): the Hunt office credited on six Hunt Yachts classes. Released 01:17 with quick.sh. Roll back: deploy_app.sh 7440c1f4e7bd564eb4eae4e67935c13eca490d24.
 - First run stopped with nothing changed: live was showing a saved /voyages page one boat short. Counts matched on the rerun.
-- COMMITTED, NOT LIVE: LEGEND (Wheeler 38, 2020) and RAREBIT (1939 Playmate) under PILAR on /power/sport-fishermen, each with its film. Goes out with quick.sh /power/sport-fishermen on BJ's yes.
-- BJ says Wheeler made LEGEND's hull and Brooklin only the interior; Brooklin's own page and the magazines say Brooklin built her. The text says "launched at Brooklin" and claims neither.
-- WAITING FOR BJ: his history blurb for the Carolina page (goes right under the opening line).
 
 EARLIER, Dec 16 2026, 00:44: live was 7440c1f. The Swan film batch is LIVE and checked: AVISTA, KISWALA, ALBIREO, RED BEAUTY, BACCHUS, PHACO, and LUCKY STAR with her own class page (/class/de-dood-s-s-42) and the feature on the Swan page.
 - Loaded 00:33 (small, add only), page text released 00:43 with quick.sh. Backup: quick_2026-12-16_0037. Roll back: deploy_app.sh 1786461252a7ec5bd90c91c5f007eb3c9eef9f26.
