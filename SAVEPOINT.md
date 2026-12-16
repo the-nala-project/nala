@@ -1,5 +1,13 @@
 # Nala Project savepoint
-NOW Dec 15 2026, 21:10: SHANNON pages written and committed (43d3cd9), NOT live. Live is still 34f5123.
+NOW Dec 15 2026, 21:55: SHANNON, the film boats and PATRICIAN TIGER are LIVE and checked. Live is 8727a6c.
+- LOADED 21:23: 63 Shannon class moves (complete backup first: flashback_2026-12-15_2116). Emptied class pages still open, 0 boats. Doubtful ones left where they were.
+- LOADED 21:23 to 21:31: SQUANDO (43), CHIMERA in her own class Hinckley Custom 60 (backup first: flashback_2026-12-15_2123), ELEUTHERA (Bermuda 40), PATRIOT and SPIRIT II (Tartan 37), each with her film; centerboard film on the Tartan 37.
+- RELEASED 21:41: 1756b80, the Clydesdale lines on the Shannon pages. Backup: quick_2026-12-15_2133.
+- LOADED 21:41, RELEASED 21:50: 8727a6c, PATRICIAN TIGER (/class/sangermani-s-s-56, 1969, S&S design number 1963), three films with the zoo's tiger, Blake's verse as the ode to S&S. Lines starting "> " in class_notes.md now show as verse. Backup: quick_2026-12-15_2143. Roll back: deploy_app.sh 1756b80.
+- Checked on live: Shannon lines and her page 6 of 6 reads, all six boat pages open with their films.
+- OPEN: SERENITY (1999, Shannon 47/52) is marked modern, so off the Sail list; SATORI is likely listed twice. PATRIOT's 2020 condition notes are not on her page.
+
+EARLIER Dec 15 2026, 21:10: SHANNON pages written and committed (43d3cd9), NOT live. Live is still 34f5123.
 - quick.sh stopped before any change: (1) the jump menu on 8 Shannon class pages gains "Curator's notes", read as a dropped line; (2) /voyages 987 against 988, live's two copies disagree (wait for 12 equal reads).
 - WAITING FOR BJ: yes to the menu line, and to the list of 63 boats that change class (shown to him Dec 15; hull numbers prove 60). Moves = complete backup first.
 - Ready, waiting for his yes: SPIRIT II and the Tartan 37 centerboard film (data/curation/tartan_37_spirit_ii*).
