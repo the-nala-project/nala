@@ -1,4 +1,4 @@
-# Glorious tradition: what remains of the circa 1930s era 10 Metre class, the minor tycoon’s ‘affordable’ J-boat
+# Glorious tradition: what remains of the 10 Metre class, 1907 to 1938, the minor tycoon’s ‘affordable’ J-boat
 <!-- BJ Dec 14 and 15 2026. The story is his, and needs his yes. Sources and open checks: business notes. RITA IV and TONINO: classicsailboats.org, classicyachtinfo.com, theclassicyachtexperience.com, read Dec 15 2026. -->
 
 A 10 Metre isn't ten metres long. She's a racing yacht built to a formula, the International Rule of 1907, which weighed length against sail and the shape of the hull. Most come out somewhere between 50 and 60 feet. The class sailed in the 1912 Olympics, crossed to Long Island Sound in the 1920s, and then mostly faded away. These are the survivors we can name.
