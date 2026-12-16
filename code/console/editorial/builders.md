@@ -82,6 +82,8 @@ The yard sold 233 of them before it stopped building in the late 1980s. From 197
 ## Shannon Yachts
 Walk forward on an early Shannon and look down. That diamond pattern did not come from a catalog. Walt Schulz took the diamond plate bed from a truck body and spent hours with a Dremel, angling the edges of every diamond. Square edges would have locked the deck in the mold for good. Each diamond needed a little draft to let go. (As told by Bill Ramos, Shannon Boat Company.)
 
+With due respect to Walt, the curator finds a high-end Freightliner vibe in these boats, and that is not a slam. They are really, really solid, and elegant: a muscular Clydesdale, not a racing horse, but a Clydesdale all the same. Think of the Budweiser horses, with their incredible livery that looks like it weighs as much as a Volkswagen, and they wear it like a cotton turtleneck.
+
 The yard in Bristol, Rhode Island, never built many boats: 366 in all, by its own count.
 
 Sail, 290 boats. Shannon 28: 60. Shannon 37: 16. Shannon 38: 99, nine of them Pilot 38s, and one 38 HPS in 2013. Shannon 39: 9. Shannon 43: 52, two of them Pilot 43s. Shannon 46: 1. Shannon 47/52: 7. Shannon 50/51: 19. Shannon 53/55 HPS: 8. Shoalsailer 32: 9. Shoalsailer 35: 9.
