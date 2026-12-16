@@ -41,9 +41,10 @@ EARLIER Dec 15 2026, 10:40: quick release f97260d LIVE and checked (BJ: "Yes, re
 - Dunkirk: email to the Association SENT; posts 2 to 7 are BJ's to make, he says "posted" for each. Next: YBW Classics.
 - NEXT RUN Swans and SHANNON: see the top entry.
 - LIVE 19:46 Dec 15: 8c8f72e, the Lady K / IOR film off the S&S designer section (BJ). Rollback e1100df.
-- LIVE 20:13 Dec 15: 5494d8e, Riva on /builders?kind=power, link on /power, racing rules linked from the Bermuda 40 MKII and MKIII, checked 6 of 6. Rollback ad7442b.
+- LIVE 20:23 Dec 15: 34f5123, /power/sport-fishermen (80 classes, PILAR, Hemingway), power stubs, Riva origins link, checked 6 of 6. Rollback 5494d8e.
+- Before it, 20:13 Dec 15: 5494d8e, Riva on /builders?kind=power, link on /power, racing rules linked from the Bermuda 40 MKII and MKIII, checked 6 of 6.
 - Before it, 19:58: ad7442b, /guide/racing-rules. The film names no GRAMPUS; her story goes on when BJ gives it.
-- IN HAND, waits for BJ's yes: /power/sport-fishermen (PILAR, Hemingway) and stubs for the other power splits (POWER_SPLITS in public.rs; each shows on /power once a class is marked), plus a Riva origins link and the 1932 race line. Then mark nine Hatteras lengths: mutate.sh bash data/curation/hatteras_sportfish_live.sh (36 37 42 44 45 46 50 52 56). Mixed, left alone: 35 38 39 40 41 43 51 53 61; later job, split Hatteras by the model in the hull number.
+- Power splits: POWER_SPLITS in public.rs; each shows on /power once a class is marked (convertibles and cabin cruisers hidden, none marked). Nine Hatteras lengths marked sport fishermen on live: 36 37 42 44 45 46 50 52 56. Mixed, left alone: 35 38 39 40 41 43 51 53 61; later job, split Hatteras by the model in the hull number.
 - Power builders, one yard one entry (BJ): Chris-Craft, Gar Wood ("Garmen"), Lyman, Hacker each get their own later. BJ says runabout, not speedboat.
 - NEXT: NY40 class load; Ranger newsreel link; Curator Unfiltered after BJ's intro.
 
