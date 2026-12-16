@@ -5,6 +5,8 @@ NOW Dec 15 2026, 21:55: SHANNON, the film boats and PATRICIAN TIGER are LIVE and
 - RELEASED 21:41: 1756b80, the Clydesdale lines on the Shannon pages. Backup: quick_2026-12-15_2133.
 - LOADED 21:41, RELEASED 21:50: 8727a6c, PATRICIAN TIGER (/class/sangermani-s-s-56, 1969, S&S design number 1963), three films with the zoo's tiger, Blake's verse as the ode to S&S. Lines starting "> " in class_notes.md now show as verse. Backup: quick_2026-12-15_2143. Roll back: deploy_app.sh 1756b80.
 - Checked on live: Shannon lines and her page 6 of 6 reads, all six boat pages open with their films.
+- NEXT PUSH, APPROVED BY BJ ("please remve it in the next puch"): take the film "A $10,000 boat is pure joy" (T_13Q2CaFAU) off the Shannon builder page.
+  Do not ask again: BEFORE=1 infra/envs/live/mutate.sh bash data/curation/shannon_joy_film_off_live.sh (complete backup first). Then check /builders?kind=sail. The other Walter Schulz films stay.
 - OPEN: SERENITY (1999, Shannon 47/52) is marked modern, so off the Sail list; SATORI is likely listed twice. PATRIOT's 2020 condition notes are not on her page.
 
 EARLIER Dec 15 2026, 21:10: SHANNON pages written and committed (43d3cd9), NOT live. Live is still 34f5123.
