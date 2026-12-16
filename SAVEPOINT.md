@@ -5,7 +5,11 @@ QUEUED FOR THE NEXT MAJOR RELEASE (BJ, Dec 16 2026: "Stage the Ssabre dimension 
 - Stray classes to fold in: Sabre 38 MkI (99d74d79, 2 boats), Mk Ii (16a2f789, 1), MK II (494ec398, 1), Sabre Sabre 38 Mk Ii (9a424ff4, 1).
 - WAITING ON BJ: split into Mark I and Mark II, or one page showing both sizes. The load is NOT written yet; nothing on live or staging was changed.
 
-NOW Dec 16 2026, 06:42: live is 9495b82 (BJ: "Yes, add and release"). LIVE and checked: "So where are all the French boats?" on Who yah got, with a link to poor ZARIK.
+NOW Dec 16 2026, 07:15: live is 8c92e62 (BJ: "Yes, release it"). LIVE and checked: VANDA II has a footnote that opens, the curator on composting toilets, on "Where dreams meet heartbreak". A guide can now hold {NOTE:words|paragraph|paragraph}.
+- Released with quick.sh, no data loaded. Roll back: deploy_app.sh 9495b826b07562db7cfa3c4e2125869c8f766323.
+- WAITING ON BJ: Luders 16 and Bill Luders, Swan 41 vs. Tartan 42, LOVISA, MICKEY FINN. Text is written (private), nothing built. The Luders 16 class needs a small add-only data load.
+
+EARLIER, Dec 16 2026, 06:42: live was 9495b82 (BJ: "Yes, add and release"). LIVE and checked: "So where are all the French boats?" on Who yah got, with a link to poor ZARIK.
 - Released with quick.sh, no data loaded. Roll back: deploy_app.sh d22a47b61d131302d8b2d90a0a8333ff4f446117.
 - Mode unchanged: no new pages or tabs; corrections, data, outreach. NEXT: letter to Lyman-Morse; Sabre 38 waits on BJ, see the queue above.
 
