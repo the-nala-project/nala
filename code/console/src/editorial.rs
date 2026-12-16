@@ -168,7 +168,7 @@ fn paras(text: &str, name: &str) -> String {
     paras.iter().map(|p| format!("<p>{}</p>", esc(p))).collect()
 }
 
-/// BJ's curator's notes on a class as HTML ("" when none): paragraphs, "### " sub-headings and "| a | b |" tables
+/// BJ's curator's notes on a class as HTML ("" when none): paragraphs, "### " sub-headings, "> " verse (each line kept) and "| a | b |" tables
 /// (first row the header). `label` is the class name as shown on the site.
 pub fn class_note(label: &str) -> String {
     let mut on = false;
@@ -199,6 +199,10 @@ pub fn class_note(label: &str) -> String {
         else if l.starts_with('|') {
             if !cur.is_empty() { flush(&mut cur, &mut rows, &mut h); }
             rows.push(l.trim_matches('|').split('|').map(|c| c.trim().to_string()).collect());
+        }
+        else if let Some(v) = l.strip_prefix("> ") {
+            flush(&mut cur, &mut rows, &mut h);
+            h = match h.strip_suffix("</blockquote>") { Some(x) => format!("{x}<br>{}</blockquote>", esc(v)), None => format!("{h}<blockquote>{}</blockquote>", esc(v)) };
         }
         else if l.is_empty() || l.starts_with('#') { flush(&mut cur, &mut rows, &mut h); }
         else { if !rows.is_empty() { flush(&mut cur, &mut rows, &mut h); } if !cur.is_empty() { cur.push(' '); } cur += l; }
@@ -243,6 +247,8 @@ mod tests {
         assert!(b.contains("<h3>Engines, speed and range</h3>") && b.contains("<th>Engines</th>") && b.matches("<tr>").count() == 5);
         assert!(!b.contains("Sou&#39;wester") && !b.contains("|"));
         assert!(super::class_note("Morris M42").contains("<h3>Three versions</h3>"));
+        let t = super::class_note("Sangermani S&S 56");
+        assert!(t.contains("<blockquote>Tyger! Tyger! burning bright<br>In the forests") && t.matches("<br>").count() == 3);
         assert!(super::class_note("Nobody").is_empty());
     }
 

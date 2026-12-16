@@ -295,6 +295,24 @@ Ted Turner (just another billionaire) skippered his own boat to win the America'
 
 See it on the Rodger Martin Design website: rodgermartindesign.com/portfolio/mfa-sculpture
 
+## Sangermani S&S 56
+### Ode to S&S
+> Tyger! Tyger! burning bright
+> In the forests of the night,
+> What immortal hand or eye
+> Could frame thy fearful symmetry?
+
+With thanks to William Blake, 1794.
+
+### Put a tiger in the water
+Watch PATRICIAN TIGER in the first film, then watch the San Diego Zoo's tiger in the second. The curator says they look identical: magnificent, powerful, and totally at home in the water.
+
+Sparkman & Stephens drew her, and Sangermani built her in Italy, mahogany planking on oak frames. She was launched in 1969 as PATRICIA III. She was the third S&S design for the same Italian owner, and a note in the S&S files says his boats were to get no publicity. So much for that.
+
+She is S&S design 1963. That is the number on the drawings, not the year she was built.
+
+Her broker says she came out of a three-year renovation in 2022.
+
 ## Block Island 40
 This is where the Bermuda 40 comes from. Bill Tripp Jr. drew the Block Island 40 in the late 1950s, first under the name Vitesse. American Boat Building in Rhode Island built 22 of them, then Metalmast Marine in Connecticut built 14. Tripp developed the design into the Bermuda 40 for Hinckley, that yard's first fiberglass sailboat. In 1985 Eric Woods bought the old molds and started Migrator Yachts to build her again.
 
