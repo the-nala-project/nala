@@ -2,6 +2,8 @@
 classes: Nautor Swan 48; Lyman-Morse Seguin 52; Lyman-Morse Seguin 52 (2000 on)
 <!-- The curator's idea and title, Dec 16 2026. Films: 7I9TcprTlzY (lymanmorse, April 2009), 9FTLJs9QNwo (lymanmorse, August 2020), C5qnqxZwfiw (lymanmorse, September 2026), HIzxNpcou54 (Younique Yachts, May 2025). No owner named. Derecktor: nothing found on mock-ups, so not mentioned. -->
 
+Despite state-of-the-art computer-aided design (CAD) and computer-aided manufacturing (CAM), electrons never bump their heads or crane their necks to get through a companionway. That's why the best crafty old yards mix CAD with sawdust, even in the planning phase, using full-size plywood mock-ups.
+
 One yard is in Maine. The other is in the Netherlands. One builds new custom boats, and the other takes a famous old Swan and makes her over. But when the job gets serious, they both do the same thing.
 
 They build your boat out of plywood first, and they ask you to come and walk around in it.
