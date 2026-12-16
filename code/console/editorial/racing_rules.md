@@ -67,3 +67,4 @@ Ask which rule she was drawn to. It explains most of what you are looking at.
 
 [Centerboards: what to know before you buy](/guide/centerboards)
 [Rigs: sloop, cutter, ketch, yawl and schooner](/guide/rigs)
+[The 10 Metres: the ones still with us](/guide/ten-metres)

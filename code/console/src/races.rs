@@ -54,7 +54,8 @@ pub async fn teaser(conn: &mut PgConnection, hull: &str) -> Result<String> {
 pub async fn public_page(conn: &mut PgConnection) -> Result<String> {
     let mut h = String::from(r#"<article class="report"><p class="kicker">Nala</p><h1>Ocean races</h1>
 <p class="muted">The long races of the East Coast, and the yachts on this site that have sailed them, from published results. Not a complete record.</p>
-<p><a href="/guide/racing-rules">Racing rules, and how they shaped the boats</a></p>"#);
+<p><a href="/guide/racing-rules">Racing rules, and how they shaped the boats</a></p>
+<p><a href="/guide/ten-metres">The 10 Metres: the ones still with us</a></p>"#);
     let on = have(conn).await?;
     for (race, history) in crate::editorial::ocean_races() {
         h += &format!("<h2>{}</h2>{history}", esc(&race));

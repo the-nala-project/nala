@@ -1,5 +1,13 @@
 # Nala Project savepoint
-NOW Dec 15 2026, 21:55: SHANNON, the film boats and PATRICIAN TIGER are LIVE and checked. Live is 8727a6c.
+NOW Dec 15 2026, 23:15: live is bf186ce. "Who yah got?", Walt first on the Shannon 38, William Fife and ROSEMARY III are LIVE and checked.
+- LOADED: AFFINITY (Swan 36, 1989), TURNING POINT (Swan 38, 1977), six class films (Swan 41, Shannon 43, Hinckley 38, three on the Tartan 37).
+- RELEASED 23:03 with quick.sh; /class/shannon-38 designer line changed with BJ's yes. Roll back: deploy_app.sh 8727a6c4e5bc54846f31c3ee782f864f6afaf676.
+- LESSON: call quick.sh directly; through "mutate.sh bash infra/..." it counts as major and makes a full backup (it did: dev_2026-12-15_2236_after). Wait for live's saved class pages (up to 25 min) after a boat load, or the comparison stops on "Similar classes".
+- NEXT, BUILT AND COMMITTED, NOT LIVE: /guide/ten-metres (the 10 Metres, with the TRUMP story), linked from the racing rules guide and Ocean races. Needs BJ's yes to push, his dad is in the story. Then: infra/envs/live/quick.sh /guide/ten-metres /guide/racing-rules /ocean-races
+- TRUMP research parked by BJ; trail is in the private notes.
+- WAITING FOR BJ: Sabre 38 length and beam on live are the 386's (38.60 x 12.70, right is 37.83 x 11.50); fix needs BEFORE=1.
+
+EARLIER, Dec 15 2026, 21:55: SHANNON, the film boats and PATRICIAN TIGER are LIVE and checked. Live is 8727a6c.
 - LOADED 21:23: 63 Shannon class moves (complete backup first: flashback_2026-12-15_2116). Emptied class pages still open, 0 boats. Doubtful ones left where they were.
 - LOADED 21:23 to 21:31: SQUANDO (43), CHIMERA in her own class Hinckley Custom 60 (backup first: flashback_2026-12-15_2123), ELEUTHERA (Bermuda 40), PATRIOT and SPIRIT II (Tartan 37), each with her film; centerboard film on the Tartan 37.
 - RELEASED 21:41: 1756b80, the Clydesdale lines on the Shannon pages. Backup: quick_2026-12-15_2133.
