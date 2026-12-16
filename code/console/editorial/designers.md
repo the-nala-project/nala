@@ -144,3 +144,20 @@ Sail: he went into partnership with Waldo Howland in the Concordia Company, Howl
 Power: the deep-V hull is his. In 1958 a 23-foot boat he built with it was running as a tender in Newport during the America's Cup. Dick Bertram watched her in nasty water and ordered a 31-footer, named her Moppie, and set the course record in the 1960 Miami-Nassau race. She became the Bertram 31, and most fast offshore powerboats since owe her something. Hunt never got a patent: his drawings had already run in a boating magazine and he filed too late, so anyone could copy the hull, and they did. He also worked out the hull of the first Boston Whaler, shown in New York in 1958.
 
 He and John Deknatel set up C. Raymond Hunt Associates in the 1960s, and the office carries on in New Bedford, Massachusetts. Its hulls are under the Grand Banks Eastbays and the boats of Hunt Yachts, the builder founded in 1998 to build its designs.
+
+## Nathanael Herreshoff
+Captain Nat (1848 to 1938), the Wizard of Bristol, is the dean of American yacht design. He took his engineering at MIT, went to work on steam engines in Providence, and in 1878 came home to Bristol, Rhode Island, to start the Herreshoff Manufacturing Company with his brother John. John had been blind since he was a boy. He ran the business and figured the price of a boat in his head. Nat drew them.
+
+The America's Cup: five of his boats defended it six times between 1893 and 1920, and none of them lost it. They were Vigilant, Defender, Columbia (twice), Reliance and Resolute. He steered Vigilant himself. Reliance, in 1903, was 144 feet long and carried about 16,000 square feet of sail. After his time the yard built Enterprise and Rainbow, Starling Burgess's winners of 1930 and 1934.
+
+The inventor: in 1876 his catamaran Amaryllis was laughed at before the race and sailed through the fleet, and he took out the first American patent for one. Dilemma, the boat he built for himself in 1891, put a lead bulb at the bottom of a thin metal fin. The crosscut sail is credited to him. So is the Universal Rule, the formula behind the J-Class.
+
+New York Yacht Club: he gave the members the Thirty in 1905, the Fifty in 1913 and the Forty in 1916. The numbers are waterlines, and the boats are a good deal longer.
+
+The small one: in 1914, at 66, he drew the 12½, sixteen feet long, for teaching children to sail. She has been built ever since.
+
+Two of his sons, Sidney and L. Francis, became designers too, and so did his grandson Halsey.
+
+Three of the New York boats, Amorita, Spartan and Marilee, are in the film. The stories of Marilee and Alera are under Vintage customs and small runs, on the Sail page.
+
+{FILM:ZO63mWzmU0Q|Captain Nat Herreshoff’s Enduring Legacy|HerreshoffMuseum}
