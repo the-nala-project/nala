@@ -40,7 +40,9 @@ EARLIER Dec 15 2026, 10:40: quick release f97260d LIVE and checked (BJ: "Yes, re
 - LESSON: the old copies answered for about 30 s after the swap, so the script's own last check read the old page. quick.sh now waits for them to go (not used in a release yet).
 - Dunkirk: email to the Association SENT; posts 2 to 7 are BJ's to make, he says "posted" for each. Next: YBW Classics.
 - NEXT RUN Swans and SHANNON: see the top entry.
-- NEXT: NY40 class load; GRAMPUS on Swan 47; Ranger newsreel link; Curator Unfiltered after BJ's intro.
+- LIVE 19:46 Dec 15: 8c8f72e, the Lady K / IOR film off the S&S designer section (BJ). Rollback e1100df.
+- IN HAND: racing rules page at /guide/racing-rules (BJ), waits for his yes to release. The film names no GRAMPUS; ask BJ for her story before her name goes on.
+- NEXT: NY40 class load; Ranger newsreel link; Curator Unfiltered after BJ's intro.
 
 EARLIER Dec 15 2026, 10:00: quick release d04a377 LIVE and checked (BJ: "Yes, build and release")
 - RELEASED 09:59:43 with the new infra/envs/live/quick.sh (5 min): 2f07677 (sitemap from a kept copy, Back Cove affiliation, quick.sh), 90db068 (Sabre line under the

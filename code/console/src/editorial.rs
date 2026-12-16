@@ -12,12 +12,14 @@ const RACES: &str = include_str!("../editorial/ocean_races.md");
 const BUYERS: &str = include_str!("../editorial/buyers_guide.md");
 const CLASS_NOTES: &str = include_str!("../editorial/class_notes.md");
 /// Explainer pages at /guide/<slug>: (slug, text). Text: "# Title", a "classes:" line, then "## Heading" sections and paragraphs.
+/// On a line of its own: {FILM:id|title|channel} is a film, [words](/page) a link to one of our pages.
 const GUIDES: &[(&str, &str)] = &[
     ("centerboards", include_str!("../editorial/centerboards.md")),
     ("cheap-classic", include_str!("../editorial/cheap_classic.md")),
     ("do-you-really-want-to", include_str!("../editorial/do_you_really.md")),
     ("insurance", include_str!("../editorial/insurance.md")),
     ("rigs", include_str!("../editorial/rigs.md")),
+    ("racing-rules", include_str!("../editorial/racing_rules.md")),
     ("ranger-1937", include_str!("../editorial/ranger_1937.md")),
     ("dunkirk-little-ships", include_str!("../editorial/dunkirk_little_ships.md")),
 ];
@@ -37,6 +39,10 @@ pub fn guide(slug: &str) -> Option<(String, String)> {
         else if let Some(t) = l.strip_prefix("# ") { title = t.to_string(); }
         else if l.starts_with("classes:") || l.starts_with("<!--") { continue; }
         else if l.starts_with('|') { flush(&mut cur, &mut h); h += &table_row(l); }
+        else if l.starts_with("{FILM:") { flush(&mut cur, &mut h); h += &crate::videos::fill_films(l); }
+        else if let Some((t, u)) = l.strip_prefix('[').and_then(|r| r.strip_suffix(')')).and_then(|r| r.split_once("](/")) {
+            flush(&mut cur, &mut h); h += &format!(r#"<p><a href="/{}">{}</a></p>"#, esc(u), esc(t));
+        }
         else if l.is_empty() { flush(&mut cur, &mut h); }
         else { if !cur.is_empty() { cur.push(' '); } cur += l; }
     }
@@ -247,7 +253,10 @@ mod tests {
         assert!(body.contains("<h2>The catch</h2>") && !body.contains("classes:") && !body.contains("<!--"));
         assert!(super::guide("nope").is_none());
         // centerboard guide where it fits, the insurance guide on every class
-        assert_eq!(super::guides_for("Hinckley Bermuda 40").len(), 2);
+        assert_eq!(super::guides_for("Hinckley Bermuda 40").len(), 3);
+        let (t, b) = super::guide("racing-rules").unwrap();
+        assert!(t.starts_with("Racing rules") && b.contains("youtube-nocookie.com/embed/oECeEgEbp6s") && b.contains(r#"<a href="/ocean-races">"#) && !b.contains("{FILM") && !b.contains("](/"));
+        assert!(super::guides_for("S&S 39").iter().any(|g| g.0 == "racing-rules"));
         assert_eq!(super::guides_for("Hinckley Sou'wester Sloop C/B").len(), 3);
         assert_eq!(super::guides_for("Shannon 28").len(), 2);
         assert!(super::guides_for("Shannon 51 Aegan Center Cockpit Ketch").iter().any(|g| g.0 == "rigs"));
