@@ -1,26 +1,19 @@
 # Nala Project savepoint
-MAJOR RELEASE WAITING ON ONE YES (Dec 16 2026). Live code is still 8c92e62; nothing pushed, migration 95 not on live, no backup yet.
-- Already on live: Concordia 39 and 41 and their 26 boats (concordia_live.sh, adds only). Do not load them again.
-- The page check stopped the release: the tab row on /class/concordia-39 and -41 gains "Curator's notes" in front; its eight tabs all stay. BJ has been shown it. On his yes, put both printed lines in the APPROVED_DROPS file with the "Two matches so far" line and run POINT=1 release.sh again.
-- Added to it: the seven links on /sail moved from the top to "More about sail" at the foot, with a jump link at the top (BJ: "I want all these but they should not be heading up the page").
-- Later, looks only, not asked for yet: pages feel long; small yards side by side, film lists two across. The 1200 px column stays (hero_guard).
-- Brooklin letter sent by BJ Dec 16. Reader stays off until they answer.
+LIVE NOW, Dec 16 2026, 10:21: 711ef662e5d89b98033ed5f80af77bf135fd0bad (BJ: "Yes, release it"). MAJOR, POINT=1. "RELEASED", nothing lost, the site always answered. BACKUP COMPLETE 10:26: flashback_2026-12-16_1021 + dev_2026-12-16_1021_after.
+- LIVE: Concordia section, two class notes, Abeking & Rasmussen; Luders 16, Bill Luders, LOVISA, MICKEY FINN; Swan 41 vs. Tartan 42; the seven links on /sail at the foot under "More about sail"; migration 95; new scraper image (broker_sites.csv now inside). Concordia boats were loaded 09:07: do not load again.
+- Sandeman, Brooklin, Artisan, Concordia readers: PAUSED. Brooklin letter sent Dec 16, waiting. The older brokers run next Mon Dec 21, 06:00 UTC: check that Curtis Stokes, Knot 10 and North Point work. CMAF still has its own fault.
+- First try (09:33) stopped at the image build: .dockerignore did not list data/broker_sites.csv. A new COPY in infra/docker needs its line in .dockerignore.
+- Roll back the pages: deploy_app.sh 8c92e62e72d1afcbc15f128cc03c6a342c781614.
+- Later, looks only, BJ has not asked for it: small yards side by side, film lists two across. The 1200 px column stays (hero_guard).
 
 QUEUED FOR THE NEXT MAJOR RELEASE (BJ, Dec 16 2026: "Stage the Ssabre dimension correction for later but don;t deploy yet"). FULL BACKUP FIRST: mutate.sh with BEFORE=1, "BACKUP COMPLETE" seen before anything runs.
 - Sabre 38 (class f6bef0da-e010-4e5f-9291-a4f3a94b33fa) shows 38.60 x 12.70 (claims 83680 loa_ft, 83679 beam_ft, median of 217 registered boats). Those are the Sabre 386's figures.
 - DO NOT load 37.83 x 11.50 for the whole class, as first told to BJ: that is the Mark I only. Coast Guard file, checked Dec 16: Mark I 1981-86 = 37.8 x 11.5 (57 boats); Mark II 1987-95 = 38.7 x 12.3 (91 boats, nine of them built 1987); three filed here are really 386s by size (2004-2007, 38.6 x 12.7).
 - Stray classes to fold in: Sabre 38 MkI (99d74d79, 2 boats), Mk Ii (16a2f789, 1), MK II (494ec398, 1), Sabre Sabre 38 Mk Ii (9a424ff4, 1).
 - WAITING ON BJ: split into Mark I and Mark II, or one page showing both sizes. The load is NOT written yet; nothing on live or staging was changed.
-- CLASSIC BROKERS + CONCORDIA (BJ Dec 16: "use the 200 k ruke to elimnate hulls ... we definitely want the concordias designer builder class"). BUILT, tested on staging, NOT on live, not pushed. Touches the scraper and the database, so release.sh (POINT=1), never quick.sh:
-  - Scraper build fix: data/broker_sites.csv was missing from the collector image; that is why Curtis Stokes, Knot 10 and North Point failed Dec 14.
-  - Readers for Sandeman, Brooklin, Artisan, Concordia (code/collector/src/classic.rs). Sandeman: asking $200,000 AND 35 ft. Artisan and Concordia's other boats: the same. Concordia yawls never knocked out. Brooklin: everything kept, rule trips flagged "your call". Everything lands on the curation list, nothing on the site by itself.
-  - Migration 95: the four schedules PAUSED; Abeking & Rasmussen confirmed as a builder name. Brooklin and Concordia are written to first, then turned on.
-  - ORDER ON LIVE: migration 95, then `infra/envs/live/mutate.sh bash data/curation/concordia_live.sh` (25 boats + 1 for BJ), then the pages: they link to /class/concordia-39 and -41.
-  - Pages: Concordia section on /sail/vintage-customs, two class notes, Abeking & Rasmussen on /builders. The Luders 16 page text below goes out in the same release, with its one approved drop.
-  - CMAF still fails for its own reason ("no listing page came back"): not looked into.
 
-NOW Dec 16 2026, 07:40: LUDERS 16 LOADED ON LIVE (BJ: "please make the esception for the luders-16"). One row in ref.admission_exception, the class (/class/luders-16, 44d1b128), Luders Marine Construction, Bill Luders, TRIES (1947) and FURY, three films. Small add-only load, no backup. Code on live is still 8c92e62.
-- BUILT, TESTED, NOT RELEASED: Luders 16 section, MICKEY FINN line and LOVISA on /sail/vintage-customs; Bill Luders bio on /designers; Swan 41 vs. Tartan 42 on Who yah got. Waits on BJ. quick.sh /sail/vintage-customs /guide/who-yah-got /designers /class/luders-16, with one approved drop: "Two matches so far." becomes "Three matches so far."
+EARLIER, Dec 16 2026, 07:40: LUDERS 16 LOADED ON LIVE (BJ: "please make the esception for the luders-16"). One row in ref.admission_exception, the class (/class/luders-16, 44d1b128), Luders Marine Construction, Bill Luders, TRIES (1947) and FURY, three films. Small add-only load, no backup. Code on live is still 8c92e62.
+- Released 10:21 (above): Luders 16 section, MICKEY FINN line and LOVISA on /sail/vintage-customs; Bill Luders bio on /designers; Swan 41 vs. Tartan 42 on Who yah got. Waits on BJ. quick.sh /sail/vintage-customs /guide/who-yah-got /designers /class/luders-16, with one approved drop: "Two matches so far." becomes "Three matches so far."
 
 EARLIER, Dec 16 2026, 07:15: live was 8c92e62 (BJ: "Yes, release it"). LIVE and checked: VANDA II has a footnote that opens, the curator on composting toilets, on "Where dreams meet heartbreak". A guide can now hold {NOTE:words|paragraph|paragraph}.
 - Released with quick.sh, no data loaded. Roll back: deploy_app.sh 9495b826b07562db7cfa3c4e2125869c8f766323.
