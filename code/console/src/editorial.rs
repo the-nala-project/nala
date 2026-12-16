@@ -328,7 +328,7 @@ mod tests {
         let (t, b) = super::guide("do-you-really-want-to").unwrap();
         assert!(t == "Do you really want to do this?" && b.matches("<h2>The bad cop").count() == 4 && b.matches("<h2>The good cop").count() == 7 && !b.contains("<!--"));
         let (t, b) = super::guide("ten-metres").unwrap();
-        assert!(t.starts_with("The 10 Metres") && b.matches("<table>").count() == 1 && b.contains("Pepperrell Cove") && b.contains("Rapier") && b.contains(r#"<a href="/guide/racing-rules">"#) && !b.contains("<!--") && !b.contains("](/") && !b.contains("**"));
+        assert!(t.contains("10 Metre class") && b.matches("<table>").count() == 1 && b.contains("Pepperrell Cove") && b.contains("Rapier") && b.contains(r#"<a href="/guide/racing-rules">"#) && !b.contains("<!--") && !b.contains("](/") && !b.contains("**"));
         let (t, b) = super::guide("who-yah-got").unwrap();
         assert!(t.starts_with("Who yah got?") && b.matches("<table>").count() == 2 && b.matches("youtube-nocookie.com/embed/").count() == 4 && !b.contains("<!--") && !b.contains("](/"));
         assert!(super::guides_for("Sabre 38").iter().any(|g| g.0 == "who-yah-got"));
