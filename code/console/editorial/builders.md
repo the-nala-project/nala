@@ -84,6 +84,8 @@ Not New England, no. The curator calls Riva the Italian Hinckley: a family run y
 
 It started with a storm. In 1842 a young shipwright named Pietro Riva repaired the fishing boats it had wrecked on Lake Iseo, in northern Italy, and he stayed to open a yard at Sarnico. His son Ernesto put in the first engines and built bigger boats, for cargo and passengers. After the First World War his grandson Serafino turned the yard to motorboats and raced them.
 
+They won, too. In 1932 Serafino and Luigi Calvi took the outboard class in the long river race from Pavia to Venice, for the second time, in a Riva hull.
+
 Serafino's son Carlo took over around 1950. He admired the American Chris-Craft runabouts, and he set out to build a mahogany runabout finer than any of them. The Ariston and the twin engine Tritone came first.
 
 The Aquarama followed in 1962: mahogany under coat after coat of varnish, chromed fittings, a wraparound windshield and a sunbathing deck over twin V8s, from 185 to 400 horsepower each. She ran 26 to 29 feet and topped out at 40 to 50 knots, depending on the engines. People call her the Ferrari of the boat world. Later versions were the Super Aquarama, the Lungo and the Aquarama Special. About 765 were built in all, the last in 1996.

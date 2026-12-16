@@ -168,7 +168,7 @@ async fn main() -> Result<()> {
             .route("/luminaries", get(|| async { Html(public::page("Luminaries of American yachting", &site::luminaries())) }))
             .route("/west", get(|| async { Html(public::page("WEST: the iceboat glue that changed boatbuilding", &site::west())) }))
             .route("/sail/vintage-customs", get(|| async { Html(public::page("Vintage customs and small runs", &site::vintage_customs())) }))
-            .route("/power/trawlers", get(public_trawlers))
+            .route("/power/{split}", get(public_power_split))
             .route("/legal/{page}", get(public_legal))
             .route("/guide/{page}", get(public_guide))
             .route("/ocean-races", get(public_races))
@@ -736,9 +736,12 @@ async fn public_power(State(app): State<App>) -> Result<Html<String>, AppError> 
     Ok(Html(public::page("Power yachts", &public::class_list(&mut conn, "power").await?)))
 }
 
-async fn public_trawlers(State(app): State<App>) -> Result<Html<String>, AppError> {
+async fn public_power_split(State(app): State<App>, Path(split): Path<String>) -> Result<Response, AppError> {
     let mut conn = app.pool.acquire().await?;
-    Ok(Html(public::page("Trawlers", &public::trawlers(&mut conn).await?)))
+    Ok(match public::power_split(&mut conn, &split).await? {
+        Some((title, body)) => Html(public::page(title, &body)).into_response(),
+        None => (StatusCode::NOT_FOUND, Html(public::missing())).into_response(),
+    })
 }
 async fn public_motor_sailors(State(app): State<App>) -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;

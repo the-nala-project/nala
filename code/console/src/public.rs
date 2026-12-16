@@ -283,8 +283,10 @@ pub async fn class_list(conn: &mut PgConnection, kind: &str) -> Result<String> {
     // BJ Dec 15 2026: VENDETTA, a modern commuter in the old style, on the power page
     let vendetta = if kind == "power" { crate::videos::fill_films(include_str!("../editorial/power_vendetta.html")) } else { String::new() };
     // motor sailors are a part of sail, trawlers a part of power: no tabs of their own (BJ Dec 2)
-    let sub = if kind == "power" { r#"<p class="subcats"><b>Within power:</b> <a href="/power/trawlers">Trawlers →</a></p><p class="subcats"><a href="/builders?kind=power#b-riva">Riva, the Italian Hinckley →</a></p><p class="subcats"><a href="/guide/dunkirk-little-ships">The Little Ships of Dunkirk →</a></p>"# }
-              else { r#"<p class="subcats"><b>Within sail:</b> <a href="/sail/motor-sailors">Classic Motor Sailors →</a></p><p class="subcats"><a href="/sail/far-east-built">New England Style, Far East Built →</a></p><p class="subcats"><a href="/sail/vintage-customs">Vintage customs and small runs →</a></p>"# };
+    let splits = if kind == "power" { power_splits(conn).await?.iter().filter(|p| p.0 != "trawlers")
+        .map(|(a, t)| format!(r#"<p class="subcats"><a href="/power/{a}">{t} →</a></p>"#)).collect::<String>() } else { String::new() };
+    let sub = if kind == "power" { r#"<p class="subcats"><b>Within power:</b> <a href="/power/trawlers">Trawlers →</a></p>{splits}<p class="subcats"><a href="/builders?kind=power#b-riva">Riva, the Italian Hinckley →</a></p><p class="subcats"><a href="/guide/dunkirk-little-ships">The Little Ships of Dunkirk →</a></p>"#.replace("{splits}", &splits) }
+              else { r#"<p class="subcats"><b>Within sail:</b> <a href="/sail/motor-sailors">Classic Motor Sailors →</a></p><p class="subcats"><a href="/sail/far-east-built">New England Style, Far East Built →</a></p><p class="subcats"><a href="/sail/vintage-customs">Vintage customs and small runs →</a></p>"#.to_string() };
     Ok(format!(r#"<article class="report"><p class="kicker">Pedigreed Yacht Guide</p><h1>{title}</h1>{art}<p class="muted">{n} classes with hulls on file,
 by yard, A to Z. Free Class Profiles; a full Hull Dossier on any boat is available to buy. Not sure where to start? Try the <a href="/finder">Classic Buyer's Guide</a>. Looking for <a href="{other}">{other_t}</a>?</p>{sub}{vendetta}{list}{modern}</article>"#))
 }
@@ -422,16 +424,42 @@ her sister on the coast, and is worth a premium. Built there is not the same as 
 <p class="muted">These yards are also listed with <a href="/builders">all the builders</a>.</p></article>"#))
 }
 
-/// /power/trawlers: the power classes whose style is trawler (power_style), classic then 2000 on
-pub async fn trawlers(conn: &mut PgConnection) -> Result<String> {
-    let (n, list) = class_cards(conn, "power", Some("trawler")).await?;
-    let (m, cards) = modern_cards(conn, "power", Some("trawler")).await?;
-    let art = crate::stock::power_banner("trawlers", Some("trawler"), esc);
+/// The splits of the power side (BJ Dec 15 2026): address, power_style, title, a line under the title, and the write-up once the curator has one.
+/// Trawlers and sport fishermen are his for now; the others are stubs, which show on /power and in the sitemap as soon as a class is marked with the style
+pub const POWER_SPLITS: &[(&str, &str, &str, &str, &str)] = &[
+    ("trawlers", "trawler", "Trawlers", "", ""),
+    ("sport-fishermen", "sportfisherman", "Sport fishermen", "Built to run offshore, raise big fish and bring everybody home.", include_str!("../editorial/power_sportfishermen.html")),
+    ("downeasters", "downeast", "Downeasters", "Yachts that kept the lines of the Maine lobster boat.", ""),
+    ("express-cruisers", "express", "Express cruisers", "Low, quick boats with the helm and the living space close to one level.", ""),
+    ("sedans", "sedan", "Sedans", "The main cabin is up on deck, with windows all around.", ""),
+    ("convertibles", "convertible", "Convertibles", "Cruising boats with a fishing cockpit. The offshore ones are with the <a href=\"/power/sport-fishermen\">sport fishermen</a>.", ""),
+    ("cabin-cruisers", "cabin cruiser", "Cabin cruisers", "Powerboats with berths, a galley and a head, for a weekend or longer.", ""),
+    ("motor-yachts", "motor yacht", "Motor yachts", "The big ones, built for living aboard.", ""),
+];
+
+/// The splits that have a class with boats on file
+pub async fn power_splits(conn: &mut PgConnection) -> Result<Vec<(&'static str, &'static str)>> {
+    let styles: Vec<String> = sqlx::query_scalar("SELECT DISTINCT ps.value_text FROM core.claim ps JOIN core.entity d ON d.entity_id = ps.entity_id AND d.entity_type = 'design' AND d.merged_into IS NULL
+          WHERE ps.attribute = 'power_style' AND ps.status = 'accepted' AND ps.recorded_to IS NULL AND ps.value_text IS NOT NULL
+            AND EXISTS (SELECT 1 FROM core.relationship r WHERE r.to_entity = d.entity_id AND r.rel_type = 'instance_of_design' AND r.status = 'accepted' AND r.recorded_to IS NULL)")
+        .fetch_all(&mut *conn).await?;
+    Ok(POWER_SPLITS.iter().filter(|p| styles.iter().any(|s| s == p.1)).map(|p| (p.0, p.2)).collect())
+}
+
+/// /power/<split>: the power classes of that style, classic then 2000 on; None when there is no such split
+pub async fn power_split(conn: &mut PgConnection, page: &str) -> Result<Option<(&'static str, String)>> {
+    let Some(&(key, style, title, line, story)) = POWER_SPLITS.iter().find(|p| p.0 == page) else { return Ok(None) };
+    let (n, list) = class_cards(conn, "power", Some(style)).await?;
+    let (m, cards) = modern_cards(conn, "power", Some(style)).await?;
+    let art = crate::stock::power_banner(key, Some(style), esc);
     let modern = if m == 0 { String::new() } else {
         format!(r#"<h2 id="post-millennial">{POST_MILLENNIAL}</h2><p class="muted">{POST_MILLENNIAL_LEAD} {m} classes.</p>{cards}"#) };
-    Ok(format!(r#"<article class="report"><p class="kicker"><a href="/power">Power</a> › Trawlers</p><h1>Trawlers</h1>{art}
-<p class="muted">{n} classes with hulls on file, by yard, A to Z. Free Class Profiles; a full Hull Dossier on any boat is available to buy.
-See all <a href="/power">power yachts</a>.</p>{list}{modern}</article>"#))
+    let lead = if line.is_empty() { String::new() } else { format!(r#"<p class="lede">{line}</p>"#) };
+    let count = if n + m == 0 { "None on file yet.".to_string() } else if n == 0 { "The ones on file so far were built from 2000 on.".to_string() } else {
+        format!("{n} class{} with hulls on file, by yard, A to Z. Free Class Profiles; a full Hull Dossier on any boat is available to buy.", if n == 1 { "" } else { "es" }) };
+    Ok(Some((title, format!(r#"<article class="report"><p class="kicker"><a href="/power">Power</a> › {title}</p><h1>{title}</h1>{art}{lead}{story}
+<p class="muted">{count}
+See all <a href="/power">power yachts</a>.</p>{list}{modern}</article>"#))))
 }
 
 /// Hull Dossier: full when this checkout paid for this boat; otherwise a preview with the purchase box
