@@ -455,6 +455,7 @@ pub async fn power_split(conn: &mut PgConnection, page: &str) -> Result<Option<(
     let modern = if m == 0 { String::new() } else {
         format!(r#"<h2 id="post-millennial">{POST_MILLENNIAL}</h2><p class="muted">{POST_MILLENNIAL_LEAD} {m} classes.</p>{cards}"#) };
     let lead = if line.is_empty() { String::new() } else { format!(r#"<p class="lede">{line}</p>"#) };
+    let story = crate::videos::fill_films(story);
     let count = if n + m == 0 { "None on file yet.".to_string() } else if n == 0 { "The ones on file so far were built from 2000 on.".to_string() } else {
         format!("{n} class{} with hulls on file, by yard, A to Z. Free Class Profiles; a full Hull Dossier on any boat is available to buy.", if n == 1 { "" } else { "es" }) };
     Ok(Some((title, format!(r#"<article class="report"><p class="kicker"><a href="/power">Power</a> › {title}</p><h1>{title}</h1>{art}{lead}{story}
