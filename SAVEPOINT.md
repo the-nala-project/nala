@@ -2,7 +2,8 @@
 NOW Dec 15 2026, 19:40: two Swans LOADED on live and checked (BJ: "yes swans next"). Data only, code still e1100df.
 - XANADU (Swan 59, 1990) and NOONMARK VI (Swan 56, 1998, 2010 Bermuda Race win), each with her film. Test-run on staging first. Boats and films shown on both class pages, 6 of 6 reads. Small add-only, no backup of its own.
 - Still kept off, doubtful: "last of 59" Swan 59s (our page says 21), XANADU's rally win, NOONMARK VI's other race results.
-- SHANNON, TOMORROW (BJ: "we are going to move forward tomorrow regardless"; "he didn't sign up to be an editorial review board"): no more waiting for the factory's yes. Work list: business/outreach/2026-12-15_bill_ramos_counts_received.md. BJ still sees the list of boats that change class before any move.
+- FIRST JOB DEC 16, SHANNON (BJ: "good schedule that"): build counts and the deck story go on the Shannon pages, credited to Bill Ramos, Shannon Boat Company. APPROVED to make and release; do not ask BJ again, and no more notes to Mr. Ramos for sign-off ("too much ask"). He confirmed the story and sent the counts; a later correction gets fixed then.
+  The one stop: show BJ the full list of boats that change class before moving any. Work list: business/outreach/2026-12-15_bill_ramos_counts_received.md; text: 2026-12-15_bill_ramos_reply_draft.md.
 
 EARLIER Dec 15 2026, 17:42: quick release e1100df LIVE and checked (BJ: "Yes, add it", "Yes, release it")
 - RELEASED 17:40: "About the curator" link right under the home page picture. Checked 6 of 6 reads. Backup: quick_2026-12-15_1734. Roll back: deploy_app.sh 437bc15.
