@@ -8,6 +8,10 @@ To the curator's New England sailing sensibilities the Euro-look interiors and r
 
 Be careful with older Swans that have been in the charter fleets of the Med or the Caribbean: they have been ridden hard and put away wet.
 
+And then there is the next level. LUCKY STAR is a Sparkman & Stephens 42, cold-molded in mahogany, with a brightwork hull. Talk about dipping a Steinway into the ocean. Her broker calls her a Swan 42, but Nautor did not build her: the plate on board says De Dood, Bremen. NALA may have a rival.
+
+[LUCKY STAR, the cold-molded one](/class/de-dood-s-s-42)
+
 ## Gozzard Yachts
 Gozzard is still in business in Goderich, Ontario, on Lake Huron, and still in the family, now in its third generation. The yard builds custom and semi-custom cruising boats, refits the ones it built years ago, and brokers them when they come up for sale.
 

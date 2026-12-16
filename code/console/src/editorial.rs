@@ -112,7 +112,15 @@ pub fn guide_slugs() -> impl Iterator<Item = &'static str> { GUIDES.iter().map(|
 pub fn bio(name: &str) -> String { paras(BIOS, name) }
 
 /// A builder's write-up as HTML paragraphs ("" when none). `name` is the builder's name in the data.
-pub fn builder_bio(name: &str) -> String { paras(BUILDERS, name) }
+/// A paragraph that is only "[words](/page)" becomes a link to one of our pages.
+pub fn builder_bio(name: &str) -> String {
+    paras(BUILDERS, name).split_inclusive("</p>").map(|p| {
+        match p.strip_prefix("<p>[").and_then(|r| r.strip_suffix(")</p>")).and_then(|r| r.split_once("](/")) {
+            Some((t, u)) => format!(r#"<p><a href="/{u}">{t}</a></p>"#),
+            None => p.to_string(),
+        }
+    }).collect()
+}
 /// The races on /races, in order, each with its history (may be empty)
 pub fn ocean_races() -> Vec<(String, String)> {
     RACES.lines().filter_map(|l| l.strip_prefix("## ")).map(|r| (r.trim().to_string(), paras(RACES, r))).collect()
@@ -234,7 +242,8 @@ mod tests {
         assert!(super::bio("Ted Hood Design Group").contains("Courageous"));
         assert!(super::bio("Hank Hinckley").matches("<p>").count() == 2);
         assert!(super::bio("Nobody").is_empty());
-        assert_eq!(super::builder_bio("Nautor's Swan").matches("<p>").count(), 3);
+        let swan = super::builder_bio("Nautor's Swan");
+        assert!(swan.matches("<p>").count() == 5 && swan.contains(r#"<p><a href="/class/de-dood-s-s-42">LUCKY STAR"#) && !swan.contains("](/"));
         assert!(super::reading("Hinckley Bermuda 40").contains("maineboats.com"));
         assert!(super::reading("Hinckley Bermuda 40").contains("b40association.org"));
         assert_eq!(super::reading("Nautor's Swan").matches("<li>").count(), 4);
@@ -251,6 +260,7 @@ mod tests {
         assert!(super::class_note("Morris M42").contains("<h3>Three versions</h3>"));
         let t = super::class_note("Sangermani S&S 56");
         assert!(t.contains("<blockquote>Tyger! Tyger! burning bright<br>In the forests") && t.matches("<br>").count() == 3);
+        assert!(super::class_note("De Dood S&S 42").contains("<h3>Is she a Swan?</h3>"));
         assert!(super::class_note("Nobody").is_empty());
     }
 

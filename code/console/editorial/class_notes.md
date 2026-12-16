@@ -313,6 +313,25 @@ She is S&S design 1963. That is the number on the drawings, not the year she was
 
 Her broker says she came out of a three-year renovation in 2022.
 
+## De Dood S&S 42
+### Dipping a Steinway into the ocean
+LUCKY STAR is cold-molded: three layers of mahogany, each 9 millimeters thick, glued up over stringers, with eight coats of varnish on the outside. The topsides are all brightwork. The curator had never seen one, and says NALA may have a rival.
+
+### Is she a Swan?
+Her broker calls her a Swan 42. The plate on board says Joh. de Dood & Sohn, Bremen, number 550. So she comes from Sparkman & Stephens, who drew the early Swans, but she was built in Germany, in wood, not at Nautor's yard in Finland. Nautor's own Swan 42 came later, in 1980, in fiberglass, and Ron Holland drew that one.
+
+Her broker says she was built for the 1973 Admiral's Cup, first named CRISTINA, one of two alike. The other is ANITA. Germany won the Cup that year, with SAUDADE, RUBIN IV and CARINA III.
+
+### How she was kept
+When she was offered for sale in 2023 she had been in the same hands for 30 years, and had cruised as far as the Cape Verde islands and the Mediterranean. The mast, boom and spinnaker pole are carbon. More than 110,000 euros went into the mast and rigging around 2017, and the engine was rebuilt in 2020. She has since been sold.
+
+### Her little custom trolley
+The curator is almost as excited by the trolley she winters on: four big wheels, a tow bar, and padded arms to hold her upright, rolled into a shed out of the weather.
+
+A lot of racing boats, the Melges 30 among them, are dry sailed. They go in the water only to race, and the rest of the time they are stored ashore, polished and tuned. LUCKY STAR was not kept quite that way: her owner lived aboard her afloat in summer and brought her indoors for the winter. And a Melges is a piece of athletic equipment. This is a Steinway that sails.
+
+It is how you keep a varnished hull looking like this at fifty. But you have got to have a wallet just to own and maintain this thing, never mind paying for a Travelift every time you and your buds want to go for a day sail.
+
 ## Block Island 40
 This is where the Bermuda 40 comes from. Bill Tripp Jr. drew the Block Island 40 in the late 1950s, first under the name Vitesse. American Boat Building in Rhode Island built 22 of them, then Metalmast Marine in Connecticut built 14. Tripp developed the design into the Bermuda 40 for Hinckley, that yard's first fiberglass sailboat. In 1985 Eric Woods bought the old molds and started Migrator Yachts to build her again.
 
