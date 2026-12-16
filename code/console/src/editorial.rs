@@ -156,7 +156,7 @@ pub fn ocean_races() -> Vec<(String, String)> {
 }
 
 /// The essays at the foot of the Buyer's Guide, in reading order: (anchor, heading)
-const ESSAYS: &[(&str, &str)] = &[("condo-or-passage", "Condo or passage?"), ("speak-boat", "Does your broker speak boat?"), ("good-witch", "Are you a good witch, or a bad witch?"), ("two-wheels", "What two wheels are telling you"), ("fix-first", "What to fix first"), ("get-at-it", "Can you get at it?"), ("duesenberg", "Every one is a Duesenberg"),
+const ESSAYS: &[(&str, &str)] = &[("condo-or-passage", "Condo or passage?"), ("speak-boat", "Does your broker speak boat?"), ("good-witch", "Are you a good witch, or a bad witch?"), ("two-wheels", "What two wheels are telling you"), ("fix-first", "What to fix first"), ("get-at-it", "Can you get at it?"), ("one-good-head", "One good head beats three"), ("duesenberg", "Every one is a Duesenberg"),
     ("paint-last", "Paint comes last"), ("accustomed-to", "The style she is accustomed to"), ("barn-find", "Is the yacht barn find a myth?"), ("jib-and-jigger", "Jib and jigger"), ("yard-bills", "Even the pros guess low"), ("where-to-sail", "Where will you sail her?"), ("pick-the-yard", "Boatyard pirates: pick the yard before you pick the boat"), ("old-boats-win", "The old boats keep winning"), ("on-a-budget", "Pedigree on a budget")];
 pub fn buyers_essays() -> String {
     ESSAYS.iter().map(|(id, t)| {
@@ -175,6 +175,11 @@ pub fn buyers_essays() -> String {
             let sole = crate::videos::fill_films("{FILM:5CJ7wAdE_18|See the edge of the board: the Alden 44's solid cabin sole|Yacht Hunters}").replace("autoplay=1&amp;rel=0", "autoplay=1&amp;rel=0&amp;start=1430");
             body = after_para(&body, "Is the cabin sole solid wood, or wallpaper?", &format!("{SOLE}{sole}"));
             body = after_para(&body, "Terror, sheer terror", &crate::videos::fill_films("{FILM:Yaozi2rRAWo|Sailing Rogue 1 EP 3: Water Infiltration Check|Sailing Rogue One}"));
+        }
+        if *id == "one-good-head" {
+            let door = crate::videos::fill_films("{FILM:0Ekkl-MvLYc|Open the door and see for yourself: the head on a 2002 Puffin 42|Yacht Hunters}").replace("autoplay=1&amp;rel=0", "autoplay=1&amp;rel=0&amp;start=1159");
+            body = after_para(&body, "That was the deal breaker.", &door);
+            body += r#"<p><a href="/guide/yanks-and-dutchmen">See the Dutch girl: These Yanks and Dutchmen do it right for you →</a></p>"#;
         }
         format!(r#"<section id="{id}"><h2>{t}</h2>{body}{film}</section>"#)
     }).collect()
@@ -349,7 +354,7 @@ mod tests {
         assert!(b.contains("We are leaving out her own name"));
         for (_, t) in super::ESSAYS { assert!(super::paras(super::BUYERS, t).matches("<p>").count() >= 3, "{t}"); }
         assert!(super::buyers_essays().contains("alden-44-solid-sole.jpg"));
-        for film in ["Yaozi2rRAWo", "5MyGU_3W3WA", "embed/5CJ7wAdE_18?autoplay=1&amp;rel=0&amp;start=1430"] { assert!(super::buyers_essays().contains(film), "{film}"); }
+        for film in ["Yaozi2rRAWo", "5MyGU_3W3WA", "embed/5CJ7wAdE_18?autoplay=1&amp;rel=0&amp;start=1430", "embed/0Ekkl-MvLYc?autoplay=1&amp;rel=0&amp;start=1159"] { assert!(super::buyers_essays().contains(film), "{film}"); }
         let e = super::buyers_essays();
         assert!(e.find("smited").unwrap() < e.find("embed/Ui8wCHvnNWg").unwrap() && e.find("embed/Ui8wCHvnNWg").unwrap() < e.find("The joke has a real question").unwrap());
         // every section in the file is on the page

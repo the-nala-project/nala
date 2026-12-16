@@ -134,6 +134,22 @@ Do what that owner did, but before you buy: go aboard in the rain.
 
 Bring this list to the survey. A boat you can get at can be put right. On one you can't, every job starts with a saw.
 
+## One good head beats three
+<!-- The curator, Dec 16 2026: the Puffin 42. Austin Powers line checked: The Spy Who Shagged Me (1999). -->
+The curator nearly bought a Dutch girl: a 2002 Puffin 42, round-built in steel, with a centerboard, at $350,000. Her joinery belongs in Juilliard Hall. Then you open the door to the head, and there sits a fiberglass composting toilet.
+
+That was the deal breaker. Putting in a proper marine head, with a holding tank and the plumbing to go with it, was going to cost about $20,000 by the curator's reckoning. Add that to the asking price, because you're the one who'll be paying it.
+
+The curator loves planet Earth too. But a portable toilet with a better publicist is still a portable toilet.
+
+Don't run the other way and buy three. Charter boats have three cabins and three heads for an obvious reason: three couples who'd rather not share. You aren't running a charter boat. Every head brings its own pump, hoses, valves and, as a rule, its own holes in the hull. Three heads is three of everything that clogs, leaks and smells.
+
+On a 50-footer, the curator would be perfectly happy with one: a big one, with a real shower, good ventilation and a toilet that can take whatever the crew had for dinner.
+
+Austin Powers wanted a toilet made out of solid gold, "but it's just not in the cards now, is it?" It doesn't have to be gold. It has to work, at sea, with the hatches shut.
+
+So when you go aboard, count the heads. Then find the holding tank, work the pump, and put your nose to the hoses. If one good head isn't there, put the price of it in your number before you make an offer.
+
 ## Every one is a Duesenberg
 In the 1930s the fastest and most expensive American car you could buy was a Duesenberg. What the factory built was a chassis: frame, engine and running gear. The body was made to order, often by a coachbuilder the owner chose. Most of those chassis were built by 1930, just as the Depression hit, and it took until 1937 to sell and body them all. Fewer than 500 were made. Mechanically they're close relatives. The coachwork is another story.
 

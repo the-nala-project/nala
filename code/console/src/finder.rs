@@ -354,6 +354,7 @@ Then open the Class Profile, and buy the Hull Dossier on the boat you're serious
 <p><a href="#two-wheels">What two wheels are telling you</a></p>
 <p><a href="#fix-first">What to fix first</a></p>
 <p><a href="#get-at-it">Can you get at it?</a></p>
+<p><a href="#one-good-head">One good head beats three</a></p>
 <p><a href="#duesenberg">Why no two are alike: every one is a Duesenberg</a></p>
 <p><a href="#paint-last">Paint comes last</a></p>
 <p><a href="#accustomed-to">The style she is accustomed to</a></p>
