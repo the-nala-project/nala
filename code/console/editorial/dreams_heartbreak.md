@@ -73,7 +73,7 @@ The owner compares it to having a suit made by a good tailor. It isn't the cheap
 
 {FILM:HIzxNpcou54|Swan 48 rebuild with the owner: the full story of LADY LAY|Younique Yachts}
 
-## She has great bones: VANDA II
+## The broker said she had great bones ...
 Now the other end of the spectrum: dreaming pedigree on a beer budget.
 
 VANDA II is a Hinckley Bermuda 40, built in 1966. She has plaques aboard from the Chicago to Mackinac race, so somebody once sailed her hard and was proud of it. When her new owner found her she was lying in what they call a ship graveyard.
