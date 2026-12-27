@@ -1,0 +1,14 @@
+#!/bin/sh
+# Every commit goes straight to GitHub, on every machine (BJ, Dec 27 2026: work must never sit on one machine only).
+# Turn it on once per machine, in the project folder:  git config core.hooksPath .githooks
+# Never forces: if GitHub has commits this machine lacks, the push is refused and this says so.
+b=$(git symbolic-ref --short -q HEAD) || { echo "AUTO-PUSH: not on a branch, nothing pushed" >&2; exit 0; }
+if git push -q -u origin "$b" 2>/tmp/nala_autopush.err; then
+  echo "AUTO-PUSH: $b is on GitHub"
+else
+  echo "" >&2
+  echo "AUTO-PUSH FAILED for $b. This commit is ONLY on this machine." >&2
+  cat /tmp/nala_autopush.err >&2
+  echo "Fix: git pull --rebase origin $b && git push -u origin $b" >&2
+fi
+exit 0

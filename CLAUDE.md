@@ -17,7 +17,8 @@
    - Never delete a backup without BJ's yes.
      The one standing yes (BJ Dec 12 2026): `tools/roll_backups.py --auto` after a backup. Majors are kept for good in archive/, plus the newest 10,
      the last of each day for 14 days and the last of each month. Anything else, or more than 3 in one run: show BJ the list first.
-2. No push, image build or live change without BJ's word.
+2. No image build or live change without BJ's word. Commits are pushed to GitHub automatically (BJ, Dec 27 2026): `.githooks/post-commit`,
+   turned on once per machine with `git config core.hooksPath .githooks`. Work never stays on one machine only.
 3. Nothing drops off a public page unless BJ saw the list and said yes.
 4. Never wipe, reload, refresh or replay data without BJ's exact permission. Releases are `POINT=1`.
 5. Read SAVEPOINT.md first. After a release: savepoint and commit.
