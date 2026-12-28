@@ -30,4 +30,5 @@
 ## Before you buy
 /guide/do-you-really-want-to | Do you really want to do this? | Sit down with two cops before you write the check. The bad one goes first.
 /guide/cheap-classic | What a cheap classic really costs: a 1973 Bristol 35 | Pedigree at the price of a used car, and what comes after.
+/guide/refitting-a-classic | Refitting a classic: keep it simple or go modern? | Hank-on jibs and wire halyards, or furlers and powered winches, and why hydraulics need a second thought.
 /guide/insurance | Insuring a classic yacht: what to settle before you make an offer | What the underwriter will ask, and why to ask for a quote first.

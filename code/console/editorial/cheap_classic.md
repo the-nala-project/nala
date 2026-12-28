@@ -1,4 +1,5 @@
 # What a cheap classic really costs: a 1973 Bristol 35
+classes: Bristol 35
 <!-- BJ's buyer's guide (Dec 12 2026). A real boat, not named, at BJ's word. Sources: business/CHEAP_CLASSIC_GUIDE_notes.md. Linked from /services/resources. -->
 
 ## A good name at a low price

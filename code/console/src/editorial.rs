@@ -29,6 +29,7 @@ const GUIDES: &[(&str, &str)] = &[
     ("chris-craft-runabouts", include_str!("../editorial/chris_craft.md")),
     ("ranger-1937", include_str!("../editorial/ranger_1937.md")),
     ("dunkirk-little-ships", include_str!("../editorial/dunkirk_little_ships.md")),
+    ("refitting-a-classic", include_str!("../editorial/refit_classic.md")),
 ];
 /// The Tall Sea Tales page (/tall-sea-tales; his name for it): every piece on the site, grouped (BJ Dec 16 2026: "these need to be more prominent")
 const STORIES: &str = include_str!("../editorial/tall_sea_tales.md");
@@ -317,6 +318,10 @@ mod tests {
         let t = super::class_note("Sangermani S&S 56");
         assert!(t.contains("<blockquote>Tyger! Tyger! burning bright<br>In the forests") && t.matches("<br>").count() == 3);
         assert!(super::class_note("De Dood S&S 42").contains("<h3>Is she a Swan?</h3>"));
+        let s = super::class_note("Sabre 38");
+        assert!(s.contains("<h3>Two versions</h3>") && s.contains("<th>Mark II</th>") && s.matches("<tr>").count() == 9 && !s.contains("|"));
+        let b = super::class_note("Bristol 38.8");
+        assert!(b.contains("<h3>Boats we know</h3>") && b.contains("MANITOU IV") && b.matches("<tr>").count() == 7);
         assert!(super::class_note("Nobody").is_empty());
     }
 
@@ -326,8 +331,10 @@ mod tests {
         assert!(title.starts_with("Centerboards"));
         assert!(body.contains("<h2>The catch</h2>") && !body.contains("classes:") && !body.contains("<!--"));
         assert!(super::guide("nope").is_none());
+        let (t, b) = super::guide("refitting-a-classic").unwrap();
+        assert!(t.starts_with("Refitting a classic") && b.contains("<h2>Think twice</h2>") && b.contains(r#"<a href="/guide/where-dreams-meet-heartbreak">"#) && !b.contains("<!--"));
         // centerboard guide where it fits, the insurance guide on every class
-        assert_eq!(super::guides_for("Hinckley Bermuda 40").len(), 4);
+        assert_eq!(super::guides_for("Hinckley Bermuda 40").len(), 5);
         let (_, b) = super::guide("where-dreams-meet-heartbreak").unwrap();
         assert!(b.matches(r#"<details class="note""#).count() == 1 && !b.contains("{NOTE"));
         assert!(b.matches("youtube-nocookie.com/embed/").count() == 7 && b.matches("<table>").count() == 2 && !b.contains("{FILM") && !b.contains("<!--"));

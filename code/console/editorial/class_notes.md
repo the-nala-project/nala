@@ -399,3 +399,31 @@ Shannon counts the 50 and the 51 together: 19 boats, from 1981 to 1988. Build co
 
 ## Shannon 51
 Shannon counts the 50 and the 51 together: 19 boats, from 1981 to 1988. Build counts from Bill Ramos, Shannon Boat Company.
+
+## Bristol 38.8
+Ted Hood drew the 38.8 for Bristol Yachts, a masthead sloop with a keel and centerboard. The first boats came out in 1982. She is 38 ft 3 in overall with about 12 ft 1 in of beam and displaces about 19,150 lb. With the board up she draws about 4 ft 6 in; with it down, about 10 ft 4 in. Sale listings vary a little on draft and displacement.
+
+### Boats we know
+| Hull | Name | Year | What we know |
+| 56 | MANITOU IV | 1986 | Sailed on the Chesapeake and beyond; helped welcome the French tall ship Hermione to Yorktown, Virginia |
+| 65 | VOILA' | 1988 | Sailed in New York waters since 2014 |
+| 69 | IBIS | 1989 | Sailed in Connecticut since 2006, Noroton on her stern. Her crew reported first in division in Stamford Yacht Club's 2009 Denmark Race (from the film, not yet confirmed) |
+| ? | SPIRIT | ? | Filmed cruising from Stamford and Port Jefferson through The Race to Block Island, Cuttyhunk, Buzzards Bay and Martha's Vineyard |
+| ? | DREAMER | 1982 | Kittery, Maine |
+| ? | GOSSAMER | 1983 | Brisbane, Australia: filmed sailing on Moreton Bay in 2024 |
+
+If you own or sailed a 38.8, we would like her name, hull number and year, and her story: past names, races, long passages and big changes.
+
+## Sabre 38
+Roger Hewson and the Sabre design team drew the 38, and Sabre Yachts built her in Maine in two versions. The first 100 boats, 1981 to 1987, are the Mark I. The Mark II followed in 1988, a little longer and beamier, with a separate aft cabin; 114 were built through 1995. Some boats of both versions have a centerboard. The Sabre 386 that came after is a different boat and has its own page.
+
+### Two versions
+| | Mark I | Mark II |
+| Built | 1981 to 1987 | 1988 to 1995 |
+| Number built | 100 | 114 |
+| Length overall | 37 ft 10 in | 38 ft 8 in |
+| Waterline | 31 ft 2 in | 31 ft 5 in |
+| Beam | 11 ft 6 in | 12 ft 4 in |
+| Displacement | 15,200 lb | 16,900 lb |
+| Ballast | 6,400 lb | 7,500 lb |
+| Accommodation | bulkhead table, open quarter berth | separate aft cabin |
