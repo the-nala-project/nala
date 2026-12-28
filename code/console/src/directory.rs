@@ -238,22 +238,19 @@ pub async fn designers(conn: &mut PgConnection) -> Result<String> {
     for (id, name, web, note) in rows {
         if HISTORIC.iter().any(|x| x.0 == id) {
             // their portrait, if one is on the stock list as a "portrait" titled with their name (BJ Dec 15: Burgess)
-            let portrait = crate::stock::list().into_iter().find(|a| a.use_ == "portrait" && a.title == name)
-                .map(|a| format!(r#"<img class="mark portrait" src="/stock/{}" alt="{}" title="{}" style="max-height:220px;max-width:220px">"#, a.file, esc(&name), esc(&a.licence)))
-                .unwrap_or_default();
-            // a picture of their work under the write-up: stock "designer-art" titled with their name; the author field is the caption
-            let art: String = crate::stock::list().into_iter().filter(|a| a.use_ == "designer-art" && a.title == name)
-                .map(|a| format!(r#"<figure style="margin:1em 0"><img src="/stock/{}" alt="{}" title="{}" style="width:100%;height:auto"><figcaption>{}</figcaption></figure>"#, a.file, esc(&a.author), esc(&a.licence), esc(&a.author)))
-                .collect();
+            let portrait = stock_portrait(&name);
+            let art = designer_art(&name);
             h += &format!(r#"<section class="dir" id="d-{id}">{portrait}<h3 style="font-size:1em">{}</h3>{}{art}</section>"#, esc(&name), crate::videos::fill_films(&crate::editorial::bio(&name)));
             continue;
         }
         let designed = classes(conn, &id, true).await?;
         let bio = crate::videos::fill_films(&crate::editorial::bio(&name));
         let read = crate::editorial::reading(&name);
-        let portrait = crate::images::mark(conn, &id, "portrait", &name, 220).await?;
+        let mut portrait = crate::images::mark(conn, &id, "portrait", &name, 220).await?;
+        if portrait.is_empty() { portrait = stock_portrait(&name); }   // BJ Dec 28 2026: a portrait from the stock list, as for Burgess
+        let art = designer_art(&name);   // BJ Dec 28 2026: pictures of their work for every designer, several for S&S
         let vids = crate::videos::entity_block(conn, &id).await?;
-        h += &format!(r#"<section class="dir" id="d-{id}">{portrait}<h3 style="font-size:1em">{}</h3>{}{}{}{}{vids}</section>"#, esc(&name),
+        h += &format!(r#"<section class="dir" id="d-{id}">{portrait}<h3 style="font-size:1em">{}</h3>{}{}{}{}{art}{vids}</section>"#, esc(&name),
             if !bio.is_empty() { bio } else if note.is_empty() { String::new() } else { format!("<p>{}</p>", esc(&note)) },
             if web.is_empty() { String::new() } else { format!("<p><b>More:</b> {}</p>", site(web.split("; ").next().unwrap_or(""))) },
             if designed.is_empty() { String::new() } else { format!("<p><b>Classes on file:</b> {designed}</p>") },
@@ -350,5 +347,25 @@ mod surname_tests {
         assert_eq!(v, ["Wilho Aarnipalo", "Fontaine Design Group", "Ron Holland", "Ted Hood Design Group", "Richard C. Lazzara", "Vince Lazzara",
             "McCurdy & Rhodes", "Chuck Paine", "Sparkman & Stephens", "G. H. Stadel & Son", "Van de Stadt", "Stephens Waring Yacht Design",
             "Bill Tripp Jr."]);
+    }
+}
+
+/// A designer's portrait from the stock list: use "portrait", titled with their name (BJ Dec 15 2026: Burgess)
+fn stock_portrait(name: &str) -> String {
+    crate::stock::list().into_iter().find(|a| a.use_ == "portrait" && a.title == name)
+        .map(|a| format!(r#"<img class="mark portrait" src="/stock/{}" alt="{}" title="{}" style="max-height:220px;max-width:220px">"#, a.file, esc(name), esc(&a.licence)))
+        .unwrap_or_default()
+}
+
+/// Pictures of a designer's work: stock "designer-art" titled with their name, in the stock list's order; the author field is the
+/// caption, the credit goes under it. One is shown full width; two or more as a row of pictures (BJ Dec 28 2026: several for S&S).
+fn designer_art(name: &str) -> String {
+    let art: Vec<_> = crate::stock::list().into_iter().filter(|a| a.use_ == "designer-art" && a.title == name).collect();
+    let fig = |a: &crate::stock::Art| format!(r#"<figure style="margin:0"><img src="/stock/{}" alt="{}" title="{}" loading="lazy" style="width:100%;height:auto"><figcaption>{}</figcaption></figure>"#,
+        a.file, esc(&a.author), esc(&a.licence), esc(&a.author));
+    match art.len() {
+        0 => String::new(),
+        1 => format!(r#"<div style="margin:1em 0">{}</div>"#, fig(&art[0])),
+        _ => format!(r#"<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:1em 0">{}</div>"#, art.iter().map(fig).collect::<String>()),
     }
 }
