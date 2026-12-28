@@ -6,7 +6,7 @@ SELECT d.label AS stray_class, coalesce(split_part(h.label, ' [', 1), '(no boats
   LEFT JOIN core.relationship r ON r.to_entity = d.entity_id AND r.rel_type = 'instance_of_design' AND r.recorded_to IS NULL AND r.status = 'accepted'
   LEFT JOIN core.entity h ON h.entity_id = r.from_entity AND h.merged_into IS NULL
  WHERE d.entity_type = 'design' AND d.merged_into IS NULL AND d.label <> 'Shannon 51'
-   AND (d.label ILIKE 'Shannon%Aeg%' OR d.label ILIKE 'Shannon 51 %' OR d.label ILIKE 'Shannon Aegan%')
+   AND (d.label ILIKE 'Shannon%Aeg%' OR d.label ILIKE 'Shannon 51 %' OR d.label ILIKE 'Shannon Aegan%') AND d.label NOT ILIKE '%(2000 on)%'
  ORDER BY 1, 2;
 \echo '== the two SHAMROCK records: their registry numbers, HIN and year'
 SELECT h.entity_id, split_part(h.label, ' [', 1) AS label, c.attribute, coalesce(c.value_text, c.value_num::text, c.value::text) AS value

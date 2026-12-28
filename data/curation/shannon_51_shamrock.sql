@@ -10,7 +10,7 @@ DECLARE k uuid; r record; uscg constant uuid := 'eaa0df0f-0285-4932-8f14-55702d9
 BEGIN
   IF (SELECT count(*) FROM core.entity WHERE entity_type = 'design' AND label = 'Shannon 51' AND merged_into IS NULL) <> 1 THEN RAISE EXCEPTION 'expected exactly one Shannon 51'; END IF;
   SELECT entity_id INTO k FROM core.entity WHERE entity_type = 'design' AND label = 'Shannon 51' AND merged_into IS NULL;
-  FOR r IN SELECT entity_id, label FROM core.entity d WHERE d.entity_type = 'design' AND d.merged_into IS NULL AND d.label <> 'Shannon 51'
+  FOR r IN SELECT entity_id, label FROM core.entity d WHERE d.entity_type = 'design' AND d.merged_into IS NULL AND d.label <> 'Shannon 51' AND d.label NOT ILIKE '%(2000 on)%'
              AND (d.label ILIKE 'Shannon%Aeg%' OR d.label ILIKE 'Shannon 51 %' OR d.label ILIKE 'Shannon Aegan%') LOOP
     PERFORM core.merge_entity(r.entity_id, k, 'curator:bj', 'Aegean 51 is the Shannon 51; one page (BJ Dec 28 2026)');
     RAISE NOTICE 'class merged into Shannon 51: %', r.label;
