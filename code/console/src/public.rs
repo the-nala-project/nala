@@ -65,14 +65,23 @@ pub fn crumbs(body: &str) -> String {
 
 /// Landing page: the preamble and every class with hulls on file
 pub async fn landing(conn: &mut PgConnection) -> Result<String> {
+    let nums = crate::home::numbers(conn).await?;
+    let week = crate::home::boat_of_the_week(conn).await?;
+    let mut builders = Vec::new();
+    for (kind, all) in [("sail", "/sail"), ("power", "/power")] { builders.push(builder_tiles(conn, kind, all).await?); }
+    Ok(landing_page(&nums, &week, &builders))
+}
+
+/// The home page from its parts (the database ones gathered by `landing`; the preview passes samples)
+pub(crate) fn landing_page(nums: &str, week: &str, builders: &[(i64, String)]) -> String {
     use crate::home;
     // BJ Dec 28 2026: open on boats, not the essay (moved whole to /story); the schooner went with it; About the curator last
     let mut h = String::from(r#"<article class="report"><p class="kicker">Pedigreed Yacht Guide · Powered by Nala</p><h1>What's left of a great tradition</h1>
 <p class="lede">The yachts American yards, and a few abroad, built to a standard rather than a price, from the 1950s into the 1990s. Every surviving hull we can find, who drew her, who built her, where she has been and what she is worth, each fact with its source.</p>"#);
     h += &home::find_box("");
     h += &home::strip();
-    h += &home::numbers(conn).await?;
-    h += &home::boat_of_the_week(conn).await?;
+    h += nums;
+    h += week;
     h += r#"<p class="lede">For nearly half a century after the Second World War, American yards built the best yachts in the world. Then a 1991 luxury tax
 and a recession closed many of them. The yards that came through had never built to a price. <a href="/story"><b>Read the whole story →</b></a></p>"#;
     h += r#"<h2>Ways in</h2><ul class="waysin">
@@ -83,14 +92,13 @@ and a recession closed many of them. The yards that came through had never built
 </ul>"#;
     h += &home::tales();
     h += r#"<h2 id="classes">The builders</h2><p class="muted">This is a curated collection of some of the finest sail and motor yachts from a mostly bygone era of excellence. We have tried to document and preserve the history and tradition of the men and the boats, and of those who still strive to continue the legacy. Pick a builder to see the boats. You'll find sections on the designers and a rich collection of provenance for many individual hulls. We invite you to find your old girl and help tell her story by adding what you know about her. YachtPedigree is both a repository of classic yachts and a research tool for anyone looking to buy a classic with provenance.</p>"#;
-    for (kind, title, all) in [("sail", "Sailing yachts", "/sail"), ("power", "Power yachts", "/power")] {
-        let (n, list) = builder_tiles(conn, kind, all).await?;
+    for ((kind, title, all), (n, list)) in [("sail", "Sailing yachts", "/sail"), ("power", "Power yachts", "/power")].into_iter().zip(builders) {
         h += &format!(r#"<h3 id="{kind}">{title} <small class="muted">· {n} classes</small></h3>{list}<p><a href="{all}">See all {n} {} classes →</a></p>"#,
             if kind == "sail" { "sailing" } else { "power" });
     }
     h += r#"<p class="foot">Pedigreed Yacht Guide, powered by Nala. Facts are cited to their sources; broker-claimed facts are marked until verified. Owner names are never published.</p>"#;
     h += r#"<p class="lede"><a href="/about"><b>About the curator</b></a> A Maine-coast sailor picks the boats. His story, and who this site is for.</p></article>"#;
-    Ok(h)
+    h
 }
 
 /// "/class/<slug>" form of a class name: "Hinckley Bermuda 40" -> "hinckley-bermuda-40"

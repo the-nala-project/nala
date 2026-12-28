@@ -244,11 +244,11 @@ mod preview {
     /// writes a no-database preview of the home page's new parts to /tmp/home_preview.html (run with --ignored)
     #[test] #[ignore]
     fn write_preview() {
-        let week = r##"<section class="weekboat"><p class="kicker">A boat with a story · this week</p><a class="thumb" href="#"><img src="https://i.ytimg.com/vi/Z-lJcVvFnYw/hqdefault.jpg"><span class="play">▶</span></a><div><h2><a href="#">ALBIREO, a 1978 Swan 411, hull 15</a></h2><p>She is on film: <a href="#">(film title)</a> <small class="muted">on (channel)</small>.</p><p><a href="#"><b>See her pedigree →</b></a> <span class="muted">where she was built, who drew her, where she has been, what she is worth.</span></p></div></section>"##;
-        let nums = r#"<div class="homenums"><span><b>11,356</b> hulls on file</span><span><b>601</b> classes</span><span><b>1,234</b> films</span><span>every fact with its source</span></div>"#;
-        let body = format!(r#"<article class="report"><p class="kicker">Pedigreed Yacht Guide · Powered by Nala</p><h1>What's left of a great tradition</h1><p class="lede">The yachts American yards, and a few abroad, built to a standard rather than a price, from the 1950s into the 1990s. Every surviving hull we can find, who drew her, who built her, where she has been and what she is worth, each fact with its source.</p>{}{}{nums}{week}{}</article>"#,
-            super::find_box(""), super::strip(), super::tales());
-        let html = crate::public::page("Preview", &body).replace("src=\"/stock/", "src=\"file:///home/claude/nala/code/console/static/stock/");
+        let week = r##"<section class="weekboat"><p class="kicker">A boat with a story · this week</p><a class="thumb" href="#"><img src="https://i.ytimg.com/vi/IKOXGKiSZjc/hqdefault.jpg"><span class="play">▶</span></a><div><h2><a href="#">WILD GOOSE, a 1988 Shannon 43</a></h2><p>She is on film: <a href="#">Wild Goose, Shannon 43</a> <small class="muted">on YouTube</small>.</p><p><a href="#"><b>See her pedigree →</b></a> <span class="muted">where she was built, who drew her, where she has been, what she is worth.</span></p></div></section>"##;
+        let nums = r#"<div class="homenums"><span><b>11,356</b> hulls on file</span><span><b>379</b> classes</span><span><b>412</b> films</span><span>every fact with its source</span></div>"#;
+        let tile = |names: &[&str]| format!("<div class=\"classes\">{}</div>", names.iter().map(|n| format!("<a class=\"yard\" href=\"#\"><b>{n}</b></a>")).collect::<String>());
+        let builders = vec![(210, tile(&["Hinckley", "Nautor Swan", "Sabre", "Tartan", "Shannon", "Morris", "Bristol", "Little Harbor"])), (169, tile(&["Hatteras", "Bertram", "Grand Banks", "Viking", "Sabre", "Hinckley"]))];
+        let html = crate::public::page("Pedigreed Yacht Guide", &crate::public::landing_page(nums, week, &builders)).replace("src=\"/stock/", "src=\"file:///home/claude/nala/code/console/static/stock/");
         std::fs::write("/tmp/home_preview.html", html).unwrap();
     }
 }
