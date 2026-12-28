@@ -339,13 +339,7 @@ fn form(a: &Ask) -> String {
     )
 }
 
-pub async fn page(conn: &mut PgConnection, a: &Ask) -> Result<String> {
-    let power = a.power();
-    let tabs = if power { r#"<a href="/finder">Sail</a> · <b>Power</b>"# } else { r#"<b>Sail</b> · <a href="/finder?kind=power">Power</a>"# };
-    let mut h = format!(r##"<article class="report finder-page"><p class="kicker">Classic Buyer's Guide</p><p class="tabs">{tabs}</p><h1>Which classic is right for you?</h1>
-<p class="muted">Seven plain questions. We rank the {} classes on file and say why: each answer for or against her, and what we don't know yet.
-Then open the Class Profile, and buy the Hull Dossier on the boat you're serious about.</p>
-<p><a href="/guide/who-yah-got">Who yah got? Good boats, side by side</a></p>
+const SAIL_LINKS: &str = r##"<p><a href="/guide/who-yah-got">Who yah got? Good boats, side by side</a></p>
 <p><a href="/guide/do-you-really-want-to">Do you really want to do this? The bad cop and the good cop</a></p>
 <p><a href="/guide/where-dreams-meet-heartbreak">Where dreams meet heartbreak: poor ZARIK</a></p>
 <p><a href="#condo-or-passage">Before you shop: condo or passage?</a></p>
@@ -363,9 +357,21 @@ Then open the Class Profile, and buy the Hull Dossier on the boat you're serious
 <p><a href="#where-to-sail">Where will you sail her?</a></p>
 <p><a href="#pick-the-yard">Boatyard pirates: pick the yard before you pick the boat</a></p>
 <p><a href="#old-boats-win">The old boats keep winning: the Cal 40 and the Bermuda Race</a></p>
-<p><a href="#on-a-budget">Pedigree on a budget</a></p>"##, if power { "power" } else { "sailing" });
+<p><a href="#on-a-budget">Pedigree on a budget</a></p>"##;
+const POWER_ESSAYS: &str = r#"<p class="muted"><i>Essays for power buyers are being written.</i></p>"#;
+fn essays(power: bool) -> String { if power { String::new() } else { crate::editorial::buyers_essays() } }
+
+pub async fn page(conn: &mut PgConnection, a: &Ask) -> Result<String> {
+    let power = a.power();
+    let tabs = if power { r#"<a href="/finder">Sail</a> · <b>Power</b>"# } else { r#"<b>Sail</b> · <a href="/finder?kind=power">Power</a>"# };
+    let mut h = format!(r##"<article class="report finder-page"><p class="kicker">Classic Buyer's Guide</p><p class="tabs">{tabs}</p><h1>Which classic is right for you?</h1>
+<p class="muted">Seven plain questions. We rank the {} classes on file and say why: each answer for or against her, and what we don't know yet.
+Then open the Class Profile, and buy the Hull Dossier on the boat you're serious about.</p>
+"##, if power { "power" } else { "sailing" });
+    // the essays are about sail; the power tab gets its own once BJ writes them (BJ Dec 28 2026)
+    h += if power { POWER_ESSAYS } else { SAIL_LINKS };
     let questions = if power { form_power(a) } else { form(a) };
-    if !a.answered() { return Ok(h + &questions + &crate::editorial::buyers_essays() + "</article>") }
+    if !a.answered() { return Ok(h + &questions + &essays(power) + "</article>") }
     {
         let mut all: Vec<(i32, Class, Vec<String>, Vec<String>, Vec<&'static str>)> = classes(conn, if power { "power" } else { "sail" }).await?.iter().cloned()
             .map(|c| { let (s, g, b, u) = if power { score_power(&c, a) } else { score(&c, a) }; (s, c, g, b, u) }).collect();
@@ -385,7 +391,7 @@ Then open the Class Profile, and buy the Hull Dossier on the boat you're serious
 A rank is a starting point for your own homework, not advice: have every boat surveyed.</small></p>"#;
     }
     // answered: the classes come first (a texted link must show its answer), the questions below to change them
-    Ok(h + r#"<h2 id="questions">Change your answers</h2>"# + &questions + &crate::editorial::buyers_essays() + "</article>")
+    Ok(h + r#"<h2 id="questions">Change your answers</h2>"# + &questions + &essays(power) + "</article>")
 }
 
 /// "Similar classes" on a Class Profile (BJ Dec 2, after xplor's "similar yachts"): the same kind (sail or power), within about
