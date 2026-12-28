@@ -38,7 +38,7 @@ pub fn page_meta(title: &str, description: Option<&str>, canonical: Option<&str>
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%233a1c12'/%3E%3Cpath d='M15 4v19H6zM17 8v15h8zM5 25h22l-3 4H8z' fill='%23c9a46b'/%3E%3C/svg%3E"><style>{}{}{}
 header.pub h1 a.home {{ display:flex; flex-direction:column; line-height:1.05; }} .powered {{ font-family:var(--sans); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--brass); font-weight:600; margin-top:3px; }}
 header.pub {{ display:flex; align-items:center; gap:24px; padding:14px 28px; }} header.pub nav {{ background:none; border:0; padding:0; display:flex; gap:18px; }}
-header.pub nav a {{ color:#e9dcc6; text-decoration:none; }} .lede {{ font-family:var(--serif); font-size:21px; line-height:1.5; max-width:760px; }}
+header.pub nav a {{ color:#e9dcc6; text-decoration:none; }} .lede {{ font-family:var(--serif); font-size:21px; line-height:1.5; }}
 .classes {{ display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:12px; margin:14px 0; }}
 h4.yard {{ font-family:var(--serif); font-size:22px; margin:22px 0 0; color:var(--accent); }} .classes a {{ display:block; padding:12px 14px; background:var(--panel); border:1px solid var(--line); border-top:3px solid var(--brass); border-radius:4px; text-decoration:none; color:var(--fg); }}
 .classes.builders {{ grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); }} .builders a {{ text-align:center; }} .builders .yard {{ font-family:var(--serif); font-size:20px; color:var(--accent); }}

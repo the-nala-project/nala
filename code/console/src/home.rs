@@ -227,6 +227,8 @@ mod tests {
         for (f, _, _) in STRIP { assert!(s.contains(&format!("/stock/{f}")), "{f} missing from the strip (not on credits.csv?)") }
         assert!(!CSS.contains("object-fit:cover"), "strip pictures are shown whole");
         assert!(image_size("tartan-34c.jpg").is_some());
+        // BJ Dec 28 2026: the body text runs the full page width, no narrow column
+        assert!(!include_str!("public.rs").contains("max-width:760px"), "lede text must run the full page width");
     }
     #[test]
     fn describes_and_finds() {
