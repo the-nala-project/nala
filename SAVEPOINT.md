@@ -1,5 +1,13 @@
 # Nala Project savepoint
 
+NOW Dec 28 2026, 3 PM: home page release 06b975a is LIVE (12:49 EST; migration 97). BACKUP COMPLETE before (flashback_2026-12-28_1218)
+and after (flashback_2026-12-28_1249). WILD GOOSE film (11:04) and the Shannon 51 / SHAMROCK step (11:09; SHAMROCK not merged, no matching
+number) also ran on live. Mistake found by the release's after-check: the Shannon 51 step also merged "Shannon 51 (2000 on)", whose
+"modern" marker hid all 14 Shannon 51 boats from /voyages and the lists. Fix waiting for BJ: bash /Users/bj/nala-project/fix_shannon_and_power.command
+(preview, yes, BEFORE=1 fix, then quick.sh for the Buyer's Guide power tab without the sailing essays, 7d7f5b3). Rolling backups:
+roll_backups stopped (more than 3 to go); remove_old_backups.command (BJ said yes) still to run, not during a release.
+BJ will write power-buyer essays for the power tab.
+
 NOW Dec 27 2026, 8 PM: the Mac Pro (laptop) branch laptop/2026-12-27 is folded in (drafts only, no code, nothing released). Its savepoint, as written there:
 
 Development moves to the Mac mini from here. Fold this into SAVEPOINT.md there. This branch sits on top of next/sell (9837ce0). It adds drafts only: no code changed and nothing was released.
