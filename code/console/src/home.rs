@@ -59,6 +59,15 @@ fn image_size(file: &str) -> Option<(u32, u32)> {
     None
 }
 
+/// The 1897 schooner at the very top, centered, the strip's height (BJ Dec 28 2026: "same size as the other picts")
+pub fn top_picture() -> String {
+    let arts = crate::stock::list();
+    let Some(a) = arts.iter().find(|a| a.file == crate::stock::HOME_PICTURE) else { return String::new() };
+    let (w, h) = image_size(&a.file).unwrap_or((2400, 1915));
+    format!(r#"<figure class="hometop" style="--ar:{:.4}"><img src="/stock/{}" alt="{}" width="{w}" height="{h}"><figcaption>{} · <a href="{}" target="_blank" rel="noopener">{}</a> · {}</figcaption></figure>"#,
+        w as f64 / h as f64, esc(&a.file), esc(&a.title), esc(&a.title), esc(&a.source), esc(if a.author.is_empty() { "Credit pending" } else { &a.author }), esc(&a.licence))
+}
+
 /// The numbers line: hulls, classes, films
 pub async fn numbers(conn: &mut PgConnection) -> Result<String> {
     let r = sqlx::query("SELECT coalesce(sum(hulls_on_file), 0)::bigint, count(*) FILTER (WHERE hulls_on_file > 0) FROM gold.design_production").fetch_one(&mut *conn).await?;
@@ -207,6 +216,10 @@ pub const CSS: &str = r#"
 .homestrip img { display:block; width:100%; height:auto; border-radius:3px; border-bottom:3px solid var(--brass); filter:sepia(.18) saturate(.9) contrast(1.02); }
 .homestrip a.pic span { position:absolute; left:0; right:0; bottom:3px; padding:16px 8px 6px; font-family:var(--serif); font-size:15px; color:#f6eedf; background:linear-gradient(transparent, rgba(28,15,9,.72)); border-radius:0 0 3px 3px; }
 .homestrip a.pic:hover img { filter:none; } .stripcredit { font-size:11px; color:var(--muted); text-align:right; margin:2px 0 10px; } .stripcredit a { color:var(--muted); }
+.hometop { margin:4px auto 14px; text-align:center; } .hometop img { display:block; margin:0 auto; width:auto; max-width:100%; border-radius:3px; border-bottom:3px solid var(--brass); filter:sepia(.18) saturate(.9) contrast(1.02);
+  height:calc((min(100vw - 80px, 1200px) - 24px) / 6.388); }   /* the strip's height: its pictures' shapes add up to 6.388 */
+.hometop figcaption { font-size:11px; color:var(--muted); margin-top:3px; } .hometop figcaption a { color:var(--muted); }
+@media (max-width: 760px) { .hometop img { height:auto; width:70%; } }
 .homenums { display:flex; flex-wrap:wrap; align-items:baseline; gap:6px 26px; margin:10px 0 18px; padding:10px 0; border-top:2px solid var(--brass); border-bottom:1px solid var(--line); font-size:15px; color:var(--muted); }
 .homenums b { font-family:var(--serif); font-size:26px; color:var(--fg); margin-right:4px; }
 .weekboat { display:flex; gap:20px; align-items:flex-start; margin:22px 0; padding:16px 18px; background:var(--panel); border:1px solid var(--brass); border-radius:6px; }
@@ -237,6 +250,7 @@ mod tests {
         assert_eq!(youtube_id("https://www.youtube.com/watch?v=Z-lJcVvFnYw"), Some("Z-lJcVvFnYw"));
         assert_eq!(q("Swan 36"), "Swan%2036");
         assert_eq!(tales().matches("<a href=\"/guide/").count(), 3, "three Tall Sea Tales on the home page");
+        assert!(top_picture().contains(crate::stock::HOME_PICTURE), "the schooner is at the top of the home page");
         assert!(story_page().contains("luxury tax") && story_page().contains(crate::stock::HOME_PICTURE));
     }
 }
