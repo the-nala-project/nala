@@ -166,7 +166,7 @@ resource "azurerm_container_app" "web" {
 
   template {
     min_replicas = 0
-    max_replicas = 2
+    max_replicas = 1 # as small as possible (BJ Dec 27 2026: $120 Azure bill)
     container {
       name   = "web"
       image  = var.web_image
