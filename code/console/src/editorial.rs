@@ -135,6 +135,15 @@ pub fn stories() -> String {
     h + "</article>"
 }
 
+/// One Tall Sea Tales entry by its address: (address, title, blurb)
+pub fn story(url: &str) -> Option<(String, String, String)> {
+    STORIES.lines().map(str::trim).filter(|l| l.starts_with('/')).find_map(|l| {
+        let mut c = l.splitn(3, '|').map(str::trim);
+        let (u, t, a) = (c.next()?, c.next()?, c.next().unwrap_or(""));
+        (u == url).then(|| (u.to_string(), t.to_string(), a.to_string()))
+    })
+}
+
 /// Every explainer slug, for the sitemap.
 pub fn guide_slugs() -> impl Iterator<Item = &'static str> { GUIDES.iter().map(|(s, _)| *s) }
 

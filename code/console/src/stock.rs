@@ -4,7 +4,9 @@
 
 use anyhow::{Result, bail};
 
-const DIR: &str = "code/console/static/stock";
+const DIR_APP: &str = "code/console/static/stock";
+/// The app runs in the project root, cargo test in code/console
+fn dir() -> &'static str { if std::path::Path::new(DIR_APP).exists() { DIR_APP } else { "static/stock" } }
 /// The home page picture, fixed (BJ Dec 15 2026)
 pub const HOME_PICTURE: &str = "navahoe-emerald-1897-johnston.jpg";
 
@@ -12,7 +14,7 @@ pub struct Art { pub file: String, pub title: String, pub author: String, pub li
 
 /// The credit list (file, title, author, licence, source, use)
 pub fn list() -> Vec<Art> {
-    let text = std::fs::read_to_string(format!("{DIR}/credits.csv")).unwrap_or_default();
+    let text = std::fs::read_to_string(format!("{}/credits.csv", dir())).unwrap_or_default();
     let mut rdr = csv::ReaderBuilder::new().from_reader(text.as_bytes());
     rdr.records().filter_map(|r| r.ok()).filter(|r| r.len() >= 6)
         .map(|r| Art { file: r[0].into(), title: r[1].into(), author: r[2].into(), licence: r[3].into(), source: r[4].into(), use_: r[5].into() })
@@ -22,7 +24,7 @@ pub fn list() -> Vec<Art> {
 /// Bytes of a listed file (anything not on the credit list is refused)
 pub fn file(name: &str) -> Result<Vec<u8>> {
     if !list().iter().any(|a| a.file == name) { bail!("not a listed artwork file: {name}"); }
-    Ok(std::fs::read(format!("{DIR}/{name}"))?)
+    Ok(std::fs::read(format!("{}/{name}", dir()))?)
 }
 
 /// A full-width banner picked by `key` (so a page always gets the same picture), with its credit line

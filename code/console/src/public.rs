@@ -34,8 +34,8 @@ pub fn page_meta(title: &str, description: Option<&str>, canonical: Option<&str>
 <title>{} · Pedigreed Yacht Guide</title>
 <meta property="og:type" content="website"><meta property="og:site_name" content="Pedigreed Yacht Guide"><meta property="og:title" content="{}">
 <meta property="og:description" content="The sourced pedigree of classic American and heirloom yachts, class by class and hull by hull.">
-<meta property="og:image" content="{}/stock/navahoe-emerald-1897-johnston.jpg"><meta name="twitter:card" content="summary_large_image">
-<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%233a1c12'/%3E%3Cpath d='M15 4v19H6zM17 8v15h8zM5 25h22l-3 4H8z' fill='%23c9a46b'/%3E%3C/svg%3E"><style>{}{}
+<meta property="og:image" content="{}/stock/hinckley-bermuda-40-yawl.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%233a1c12'/%3E%3Cpath d='M15 4v19H6zM17 8v15h8zM5 25h22l-3 4H8z' fill='%23c9a46b'/%3E%3C/svg%3E"><style>{}{}{}
 header.pub h1 a.home {{ display:flex; flex-direction:column; line-height:1.05; }} .powered {{ font-family:var(--sans); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--brass); font-weight:600; margin-top:3px; }}
 header.pub {{ display:flex; align-items:center; gap:24px; padding:14px 28px; }} header.pub nav {{ background:none; border:0; padding:0; display:flex; gap:18px; }}
 header.pub nav a {{ color:#e9dcc6; text-decoration:none; }} .lede {{ font-family:var(--serif); font-size:21px; line-height:1.5; max-width:760px; }}
@@ -54,7 +54,7 @@ header.pub nav {{ overflow:visible; max-height:none; min-height:0; flex-wrap:wra
 </style></head><body style="height:auto;display:block">
 <header class="pub"><h1><a href="/" class="home">Pedigreed Yacht Guide<small class="powered">Powered by Nala</small></a></h1><nav><a href="/">Home</a><a href="/sail">Sail</a><a href="/finder">Finder</a><a href="/fleet">Fleet</a><a href="/voyages">Where in the World</a><a href="/power">Power</a><a href="/builders">Builders</a><a href="/designers">Designers</a><a href="/guide/materials-and-techniques">Materials &amp; Techniques</a><a href="/tall-sea-tales">Tall Sea Tales</a><a href="/services">Yard Services</a><a href="/pricing">Pricing</a><a href="/account">Account</a></nav></header>
 <main style="display:block;padding:0 24px 40px">{}</main>{}</body></html>"#,
-        esc(title), esc(title), crate::stripe::public_url().trim_end_matches('/'), crate::CSS, crate::report::REPORT_CSS, body, crate::site::footer())
+        esc(title), esc(title), crate::stripe::public_url().trim_end_matches('/'), crate::CSS, crate::report::REPORT_CSS, crate::home::CSS, body, crate::site::footer())
 }
 
 /// "← All classes" trail above a page; on a boat page it also links the boat's class (the first class link in the page)
@@ -65,38 +65,31 @@ pub fn crumbs(body: &str) -> String {
 
 /// Landing page: the preamble and every class with hulls on file
 pub async fn landing(conn: &mut PgConnection) -> Result<String> {
-    let mut h = String::from(r#"<article class="report"><p class="kicker">Pedigreed Yacht Guide · Powered by Nala</p><h1>What's left of a great tradition</h1>"#);
-    h += &crate::stock::banner("landing", "banner", esc);
-    // BJ Dec 15 2026: he could not find the page from the link at the bottom alone
-    h += r#"<p class="lede"><a href="/about"><b>About the curator</b></a> A Maine-coast sailor picks the boats. His story, and who this site is for.</p>"#;
-    h += r#"<p class="lede">For nearly half a century after the Second World War, American yards built the best yachts in the world. Pioneers
-like the Hinckley yard and the Pearson brothers led the way into fiberglass yacht construction, and the yards came through the oil
-crisis of the 1970s that sent resin costs spiraling. Then, in 1990, Congress passed a 10% luxury tax on new boats over $100,000. It took effect on New Year's Day 1991, just as a recession began, and the
-buyers it aimed at simply stopped buying. Builders who had always built many boats to a price had nothing to fall back on; many were
-sold, went bankrupt or closed before the tax on boats was repealed in 1993.</p>
-<p class="lede">The yards that came through were the ones that had never built to a price. Hinckley, in Southwest Harbor, Maine, built
-to a standard rather than a number, and its Bermuda 40, drawn by Bill Tripp Jr. and launched around 1959, put a varnished mahogany
-yacht inside a fiberglass hull and stayed in production for three decades.</p>
-<p class="lede">Those boats are still out there, with the Swans, the Morrises, the Spirits and the other heirloom classes. Nala keeps their
-pedigree: every surviving hull we can find, its designer and builder, where it has sailed and what it is worth, each fact with its source.
-These yachts are what is left of that tradition. Each one has a story.</p>
-<p><a href="https://www.youtube.com/watch?v=MjC5QiTGRYo" target="_blank" rel="noopener">Watch: How Hinckley Outlived 90 Years of American Boatbuilding Disasters</a> <small class="muted">(Telltale Boats, YouTube)</small></p>"#;
-    h += &not_all_vintage();
-    h += r#"<p class="lede">The same yards built power yachts to the same standard: Hinckley's Picnic Boats and Talarias, the Hatteras
-and Bertram sportfishermen, Grand Banks trawlers, Burger motor yachts. They are here too, kept apart from the sailboats.</p>"#;
-    h += r#"<p class="lede"><a href="/voyages"><b>Where has she been?</b></a> Pick a boat and see her story on a map: where she was built,
-her races, her films, the port on her papers, and her stops from AIS, in US waters so far.</p>"#;
-    // $200,000 all in is a minimum, counting the work (BJ Dec 15 2026)
-    h += r#"<p class="lede"><a href="/guide/cheap-classic"><b>How does a boat get in?</b></a> Good designer, good yard, and a general rule of at least $200,000 all in: the price
-plus what it takes to put her right. It isn't a rule about asking prices. A $60,000 boat that needs $140,000 of work counts.</p>"#;
+    use crate::home;
+    // BJ Dec 28 2026: open on boats, not the essay (moved whole to /story); the schooner went with it; About the curator last
+    let mut h = String::from(r#"<article class="report"><p class="kicker">Pedigreed Yacht Guide · Powered by Nala</p><h1>What's left of a great tradition</h1>
+<p class="lede">The yachts American yards, and a few abroad, built to a standard rather than a price, from the 1950s into the 1990s. Every surviving hull we can find, who drew her, who built her, where she has been and what she is worth, each fact with its source.</p>"#);
+    h += &home::find_box("");
+    h += &home::strip();
+    h += &home::numbers(conn).await?;
+    h += &home::boat_of_the_week(conn).await?;
+    h += r#"<p class="lede">For nearly half a century after the Second World War, American yards built the best yachts in the world. Then a 1991 luxury tax
+and a recession closed many of them. The yards that came through had never built to a price. <a href="/story"><b>Read the whole story →</b></a></p>"#;
+    h += r#"<h2>Ways in</h2><ul class="waysin">
+<li><a href="/voyages"><b>Where has she been?</b></a> Pick a boat and see her story on a map: where she was built, her races, her films, her stops from AIS.</li>
+<li><a href="/finder"><b>The Buyer's Guide</b></a> Tell it what you want in a classic and it shows the classes that fit, with the essays on buying one.</li>
+<li><a href="/guide/cheap-classic"><b>How does a boat get in?</b></a> Good designer, good yard, and at least $200,000 all in: the price plus what it takes to put her right.</li>
+<li><a href="/power"><b>Power yachts</b></a> Picnic Boats and Talarias, Hatteras and Bertram, Grand Banks, Burger: built to the same standard, kept apart from the sailboats.</li>
+</ul>"#;
+    h += &home::tales();
     h += r#"<h2 id="classes">The builders</h2><p class="muted">This is a curated collection of some of the finest sail and motor yachts from a mostly bygone era of excellence. We have tried to document and preserve the history and tradition of the men and the boats, and of those who still strive to continue the legacy. Pick a builder to see the boats. You'll find sections on the designers and a rich collection of provenance for many individual hulls. We invite you to find your old girl and help tell her story by adding what you know about her. YachtPedigree is both a repository of classic yachts and a research tool for anyone looking to buy a classic with provenance.</p>"#;
     for (kind, title, all) in [("sail", "Sailing yachts", "/sail"), ("power", "Power yachts", "/power")] {
         let (n, list) = builder_tiles(conn, kind, all).await?;
         h += &format!(r#"<h3 id="{kind}">{title} <small class="muted">· {n} classes</small></h3>{list}<p><a href="{all}">See all {n} {} classes →</a></p>"#,
             if kind == "sail" { "sailing" } else { "power" });
     }
-    h += r#"<p>Curated by a Maine-coast sailor. <a href="/about">His story →</a></p>"#;
-    h += r#"<p class="foot">Pedigreed Yacht Guide, powered by Nala. Facts are cited to their sources; broker-claimed facts are marked until verified. Owner names are never published.</p></article>"#;
+    h += r#"<p class="foot">Pedigreed Yacht Guide, powered by Nala. Facts are cited to their sources; broker-claimed facts are marked until verified. Owner names are never published.</p>"#;
+    h += r#"<p class="lede"><a href="/about"><b>About the curator</b></a> A Maine-coast sailor picks the boats. His story, and who this site is for.</p></article>"#;
     Ok(h)
 }
 
@@ -562,7 +555,7 @@ fn sloop(href: Option<&str>, label: &str, yawl: bool) -> String {
 }
 
 /// "Not every pedigreed thoroughbred is vintage" (BJ's words), under the home-page story
-fn not_all_vintage() -> String {
+pub(crate) fn not_all_vintage() -> String {
     format!(r#"<style>.sloop{{color:var(--brass);display:inline-block;vertical-align:-6px;margin:0 3px}} a.sloop:hover{{color:var(--accent)}}</style>
 <p class="lede">But not every pedigreed thoroughbred we have registered here is vintage. {} The tradition carries on in some small,
 solid bastions of craftsmanship and art to this day. You can find those here too. {}</p>"#,

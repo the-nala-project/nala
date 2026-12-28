@@ -44,6 +44,15 @@ fn referrer_host(r: &str, own: &str) -> Option<String> {
     Some(host.chars().take(200).collect())
 }
 
+/// The path on our own site the visit came from (None for other sites or none), cleaned like `path`
+fn own_from(r: &str, own: &str) -> Option<String> {
+    let rest = r.split("://").nth(1)?;
+    let (host, path) = rest.split_once('/').map(|(h, p)| (h, format!("/{p}"))).unwrap_or((rest, "/".to_string()));
+    let bare = |h: &str| h.split(':').next().unwrap_or("").trim_start_matches("www.").to_lowercase();
+    if own.is_empty() || bare(host) != bare(own) { return None; }
+    Some(clean_path(path.split(['?', '#']).next().unwrap_or("/")))
+}
+
 /// Middleware on the public site: serves the request, then records the view in the background (never slows the page).
 pub async fn record(State(app): State<crate::App>, req: Request, next: Next) -> Response {
     let keep = req.method() == Method::GET && is_page(req.uri().path());
@@ -52,6 +61,7 @@ pub async fn record(State(app): State<crate::App>, req: Request, next: Next) -> 
     let ua = h.get(header::USER_AGENT).and_then(|v| v.to_str().ok()).unwrap_or("").to_string();
     let own = h.get(header::HOST).and_then(|v| v.to_str().ok()).unwrap_or("").split(':').next().unwrap_or("").to_lowercase();
     let refr = h.get(header::REFERER).and_then(|v| v.to_str().ok()).and_then(|r| referrer_host(r, &own));
+    let from = h.get(header::REFERER).and_then(|v| v.to_str().ok()).and_then(|r| own_from(r, &own));
     let res = next.run(req).await;
     if keep {
         let status = res.status().as_u16() as i16;
@@ -59,8 +69,8 @@ pub async fn record(State(app): State<crate::App>, req: Request, next: Next) -> 
         let mobile = !bot && ua.contains("Mobi");
         let pool = app.pool.clone();
         tokio::spawn(async move {
-            let r = sqlx::query("INSERT INTO member.page_view (path, status, visitor, agent, mobile, referrer) VALUES ($1, $2, $3, $4, $5, $6)")
-                .bind(path).bind(status).bind(if bot { "crawler" } else { "person" }).bind(agent).bind(mobile).bind(refr)
+            let r = sqlx::query("INSERT INTO member.page_view (path, status, visitor, agent, mobile, referrer, from_page) VALUES ($1, $2, $3, $4, $5, $6, $7)")
+                .bind(path).bind(status).bind(if bot { "crawler" } else { "person" }).bind(agent).bind(mobile).bind(refr).bind(from)
                 .execute(&pool).await;
             if let Err(e) = r { eprintln!("page view not recorded: {e}"); }
         });
@@ -126,6 +136,14 @@ on December 1, 2026. "People" are browsers; crawlers are search engines, AI craw
     h += &list("Crawlers", &crawlers, "No crawler visits yet.");
     let browsers = q("SELECT agent || CASE WHEN mobile THEN ' (phone)' ELSE '' END, count(*) FROM member.page_view WHERE visitor = 'person' AND at > now() - interval '30 days' GROUP BY 1 ORDER BY 2 DESC").fetch_all(&mut *conn).await?;
     h += &list("Browsers", &browsers, "None yet.");
+    // BJ Dec 28 2026: do people go past the home page? (counted from migration 97 on)
+    let r = sqlx::query("SELECT count(*) FILTER (WHERE path = '/'), count(*) FILTER (WHERE from_page = '/' AND path <> '/' AND status < 400)
+        FROM member.page_view WHERE visitor = 'person' AND at > now() - interval '30 days' AND path NOT LIKE '/signin%'").fetch_one(&mut *conn).await?;
+    let (home, onward): (i64, i64) = (r.get(0), r.get(1));
+    h += &format!(r#"<h3>After the home page</h3><p>{home} home page views by people; {onward} clicks from the home page to another page ({}%). Counted from the Dec 28 2026 release on.</p>"#,
+        if home > 0 { onward * 100 / home } else { 0 });
+    let next = q("SELECT path, count(*) FROM member.page_view WHERE visitor = 'person' AND from_page = '/' AND path <> '/' AND status < 400 AND at > now() - interval '30 days' GROUP BY 1 ORDER BY 2 DESC LIMIT 15").fetch_all(&mut *conn).await?;
+    h += &list("Where people went from the home page", &next, "None counted yet.");
     let missing = q("SELECT path, count(*) FROM member.page_view WHERE status = 404 AND at > now() - interval '30 days' GROUP BY 1 ORDER BY 2 DESC LIMIT 10").fetch_all(&mut *conn).await?;
     if !missing.is_empty() { h += &list("Pages not found (404)", &missing, ""); }
     Ok(h)
@@ -146,5 +164,8 @@ mod tests {
         assert_eq!(referrer_host("https://www.google.com/search?q=x", "yachtpedigree.com").as_deref(), Some("www.google.com"));
         assert_eq!(referrer_host("https://www.yachtpedigree.com/sail", "yachtpedigree.com"), None);
         assert_eq!(referrer_host("", "yachtpedigree.com"), None);
+        assert_eq!(own_from("https://www.yachtpedigree.com/class/swan-36?x=1", "yachtpedigree.com").as_deref(), Some("/class/swan-36"));
+        assert_eq!(own_from("https://yachtpedigree.com", "www.yachtpedigree.com").as_deref(), Some("/"));
+        assert_eq!(own_from("https://www.google.com/", "yachtpedigree.com"), None);
     }
 }

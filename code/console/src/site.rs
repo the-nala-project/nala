@@ -198,13 +198,13 @@ fn curators_link() -> String {
 }
 
 pub fn robots() -> String {
-    format!("User-agent: *\nDisallow: /buy/\nDisallow: /stripe/\nDisallow: /thanks\nSitemap: {}/sitemap.xml\n", crate::stripe::public_url())
+    format!("User-agent: *\nDisallow: /buy/\nDisallow: /stripe/\nDisallow: /thanks\nDisallow: /find\nSitemap: {}/sitemap.xml\n", crate::stripe::public_url())
 }
 
 /// Sitemap: the landing page, pricing, legal pages and every Class Profile
 pub async fn sitemap(conn: &mut PgConnection) -> Result<String> {
     let base = crate::stripe::public_url();
-    let mut urls = vec![format!("{base}/"), format!("{base}/about"), format!("{base}/kittery-point"), format!("{base}/voyages"), format!("{base}/pricing"), format!("{base}/builders"), format!("{base}/designers")];
+    let mut urls = vec![format!("{base}/"), format!("{base}/about"), format!("{base}/story"), format!("{base}/kittery-point"), format!("{base}/voyages"), format!("{base}/pricing"), format!("{base}/builders"), format!("{base}/designers")];
     urls.extend(LEGAL_PAGES.iter().map(|(p, _)| format!("{base}/legal/{p}")));
     urls.push(format!("{base}/sail")); urls.push(format!("{base}/power")); urls.push(format!("{base}/sail/motor-sailors")); urls.push(format!("{base}/sail/far-east-built")); urls.push(format!("{base}/builders/great-lakes")); urls.push(format!("{base}/sail/vintage-customs")); urls.push(format!("{base}/luminaries")); urls.push(format!("{base}/west")); urls.push(format!("{base}/tall-sea-tales")); urls.push(format!("{base}/services/yards")); for (a, _) in crate::public::power_splits(&mut *conn).await? { urls.push(format!("{base}/power/{a}")); }
     urls.extend(crate::editorial::guide_slugs().map(|g| format!("{base}/guide/{g}")));
