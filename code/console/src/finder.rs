@@ -357,9 +357,11 @@ const SAIL_LINKS: &str = r##"<p><a href="/guide/who-yah-got">Who yah got? Good b
 <p><a href="#where-to-sail">Where will you sail her?</a></p>
 <p><a href="#pick-the-yard">Boatyard pirates: pick the yard before you pick the boat</a></p>
 <p><a href="#old-boats-win">The old boats keep winning: the Cal 40 and the Bermuda Race</a></p>
-<p><a href="#on-a-budget">Pedigree on a budget</a></p>"##;
-const POWER_ESSAYS: &str = r#"<p class="muted"><i>Essays for power buyers are being written.</i></p>"#;
-fn essays(power: bool) -> String { if power { String::new() } else { crate::editorial::buyers_essays() } }
+<p><a href="#on-a-budget">Pedigree on a budget</a></p>
+<p><a href="#small-fortune">How to make a small fortune</a></p>"##;
+const POWER_ESSAYS: &str = r##"<p><a href="#small-fortune">How to make a small fortune</a></p>
+<p class="muted"><i>More essays for power buyers are being written.</i></p>"##;
+fn essays(power: bool) -> String { if power { crate::editorial::buyers_essay("small-fortune") } else { crate::editorial::buyers_essays() } }
 
 pub async fn page(conn: &mut PgConnection, a: &Ask) -> Result<String> {
     let power = a.power();

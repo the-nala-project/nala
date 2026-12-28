@@ -97,15 +97,24 @@ fn youtube_id(url: &str) -> Option<&str> {
     url.split_once("v=").map(|(_, id)| id).or_else(|| url.split_once("youtu.be/").map(|(_, id)| id)).map(|id| &id[..id.len().min(11)])
 }
 
+/// The film's title names the boat or the first word of her class (her builder): "Wild Goose, Shannon 43" fits WILD GOOSE, a Shannon 43;
+/// "Alden Caravelle 42 - Walkthrough" does not fit a Hinckley Sou'wester 42
+fn film_fits(title: &str, name: Option<&str>, class: Option<&str>) -> bool {
+    let t = title.to_lowercase();
+    let builder = class.and_then(|c| c.split_whitespace().next()).map(|w| w.to_lowercase());
+    name.is_some_and(|n| n.len() > 2 && t.contains(&n.to_lowercase())) || builder.is_some_and(|b| b.len() > 2 && t.contains(&b))
+}
+
 /// A boat with a story: one named hull with a film, a different one each week (the same all week for everyone)
 pub async fn boat_of_the_week(conn: &mut PgConnection) -> Result<String> {
     let row = sqlx::query(sqlx::AssertSqlSafe(format!("SELECT h.entity_id::text, v.url, v.channel, v.title, {HULL_FACTS}
           FROM gold.hull_video v JOIN core.entity h ON h.entity_id = v.hull_id AND h.merged_into IS NULL
          WHERE v.status = 'accepted' AND v.url LIKE '%youtu%'
            AND EXISTS (SELECT 1 FROM core.claim c WHERE c.entity_id = h.entity_id AND c.attribute = 'name' AND c.status = 'accepted' AND c.recorded_to IS NULL AND c.value_text <> '?')
-         ORDER BY md5(h.entity_id::text || to_char(now() AT TIME ZONE 'America/New_York', 'IYYY-IW')) LIMIT 1")))
-        .fetch_optional(&mut *conn).await?;
-    let Some(r) = row else { return Ok(String::new()) };
+         ORDER BY md5(h.entity_id::text || to_char(now() AT TIME ZONE 'America/New_York', 'IYYY-IW')) LIMIT 40")))
+        .fetch_all(&mut *conn).await?;
+    // only a film whose title names her or her builder (BJ Dec 28 2026: an Alden Caravelle 42 film was shown as a Hinckley Sou'wester 42)
+    let Some(r) = row.into_iter().find(|r| film_fits(&r.get::<String, _>(3), r.get::<Option<String>, _>(4).as_deref(), r.get::<Option<String>, _>(6).as_deref())) else { return Ok(String::new()) };
     let (id, url, channel, title): (String, String, String, String) = (r.get(0), r.get(1), r.get(2), r.get(3));
     let (name, year, class, hull_no): (Option<String>, Option<i32>, Option<String>, Option<String>) = (r.get(4), r.get(5), r.get(6), r.get(7));
     let thumb = youtube_id(&url).map(|v| format!(r#"<a class="thumb" href="{}" target="_blank" rel="noopener"><img src="https://i.ytimg.com/vi/{}/hqdefault.jpg" alt="From the film" loading="lazy"><span class="play">▶</span></a>"#, esc(&url), esc(v))).unwrap_or_default();
@@ -251,6 +260,9 @@ mod tests {
         assert_eq!(q("Swan 36"), "Swan%2036");
         assert_eq!(tales().matches("<a href=\"/guide/").count(), 3, "three Tall Sea Tales on the home page");
         assert!(top_picture().contains(crate::stock::HOME_PICTURE), "the schooner is at the top of the home page");
+        assert!(film_fits("Wild Goose, Shannon 43", Some("WILD GOOSE"), Some("Shannon 43")));
+        assert!(film_fits("Walt Schulz goes through a Shannon 43", Some("SQUANDO"), Some("Shannon 43")));
+        assert!(!film_fits("Alden Caravelle 42 [SOLD] - Walkthrough", Some("BOUNDING HOME"), Some("Hinckley Sou'wester 42")));
         assert!(story_page().contains("luxury tax") && story_page().contains(crate::stock::HOME_PICTURE));
     }
 }

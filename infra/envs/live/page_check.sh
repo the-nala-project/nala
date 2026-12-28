@@ -32,6 +32,8 @@ NALA_PUBLIC=1 PORT=$PORT NALA_PUBLIC_URL=http://localhost:$PORT NALA_TOKEN_RENEW
   NALA_EMAIL_PROVIDER=resend NALA_EMAIL_KEY=none NALA_EMAIL_FROM=none NALA_CURATORS_URL="$CUR" STRIPE_WEBHOOK_SECRET=none DATABASE_URL="$DB" \
   "$BIN" --public > "$W/log" 2>&1 & PID=$!
 for i in $(seq 1 40); do curl -s -o /dev/null "http://localhost:$PORT/" && break; [ $i != 40 ] || die "the new site did not start: $(tail -3 "$W/log")"; sleep 1; done
+# the heavy pages answer slowly the first time over the long link to Azure (Dec 28 2026: /voyages timed out at 60 s); ask for them once, up to 5 minutes each
+for p in /voyages /fleet /finder; do curl -s -o /dev/null -m 300 "http://localhost:$PORT$p" || echo "warm-up of $p did not finish; the check will try it again"; done
 if [ -z "${REHEARSAL_PHASE:-}" ]; then
   python3 -I tools/page_snap.py snap https://yachtpedigree.com "$W/live.json" ${PAGES_JSON:+"$PAGES_JSON"}   # PAGES_JSON: quick.sh, only these pages
   [ -z "${KEEP_LIVE:-}" ] || cp "$W/live.json" "$KEEP_LIVE"   # the reading of live, for the compare after the release

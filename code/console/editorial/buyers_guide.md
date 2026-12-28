@@ -285,3 +285,11 @@ If you want to see what that work looks like, a yard on Long Island filmed a Tar
 So before you fall for the cheap one, add it up: her price, plus the yard's estimate, plus a good margin, because even the pros guess low. Add the seasons you won't be sailing, too. Then look at what a finished sister ship costs.
 
 Finished doesn't mean finished forever. A refit has a birthday, like everything else on a boat. That one was already eleven years old when she was for sale. Ask for the receipts, ask what has been done since, and have her surveyed like any other boat.
+
+## How to make a small fortune
+
+The easiest way to make a small fortune fast is to start with a large fortune and buy a boat. An even faster way is to buy a boatbuilding yard.
+
+The number of Chapter 11s, Chapter 7s, reorganizations and closures in the American yacht industry is epic. Tartan, a stalwart survivor of another era, is still producing fine boats, but it has gone through so many ownership groups it makes your head spin. Other venerable names, Bristol among them, live on only in the annals of yachting history. Their surviving boats are still wonderful platforms to build dreams on, if you can foot the bill.
+
+Don't go in thinking you'll flip one of these yachts for a profit. Don't even assume you'll get back close to what you put into her. This is pure passion play. Do it right, and you have to ignore the economics.
