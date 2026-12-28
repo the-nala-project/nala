@@ -15,8 +15,8 @@
    - `mutate.sh` does this itself (Dec 14 2026): small data loads get none, releases and anything unrecognised get one after, and anything that
      looks destructive is refused until BJ has been told and `BEFORE=1` is set. `PLAN=1 mutate.sh <command>` shows which.
    - Never delete a backup without BJ's yes.
-     The one standing yes (BJ Dec 12 2026): `tools/roll_backups.py --auto` after a backup. Majors are kept for good in archive/, plus the newest 10,
-     the last of each day for 14 days and the last of each month. Anything else, or more than 3 in one run: show BJ the list first.
+     The one standing yes (BJ Dec 12 2026; Dec 27 2026: plain rolling): `tools/roll_backups.py --auto` after a backup. Majors are kept for good
+     in archive/, plus the newest 10; as a new backup is made, the oldest one goes. Anything else, or more than 3 in one run: show BJ the list first.
 2. No image build or live change without BJ's word. Commits are pushed to GitHub automatically (BJ, Dec 27 2026): `.githooks/post-commit`,
    turned on once per machine with `git config core.hooksPath .githooks`. Work never stays on one machine only.
 3. Nothing drops off a public page unless BJ saw the list and said yes.

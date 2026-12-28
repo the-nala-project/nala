@@ -1,13 +1,14 @@
 #!/usr/bin/env python3
-"""Rolling archive of the live backups (BJ Dec 12 2026: age out the old ones, keep the major releases).
+"""Rolling archive of the live backups (BJ Dec 12 2026: age out the old ones, keep the major releases;
+BJ Dec 27 2026: plain rolling, as a new backup is made the oldest one goes).
 
   python3 -I tools/roll_backups.py                 show what stays and what would go; changes nothing
   python3 -I tools/roll_backups.py --plan FILE     the same, and write the list to FILE for BJ to approve
   python3 -I tools/roll_backups.py --apply FILE    remove exactly what FILE lists, nothing else
   python3 -I tools/roll_backups.py --auto          after each backup, once BJ has approved the rule: at most 3 backups a run
 
-What stays: every major release (moved to archive/, never aged out), the newest 10, the last one of each day for 14 days,
-the last one of each month for good. A backup is a pair: flashback_<time> + dev_<time>_<word>.
+What stays: every major release (moved to archive/, never aged out) and the newest 10. Nothing else: each new backup
+pushes the oldest one out (BJ Dec 27 2026; the old day and month rules are gone). A backup is a pair: flashback_<time> + dev_<time>_<word>.
 Second copies in mac_copy/ go: they sit on the same drive as the originals, so they protect nothing.
 Before anything is removed, every backup that stays is read back against its checksums; one bad file stops the run.
 Only folders of those exact names are ever touched: never logs, state files, database dumps or the copies in Azure.
@@ -16,7 +17,7 @@ import datetime, hashlib, os, pathlib, re, shutil, subprocess, sys
 
 ROOT = pathlib.Path(os.environ.get("ROLL_ROOT", "/Volumes/yachtpedigree/nala-backups"))
 ARCHIVE, COPY = ROOT / "archive", ROOT / "mac_copy"
-NEWEST, DAYS, AUTO_MOST = 10, 14, 3
+NEWEST, AUTO_MOST = 10, 3
 MAJORS = {  # add a line when BJ calls a release major
     "2026-12-03_0032": "first complete backup; map of where she has been",
     "2026-12-03_0235": "map open to everyone, Shannon videos, tier 2 builders",
@@ -53,12 +54,6 @@ def backups(folder):
 def kept(times, today):
     """{time: why it stays}"""
     why, times = {}, sorted(times)
-    by_day, by_month = {t[:10]: t for t in times}, {t[:7]: t for t in times}
-    for t in by_month.values():
-        why[t] = "last of the month"
-    for day, t in by_day.items():
-        if (today - datetime.date.fromisoformat(day)).days <= DAYS:
-            why[t] = "last of the day"
     for t in times[-NEWEST:]:
         why[t] = f"newest {NEWEST}"
     for t in times:
