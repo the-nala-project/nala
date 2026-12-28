@@ -5,9 +5,13 @@
 -- Titles and channels from YouTube oEmbed, Dec 27 2026. Sizes from Good Old Boat sail data; built counts disagree between sources: left out.
 \set ON_ERROR_STOP on
 BEGIN;
+-- staging can be older than live: add the builder there if it is missing (live has it since Dec 2026)
+INSERT INTO core.entity (entity_type, label, created_by)
+SELECT 'party', 'Bristol Yachts', 'curator:bj'
+ WHERE NOT EXISTS (SELECT 1 FROM core.entity WHERE entity_type = 'party' AND label = 'Bristol Yachts' AND merged_into IS NULL);
 DO $$ BEGIN
   IF (SELECT count(*) FROM core.entity WHERE entity_type = 'party' AND label = 'Bristol Yachts' AND merged_into IS NULL) <> 1
-  THEN RAISE EXCEPTION 'Bristol Yachts is missing or doubled'; END IF;
+  THEN RAISE EXCEPTION 'Bristol Yachts is doubled'; END IF;
   IF (SELECT count(*) FROM core.entity WHERE entity_type = 'design' AND label = 'Bristol 38.8' AND merged_into IS NULL) <> 1
   THEN RAISE EXCEPTION 'Bristol 38.8 is missing or doubled'; END IF;
 END $$;
