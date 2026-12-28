@@ -1,3 +1,13 @@
+# NOW Dec 28 2026, 3:55 PM
+- Shannon 51 fix ran 15:31-15:36 with a backup before (flashback_2026-12-28_1531): her boats are back on /voyages (1079 shown).
+- The power-tab quick release in that run STOPPED (new site's /voyages timed out at 60 s); nothing released. page_check.sh now warms heavy pages first.
+- Home page showed BOUNDING HOME (Hinckley SW 42, 34411d7f) with an "Alden Caravelle 42" film. Fixed in code 37458d7 (film must name her or her builder)
+  and data/curation/bounding_home_film_off_live.sh (film hidden, status proposed).
+- BJ's essay "How to make a small fortune" added to the Buyer's Guide, both tabs.
+- WAITING: bash /Users/bj/nala-project/fix_home_film_and_finder.command (film off, then quick.sh / /finder /voyages /dossier/34411d7f...). The home boat of the week may change; if quick.sh stops on that, it's expected, show BJ.
+- Then remove_old_backups.command (roll_backups refused: more than 3).
+- Tartan 41 MAME (Groton CT) not on file; owner offered help on Facebook.
+
 # Nala Project savepoint
 
 NOW Dec 28 2026, 3 PM: home page release 06b975a is LIVE (12:49 EST; migration 97). BACKUP COMPLETE before (flashback_2026-12-28_1218)
