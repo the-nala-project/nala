@@ -9,8 +9,8 @@ pub const MIN_LOA_FT: f64 = 35.0;
 pub const LOA_EXEMPT_MAKES: [&str; 3] = ["Morris", "Shannon", "Hinckley"];
 /// Builders with their own floor (BJ Nov 30 2026; ref.builder_min_loa, migration 44): very high-end daysailers from 29 ft
 pub const MAKE_MIN_LOA: [(&str, f64); 2] = [("alerion", 29.0), ("spirit yacht", 29.0)];
-/// Builders with a ceiling (BJ Dec 28 2026: Spirit Yachts "nothing over 70'"; their superyachts stay out)
-pub const MAKE_MAX_LOA: [(&str, f64); 1] = [("spirit yacht", 70.0)];
+/// Builders with a ceiling (BJ Dec 28 2026: Spirit Yachts "nothing over 70'", then 72 ft the same evening; their superyachts stay out)
+pub const MAKE_MAX_LOA: [(&str, f64); 1] = [("spirit yacht", 72.0)];
 pub const BANNED_BRANDS: [&str; 6] = ["Hunter", "Catalina", "Beneteau", "Jeanneau", "Bavaria", "Island Packet"];
 
 #[derive(Debug, PartialEq)]
@@ -102,7 +102,8 @@ mod tests {
         assert!(matches!(loa_check(&boat("Alerion", Some(33.0))), Verdict::Exempt(_)));
         assert!(matches!(loa_check(&boat("Alerion Yachts", Some(28.25))), Verdict::Fail(_)));
         assert!(matches!(loa_check(&boat("Spirit Yachts", Some(30.0))), Verdict::Exempt(_)));
-        assert_eq!(loa_check(&boat("Spirit Yachts", Some(70.0))), Verdict::Pass);   // BJ Dec 28: up to 70 ft
+        assert_eq!(loa_check(&boat("Spirit Yachts", Some(72.0))), Verdict::Pass);   // BJ Dec 28: up to 72 ft
+        assert!(matches!(loa_check(&boat("Spirit Yachts", Some(74.0))), Verdict::Fail(_)));
         assert!(matches!(loa_check(&boat("Spirit Yachts", Some(100.0))), Verdict::Fail(_)));
         assert!(matches!(loa_check(&boat("Spirit", Some(111.0))), Verdict::Fail(_)));
         assert!(matches!(loa_check(&boat("Sabre", Some(30.0))), Verdict::Fail(_)));
