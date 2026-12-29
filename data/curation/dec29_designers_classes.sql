@@ -1,5 +1,5 @@
 -- BJ Dec 29 2026 ("3 4 5 7 8"): Dieter Empacher on /designers, the New York 40 (our "Palmer Johnson 40") with Doug Peterson,
--- the Brewer 12.8 and Brewer 44 as classes of their own with their Fort Myers boats, and KAIROS (Swan 57, hull 43) with her refit yard.
+-- the Spirit 42 gaff yawl of 2013, the Brewer 12.8 and Brewer 44 as classes of their own with their Fort Myers boats, and KAIROS (Swan 57, hull 43) with her refit yard.
 -- Adds only; rerunnable. Stops before writing anything if a class or party it builds on is missing or doubled.
 \set ON_ERROR_STOP on
 BEGIN;
@@ -152,9 +152,41 @@ INSERT INTO gold.hull_video (hull_id, url, channel, title, note)
 SELECT kh.h, 'https://www.youtube.com/watch?v=V0PYMY-Ie_k', 'SY Kairos', 'Refit of SY Kairos, a 1982 Swan 57 designed by Sparkman & Stephens', 'BJ Dec 29 2026'
   FROM kh ON CONFLICT (hull_id, url) DO NOTHING;
 
+-- 5. the Spirit 42 gaff yawl of 2013 (Wooden Ships listing, ref 31270, sold): class Spirit 42 (Sean McMillan, Spirit Yachts) and the boat.
+--    Her name is not in the listing, so the record carries the broker's reference until it is known.
+INSERT INTO bronze.source (tag, kind, url, title, publisher, policy_verdict, fetched_at)
+SELECT 'WS-SPIRIT42', 'broker', 'https://woodenships.co.uk/sailing-yacht/spirit-yachts-42-gaff-yawl/', 'Spirit Yachts 42'' Gaff Yawl', 'Wooden Ships', 'YELLOW_OK', now()
+ WHERE NOT EXISTS (SELECT 1 FROM bronze.source WHERE url = 'https://woodenships.co.uk/sailing-yacht/spirit-yachts-42-gaff-yawl/');
+INSERT INTO core.entity (entity_type, label, created_by)
+SELECT t, l, 'curator:bj' FROM (VALUES ('design', 'Spirit 42'), ('hull', 'Spirit 42 gaff yawl (2013) [Wooden Ships ref 31270]')) v(t, l)
+ WHERE NOT EXISTS (SELECT 1 FROM core.entity e WHERE e.entity_type = t AND e.label = l AND e.merged_into IS NULL);
+CREATE TEMP TABLE s42 ON COMMIT DROP AS
+SELECT (SELECT entity_id FROM core.entity WHERE entity_type = 'design' AND label = 'Spirit 42' AND merged_into IS NULL) AS c,
+       (SELECT entity_id FROM core.entity WHERE entity_type = 'hull' AND label = 'Spirit 42 gaff yawl (2013) [Wooden Ships ref 31270]' AND merged_into IS NULL) AS h,
+       (SELECT entity_id FROM core.entity WHERE entity_type = 'party' AND label = 'Spirit Yachts' AND merged_into IS NULL) AS sy,
+       (SELECT entity_id FROM core.entity WHERE entity_type = 'party' AND label = 'Sean McMillan' AND merged_into IS NULL) AS sm,
+       (SELECT min(source_id) FROM bronze.source WHERE url = 'https://woodenships.co.uk/sailing-yacht/spirit-yachts-42-gaff-yawl/') AS src;
+DO $$ BEGIN IF (SELECT sy IS NULL OR sm IS NULL FROM s42) THEN RAISE EXCEPTION 'Spirit Yachts or Sean McMillan missing'; END IF; END $$;
+INSERT INTO core.claim (entity_id, attribute, value, source_id, basis, asserted_by, asserted_kind, confidence, status, decided_by, decided_at, decision_reason, accepted_at)
+SELECT e, a, v, s42.src, b, 'curator:bj', 'curator', 'broker_claimed', 'accepted', 'curator:bj', now(), 'Wooden Ships listing ref 31270, BJ Dec 29 2026', now()
+  FROM s42 CROSS JOIN LATERAL (VALUES
+    (c, 'design_name', '"Spirit 42"'::jsonb, 'designed'), (c, 'brand', '"Spirit Yachts"', 'designed'), (c, 'vessel_type', '"sail"', 'designed'),
+    (c, 'hull_material', '"Wood/epoxy, cold moulded"', 'designed'),
+    (h, 'year_built', '2013', 'as_built'), (h, 'loa_ft', '41.83', 'as_built'), (h, 'lwl_ft', '34.25', 'as_built'), (h, 'beam_ft', '11.33', 'as_built'),
+    (h, 'draft_max_ft', '6.08', 'as_built'), (h, 'displacement_lb', '20900', 'as_built'), (h, 'ballast_lb', '6834', 'as_built'),
+    (h, 'sail_area_sqft', '1060', 'as_built'), (h, 'rig', '"gaff yawl"', 'as_built'), (h, 'keel_type', '"Long fin lead keel, blade rudder"', 'as_built'),
+    (h, 'hull_material', '"Douglas fir strip plank, two diagonal layers of khaya, epoxy sheathed"', 'as_built'),
+    (h, 'vessel_type', '"sail"', 'as_built')) x(e, a, v, b)
+ WHERE NOT EXISTS (SELECT 1 FROM core.claim y WHERE y.entity_id = x.e AND y.attribute = x.a AND y.recorded_to IS NULL);
+INSERT INTO core.relationship (from_entity, to_entity, rel_type, source_id, asserted_by, asserted_kind, confidence, status, decided_by, decided_at, note)
+SELECT f, t, rel, s42.src, 'curator:bj', 'curator', 'broker_claimed', 'accepted', 'curator:bj', now(), note
+  FROM s42 CROSS JOIN LATERAL (VALUES (sm, c, 'designed', 'Spirit 42, Sean McMillan'), (c, sy, 'built_by', 'Spirit 42, Spirit Yachts, Ipswich'),
+       (h, c, 'instance_of_design', 'the 2013 gaff yawl, Wooden Ships ref 31270'), (h, sy, 'hull_built_by', 'Spirit Yachts Ltd, 2013')) x(f, t, rel, note)
+ WHERE NOT EXISTS (SELECT 1 FROM core.relationship r WHERE r.from_entity = x.f AND r.to_entity = x.t AND r.rel_type = x.rel AND r.recorded_to IS NULL);
+
 SELECT 'Brewer boats added now: ' || (SELECT count(*) FROM nb) || ' (12.8: ' || (SELECT count(*) FROM nb WHERE cl = 'Brewer 12.8') || ', 44: ' || (SELECT count(*) FROM nb WHERE cl = 'Brewer 44') || ')';
 SELECT e.label || ': ' || (SELECT count(*) FROM core.claim c WHERE c.entity_id = e.entity_id AND c.recorded_to IS NULL AND c.status = 'accepted') || ' facts, '
        || (SELECT count(*) FROM core.relationship r WHERE (r.from_entity = e.entity_id OR r.to_entity = e.entity_id) AND r.recorded_to IS NULL AND r.status = 'accepted') || ' links'
-  FROM core.entity e WHERE e.merged_into IS NULL AND e.label IN ('Dieter Empacher', 'Yachtwerft Glückstadt', 'Palmer Johnson 40', 'Brewer 12.8', 'Brewer 44', 'KAIROS (Nautor Swan 57 1982) [hull 43]')
+  FROM core.entity e WHERE e.merged_into IS NULL AND e.label IN ('Dieter Empacher', 'Yachtwerft Glückstadt', 'Palmer Johnson 40', 'Brewer 12.8', 'Brewer 44', 'KAIROS (Nautor Swan 57 1982) [hull 43]', 'Spirit 42', 'Spirit 42 gaff yawl (2013) [Wooden Ships ref 31270]')
  ORDER BY 1;
 COMMIT;
