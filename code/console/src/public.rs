@@ -77,7 +77,7 @@ pub(crate) fn landing_page(nums: &str, week: &str, builders: &[(i64, String)]) -
     use crate::home;
     // BJ Dec 28 2026: open on boats, not the essay (moved whole to /story); the schooner went with it; About the curator last
     let mut h = format!(r#"<article class="report">{}<p class="kicker">Pedigreed Yacht Guide · Powered by Nala</p><h1>What's left of a great tradition</h1>
-<p class="lede">The yachts American yards, and a few abroad, built to a standard rather than a price, from the 1950s into the 1990s. Every surviving hull we can find, who drew her, who built her, where she has been and what she is worth, each fact with its source.</p>"#, home::top_picture());
+<p class="lede">The yachts American yards, and a few abroad, built to a standard rather than a price, from the 1950s into the 1990s. Every surviving hull we can find, who drew her, who built her, who has refit her, where she has been and what the market thinks she is now worth, each fact with its source.</p>"#, home::top_picture());
     h += &home::find_box("");
     h += &home::strip();
     h += nums;
