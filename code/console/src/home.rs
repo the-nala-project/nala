@@ -17,8 +17,10 @@ const STRIP: &[(&str, &str, &str)] = &[
     ("tartan-34c.jpg", "Tartan 34 C", "Tartan 34"),
 ];
 
-/// The three Tall Sea Tales on the home page (their titles and blurbs come from tall_sea_tales.md)
-const TALES: &[&str] = &["/guide/where-dreams-meet-heartbreak", "/guide/refitting-a-classic", "/guide/dunkirk-little-ships"];
+/// The six Tall Sea Tales on the home page (their titles and blurbs come from tall_sea_tales.md)
+// BJ Dec 28 2026: six, two even rows of three: added the S&S duck boats, Ranger 1937 and Who yah got?
+const TALES: &[&str] = &["/guide/where-dreams-meet-heartbreak", "/guide/refitting-a-classic", "/guide/dunkirk-little-ships",
+    "/designers#d-061a8577-236a-4b1f-aadc-e08c237e24fe", "/guide/ranger-1937", "/guide/who-yah-got"];
 
 fn q(s: &str) -> String { s.bytes().map(|b| if b.is_ascii_alphanumeric() { (b as char).to_string() } else { format!("%{b:02X}") }).collect() }
 
@@ -235,9 +237,9 @@ pub const CSS: &str = r#"
 .weekboat .kicker { flex-basis:100%; margin:0; } .weekboat { flex-wrap:wrap; } .weekboat > div { flex:1 1 300px; } .weekboat h2 { margin:0 0 6px; } .weekboat h2 a { color:var(--accent); text-decoration:none; }
 .weekboat a.thumb { position:relative; flex:0 0 300px; display:block; } .weekboat a.thumb img { width:100%; display:block; border-radius:4px; filter:sepia(.18) saturate(.9); }
 .weekboat .play { position:absolute; inset:0; display:flex; align-items:center; justify-content:center; font-size:46px; color:#fff; text-shadow:0 2px 10px rgba(0,0,0,.6); }
-.classes.tales a b { font-family:var(--serif); font-size:19px; color:var(--accent); } .classes.tales a small { margin-top:6px; font-size:14px; }
+.classes.tales { grid-template-columns:repeat(3, 1fr); } .classes.tales a b { font-family:var(--serif); font-size:19px; color:var(--accent); } .classes.tales a small { margin-top:6px; font-size:14px; }
 ul.waysin { list-style:none; padding:0; } ul.waysin li { margin:10px 0; font-size:18px; }
-@media (max-width: 760px) { .homestrip { flex-wrap:wrap; } .homestrip a.pic { flex:1 1 45% !important; } .homestrip a.pic:last-child { flex-basis:100% !important; } .weekboat a.thumb { flex:1 1 100%; } }
+@media (max-width: 760px) { .classes.tales { grid-template-columns:1fr; } .homestrip { flex-wrap:wrap; } .homestrip a.pic { flex:1 1 45% !important; } .homestrip a.pic:last-child { flex-basis:100% !important; } .weekboat a.thumb { flex:1 1 100%; } }
 "#;
 
 #[cfg(test)]
@@ -258,7 +260,7 @@ mod tests {
         assert_eq!(describe(Some("?"), None, None, None), "A classic yacht");
         assert_eq!(youtube_id("https://www.youtube.com/watch?v=Z-lJcVvFnYw"), Some("Z-lJcVvFnYw"));
         assert_eq!(q("Swan 36"), "Swan%2036");
-        assert_eq!(tales().matches("<a href=\"/guide/").count(), 3, "three Tall Sea Tales on the home page");
+        assert_eq!(tales().matches("<a href=\"").count() - 1, 6, "six Tall Sea Tales on the home page, every one found in tall_sea_tales.md");
         assert!(top_picture().contains(crate::stock::HOME_PICTURE), "the schooner is at the top of the home page");
         assert!(film_fits("Wild Goose, Shannon 43", Some("WILD GOOSE"), Some("Shannon 43")));
         assert!(film_fits("Walt Schulz goes through a Shannon 43", Some("SQUANDO"), Some("Shannon 43")));
