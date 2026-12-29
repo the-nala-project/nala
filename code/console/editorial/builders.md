@@ -87,6 +87,8 @@ Bond sailed a Spirit 54 in Casino Royale (2006), and a Spirit 46 in No Time to D
 
 {FILM:Wq_oV4qU3GY@297|007 Yacht Tour: a 2006 Spirit 54|AQUAHOLIC}
 
+{FILM:5rXnEcOpsKY|72ft Spirit Yachts|whitesyachts}
+
 ## Whitby Boat Works
 Kurt Hansen came to Canada from Denmark and started out importing boats. In 1960 he bought a plant in Whitby, Ontario, on Lake Ontario, and went into fiberglass. His wife Doris was president of the company.
 
