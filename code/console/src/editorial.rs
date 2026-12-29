@@ -30,6 +30,7 @@ const GUIDES: &[(&str, &str)] = &[
     ("ranger-1937", include_str!("../editorial/ranger_1937.md")),
     ("dunkirk-little-ships", include_str!("../editorial/dunkirk_little_ships.md")),
     ("refitting-a-classic", include_str!("../editorial/refit_classic.md")),
+    ("jess-conn", include_str!("../editorial/jess_conn.md")),   // BJ Dec 29 2026
 ];
 /// The Tall Sea Tales page (/tall-sea-tales; his name for it): every piece on the site, grouped (BJ Dec 16 2026: "these need to be more prominent")
 const STORIES: &str = include_str!("../editorial/tall_sea_tales.md");

@@ -16,6 +16,7 @@
 /builders?kind=power#b-riva | The Riva legacy: the Italian Hinckley | A storm on an Italian lake in 1842, four generations of one family, and the mahogany Aquarama that people call the Ferrari of the boat world.
 /guide/chris-craft-runabouts | The American Rivas: Chris-Craft's mahogany runabouts | Before there was an Aquarama there was a Chris-Craft.
 /guide/dunkirk-little-ships | The Little Ships of Dunkirk | In 1940 Britain sent everything that floated, and brought its army home.
+/guide/jess-conn | JESS CONN: the first Nordhavn 80, and a hell of a last voyage | Aground at Ocean Reef in May, raided in Nantucket Harbor in September. Not a superyacht: a really, really nice big trawler, with a provenance few can match.
 
 ## The people
 /luminaries | Luminaries of American yachting | Dennis Conner, Buddy Melges, Ted Turner and the others who sailed so hard that the sport never looked the same after.
