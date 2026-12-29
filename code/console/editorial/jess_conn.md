@@ -4,6 +4,8 @@ classes: Nordhavn 80
 
 Every time this boat comes up, the curator hears that Kid Rock song, Cowboy: buy a yacht and rock up and down the coast. Her owner did exactly that.
 
+A yacht like that has two captains: the paid one, who keeps her off the rocks and runs her systems, and the boss, who owns her. The captain in this story is the boss.
+
 ## The boat
 JESS CONN was hull 80-01, the first Nordhavn 80: about 80 feet 8 inches long, drawing about 6 feet 9½ inches, drawn by Jeff Leishman and finished in 2021. New, she cost more than $7.5 million.
 
