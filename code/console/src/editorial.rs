@@ -412,3 +412,13 @@ mod dunkirk_tests {
         assert!(super::class_note("De Dood S&S 42").contains(r#"<a href="/west">"#));
     }
 }
+
+#[cfg(test)]
+mod hatteras_tests {
+    #[test]
+    fn hatteras_has_its_story_and_film() {   // BJ Dec 29 2026: the Hatteras power boat page, the Telltale Boats film from 5:38
+        let b = super::builder_bio("Hatteras Yachts");
+        assert!(b.contains("Willis Slane") && b.contains("embed/NsK6jo_SNpk?start=338"));
+        assert!(b.contains(r#"<a href="/guide/carolina-sportfishermen">"#));
+    }
+}

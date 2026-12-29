@@ -1,6 +1,15 @@
 # Builder write-ups, shown on /builders and on the Class Profile of every class the yard built. One "## <name>" per yard,
 # exactly as the builder is named in the data. Paragraphs below it, separated by blank lines. Plain text only. BJ's voice.
 
+## Hatteras Yachts
+A hosiery man from High Point, North Carolina, a furniture town 200 miles from the ocean with no harbor, built the sport fisherman that changed offshore fishing. In May 1959 Willis Slane sat in a bar at Cape Hatteras while the weather killed one more fishing trip, and put a $5,000 check on the table. He had never built a boat, and neither had the men he hired. The docks said his fiberglass hulls would crack up in the first real blow.
+
+Jack Hargrave drew him a 41-footer, and she was launched in 1960: a production boat in fiberglass, where the Carolina yards around her built one at a time in wood. Six years later Slane was dead at 44. That first boat is still afloat; a Category 4 hurricane couldn't sink her.
+
+{FILM:NsK6jo_SNpk@338|The story of Hatteras: how one man built the sport fishing yacht that changed the ocean|Telltale Boats}
+
+[The Carolina sport fishermen: the builders](/guide/carolina-sportfishermen)
+
 ## Nautor's Swan
 Swans are the BMW Alpinas, or the Mercedes Maybachs, of the sailing world: big, deep-drafted boats, very seaworthy, and known everywhere for their teak decks and wedge cabin tops.
 
