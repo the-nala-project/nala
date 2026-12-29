@@ -47,7 +47,7 @@ pub async fn entity_block(conn: &mut PgConnection, entity: &str) -> Result<Strin
         }
     }
     if !links.is_empty() { links = format!("<p><b>More:</b> {links}</p>") }
-    if !vids.is_empty() { vids = format!(r#"{FILM_CSS}<p><b>Watch</b></p><div class="films">{vids}</div>"#) }
+    if !vids.is_empty() { vids = format!(r#"{FILM_CSS}<p id="watch"><b>Watch</b></p><div class="films">{vids}</div>"#) }
     Ok(links + &vids)
 }
 

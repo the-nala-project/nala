@@ -32,7 +32,9 @@ pub fn class_page(body: &str) -> String {
     out += rest;
     // at the top, above the headline figures
     if let (Some(at), true) = (out.find(r#"<div class="kpis">"#).or(first), links.len() > 2) {
-        let nav: String = links.iter().map(|(id, name)| format!(r##"<a href="#{id}">{name}</a>"##)).collect();
+        // BJ Dec 29 2026: her film sat at the bottom with nothing at the top pointing to it
+        let watch = if out.contains(r#"<p id="watch">"#) { r##"<a href="#watch">&#9654; Watch the film</a>"## } else { "" };
+        let nav: String = std::iter::once(watch.to_string()).chain(links.iter().map(|(id, name)| format!(r##"<a href="#{id}">{name}</a>"##))).collect();
         out.insert_str(at, &format!(r#"<nav class="jump" aria-label="On this page">{nav}</nav>"#));
     }
     CSS.to_string() + &out
@@ -74,6 +76,12 @@ mod tests {
         let h = class_page(&page(115));
         assert!(h.contains("Show all 115 hulls") && h.contains(r##"<a href="#hulls">Hulls</a>"##) && h.contains(r#"<h2 id="hulls">"#));
         for i in 0..115 { assert!(h.contains(&format!("<td>boat {i}</td>"))); }
+    }
+    #[test]
+    fn film_gets_a_button_at_the_top() {
+        let h = class_page(&format!("{}<p id=\"watch\"><b>Watch</b></p>", page(3)));
+        let (nav, film) = (h.find(r##"href="#watch""##).unwrap(), h.find(r#"<p id="watch">"#).unwrap());
+        assert!(nav < film && !class_page(&page(3)).contains("#watch"));
     }
     #[test]
     fn short_table_is_left_alone() { assert!(!class_page(&page(20)).contains("Show all")); }
