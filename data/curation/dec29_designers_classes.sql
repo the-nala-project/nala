@@ -1,5 +1,6 @@
 -- BJ Dec 29 2026 ("3 4 5 7 8"): Dieter Empacher on /designers, the New York 40 (our "Palmer Johnson 40") with Doug Peterson,
 -- the Spirit 42 gaff yawl of 2013, the Brewer 12.8 and Brewer 44 as classes of their own with their Fort Myers boats, and KAIROS (Swan 57, hull 43) with her refit yard.
+-- Doug Peterson had a write-up on /designers but no record: made here (Dec 29 run 1 stopped on it, nothing written).
 -- Adds only; rerunnable. Stops before writing anything if a class or party it builds on is missing or doubled.
 \set ON_ERROR_STOP on
 BEGIN;
@@ -7,7 +8,7 @@ BEGIN;
 DO $$ DECLARE bad text; BEGIN
   SELECT string_agg(x.t || ' ' || x.l, '; ') INTO bad FROM (VALUES
     ('design', 'Palmer Johnson 40'), ('design', 'Bristol 41.1'), ('design', 'Bristol 43.3'), ('design', 'Bristol 45.5'), ('design', 'Kanter 53'),
-    ('design', 'Nautor Swan 57'), ('party', 'Doug Peterson'), ('party', 'Ted Brewer'), ('party', 'Fort Myers Yacht & Shipbuilding'),
+    ('design', 'Nautor Swan 57'), ('party', 'Ted Brewer'), ('party', 'Fort Myers Yacht & Shipbuilding'),
     ('party', 'Nautor''s Swan')) x(t, l)
    WHERE (SELECT count(*) FROM core.entity e WHERE e.entity_type = x.t AND e.label = x.l AND e.merged_into IS NULL) <> 1;
   IF bad IS NOT NULL THEN RAISE EXCEPTION 'missing or doubled: %', bad; END IF; END $$;
@@ -24,7 +25,7 @@ INSERT INTO bronze.source (tag, kind, url, title, publisher, policy_verdict, fet
 SELECT tag, kind, url, title, pub, 'YELLOW_OK', now() FROM s WHERE NOT EXISTS (SELECT 1 FROM bronze.source b WHERE b.url = s.url);
 
 INSERT INTO core.entity (entity_type, label, created_by)
-SELECT t, l, 'curator:bj' FROM (VALUES ('party', 'Dieter Empacher'), ('party', 'Yachtwerft Glückstadt'),
+SELECT t, l, 'curator:bj' FROM (VALUES ('party', 'Dieter Empacher'), ('party', 'Yachtwerft Glückstadt'), ('party', 'Doug Peterson'),
                                        ('design', 'Brewer 12.8'), ('design', 'Brewer 44')) v(t, l)
  WHERE NOT EXISTS (SELECT 1 FROM core.entity e WHERE e.entity_type = t AND e.label = l AND e.merged_into IS NULL);
 
@@ -55,6 +56,8 @@ INSERT INTO f SELECT e, a, v, src, why FROM k CROSS JOIN LATERAL (VALUES
   (yg, 'party_name', '"Yachtwerft Glückstadt"', s_yt, 'KAIROS refit yard, BJ Dec 29 2026'),
   (yg, 'party_role', '"refit_yard"', s_yt, 'KAIROS refit yard, BJ Dec 29 2026'),
   (yg, 'location', '"Glückstadt, Germany"', s_yt, 'KAIROS refit yard, BJ Dec 29 2026'),
+  (dp, 'party_name', '"Doug Peterson"', s_ny, 'Doug Peterson, designer of the New York 40, BJ Dec 29 2026'),
+  (dp, 'party_role', '"naval_architect"', s_ny, 'Doug Peterson, designer of the New York 40, BJ Dec 29 2026'),
   (ny, 'design_year', '1977', s_ny2, 'New York 40, published figures, BJ Dec 29 2026'),
   (ny, 'loa_ft', '39.5', s_ny, 'New York 40, published figures, BJ Dec 29 2026'),
   (ny, 'lwl_ft', '32.5', s_ny, 'New York 40, published figures, BJ Dec 29 2026'),
