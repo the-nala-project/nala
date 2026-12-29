@@ -369,3 +369,13 @@ fn designer_art(name: &str) -> String {
         _ => format!(r#"<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:1em 0">{}</div>"#, art.iter().map(fig).collect::<String>()),
     }
 }
+
+#[cfg(test)]
+mod hunt_art_tests {
+    #[test]
+    fn ray_hunt_has_pictures_of_his_boats() {   // BJ Dec 29 2026: no free portrait of him, so two of his designs
+        let art = super::designer_art("C. Raymond Hunt Associates");
+        assert!(art.contains("/stock/hunt-international-110.jpg") && art.contains("/stock/hunt-boston-whaler-13-1965.jpg"));
+        assert!(art.contains("Photo: Mfife") && art.contains("Photo: Joe Ross"));
+    }
+}
