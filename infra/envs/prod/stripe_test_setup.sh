@@ -5,7 +5,7 @@
 # 3. stores both secrets in the prod Key Vault
 set -euo pipefail
 cd "$(dirname "$0")/../../.."
-KV=kv-nala-prod-csn8
+KV=$(cd infra/envs/prod && terraform output -raw key_vault)
 K=$(grep '^STRIPE_SECRET_KEY=' .env.stripe | cut -d= -f2- | tr -d "\"' ")
 case "$K" in sk_test_*|rk_test_*) ;; *) echo "STOP: the key in .env.stripe is not a TEST key"; exit 1;; esac
 W=$(stripe webhook_endpoints create --api-key "$K" --url https://yachtpedigree.com/stripe/webhook \

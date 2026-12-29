@@ -1,0 +1,120 @@
+-- The Nala Project: migration 95. Sorting checks, so that most boats need no hand curating (BJ Dec 13 2026: "Yes, build them").
+--   core.sort_check()   every boat with a class link and registry figures: a verdict and the reasons. Reads only.
+--   core.auto_sort()    accepts the waiting class link of the clear boats. Never touches a link that is already accepted.
+--   core.sort_sample()  random boats the rule accepted, for a person to look at.
+-- Look-alikes = accepted boats of the same yard, length and beam within 0.3 ft, build year within 4.
+--   clear      3 or more look-alikes, 95% in one class, and no check failed
+--   few        1 or 2 look-alikes, all in the class filed
+--   disagree   look-alikes are split between classes (under 95%), or point at another class than the one filed
+--   new        no look-alikes: decide once for the class, not boat by boat
+--   stopped    a check failed (filed in two classes at once, power or sail, same number twice, size rule, year far from the class, where built)
+
+CREATE FUNCTION core.sort_check()
+RETURNS TABLE (hull_id uuid, design_id uuid, boat text, filed_as text, link_status text, look_alikes_say text, agree bigint, look_alikes bigint,
+               verdict text, reasons text[])
+LANGUAGE sql STABLE AS $$
+  WITH reg AS MATERIALIZED (
+    SELECT DISTINCT ON (official_number) official_number AS num, length_ft AS l, breadth_ft AS w, build_year AS y, hull_shape, build_country, builder
+      FROM bronze.uscg_vessel WHERE official_number IS NOT NULL ORDER BY official_number, snapshot DESC),
+  hull AS MATERIALIZED (
+    SELECT e.entity_id, e.label, (SELECT regexp_replace(c.value_text, '\D', '', 'g') FROM core.claim c
+             WHERE c.entity_id = e.entity_id AND c.attribute = 'official_number' AND c.recorded_to IS NULL AND c.status IN ('accepted', 'proposed')
+             ORDER BY (c.status = 'accepted') DESC, c.claim_id DESC LIMIT 1) AS num,
+           (SELECT r.to_entity FROM core.relationship r
+             WHERE r.from_entity = e.entity_id AND r.rel_type = 'hull_built_by' AND r.recorded_to IS NULL AND r.status IN ('accepted', 'proposed')
+             ORDER BY (r.status = 'accepted') DESC, r.rel_id LIMIT 1) AS yard
+      FROM core.entity e WHERE e.entity_type = 'hull' AND e.merged_into IS NULL),
+  link AS MATERIALIZED (
+    SELECT r.from_entity AS hull_id, r.to_entity AS design_id, r.status, d.label AS design, regexp_replace(d.label, ' \(2000 on\)$', '') AS base
+      FROM core.relationship r JOIN core.entity d ON d.entity_id = r.to_entity AND d.merged_into IS NULL
+     WHERE r.rel_type = 'instance_of_design' AND r.recorded_to IS NULL AND r.status IN ('accepted', 'proposed')),
+  design_yard AS MATERIALIZED (
+    SELECT DISTINCT ON (from_entity) from_entity AS design_id, to_entity AS yard FROM core.relationship
+     WHERE rel_type = 'built_by' AND recorded_to IS NULL AND status = 'accepted' ORDER BY from_entity, rel_id),
+  b AS MATERIALIZED (
+    SELECT h.entity_id AS hull_id, h.label AS boat, h.num, coalesce(h.yard, dy.yard) AS yard, k.design_id, k.status, k.design, k.base, g.l, g.w, g.y, g.hull_shape, g.build_country
+      FROM hull h JOIN link k ON k.hull_id = h.entity_id JOIN reg g ON g.num = h.num
+      LEFT JOIN design_yard dy ON dy.design_id = k.design_id   -- no yard on the boat: use the yard of her class
+     WHERE g.l IS NOT NULL AND g.w IS NOT NULL AND g.y IS NOT NULL),
+  kind AS MATERIALIZED (SELECT design_id, gold.design_kind(design_id) AS k FROM (SELECT DISTINCT design_id FROM b) z),
+  same_num AS MATERIALIZED (SELECT num FROM hull WHERE num <> '' GROUP BY num HAVING count(*) > 1),
+  two AS MATERIALIZED (         -- filed in two classes at once: such a boat does not vote
+    SELECT hull_id FROM b WHERE status = 'accepted' GROUP BY hull_id HAVING count(DISTINCT base) > 1),
+  vote AS MATERIALIZED (
+    SELECT x.hull_id, o.base, count(*) AS c
+      FROM (SELECT DISTINCT hull_id, yard, l, w, y FROM b) x
+      JOIN b o ON o.yard = x.yard AND o.hull_id <> x.hull_id AND o.status = 'accepted'
+              AND abs(o.l - x.l) <= 0.3 AND abs(o.w - x.w) <= 0.3 AND abs(o.y - x.y) <= 4
+     WHERE o.hull_id NOT IN (SELECT hull_id FROM two)
+     GROUP BY 1, 2),
+  tally AS MATERIALIZED (
+    SELECT v.hull_id, sum(c)::bigint AS total, max(c) AS top, (array_agg(v.base ORDER BY c DESC, v.base))[1] AS says FROM vote v GROUP BY 1),
+  near_year AS MATERIALIZED (   -- another accepted boat of the class within 5 years, when the class has at least 5 boats
+    SELECT x.hull_id, x.design_id, count(*) AS others, count(*) FILTER (WHERE abs(o.y - x.y) <= 5) AS near
+      FROM b x JOIN b o ON o.design_id = x.design_id AND o.hull_id <> x.hull_id AND o.status = 'accepted' GROUP BY 1, 2),
+  shape AS MATERIALIZED (       -- how many of the class the registry calls sail (its word alone is often wrong, so size must be off too)
+    SELECT design_id, count(*) FILTER (WHERE hull_shape ILIKE 'sail%') AS sail, count(*) FILTER (WHERE hull_shape IS NOT NULL) AS known,
+           percentile_cont(0.5) WITHIN GROUP (ORDER BY w) AS usual_w, percentile_cont(0.5) WITHIN GROUP (ORDER BY l) AS usual_l
+      FROM b WHERE status = 'accepted' GROUP BY 1),
+  flagged AS (
+    SELECT b.*, t.total, t.top, t.says, array_remove(ARRAY[
+        CASE WHEN kind.k = 'power' AND b.hull_shape ILIKE 'sail%' AND s.sail < 0.5 * s.known THEN 'registry says sail, filed under power' END,
+        CASE WHEN kind.k = 'sail' AND b.hull_shape NOT ILIKE 'sail%' AND s.sail >= 0.5 * s.known
+                  AND (abs(b.w - s.usual_w) >= 0.6 OR abs(b.l - s.usual_l) >= 1.5) THEN 'registry says power, and her size is off for the class' END,
+        CASE WHEN b.hull_id IN (SELECT hull_id FROM two) THEN 'filed in two classes' END,
+        CASE WHEN EXISTS (SELECT 1 FROM same_num n WHERE n.num = b.num) THEN 'official number is on two boats' END,
+        CASE WHEN kind.k = 'sail' AND b.status = 'proposed' AND b.base !~* '^(cape dory|lyman.?morse|seguin|tartan 34c|sabre 34)'
+                  AND NOT ref.size_admitted(concat_ws(' ', (SELECT label FROM core.entity WHERE entity_id = b.yard), b.base), b.base, b.l) THEN 'under the size rule' END,
+        CASE WHEN ny.others >= 5 AND ny.near = 0 THEN 'built years away from the rest of the class' END,
+        CASE WHEN b.build_country ~* 'china' AND b.build_country !~* '(taiwan|republic of china)' THEN 'check where she was built' END
+      ], NULL) AS stops
+      FROM b LEFT JOIN tally t USING (hull_id) JOIN kind USING (design_id) LEFT JOIN shape s USING (design_id)
+      LEFT JOIN near_year ny ON ny.hull_id = b.hull_id AND ny.design_id = b.design_id)
+  SELECT hull_id, design_id, boat, design, status, says, top, total,
+         CASE WHEN cardinality(stops) > 0 THEN 'stopped'
+              WHEN total IS NULL THEN 'new'
+              WHEN says <> base OR top < 0.95 * total THEN 'disagree'
+              WHEN total < 3 THEN 'few'
+              ELSE 'clear' END,
+         stops || CASE WHEN total IS NOT NULL AND says <> base THEN ARRAY[format('%s of %s look-alikes are %s', top, total, says)] ELSE '{}' END
+    FROM flagged
+$$;
+COMMENT ON FUNCTION core.sort_check IS 'Sorting checks (BJ Dec 13 2026): verdict clear, few, disagree, new or stopped for every boat with a class link and registry figures. Reads only.';
+
+CREATE FUNCTION core.auto_sort(p_by text DEFAULT 'rule:look-alikes-v1')
+RETURNS TABLE (step text, boats bigint) LANGUAGE plpgsql AS $$
+DECLARE n bigint; y bigint;
+BEGIN
+  DROP TABLE IF EXISTS _sort;
+  CREATE TEMP TABLE _sort ON COMMIT DROP AS SELECT * FROM core.sort_check() WHERE link_status = 'proposed';
+  -- leave alone: a boat that already has an accepted class, and one where two waiting links both look clear
+  DELETE FROM _sort s WHERE EXISTS (SELECT 1 FROM core.relationship r WHERE r.from_entity = s.hull_id AND r.rel_type = 'instance_of_design'
+                                                                    AND r.recorded_to IS NULL AND r.status = 'accepted');
+  DELETE FROM _sort s WHERE verdict = 'clear' AND (SELECT count(*) FROM _sort x WHERE x.hull_id = s.hull_id AND x.verdict = 'clear') > 1;
+
+  UPDATE core.relationship r SET status = 'accepted', decided_by = p_by, decided_at = clock_timestamp(),
+         decision_reason = format('R5 look-alikes: %s of %s from the same yard, same size and years', s.agree, s.look_alikes)
+    FROM _sort s
+   WHERE s.verdict = 'clear' AND r.from_entity = s.hull_id AND r.to_entity = s.design_id
+     AND r.rel_type = 'instance_of_design' AND r.recorded_to IS NULL AND r.status = 'proposed';
+  GET DIAGNOSTICS n = ROW_COUNT;
+  UPDATE core.relationship r SET status = 'accepted', decided_by = p_by, decided_at = clock_timestamp(), decision_reason = 'R5 yard of a clear boat'
+    FROM _sort s
+   WHERE s.verdict = 'clear' AND r.from_entity = s.hull_id AND r.rel_type = 'hull_built_by' AND r.recorded_to IS NULL AND r.status = 'proposed'
+     AND NOT EXISTS (SELECT 1 FROM core.relationship x WHERE x.from_entity = r.from_entity AND x.rel_type = 'hull_built_by'
+                                                        AND x.recorded_to IS NULL AND x.rel_id <> r.rel_id AND x.status IN ('accepted', 'proposed'));
+  GET DIAGNOSTICS y = ROW_COUNT;
+
+  RETURN QUERY SELECT 'sorted: clear'::text, n UNION ALL SELECT 'yard accepted with it', y
+     UNION ALL SELECT 'left for the curator: ' || s.verdict, count(DISTINCT s.hull_id) FROM _sort s WHERE s.verdict <> 'clear' GROUP BY s.verdict;
+END $$;
+COMMENT ON FUNCTION core.auto_sort IS 'Accepts the waiting class link of boats core.sort_check() calls clear; everything else waits. Never changes an accepted link.';
+
+CREATE FUNCTION core.sort_sample(p_by text DEFAULT 'rule:look-alikes-v1', p_n integer DEFAULT 50)
+RETURNS TABLE (boat text, filed_as text, why text) LANGUAGE sql VOLATILE AS $$
+  SELECT h.label, d.label, r.decision_reason
+    FROM core.relationship r JOIN core.entity h ON h.entity_id = r.from_entity JOIN core.entity d ON d.entity_id = r.to_entity
+   WHERE r.rel_type = 'instance_of_design' AND r.status = 'accepted' AND r.recorded_to IS NULL AND r.decided_by = p_by
+   ORDER BY random() LIMIT p_n
+$$;
+COMMENT ON FUNCTION core.sort_sample IS 'Random boats a rule sorted, for the curator to look at: more than one wrong in 50 stops the load.';

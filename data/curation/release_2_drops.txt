@@ -1,0 +1,928 @@
+/about text  One of my most memorable moments as a child was meeting the legendary Bud McIntosh at his boat shop in Eliot, Maine. My dad knew him somehow, and on winter Sunday afternoons we went several times to his building barn. He had a railway trestle into the river where he launched his wooden designs. As a little eight- or nine-year-old I remember jumping around in the framing of an enormous schooner he was building while he and my dad talked. Once I fell, straddled a beam, and discovered that manhood could be quite painful at times. And one thing for the record: Bud's shop was in Eliot, Maine, not Dover, New Hampshire. Dover is just across the river, but I know, because I was there. My MerryMac came from the same family: she was designed by Bud's younger brother, Ned McIntosh.
+/about text  — BJ
+/class/alden-56 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/alden-56 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/alden-56 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/alden-palmer-johnson-78 text  14′ 0″ · 1 hull
+/class/alerion-41 text  5′ 1″ · 1 hull
+/class/alerion-express-38 text  5′ 11″ · 1 hull
+/class/artisan-boatworks-stephens-waring-39-custom-sloop text  6′ 0″ · 1 hull
+/class/baba-35 text  5′ 5″ · 1 hull
+/class/back-cove-37 text  3′ 4″ · 1 hull
+/class/bertram-35 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/bertram-35 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/bertram-35 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/bertram-36 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/bertram-36 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/bertram-36 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/bertram-36-2000-on image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/bertram-36-2000-on link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/bertram-36-2000-on text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/bertram-37 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/bertram-37 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/bertram-37 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/bertram-38 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/bertram-38 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/bertram-38 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/bertram-39 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/bertram-39 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/bertram-39 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/bertram-39-2000-on image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/bertram-39-2000-on link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/bertram-39-2000-on text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/bertram-40 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/bertram-40 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/bertram-40 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/bertram-40-2000-on image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/bertram-40-2000-on link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/bertram-40-2000-on text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/bertram-41 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/bertram-41 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/bertram-41 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/bertram-42 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/bertram-42 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/bertram-42 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/bertram-43 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/bertram-43 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/bertram-43 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/bertram-43-2000-on image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/bertram-43-2000-on link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/bertram-43-2000-on text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/bertram-44 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/bertram-44 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/bertram-44 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/bertram-45 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/bertram-45 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/bertram-45 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/bertram-45-2000-on image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/bertram-45-2000-on link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/bertram-45-2000-on text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/bertram-46 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/bertram-46 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/bertram-46 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/bertram-47 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/bertram-47 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/bertram-47 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/bertram-49 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/bertram-49 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/bertram-49 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/bertram-49-2000-on image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/bertram-49-2000-on link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/bertram-49-2000-on text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/bertram-50 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/bertram-50 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/bertram-50 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/bertram-51 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/bertram-51 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/bertram-51 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/bertram-51-2000-on image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/bertram-51-2000-on link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/bertram-51-2000-on text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/bertram-52 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/bertram-52 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/bertram-52 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/bertram-54 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/bertram-54 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/bertram-54 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/bertram-54-2000-on image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/bertram-54-2000-on link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/bertram-54-2000-on text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/bertram-55 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/bertram-55 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/bertram-55 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/bertram-55-2000-on image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/bertram-55-2000-on link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/bertram-55-2000-on text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/bertram-57 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/bertram-57 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/bertram-57 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/bertram-58 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/bertram-58 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/bertram-58 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/bertram-60 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/bertram-60 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/bertram-60 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/bertram-60-2000-on image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/bertram-60-2000-on link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/bertram-60-2000-on text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/bertram-61 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/bertram-61 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/bertram-61 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/bertram-61-2000-on image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/bertram-61-2000-on link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/bertram-61-2000-on text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/bertram-63 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/bertram-63 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/bertram-63 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/bertram-67 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/bertram-67 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/bertram-67 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/bertram-68 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/bertram-68 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/bertram-68 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/bristol-custom-57-sloop text  6′ 0″ · 1 hull
+/class/burger-51 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/burger-51 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/burger-51 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/burger-54 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/burger-54 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/burger-54 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/burger-60 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/burger-60 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/burger-60 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/burger-64 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/burger-64 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/burger-64 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/burger-67 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/burger-67 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/burger-67 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/burger-71 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/burger-71 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/burger-71 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/burger-72 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/burger-72 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/burger-72 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/burger-73 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/burger-73 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/burger-73 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/burger-75 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/burger-75 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/burger-75 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/burger-76 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/burger-76 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/burger-76 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/burger-78 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/burger-78 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/burger-78 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/burger-79 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/burger-79 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/burger-79 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/burger-80 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/burger-80 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/burger-80 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/burger-81 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/burger-81 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/burger-81 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/burger-83 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/burger-83 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/burger-83 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/burger-85 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/burger-85 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/burger-85 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/burger-85-2000-on image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/burger-85-2000-on link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/burger-85-2000-on text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/burger-86 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/burger-86 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/burger-86 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/cape-dory-42 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/cape-dory-42 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/cape-dory-42 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/egg-harbor-35 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/egg-harbor-35 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/egg-harbor-35 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/egg-harbor-36 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/egg-harbor-36 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/egg-harbor-36 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/egg-harbor-36-2000-on image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/egg-harbor-36-2000-on link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/egg-harbor-36-2000-on text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/egg-harbor-37 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/egg-harbor-37 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/egg-harbor-37 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/egg-harbor-38 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/egg-harbor-38 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/egg-harbor-38 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/egg-harbor-38-2000-on image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/egg-harbor-38-2000-on link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/egg-harbor-38-2000-on text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/egg-harbor-39 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/egg-harbor-39 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/egg-harbor-39 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/egg-harbor-40 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/egg-harbor-40 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/egg-harbor-40 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/egg-harbor-41 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/egg-harbor-41 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/egg-harbor-41 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/egg-harbor-42 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/egg-harbor-42 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/egg-harbor-42 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/egg-harbor-42-2000-on image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/egg-harbor-42-2000-on link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/egg-harbor-42-2000-on text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/egg-harbor-43 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/egg-harbor-43 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/egg-harbor-43 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/egg-harbor-44 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/egg-harbor-44 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/egg-harbor-44 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/egg-harbor-45 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/egg-harbor-45 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/egg-harbor-45 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/egg-harbor-46 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/egg-harbor-46 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/egg-harbor-46 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/egg-harbor-47 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/egg-harbor-47 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/egg-harbor-47 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/egg-harbor-48 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/egg-harbor-48 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/egg-harbor-48 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/egg-harbor-50 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/egg-harbor-50 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/egg-harbor-50 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/egg-harbor-52 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/egg-harbor-52 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/egg-harbor-52 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/egg-harbor-52-2000-on image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/egg-harbor-52-2000-on link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/egg-harbor-52-2000-on text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/egg-harbor-55 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/egg-harbor-55 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/egg-harbor-55 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/egg-harbor-59 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/egg-harbor-59 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/egg-harbor-59 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/egg-harbor-60 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/egg-harbor-60 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/egg-harbor-60 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/gozzard-37a text  5′ 0″ · 1 hull
+/class/gozzard-44 text  5′ 3″ · 1 hull
+/class/grand-banks-36 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/grand-banks-36 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/grand-banks-36 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/grand-banks-37 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/grand-banks-37 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/grand-banks-37 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/grand-banks-37-2000-on image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/grand-banks-37-2000-on link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/grand-banks-37-2000-on text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/grand-banks-38 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/grand-banks-38 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/grand-banks-38 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/grand-banks-38-2000-on image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/grand-banks-38-2000-on link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/grand-banks-38-2000-on text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/grand-banks-39 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/grand-banks-39 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/grand-banks-39 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/grand-banks-39-2000-on image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/grand-banks-39-2000-on link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/grand-banks-39-2000-on text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/grand-banks-41 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/grand-banks-41 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/grand-banks-41 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/grand-banks-41-2000-on image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/grand-banks-41-2000-on link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/grand-banks-41-2000-on text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/grand-banks-43 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/grand-banks-43 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/grand-banks-43 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/grand-banks-43-2000-on image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/grand-banks-43-2000-on link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/grand-banks-43-2000-on text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/grand-banks-46 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/grand-banks-46 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/grand-banks-46 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/grand-banks-47 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/grand-banks-47 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/grand-banks-47 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/grand-banks-47-2000-on image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/grand-banks-47-2000-on link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/grand-banks-47-2000-on text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/grand-banks-48 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/grand-banks-48 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/grand-banks-48 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/grand-banks-48-2000-on image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/grand-banks-48-2000-on link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/grand-banks-48-2000-on text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/grand-banks-50 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/grand-banks-50 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/grand-banks-50 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/grand-banks-50-2000-on image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/grand-banks-50-2000-on link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/grand-banks-50-2000-on text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/grand-banks-51 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/grand-banks-51 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/grand-banks-51 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/grand-banks-51-2000-on image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/grand-banks-51-2000-on link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/grand-banks-51-2000-on text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/grand-banks-52 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/grand-banks-52 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/grand-banks-52 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/grand-banks-54 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/grand-banks-54 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/grand-banks-54 text  4′ 5″ · 1 hull
+/class/grand-banks-54 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/grand-banks-55 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/grand-banks-55 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/grand-banks-55 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/grand-banks-56 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/grand-banks-56 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/grand-banks-56 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/grand-banks-56-2000-on image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/grand-banks-56-2000-on link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/grand-banks-56-2000-on text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/grand-banks-59 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/grand-banks-59 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/grand-banks-59 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/grand-banks-61 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/grand-banks-61 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/grand-banks-61 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/grand-banks-64 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/grand-banks-64 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/grand-banks-64 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/grand-banks-64-aleutian-rp text  5′ 6″ · 1 hull
+/class/grand-banks-65 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/grand-banks-65 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/grand-banks-65 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/green-marine-imx-70 text  13′ 5″ · 1 hull
+/class/gunboat-60 text  3′ 11″ · 1 hull
+/class/hank-hinckley-oc42 text  5′ 8″ · 1 hull
+/class/hatteras-35 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/hatteras-35 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/hatteras-35 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/hatteras-36 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/hatteras-36 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/hatteras-36 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/hatteras-37 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/hatteras-37 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/hatteras-37 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/hatteras-38 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/hatteras-38 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/hatteras-38 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/hatteras-39 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/hatteras-39 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/hatteras-39 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/hatteras-40 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/hatteras-40 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/hatteras-40 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/hatteras-41 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/hatteras-41 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/hatteras-41 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/hatteras-42 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/hatteras-42 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/hatteras-42 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/hatteras-43 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/hatteras-43 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/hatteras-43 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/hatteras-44 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/hatteras-44 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/hatteras-44 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/hatteras-45 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/hatteras-45 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/hatteras-45 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/hatteras-46 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/hatteras-46 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/hatteras-46 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/hatteras-47 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/hatteras-47 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/hatteras-47 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/hatteras-48 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/hatteras-48 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/hatteras-48 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/hatteras-49 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/hatteras-49 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/hatteras-49 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/hatteras-50 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/hatteras-50 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/hatteras-50 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/hatteras-50-2000-on image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/hatteras-50-2000-on link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/hatteras-50-2000-on text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/hatteras-51 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/hatteras-51 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/hatteras-51 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/hatteras-51-2000-on image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/hatteras-51-2000-on link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/hatteras-51-2000-on text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/hatteras-52 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/hatteras-52 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/hatteras-52 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/hatteras-53 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/hatteras-53 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/hatteras-53 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/hatteras-54 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/hatteras-54 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/hatteras-54 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/hatteras-54-2000-on image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/hatteras-54-2000-on link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/hatteras-54-2000-on text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/hatteras-55 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/hatteras-55 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/hatteras-55 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/hatteras-55-2000-on image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/hatteras-55-2000-on link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/hatteras-55-2000-on text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/hatteras-56 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/hatteras-56 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/hatteras-56 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/hatteras-56-2000-on image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/hatteras-56-2000-on link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/hatteras-56-2000-on text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/hatteras-58 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/hatteras-58 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/hatteras-58 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/hatteras-59 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/hatteras-59 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/hatteras-59 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/hatteras-60 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/hatteras-60 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/hatteras-60 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/hatteras-60-2000-on image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/hatteras-60-2000-on link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/hatteras-60-2000-on text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/hatteras-61 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/hatteras-61 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/hatteras-61 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/hatteras-61-2000-on image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/hatteras-61-2000-on link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/hatteras-61-2000-on text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/hatteras-62 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/hatteras-62 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/hatteras-62 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/hatteras-63 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/hatteras-63 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/hatteras-63 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/hatteras-64 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/hatteras-64 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/hatteras-64 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/hatteras-64-2000-on image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/hatteras-64-2000-on link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/hatteras-64-2000-on text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/hatteras-65 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/hatteras-65 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/hatteras-65 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/hatteras-65-2000-on image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/hatteras-65-2000-on link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/hatteras-65-2000-on text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/hatteras-66 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/hatteras-66 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/hatteras-66 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/hatteras-66-2000-on image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/hatteras-66-2000-on link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/hatteras-66-2000-on text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/hatteras-67 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/hatteras-67 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/hatteras-67 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/hatteras-67-2000-on image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/hatteras-67-2000-on link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/hatteras-67-2000-on text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/hatteras-68 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/hatteras-68 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/hatteras-68 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/hatteras-68-2000-on image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/hatteras-68-2000-on link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/hatteras-68-2000-on text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/hatteras-69 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/hatteras-69 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/hatteras-69 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/hatteras-70 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/hatteras-70 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/hatteras-70 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/hatteras-70-2000-on image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/hatteras-70-2000-on link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/hatteras-70-2000-on text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/hatteras-71 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/hatteras-71 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/hatteras-71 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/hatteras-72 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/hatteras-72 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/hatteras-72 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/hatteras-73 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/hatteras-73 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/hatteras-73 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/hatteras-73-2000-on image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/hatteras-73-2000-on link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/hatteras-73-2000-on text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/hatteras-74 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/hatteras-74 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/hatteras-74 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/hatteras-74-2000-on image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/hatteras-74-2000-on link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/hatteras-74-2000-on text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/hatteras-75 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/hatteras-75 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/hatteras-75 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/hatteras-75-2000-on image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/hatteras-75-2000-on link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/hatteras-75-2000-on text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/hatteras-76 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/hatteras-76 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/hatteras-76 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/hatteras-76-2000-on image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/hatteras-76-2000-on link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/hatteras-76-2000-on text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/hatteras-77 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/hatteras-77 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/hatteras-77 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/hatteras-78 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/hatteras-78 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/hatteras-78 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/hatteras-78-2000-on image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/hatteras-78-2000-on link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/hatteras-78-2000-on text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/hatteras-79 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/hatteras-79 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/hatteras-79 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/hatteras-79-2000-on image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/hatteras-79-2000-on link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/hatteras-79-2000-on text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/hatteras-87 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/hatteras-87 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/hatteras-87 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/hatteras-92 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/hatteras-92 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/hatteras-92 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/hatteras-92-2000-on image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/hatteras-92-2000-on link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/hatteras-92-2000-on text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/hinckley-36 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/hinckley-36 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/hinckley-36 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/hinckley-38 text  6′ 0″ · 1 hull · 5′ 8″ (design figure, curator)
+/class/hinckley-b-40 text  8′ 8″ · 1 hull
+/class/hinckley-bermuda-40 text  4′ 4″ board up or shoal, 8′ 7″ at most (design figure, curator) · 4 hulls on file report 8′ 7″ to 8′ 9″
+/class/hinckley-bermuda-40-mk-ii text  8′ 9″ · 1 hull
+/class/hinckley-bermuda-40-mkii text  9′ 3″ · 1 hull
+/class/hinckley-bermuda-40-mkiii text  4′ 9″ · 1 hull
+/class/hinckley-picnic-boat image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/hinckley-picnic-boat link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/hinckley-picnic-boat text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/hinckley-picnic-boat-2000-on image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/hinckley-picnic-boat-2000-on link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/hinckley-picnic-boat-2000-on text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/hinckley-picnic-boat-34-mkii text  1′ 10″ · 2 hulls
+/class/hinckley-picnic-boat-40 text  2′ 3″ range 2′ 2″ to 2′ 4″ · 2 hulls
+/class/hinckley-picnic-boat-mkii text  2′ 1″ · 1 hull
+/class/hinckley-sou-wester-42 text  9′ 1″ range 5′ 0″ to 9′ 2″ · 4 hulls · 9′ 1″ (from the boats on file: median of 4 sister boats' records)
+/class/hinckley-sou-wester-42-mkii text  9′ 0″ · 1 hull
+/class/hinckley-sou-wester-51 text  11′ 0″ range 5′ 10″ to 11′ 0″ · 5 hulls · 11′ 1″ (design figure, curator)
+/class/hinckley-sou-wester-51-2000-on text  11′ 0″ · 1 hull · 11′ 1″ (design figure, curator)
+/class/hinckley-sou-wester-59 text  12′ 6″ · 1 hull
+/class/hinckley-sou-wester-sloop-c-b text  9′ 1″ · 1 hull
+/class/hinckley-talaria-39 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/hinckley-talaria-39 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/hinckley-talaria-39 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/hinckley-talaria-40 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/hinckley-talaria-40 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/hinckley-talaria-40 text  2′ 2″ · 1 hull
+/class/hinckley-talaria-40 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/hinckley-talaria-42-classic text  3′ 8″ · 1 hull
+/class/hinckley-talaria-44 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/hinckley-talaria-44 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/hinckley-talaria-44 text  2′ 5″ · 4 hulls
+/class/hinckley-talaria-44 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/hinckley-talaria-44-2000-on image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/hinckley-talaria-44-2000-on link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/hinckley-talaria-44-2000-on text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/hinckley-talaria-55 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/hinckley-talaria-55 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/hinckley-talaria-55 text  2′ 11″ · 1 hull
+/class/hinckley-talaria-55 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/hinckley-talaria-55-mkii text  2′ 1″ · 1 hull
+/class/hunt-36 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/hunt-36 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/hunt-36 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/hunt-37 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/hunt-37 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/hunt-37 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/hunt-yachts-harrier-36 text  3′ 0″ · 1 hull
+/class/hylas-51 text  6′ 10″ · 2 hulls
+/class/hylas-54 text  7′ 6″ · 1 hull
+/class/hylas-54-center-cockpit text  7′ 8″ · 1 hull
+/class/hylas-56 text  7′ 3″ range 6′ 4″ to 7′ 4″ · 3 hulls
+/class/hylas-70 text  1′ 10″ range 1′ 10″ to 7′ 10″ · 2 hulls
+/class/hylas-h46 text  6′ 5″ · 1 hull
+/class/kanter-bougainvillea-62 text  6′ 5″ · 1 hull
+/class/knud-reimers-sk22 text  4′ 6″ · 1 hull
+/class/little-harbor-37 text  4′ 6″ · 1 hull
+/class/little-harbor-38 text  9′ 6″ · 2 hulls
+/class/little-harbor-42 text  9′ 10″ · 1 hull
+/class/little-harbor-46 text  5′ 2″ range 5′ 2″ to 10′ 2″ · 1 hull
+/class/little-harbor-50 text  5′ 10″ range 5′ 10″ to 11′ 6″ · 2 hulls
+/class/little-harbor-51-pilothouse text  11′ 8″ · 1 hull
+/class/little-harbor-53 text  5′ 10″ range 5′ 7″ to 11′ 4″ · 3 hulls
+/class/little-harbor-54 text  12′ 0″ · 1 hull
+/class/little-harbor-60 text  5′ 4″ range 5′ 4″ to 121′ 3″ · 2 hulls
+/class/little-harbor-custom text  6′ 6″ · 1 hull
+/class/little-harbor-whisperjet-36 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/little-harbor-whisperjet-36 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/little-harbor-whisperjet-36 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/little-harbor-whisperjet-36-2000-on image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/little-harbor-whisperjet-36-2000-on link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/little-harbor-whisperjet-36-2000-on text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/little-harbor-whisperjet-38 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/little-harbor-whisperjet-38 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/little-harbor-whisperjet-38 text  1′ 11″ range 1′ 10″ to 2′ 0″ · 2 hulls
+/class/little-harbor-whisperjet-38 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/little-harbor-whisperjet-38-2000-on image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/little-harbor-whisperjet-38-2000-on link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/little-harbor-whisperjet-38-2000-on text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/little-harbor-whisperjet-40 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/little-harbor-whisperjet-40 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/little-harbor-whisperjet-40 text  1′ 10″ · 1 hull
+/class/little-harbor-whisperjet-40 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/little-harbor-whisperjet-40-2000-on image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/little-harbor-whisperjet-40-2000-on link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/little-harbor-whisperjet-40-2000-on text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/lyman-morse-65-pilothouse-sloop text  15′ 0″ · 1 hull
+/class/lyman-morse-fontaine-65 text  5′ 11″ · 1 hull
+/class/lyman-morse-fontaine-custom-63-pilothouse-sloop text  6′ 7″ · 1 hull
+/class/morris-36 text  4′ 6″ · 1 hull
+/class/morris-45 text  7′ 5″ · 1 hull
+/class/morris-45-2000-on text  7′ 5″ · 1 hull
+/class/morris-486 text  6′ 4″ · 1 hull
+/class/morris-frances text  3′ 10″ range 3′ 10″ to 5′ 4″ · 3 hulls
+/class/morris-leigh-30 text  4′ 7″ · 1 hull
+/class/morris-linda text  4′ 4″ · 2 hulls · 4′ 4″ (design figure, curator's notes)
+/class/morris-m36 text  5′ 3″ range 5′ 3″ to 6′ 6″ · 5 hulls · 5′ 3″ (from the boats on file: median of 5 sister boats' records)
+/class/morris-m42 text  5′ 9″ range 5′ 9″ to 6′ 0″ · 1 hull
+/class/morris-ocean-series-44 text  5′ 6″ · 1 hull
+/class/nautor-swan-371 text  6′ 9″ · 2 hulls · 6′ 10″ (design figure, Wikipedia)
+/class/nautor-swan-47-mk-ii text  9′ 6″ · 1 hull
+/class/nautor-swan-53 text  8′ 1″ · 1 hull
+/class/nautor-swan-custom text  10′ 0″ · 1 hull · 9′ 10″ (from the boats on file: median of 3 sister boats' records)
+/class/nautor-swan-custom-2000-on text  9′ 10″ · 2 hulls · 9′ 10″ (from the boats on file: median of 3 sister boats' records · copied from Nautor Swan Custom)
+/class/oyster-485 text  6′ 0″ · 1 hull
+/class/oyster-53 text  7′ 3″ · 1 hull
+/class/oyster-53-2000-on text  7′ 3″ · 1 hull
+/class/oyster-56-deck-saloon text  8′ 3″ · 1 hull
+/class/oyster-56-deck-saloon-2000-on text  8′ 3″ · 2 hulls
+/class/oyster-82 text  8′ 4″ · 1 hull
+/class/oyster-yachts-oyster-825 text  9′ 11″ · 1 hull
+/class/oyster-yachts-oyster-885 text  11′ 0″ · 1 hull
+/class/oyster-yachts-yachts text  6′ 6″ range 5′ 9″ to 7′ 3″ · 2 hulls
+/class/passport-40 text  5′ 9″ · 1 hull
+/class/passport-45 text  7′ 0″ · 1 hull
+/class/passport-470 text  6′ 9″ · 1 hull
+/class/passport-515-center-cockpit text  6′ 0″ · 1 hull
+/class/passport-vista-515-center-cockpit text  6′ 0″ · 1 hull
+/class/royal-huisman-custom text  22′ 11″ · 1 hull
+/class/royal-huisman-sloop text  12′ 8″ · 1 hull
+/class/sabre-34-hardtop-express image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/sabre-34-hardtop-express link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/sabre-34-hardtop-express text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/sabre-36 text  6′ 2″ range 5′ 11″ to 6′ 4″ · 2 hulls
+/class/sabre-362 text  4′ 7″ · 1 hull
+/class/sabre-38 text  4′ 11″ range 4′ 10″ to 4′ 11″ · 2 hulls
+/class/sabre-38-express-2000-on image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/sabre-38-express-2000-on link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/sabre-38-express-2000-on text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/sabre-38-mk-ii text  8′ 0″ · 1 hull
+/class/sabre-38-mki text  6′ 9″ · 2 hulls
+/class/sabre-386 text  4′ 11″ · 1 hull
+/class/sabre-40 text  4′ 11″ · 1 hull
+/class/sabre-40-express image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/sabre-40-express link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/sabre-40-express text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/sabre-40-rs text  4′ 11″ · 1 hull
+/class/sabre-402 text  4′ 11″ · 1 hull · 4′ 11″ (from the boats on file: median of 3 sister boats' records)
+/class/sabre-402-2000-on text  4′ 11″ range 4′ 9″ to 6′ 3″ · 4 hulls · 4′ 11″ (from the boats on file: median of 3 sister boats' records · copied from Sabre 402)
+/class/sabre-42 text  8′ 6″ · 1 hull
+/class/sabre-42-cn-sloop text  8′ 6″ · 1 hull
+/class/sabre-42-hard-top-express text  3′ 9″ · 1 hull
+/class/sabre-42-salon-express image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/sabre-42-salon-express link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/sabre-42-salon-express text  3′ 4″ range 3′ 4″ to 3′ 6″ · 9 hulls
+/class/sabre-42-salon-express text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/sabre-425 text  6′ 3″ · 1 hull
+/class/sabre-426 text  5′ 2″ range 5′ 2″ to 6′ 10″ · 3 hulls
+/class/sabre-45-salon-express text  3′ 9″ · 2 hulls
+/class/sabre-48-flybridge-sedan text  4′ 1″ · 1 hull
+/class/sabre-48-salon-express image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/sabre-48-salon-express link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/sabre-48-salon-express text  3′ 9″ range 3′ 9″ to 4′ 1″ · 6 hulls
+/class/sabre-48-salon-express text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/sabre-48-salon-express-2000-on image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/sabre-48-salon-express-2000-on link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/sabre-48-salon-express-2000-on text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/sabre-52-salon-express image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/sabre-52-salon-express link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/sabre-52-salon-express text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/sabre-54-salon-express image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/sabre-54-salon-express link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/sabre-54-salon-express text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/sabre-mark-ii text  6′ 10″ range 6′ 8″ to 7′ 0″ · 2 hulls
+/class/sabre-sabre-38-mk-ii text  4′ 10″ · 1 hull
+/class/sabre-spirit text  4′ 9″ · 1 hull
+/class/sabreline-36 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/sabreline-36 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/sabreline-36 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/sabreline-36-2000-on image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/sabreline-36-2000-on link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/sabreline-36-2000-on text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/sabreline-36-express image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/sabreline-36-express link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/sabreline-36-express text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/sabreline-36-express-2000-on image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/sabreline-36-express-2000-on link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/sabreline-36-express-2000-on text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/sabreline-36-sedan image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/sabreline-36-sedan link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/sabreline-36-sedan text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/sabreline-43 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/sabreline-43 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/sabreline-43 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/sabreline-43-2000-on image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/sabreline-43-2000-on link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/sabreline-43-2000-on text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/sabreline-47 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/sabreline-47 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/sabreline-47 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/sabreline-47-2000-on image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/sabreline-47-2000-on link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/sabreline-47-2000-on text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/shannon-28 text  4′ 3″ · 1 hull
+/class/shannon-35-2000-on text  2′ 6″ · 1 hull
+/class/shannon-47-52 text  9′ 7″ · 1 hull
+/class/shannon-51-aegan-center-cockpit-ketch text  7′ 0″ · 1 hull
+/class/shannon-aegean-51 text  9′ 9″ · 1 hull
+/class/shannon-s8a text  4′ 3″ · 1 hull
+/class/ta-shing-58 text  6′ 6″ · 1 hull
+/class/ta-shing-58-2000-on text  6′ 6″ · 2 hulls
+/class/taswell-43-all-season text  5′ 6″ · 1 hull
+/class/taswell-44-all-season text  5′ 6″ · 1 hull
+/class/taswell-44-as text  6′ 0″ · 1 hull
+/class/valiant-40 text  6′ 0″ · 1 hull
+/class/van-de-stadt-samoa-47 text  7′ 0″ · 1 hull
+/class/viking-35 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/viking-35 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/viking-35 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/viking-37 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/viking-37 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/viking-37 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/viking-38 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/viking-38 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/viking-38 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/viking-39 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/viking-39 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/viking-39 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/viking-40 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/viking-40 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/viking-40 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/viking-41 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/viking-41 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/viking-41 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/viking-42 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/viking-42 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/viking-42 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/viking-43 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/viking-43 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/viking-43 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/viking-43-2000-on image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/viking-43-2000-on link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/viking-43-2000-on text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/viking-44 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/viking-44 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/viking-44 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/viking-45 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/viking-45 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/viking-45 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/viking-46 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/viking-46 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/viking-46 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/viking-46-2000-on image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/viking-46-2000-on link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/viking-46-2000-on text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/viking-47 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/viking-47 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/viking-47 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/viking-47-2000-on image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/viking-47-2000-on link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/viking-47-2000-on text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/viking-48 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/viking-48 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/viking-48 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/viking-48-2000-on image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/viking-48-2000-on link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/viking-48-2000-on text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/viking-49 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/viking-49 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/viking-49 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/viking-49-2000-on image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/viking-49-2000-on link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/viking-49-2000-on text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/viking-50 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/viking-50 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/viking-50 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/viking-50-2000-on image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/viking-50-2000-on link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/viking-50-2000-on text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/viking-51 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/viking-51 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/viking-51 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/viking-51-2000-on image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/viking-51-2000-on link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/viking-51-2000-on text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/viking-53 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/viking-53 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/viking-53 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/viking-54 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/viking-54 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/viking-54 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/viking-55 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/viking-55 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/viking-55 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/viking-55-2000-on image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/viking-55-2000-on link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/viking-55-2000-on text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/viking-56 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/viking-56 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/viking-56 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/viking-56-2000-on image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/viking-56-2000-on link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/viking-56-2000-on text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/viking-57 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/viking-57 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/viking-57 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/viking-57-2000-on image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/viking-57-2000-on link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/viking-57-2000-on text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/viking-58 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/viking-58 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/viking-58 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/viking-58-2000-on image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/viking-58-2000-on link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/viking-58-2000-on text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/viking-59 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/viking-59 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/viking-59 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/viking-59-2000-on image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/viking-59-2000-on link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/viking-59-2000-on text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/viking-60 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/viking-60 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/viking-60 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/viking-60-2000-on image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/viking-60-2000-on link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/viking-60-2000-on text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/viking-61 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/viking-61 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/viking-61 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/viking-61-2000-on image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/viking-61-2000-on link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/viking-61-2000-on text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/viking-62 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/viking-62 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/viking-62 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/viking-62-2000-on image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/viking-62-2000-on link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/viking-62-2000-on text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/viking-63 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/viking-63 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/viking-63 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/viking-63-2000-on image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/viking-63-2000-on link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/viking-63-2000-on text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/viking-64 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/viking-64 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/viking-64 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/viking-65 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/viking-65 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/viking-65 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/viking-66 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/viking-66 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/viking-66 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/viking-66-2000-on image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/viking-66-2000-on link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/viking-66-2000-on text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/viking-67 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/viking-67 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/viking-67 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/viking-68 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/viking-68 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/viking-68 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/viking-69 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/viking-69 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/viking-69 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/viking-70 image /stock/colonia-1895-johnston.jpg | Sloop Colonia (1895)
+/class/viking-70 link  https://commons.wikimedia.org/wiki/File:Sloop_Colonia-6.jpg
+/class/viking-70 text  Sloop Colonia (1895) · John S. Johnston · Public domain
+/class/viking-71 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/viking-71 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/viking-71 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/viking-72 image /stock/navahoe-emerald-1897-johnston.jpg | Yachts Navahoe and Emerald (1897)
+/class/viking-72 link  https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg
+/class/viking-72 text  Yachts Navahoe and Emerald (1897) · John S. Johnston · Public domain
+/class/viking-74 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/viking-74 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/viking-74 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/viking-75 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/viking-75 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/viking-75 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/viking-76 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/viking-76 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/viking-76 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/viking-77 image /stock/cannes-tuiga-lulworth-cambria-2006.jpg | Tuiga, Lulworth and Cambria, Cannes 2006
+/class/viking-77 link  https://commons.wikimedia.org/wiki/File:Sailing-yachts.Tuiga.Lulworth.Cambria.Cannes.2006-09-26.jpg
+/class/viking-77 text  Tuiga, Lulworth and Cambria, Cannes 2006 · Donan Raven · CC BY-SA 3.0
+/class/viking-79 image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/viking-79 link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/viking-79 text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/class/viking-79-2000-on image /stock/hildegarde-1878-fowles.jpg | The Prince of Wales's Hildegarde rounding the mark (1878)
+/class/viking-79-2000-on link  https://commons.wikimedia.org/wiki/File:The_Prince_of_Wales%27s_Hildegarde_rounding_the_mark_in_second_place_(by_Arthur_Wellington_Fowles).jpg
+/class/viking-79-2000-on text  The Prince of Wales's Hildegarde rounding the mark (1878) · Arthur Wellington Fowles · Public domain
+/voyages text  Where has she been? Where have they been?

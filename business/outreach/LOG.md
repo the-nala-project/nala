@@ -1,0 +1,45 @@
+# Outreach log
+
+- 2026-12-13: Charles Doane (wavetrain.net contact form), Bermuda 40 hull 119 letter. Sent by BJ. No reply yet.
+- 2026-12-02: Chuck Paine Facebook group post. Posted by BJ. No reply as of Dec 13 (BJ checked). Leave it for now, his word.
+- 2026-12-04: Bermuda 40 Association, first letter (the older text), sent by BJ from the Nala Gmail to an "info" address (full address not seen; their Contact page gives b40association@gmail.com). No reply on record as of Dec 13. It said most of their captains' boats are on file; the true count is 6 of 13. Short follow-up written Dec 13, not sent.
+- 2026-12-13: Yacht Service Ltd: BJ will not call; email version written (2026-12-13_yacht_service_email.md). Not sent yet.
+- 2026-12-13: Bermuda 40 Association: BJ reports the mail to info@b40association.org bounced, so they have not had a letter. Follow-up dropped; the full first letter goes to b40association@gmail.com. Not sent yet.
+- 2026-12-13: Bermuda 40 Association, full first letter. Sent by BJ (to b40association@gmail.com, the address given with the text). No reply yet.
+- 2026-12-13: Yacht Service Ltd (info@yachtserviceltd.com), Tartan 37 rebuild email. Sent by BJ. No reply yet. Yard page waits for their yes.
+- 2026-12-13: Walt Schulz, Shannon Boat Company (address given with the text: erins@shannonyachts.com), three questions. Sent by BJ, signed "The Curator". No reply yet. Nothing he says goes on the site until he has read it and said yes.
+- 2026-12-13: Bill Ramos, Shannon Boat Company: DRAFTED, not sent (2026-12-13_bill_ramos_draft.md). QUEUED by BJ: he is reminded Dec 20 at 10 in the morning (scheduled task bill-ramos-email-reminder) if Walt Schulz has not answered. When Walt answers, write it on his line here.
+- 2026-12-13: Chuck Paine Facebook group: ANSWERS (Dec 7 to 9, seen by BJ Dec 13). Chuck Paine himself, plus three owners. Details and reply drafts: 2026-12-13_paine_group_replies.md. BJ posts the replies himself.
+- 2026-12-13: Facebook, Sparkman & Stephens group: BJ posted the request for S&S boats, Swans first (2026-12-13_ss_group_post.md). No answers yet.
+- 2026-12-13: Facebook, Grand Power Yachts Of Yesteryear: BJ posted the 1933 TRULOVE picture asking who built her, and for a 1930s Elco photo. No answers yet.
+- 2026-12-13: Facebook, Old Boat Sailors: skipped for now, BJ's call.
+- Dec 13: Paine group: replies refreshed and six PDFs (Chuck list now 128 boats, 29 Justines) put on BJ Desktop in "Chuck Paine group"; BJ posts and sends.
+- 2026-12-14: Charles Doane ANSWERED (11:26 AM, to BJ's Yahoo mail). Forwarded the note to the hull 119 reader; sees nothing wrong with the B-40 page; site "looks very interesting"; asked if it makes money or is a public service. Reply drafted (2026-12-14_charles_doane_reply.md), not sent yet. Keep the reader's name off the site.
+- 2026-12-14: Charles Doane, reply SENT by BJ (passion play, break even, dossier gratis for Bruce, Nala Gmail given, asked about the Hinckley hull list). BJ added something himself; the text he pasted back did not show it. Waiting on Doane and on the hull 119 reader.
+- 2026-12-14: the line BJ added to the Doane reply: a PS asking to be called "the curator" rather than by name in most cases. If Doane writes about the site, that is how he should be named.
+- 2026-12-14: IYRS Maritime Library, Newport (library@iyrs.edu): DRAFT asking for TRUMP in Lloyds Register of American Yachts, about 1960-75. Not sent.
+- 2026-12-14: Classic Yacht Association (Historian@classicyacht.org): letter asking for help with the old motor yachts DRAFTED, not sent. BJ sends from the Nala Gmail.
+
+- 2026-12-14: Reply sent to Bill Ramos (Shannon Boat), from Nala Gmail. Asked to use the deck plate story; asked for build counts. Waiting.
+- 2026-12-15: Dunkirk Little Ships: email to the ADLS (info@adls.org.uk) and posts for YBW, WoodenBoat, Trawler Forum, WW2Talk and Facebook WRITTEN, not sent. BJ vetted the page ("is great") and sends them himself. Text: 2026-12-15_dunkirk_posts.txt.
+- 2026-12-15: Dunkirk: email to the Association of Dunkirk Little Ships (info@adls.org.uk) SENT by BJ, with his own added line asking for other websites, archives and sources on the ships, their crews and the people who saved them. No answer yet. Posts 2 to 7 (7 = reenactors and Dunkirk history groups) not posted yet.
+- 2026-12-15: Bill Ramos (Shannon Boat) SENT THE BUILD COUNTS, every model with years (2026-12-15_bill_ramos_counts_received.md, with our comparison). Reply drafted, not sent (2026-12-15_bill_ramos_reply_draft.md): asks his yes to the counts and the deck plate text; dates: BJ says use the earlier ones. Nothing on the site until he says yes.
+- 2026-12-15 Ramos reply draft: added a question, does Shannon still take back older boats for factory refits (for business/FACTORY_REFIT_PAGE.md). Not marked sent.
+- 2026-12-15 Ramos reply draft: added a P.S. with the AIS map of SAOIRSE (Shannon 51, 1983). Not marked sent.
+- 2026-12-15 Ramos reply draft: P.S. now has both SAOIRSE and SERAPHIM and asks him to try the search himself. Not marked sent.
+- 2026-12-15: Reply to Bill Ramos (Shannon) SENT by BJ from the Nala Gmail, full version: asks his yes to the build counts and the deck plate text, asks about factory refits and who to contact, P.S. with the AIS maps of SAOIRSE and SERAPHIM and an invitation to try the search. Waiting. Nothing on the site until he says yes.
+- 2026-12-15: Dunkirk: WoodenBoat Forum POSTED by BJ in the People and Places section (Lightoller story; BJ was given a no-link version because the forum warns strictly against selling and promoting). If a member asks for the roster, ask a moderator before linking. YBW: registered, waiting for the confirmation email, not posted. Still to go: Trawler Forum, WW2Talk, Facebook groups, reenactors.
+- 2026-12-15: Dunkirk: Trawler Forum POSTED by BJ (Lightoller opening; he was given a no-link version). Still to go: WW2Talk, Facebook groups, reenactors; YBW waiting on its registration email.
+- 2026-12-15: Dunkirk: WW2Talk registered, waiting on the confirmation email, not posted. Next: Facebook groups.
+- 2026-12-15: Dunkirk posts PARKED by BJ ("back to it later"). Left: Facebook groups, reenactor and history groups; YBW and WW2Talk when their emails come.
+- 2026-12-15: Shannon: BJ will not wait for Mr. Ramos past today ("we are going to move forward tomorrow regardless", "he didn't sign up to be an editorial review board"). Our sent letter had promised he would read it first.
+- 2026-12-16: Heartbreak page as the lead in outreach (BJ idea): DRAFTED, not sent: Younique Yachts (Egbert@younique-yachts.com) and a general letter for surveyors and magazines. Not for brokers.
+- 2026-12-16, about 3:00 AM ET (9:00 AM in the Netherlands): Younique Yachts, the LADY LAY letter. SENT by BJ. No reply yet. The general letter for surveyors and magazines is still not sent.
+- 2026-12-16: Paul Rollins (York, Maine), the Bud McIntosh letter: SENT by BJ to paulrollinsboatshop@gmail.com and BOUNCED straight back. That address is dead; don't use it again. Next: the same letter by post, 2 Scotland Bridge Road, York, ME 03909 (from his shop's Facebook page; not known to be current).
+- 2026-12-16: Paul Rollins letter SAVED FOR LATER (BJ: "save it off."). Not mailed. Final version, with the Samoa / Marshall Islands line: business/outreach/2026-12-16_paul_rollins_letter_to_mail.docx; copies on the Desktop. Do not chase him about it.
+- 2026-12-16: Brooklin Boat Yard (brokerage@brooklinboatyard.com, John Maxwell; copy info@brooklinboatyard.com): DRAFTED, not sent (2026-12-16_brooklin_boat_yard_draft.md). Asks leave to list their brokerage boats, facts only; LEGEND's year and who built her; Bud's shop, Dover Point or Eliot. The heartbreak page is left out (not for brokers). The Brooklin reader stays off until BJ says the letter is sent.
+- 2026-12-16: FOUND on Brooklin's CEDAR listing: CEDAR is Bud's GO GO GIRL (1965), bought by Paul Rollins, nearly a full restoration, relaunched 2023. That answers question 4 of the saved Rollins letter: change it before mailing.
+- 2026-12-16: Brooklin Boat Yard letter SENT by BJ ('ok sent'), from the Nala Gmail, to John Maxwell, copy to the yard. No reply yet. It asks leave to list their boats, so the Brooklin reader stays off until they answer.
+- 2026-12-16: Lyman-Morse (Drew Lyman, Mackenzie Lyman): the Yanks and Dutchmen letter DRAFTED on BJ's word, not sent (2026-12-16_lyman_morse_draft.md; copy on the Desktop, lyman_morse_letter.txt). No published email: goes by their contact form or regular mail.
+- 2026-12-16: Lyman-Morse draft now also asks for NALA's dimensions and a drawing (BJ). We hold only 52'0" x 14'7" from the Coast Guard.
+- 2026-12-16: Lyman-Morse letter SENT by BJ through their contact form (lymanmorse.com/contact, Boatbuilding). Asks for NALA's dimensions and a drawing, whether the mock-up page is right, and whether four Seguin 52s is the full count. No reply yet.

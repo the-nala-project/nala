@@ -1,0 +1,5 @@
+/ text  The yachts American yards, and a few abroad, built to a standard rather than a price, from the 1950s into the 1990s. Every surviving hull we can find, who drew her, who built her, where she has been and what she is worth, each fact with its source.
+/voyages text  1081 boats shown, A to Z. Source: NOAA / BOEM Marine Cadastre AIS (US receivers), sample days.
+/voyages text  Sail (511)
+/voyages text  Sailboats (500)
+/ text  Where dreams meet heartbreak: poor ZARIKTwo beautiful boats went into two good yards for big refits. One came out gleaming. The other is sitting in a tent with a hole in her.Refitting a classic: keep it simple or go modern?Hank-on jibs and wire halyards, or furlers and powered winches, and why hydraulics need a second thought.The Little Ships of DunkirkIn 1940 Britain sent everything that floated, and brought its army home.

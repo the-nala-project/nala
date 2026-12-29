@@ -1,0 +1,3 @@
+/voyages text  1083 boats shown, A to Z. Source: NOAA / BOEM Marine Cadastre AIS (US receivers), sample days.
+/voyages text  Power (570)
+/voyages text  Power boats (547)

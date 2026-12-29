@@ -1,0 +1,215 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Pedigreed Yacht Guide: the sourced pedigree of classic American and heirloom sailing and power yachts, class by class and hull by hull.">
+<title>Heirloom sailing and power yachts · Pedigreed Yacht Guide</title>
+<meta property="og:type" content="website"><meta property="og:site_name" content="Pedigreed Yacht Guide"><meta property="og:title" content="Heirloom sailing and power yachts">
+<meta property="og:description" content="The sourced pedigree of classic American and heirloom yachts, class by class and hull by hull.">
+<meta property="og:image" content="https://yachtpedigree.com/stock/navahoe-emerald-1897-johnston.jpg"><meta name="twitter:card" content="summary_large_image">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%233a1c12'/%3E%3Cpath d='M15 4v19H6zM17 8v15h8zM5 25h22l-3 4H8z' fill='%23c9a46b'/%3E%3C/svg%3E"><style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Source+Sans+3:wght@400;500;600;700&display=swap');
+/* Nala boardroom look (BJ Nov 27): mahogany, brass and ivory; serif for titles, clean sans + tabular figures for data. Light and dark. */
+:root { --bg:#f4eee3; --panel:#fbf8f2; --fg:#2a1d16; --muted:#7a6858; --line:#e2d6c3; --navy:#3a1c12; --navy2:#55291a; --brass:#b08d57;
+        --brass-ink:#8a6a37; --ok:#2f5d3a; --no:#8b2e24; --accent:#7a3b1e; --chip:#efe6d6; --shadow:0 1px 2px rgba(58,28,18,.06), 0 2px 8px rgba(58,28,18,.06);
+        --serif:"Cormorant Garamond", Georgia, "Times New Roman", serif; --sans:"Source Sans 3", -apple-system, "Helvetica Neue", Arial, sans-serif; }
+@media (prefers-color-scheme: dark) { :root { --bg:#15100c; --panel:#1e1611; --fg:#efe6d8; --muted:#a8988a; --line:#3a2c22; --navy:#120b08; --navy2:#2a160e;
+        --brass:#c9a46b; --brass-ink:#d8b984; --ok:#7fb38a; --no:#e08a7c; --accent:#e0b18a; --chip:#2a2019; --shadow:none; } }
+* { box-sizing:border-box; }
+body { margin:0; background:var(--bg); color:var(--fg); font:17px/1.5 -apple-system, "Helvetica Neue", "Segoe UI", Arial, sans-serif;
+       height:100vh; display:flex; flex-direction:column; }
+header { display:flex; flex-wrap:wrap; gap:10px 24px; align-items:center; padding:12px 24px; background:var(--navy); color:#fff; }
+header .muted { margin-left:auto; color:#c8d1dc; font-size:14px; } header .muted a { color:#fff; }
+h1 { font-size:22px; margin:0; letter-spacing:.2px; } a.home { color:#fff; text-decoration:none; } a.home span { color:var(--brass); font-weight:500; }
+h2 { font-size:22px; margin:20px 0 6px; } h3 { font-size:17px; margin:22px 0 8px; color:var(--muted); text-transform:uppercase; letter-spacing:.06em; }
+a { color:var(--accent); }
+.tabs { display:flex; gap:4px; }
+a.tab { padding:7px 14px; border-radius:8px; text-decoration:none; font-size:15px; color:#dbe3ec; }
+a.tab:hover { background:rgba(255,255,255,.08); } a.tab.active { background:#fff; color:var(--navy); font-weight:600; }
+main { flex:1; min-height:0; display:grid; grid-template-columns:minmax(240px, 28%) 1fr; }
+nav { background:var(--panel); border-right:1px solid var(--line); padding:12px 14px 24px; overflow-y:auto; min-height:0; }
+nav h2 { font-size:13px; text-transform:uppercase; letter-spacing:.08em; color:var(--muted); margin:16px 0 6px; }
+nav ul { list-style:none; padding:0; margin:0; } nav li { padding:5px 8px; display:flex; justify-content:space-between; gap:8px; font-size:15px; border-radius:6px; }
+nav li a { text-decoration:none; color:var(--fg); } nav li:hover { background:var(--chip); }
+nav li b { color:var(--muted); font-weight:600; font-size:13px; } nav li.done a { color:var(--muted); }
+nav li.current { background:var(--chip); box-shadow:inset 3px 0 0 var(--brass); } nav li.current a { font-weight:600; }
+input.find { width:100%; padding:8px 10px; border:1px solid var(--line); border-radius:8px; background:var(--bg); color:var(--fg); font-size:15px; }
+section { padding:4px 28px 32px; overflow:auto; min-height:0; }
+.cards { display:grid; grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); gap:14px; margin:12px 0 6px; }
+a.card { display:flex; flex-direction:column; gap:2px; padding:16px 18px; background:var(--panel); border:1px solid var(--line); border-radius:12px;
+         box-shadow:var(--shadow); text-decoration:none; color:var(--muted); font-size:14px; }
+a.card:hover { border-color:var(--brass); } a.card .big { font-size:32px; font-weight:650; color:var(--fg); line-height:1.1; }
+ul.todo { padding-left:20px; } ul.todo li { margin:6px 0; }
+table { border-collapse:separate; border-spacing:0; width:100%; font-size:15px; background:var(--panel); border:1px solid var(--line);
+        border-radius:12px; overflow:hidden; box-shadow:var(--shadow); }
+th { text-align:left; font-size:12px; text-transform:uppercase; letter-spacing:.06em; color:var(--muted); background:var(--chip); padding:10px; }
+td { text-align:left; padding:10px; border-top:1px solid var(--line); vertical-align:top; }
+td small { display:block; color:var(--muted); font-size:13px; } td.pickcol, th:first-child { width:28px; }
+.badge { background:var(--chip); padding:2px 10px; border-radius:999px; font-size:13px; white-space:nowrap; }
+tr.accepted .badge { color:var(--ok); } tr.rejected .badge { color:var(--no); } tr.rejected td, tr.done td { opacity:.6; }
+button { font-size:14px; padding:7px 14px; border-radius:8px; border:1px solid var(--line); background:var(--panel); color:var(--fg); cursor:pointer; }
+button:hover { border-color:var(--accent); }
+button.ok { background:var(--ok); border-color:var(--ok); color:#fff; } button.no { border-color:var(--no); color:var(--no); }
+button[disabled] { opacity:.5; cursor:wait; }
+td.act { white-space:nowrap; }
+.bulkbar { position:sticky; top:0; z-index:2; display:flex; flex-wrap:wrap; align-items:center; gap:10px; padding:10px 12px; margin:10px 0;
+           background:var(--panel); border:1px solid var(--line); border-radius:10px; box-shadow:var(--shadow); }
+.muted { color:var(--muted); }
+.dry { background:#b45309; color:#fff; padding:8px 24px; font-weight:600; }
+.hint { color:var(--muted); } .warn { color:var(--no); } .err { color:var(--no); } .ok-msg { color:var(--ok); font-weight:600; }
+.card-box { background:var(--panel); border:1px solid var(--line); border-radius:12px; padding:14px 18px; margin:12px 0; box-shadow:var(--shadow); }
+a.btn { display:inline-block; font-size:14px; padding:7px 14px; border-radius:8px; border:1px solid var(--accent); text-decoration:none; }
+ol.steps li { margin:6px 0; } .htmx-indicator { display:none; } .htmx-request.htmx-indicator { display:block; }
+.busy-boat.htmx-request { display:inline-block; font-weight:600; color:var(--accent, #0a5); margin-left:10px; }
+.busy-boat .boat { display:inline-block; animation: bob 1.2s ease-in-out infinite; }
+@keyframes bob { 0%,100% { transform: translateY(0) rotate(-6deg); } 50% { transform: translateY(-3px) rotate(6deg); } }
+@media (prefers-reduced-motion: reduce) { .busy-boat .boat { animation: none; } }
+.busy { font-weight:600; color:var(--accent); }
+.gallery { display:grid; grid-template-columns:repeat(auto-fill, minmax(220px, 1fr)); gap:14px; margin:10px 0; }
+figure.img { margin:0; background:var(--panel); border:1px solid var(--line); border-radius:12px; overflow:hidden; box-shadow:var(--shadow); }
+figure.img img { width:100%; height:170px; object-fit:contain; display:block; background:var(--chip); }
+figure.img figcaption { padding:8px 10px; font-size:14px; } figure.img figcaption small { display:block; color:var(--muted); font-size:12px; }
+figure.img.rejected { opacity:.45; } figure.img.accepted { border-color:var(--ok); }
+input.suggested { font-style:italic; border:1px dashed var(--muted); }
+input, select { font:inherit; font-size:14px; padding:5px 8px; border:1px solid var(--line); border-radius:6px; background:var(--panel); color:var(--fg); }
+pre { background:var(--chip); padding:12px; border-radius:8px; white-space:pre-wrap; font-size:13px; }
+@media (max-width: 600px) {
+  body { height:auto; display:block; }
+  main { display:flex; flex-direction:column; }
+  section { order:-1; overflow:visible; border-bottom:1px solid var(--line); padding:4px 16px 24px; }
+  nav { border-right:0; max-height:50vh; }
+}
+/* compass rose (BJ): one faint brass rose, fixed behind the page */
+body::before { content:""; position:fixed; z-index:-1; pointer-events:none; width:min(86vh, 86vw); aspect-ratio:1; right:-12vh; bottom:-14vh;
+  background:url('data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 600 600%22 fill=%22none%22 stroke=%22%23b08d57%22 stroke-width=%221.2%22%3E %3Ccircle cx=%22300%22 cy=%22300%22 r=%22278%22/%3E%3Ccircle cx=%22300%22 cy=%22300%22 r=%22250%22/%3E%3Ccircle cx=%22300%22 cy=%22300%22 r=%2290%22/%3E %3Cg stroke-width=%221%22%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(0.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(11.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(22.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(33.75 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(45.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(56.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(67.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(78.75 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(90.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(101.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(112.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(123.75 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(135.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(146.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(157.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(168.75 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(180.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(191.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(202.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(213.75 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(225.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(236.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(247.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(258.75 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(270.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(281.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(292.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(303.75 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2244%22 transform=%22rotate(315.0 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(326.25 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(337.5 300 300)%22/%3E%3Cline x1=%22300%22 y1=%2222%22 x2=%22300%22 y2=%2234%22 transform=%22rotate(348.75 300 300)%22/%3E%3C/g%3E %3Cg stroke-linejoin=%22round%22%3E%3Cpath d=%22M300 60 L326 274 L300 300 L274 274 Z%22/%3E%3Cpath d=%22M300 540 L326 326 L300 300 L274 326 Z%22/%3E %3Cpath d=%22M60 300 L274 274 L300 300 L274 326 Z%22/%3E%3Cpath d=%22M540 300 L326 274 L300 300 L326 326 Z%22/%3E %3Cg transform=%22rotate(45 300 300)%22%3E%3Cpath d=%22M300 130 L314 286 L300 300 L286 286 Z%22/%3E%3Cpath d=%22M300 470 L314 314 L300 300 L286 314 Z%22/%3E %3Cpath d=%22M130 300 L286 286 L300 300 L286 314 Z%22/%3E%3Cpath d=%22M470 300 L314 286 L300 300 L314 314 Z%22/%3E%3C/g%3E%3C/g%3E %3Cpath d=%22M292 18 L292 2 L308 18 L308 2%22 stroke-width=%222%22/%3E%3C/svg%3E') center/contain no-repeat; opacity:.13; }
+@media (prefers-color-scheme: dark) { body::before { opacity:.09; } }
+/* boardroom overrides */
+/* pictures are shown WHOLE (BJ Dec 1: the crops cut sail plans and paintings); only the home page hero keeps its cropped strip */
+figure.banner { margin:14px 0 8px; position:relative; } figure.banner img { width:100%; height:auto; max-height:min(62vh, 560px); object-fit:contain; display:block;
+  border-radius:4px; border-bottom:3px solid var(--brass); filter:sepia(.18) saturate(.9) contrast(1.02); }
+figure.banner.hero img { height:clamp(180px, 30vh, 340px); max-height:none; object-fit:cover; }
+figure.banner.class-pic img { width:auto; max-width:100%; margin:0 auto; border-bottom:0; filter:none; }
+.share { display:inline-block; width:90px; height:6px; background:var(--line); vertical-align:middle; margin-right:6px; }
+.share span { display:block; height:100%; background:var(--brass); }
+figure.banner.strip { margin:10px 0 2px; } figure.banner.strip img { height:clamp(90px, 14vh, 140px); max-height:none; object-fit:cover; object-position:center 45%; }
+figure.banner figcaption { font-size:12px; color:var(--muted); margin-top:4px; text-align:right; letter-spacing:.02em; } figure.banner figcaption a { color:var(--muted); }
+body { position:relative; isolation:isolate; font-family:var(--sans); font-feature-settings:"tnum" 1, "lnum" 1; }
+header { background:linear-gradient(180deg, var(--navy2), var(--navy)); border-bottom:2px solid var(--brass); padding:14px 28px; }
+h1, h2, .report h1, .report h2 { font-family:var(--serif); font-weight:600; letter-spacing:.01em; }
+h1 { font-size:26px; } a.home span { color:var(--brass); font-style:italic; }
+h2 { font-size:26px; } h3 { color:var(--brass-ink); font-size:13px; letter-spacing:.12em; }
+a.tab { color:#e9dcc6; letter-spacing:.02em; } a.tab.active { background:var(--brass); color:#1c0f09; }
+nav { background:var(--panel); } nav li.current { box-shadow:inset 3px 0 0 var(--brass); }
+a.card { border-top:3px solid var(--brass); border-radius:6px; } a.card .big { font-family:var(--serif); font-size:40px; font-weight:600; }
+table { border-radius:6px; } th { background:transparent; color:var(--brass-ink); border-bottom:1px solid var(--brass); font-weight:600; letter-spacing:.1em; }
+td { border-top:1px solid var(--line); } tr:hover td { background:color-mix(in srgb, var(--chip) 55%, transparent); }
+button, a.btn { border-radius:4px; letter-spacing:.02em; } button.ok { background:var(--ok); border-color:var(--ok); }
+a.btn { border-color:var(--brass); color:var(--accent); }
+.bulkbar, .card-box, figure.img { border-radius:6px; }
+.kpis { display:grid; grid-template-columns:repeat(auto-fit, minmax(150px, 1fr)); gap:0; margin:18px 0 8px; border-top:2px solid var(--brass); border-bottom:1px solid var(--line); }
+.kpi { padding:14px 16px 12px; border-right:1px solid var(--line); } .kpi:last-child { border-right:0; }
+.kpi .kk { font-size:11px; text-transform:uppercase; letter-spacing:.14em; color:var(--brass-ink); font-weight:600; }
+.kpi .kv { font-family:var(--serif); font-size:34px; font-weight:600; line-height:1.15; color:var(--fg); }
+.kpi .ks { font-size:13px; color:var(--muted); }
+svg.chart text { font-family:var(--sans); fill:var(--muted); font-size:12px; } svg.chart .val { fill:var(--fg); font-weight:600; }
+svg.chart rect.bar { fill:color-mix(in srgb, var(--accent) 70%, var(--panel)); } svg.chart rect.bar.me { fill:var(--brass); }
+svg.chart line { stroke:var(--line); }
+
+body { background:var(--bg); } section, nav { background:transparent; } .report { max-width:980px; margin:0 auto; }
+.report h1 { font-size:52px; line-height:1.05; margin:6px 0 4px; } .report h1 a, .report .sub a { color:inherit; text-decoration:none; border-bottom:1px solid var(--brass); }
+.kicker { text-transform:uppercase; letter-spacing:.22em; color:var(--brass-ink); font-size:12px; font-weight:600; margin:34px 0 0; }
+.report .sub { color:var(--muted); margin-top:0; font-size:20px; font-family:var(--serif); font-style:italic; }
+.report h2 { font-size:30px; margin-top:40px; border-bottom:1px solid var(--brass); padding-bottom:6px; }
+.report th { width:34%; } .report table th { text-transform:none; letter-spacing:.02em; font-size:14px; color:var(--muted); border-bottom:0; font-weight:600; }
+.report table tr:first-child th { border-bottom:1px solid var(--brass); }
+.report table.note th { width:auto; } .report table.note td:last-child { min-width:14em; }
+.v { font-size:11px; padding:1px 8px; border-radius:3px; background:var(--chip); margin-left:6px; letter-spacing:.06em; text-transform:uppercase; }
+.v.ok { color:var(--ok); } .v.no { color:var(--no); } .muted { color:var(--muted); } .warn { color:var(--no); } tr.me td { font-weight:700; background:var(--chip); }
+.meter { margin:14px 0 4px; } .meter .bar { height:6px; background:var(--line); overflow:hidden; max-width:520px; }
+.meter .bar span { display:block; height:100%; background:var(--brass); } .meter p { margin:8px 0 0; font-size:14px; color:var(--muted); letter-spacing:.02em; }
+.meter p b { color:var(--fg); }
+.foot { margin-top:40px; padding-top:12px; border-top:1px solid var(--line); font-size:13px; color:var(--muted); }
+
+header.pub h1 a.home { display:flex; flex-direction:column; line-height:1.05; } .powered { font-family:var(--sans); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--brass); font-weight:600; margin-top:3px; }
+header.pub { display:flex; align-items:center; gap:24px; padding:14px 28px; } header.pub nav { background:none; border:0; padding:0; display:flex; gap:18px; }
+header.pub nav a { color:#e9dcc6; text-decoration:none; } .lede { font-family:var(--serif); font-size:21px; line-height:1.5; max-width:760px; }
+.classes { display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:12px; margin:14px 0; }
+h4.yard { font-family:var(--serif); font-size:22px; margin:22px 0 0; color:var(--accent); } .classes a { display:block; padding:12px 14px; background:var(--panel); border:1px solid var(--line); border-top:3px solid var(--brass); border-radius:4px; text-decoration:none; color:var(--fg); }
+.classes.builders { grid-template-columns:repeat(auto-fill, minmax(150px, 1fr)); } .builders a { text-align:center; } .builders .yard { font-family:var(--serif); font-size:20px; color:var(--accent); }
+.classes a small { display:block; color:var(--muted); } .buy { background:var(--panel); border:1px solid var(--brass); border-radius:6px; padding:16px 18px; margin:18px 0; }
+.buy input { min-width:240px; } .locked { color:var(--muted); }
+.finder fieldset { border:1px solid var(--line); border-radius:4px; margin:10px 0; padding:8px 12px; } .finder legend { font-weight:600; }
+.finder label { display:inline-block; margin:4px 14px 4px 0; } .finder-results li { margin:12px 0; } .pro { color:var(--fg); } table.fleet td, table.fleet th { padding:6px 8px; font-size:14px; } .fleet-page { max-width:none; } .con { color:#a0522d; }
+nav.crumbs { max-width:980px; margin:14px auto 0; font-size:15px; } nav.crumbs a { color:var(--accent); text-decoration:none; }
+nav.crumbs a:hover, header.pub nav a:hover { text-decoration:underline; }
+header.pub nav { overflow:visible; max-height:none; min-height:0; flex-wrap:wrap; }
+@media (max-width: 760px) { header.pub { flex-wrap:wrap; gap:8px; padding:12px 16px; } header.pub nav { width:100%; gap:4px 16px; font-size:15px; }
+  header.pub nav a { padding:4px 0; } .report table { display:block; max-width:100%; overflow-x:auto; } .report h1 { font-size:38px; overflow-wrap:anywhere; } main { padding:0 16px 32px !important; } }
+
+/* home page dress (mock-up): engraving, brass and paper; no new words */
+.front { text-align:left; }
+.front > .kicker, .front > h1 { text-align:center; }
+.front > .kicker { margin-top:44px; }
+.front > h1 { font-size:64px; font-weight:500; letter-spacing:-.005em; margin:10px 0 0; text-wrap:balance; }
+.front > h1::after, .front .orn { content:""; display:block; height:22px; margin:22px auto 26px; max-width:420px;
+  background:linear-gradient(90deg, transparent, var(--brass)) left center/calc(50% - 22px) 1px no-repeat,
+             linear-gradient(270deg, transparent, var(--brass)) right center/calc(50% - 22px) 1px no-repeat; position:relative; }
+.front > h1::before { content:none; }
+.front .orn { margin:38px auto; }
+.front .orn i, .front > h1 .star { position:absolute; left:50%; top:50%; width:22px; height:22px; transform:translate(-50%,-50%); background:var(--brass); -webkit-mask:url('data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 48%22%3E%3Cpath d=%22M24 0 27 21 48 24 27 27 24 48 21 27 0 24 21 21Z%22/%3E%3Cpath d=%22M24 24 37 11 28.5 22ZM24 24 37 37 26 28.5ZM24 24 11 37 19.5 26ZM24 24 11 11 22 19.5Z%22/%3E%3C/svg%3E') center/contain no-repeat; mask:url('data:image/svg+xml;utf8,%3Csvg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 48 48%22%3E%3Cpath d=%22M24 0 27 21 48 24 27 27 24 48 21 27 0 24 21 21Z%22/%3E%3Cpath d=%22M24 24 37 11 28.5 22ZM24 24 37 37 26 28.5ZM24 24 11 37 19.5 26ZM24 24 11 11 22 19.5Z%22/%3E%3C/svg%3E') center/contain no-repeat; }
+.front > h1 { position:relative; } .front > h1 .star { top:auto; bottom:0; transform:translateX(-50%); }
+/* the picture, mounted like a print: mat, then a brass hairline, then the frame */
+.front figure.banner.hero { margin:0 auto 34px; max-width:720px; }
+.front figure.banner.hero img { height:auto; object-fit:contain; padding:11px; background:var(--panel); border:1px solid var(--brass); border-radius:2px;
+  outline:1px solid color-mix(in srgb, var(--brass) 45%, transparent); outline-offset:5px; box-shadow:0 18px 40px -22px rgba(58,28,18,.55); filter:sepia(.28) saturate(.9) contrast(1.03); }
+.front figure.banner figcaption { margin-top:14px; text-align:center; }
+/* reading column, with a brass initial */
+.front > .lede, .front > p { max-width:720px; margin-left:auto; margin-right:auto; text-wrap:pretty; }
+.front > figure + .lede::first-letter { font-size:4.15em; line-height:.76; float:left; padding:.07em .09em 0 0; color:var(--brass-ink); font-weight:600; }
+/* section titles sit between two rules */
+.front h2 { text-align:center; font-size:40px; font-weight:500; border:0; margin:0 0 4px; }
+.front h3 { display:flex; align-items:center; gap:18px; margin:40px 0 18px; white-space:nowrap; font-size:14px; }
+.front h3::before, .front h3::after { content:""; flex:1; height:3px; border-top:1px solid var(--brass); border-bottom:1px solid color-mix(in srgb, var(--brass) 40%, transparent); }
+/* builders' plates: engraved double line, not a web card */
+.front .builders { gap:16px; grid-template-columns:repeat(auto-fill, minmax(168px, 1fr)); }
+.front .builders a { display:grid; place-items:center; min-height:78px; padding:14px 12px; border:1px solid var(--brass); border-radius:2px; position:relative;
+  background:linear-gradient(160deg, var(--panel), color-mix(in srgb, var(--brass) 13%, var(--panel))); transition:transform .25s ease, box-shadow .25s ease; }
+.front .builders a::after { content:""; position:absolute; inset:4px; border:1px solid color-mix(in srgb, var(--brass) 42%, transparent); pointer-events:none; }
+.front .builders a:hover, .front .builders a:focus-visible { transform:translateY(-3px); box-shadow:0 12px 22px -12px rgba(58,28,18,.5); }
+.front .builders .yard { font-size:21px; line-height:1.15; text-wrap:balance; }
+.front .builders + p { text-align:center; font-family:var(--serif); font-size:19px; }
+@media (max-width:760px) { .front > h1 { font-size:42px; } .front .builders { grid-template-columns:1fr 1fr; gap:12px; } .front .builders .yard { font-size:19px; }
+  .front h2 { font-size:34px; } .front figure.banner.hero img { padding:7px; outline-offset:3px; } }
+@media (prefers-reduced-motion:reduce) { .front .builders a { transition:none; } .front .builders a:hover { transform:none; } }
+/* use the width: picture beside the story, three short pieces abreast, plates right across */
+.report.front { max-width:min(1640px, 100%); padding:0 clamp(0px, 2vw, 36px); }
+.front .opening .lede, .front .opening > div > p, .front .trio .lede { max-width:none; margin-left:0; margin-right:0; text-wrap:pretty; }
+.front .opening .lede:first-child { margin-top:0; }
+.front .opening .lede:first-child::first-letter { font-size:4.15em; line-height:.76; float:left; padding:.07em .09em 0 0; color:var(--brass-ink); font-weight:600; }
+.front .opening figure.banner.hero { max-width:none; }
+.front .builders { grid-template-columns:repeat(auto-fill, minmax(190px, 1fr)); }
+@media (min-width:1000px) {
+  .front .opening { display:grid; grid-template-columns:minmax(0, 1.08fr) minmax(0, 1fr); gap:clamp(34px, 3.4vw, 64px); align-items:start; }
+  .front .opening figure.banner.hero { margin:6px 0 0 6px; }
+  .front .opening .lede { font-size:clamp(19px, 1.42vw, 23px); line-height:1.46; margin-bottom:.8em; }
+  .front .trio { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); }
+  .front .trio .lede { margin:0; padding:2px clamp(20px, 2.2vw, 40px); border-left:1px solid color-mix(in srgb, var(--brass) 55%, transparent); }
+  .front .trio .lede:first-child { padding-left:0; border-left:0; } .front .trio .lede:last-child { padding-right:0; }
+  .front > h2 + p { max-width:1000px; text-align:center; }
+}
+@media (max-width:760px) { .front .builders { grid-template-columns:1fr 1fr; } }
+</style></head><body style="height:auto;display:block">
+<header class="pub"><h1><a href="/" class="home">Pedigreed Yacht Guide<small class="powered">Powered by Nala</small></a></h1><nav><a href="/">Home</a><a href="/sail">Sail</a><a href="/finder">Finder</a><a href="/fleet">Fleet</a><a href="/voyages">Where in the World</a><a href="/power">Power</a><a href="/builders">Builders</a><a href="/designers">Designers</a><a href="/services">Services</a><a href="/pricing">Pricing</a><a href="/account">Account</a></nav></header>
+<main style="display:block;padding:0 24px 40px"><article class="report front"><p class="kicker">Pedigreed Yacht Guide · Powered by Nala</p><h1>What's left of a great tradition<span class="star" aria-hidden="true"></span></h1><div class="opening"><figure class="banner hero"><img src="https://yachtpedigree.com/stock/navahoe-emerald-1897-johnston.jpg" alt="Yachts Navahoe and Emerald (1897)"><figcaption>Yachts Navahoe and Emerald (1897) · John S. Johnston · <a href="https://commons.wikimedia.org/wiki/File:Yachts_Navahoe_%26_Emerald.jpg" target="_blank" rel="noopener">Public domain</a></figcaption></figure><div><p class="lede">For nearly half a century after the Second World War, American yards built the best yachts in the world. Pioneers
+like the Hinckley yard and the Pearson brothers led the way into fiberglass yacht construction, and the yards came through the oil
+crisis of the 1970s that sent resin costs spiraling. Then, in 1990, Congress passed a 10% luxury tax on new boats over $100,000. It took effect on New Year's Day 1991, just as a recession began, and the
+buyers it aimed at simply stopped buying. Builders who had always built many boats to a price had nothing to fall back on; many were
+sold, went bankrupt or closed before the tax on boats was repealed in 1993.</p>
+<p class="lede">The yards that came through were the ones that had never built to a price. Hinckley, in Southwest Harbor, Maine, built
+to a standard rather than a number, and its Bermuda 40, drawn by Bill Tripp Jr. and launched around 1959, put a varnished mahogany
+yacht inside a fiberglass hull and stayed in production for three decades.</p>
+<p class="lede">Those boats are still out there, with the Swans, the Morrises, the Spirits and the other heirloom classes. Nala keeps their
+pedigree: every surviving hull we can find, its designer and builder, where it has sailed and what it is worth, each fact with its source.
+These yachts are what is left of that tradition. Each one has a story.</p>
+<p><a href="https://www.youtube.com/watch?v=MjC5QiTGRYo" target="_blank" rel="noopener">Watch: How Hinckley Outlived 90 Years of American Boatbuilding Disasters</a> <small class="muted">(Telltale Boats, YouTube)</small></p><style>.sloop{color:var(--brass);display:inline-block;vertical-align:-6px;margin:0 3px} a.sloop:hover{color:var(--accent)}</style>
+</div></div><div class="orn" aria-hidden="true"><i></i></div><div class="trio"><p class="lede">But not every pedigreed thoroughbred we have registered here is vintage. <a class="sloop" href="https://en.wikipedia.org/wiki/Bermuda_40#/media/File:Bermuda_40_MkIII_yawl.jpg" target="_blank" rel="noopener" title="A Bermuda 40 yawl, a classic of the 1960s" aria-label="A Bermuda 40 yawl, a classic of the 1960s"><svg viewBox="0 0 48 32" width="44" height="29" aria-hidden="true" fill="currentColor"><path d="M3.6 22.4Q25 24.4 46.4 20.6L39.6 25.6Q33.4 27 30.4 30.6L16.2 30.8Q13 28 9.2 26.4Z"/><rect x="23.5" y=".4" width=".9" height="22.6"/><path d="M23.3 1.6Q19.4 11.8 10.6 21.4H23.3Z"/><path d="M24.9 3.2 42.8 20.9H25.3Z"/><rect x="7.4" y="9.6" width=".6" height="13"/><path d="M7.2 10.4Q5.4 15.8 2.6 21.2H7.2Z"/></svg></a> The tradition carries on in some small,
+solid bastions of craftsmanship and art to this day. You can find those here too. <a class="sloop" href="https://www.facebook.com/eastcoastyachtsales/photos/2004-lyman-morse-52-sparkman-stephens-nala-is-a-semi-custom-52-sparkman-stephens/649998650461690/" target="_blank" rel="noopener" title="Nala, a 2004 Lyman-Morse 52 sloop by Sparkman &amp; Stephens" aria-label="Nala, a 2004 Lyman-Morse 52 sloop by Sparkman &amp; Stephens"><svg viewBox="0 0 48 32" width="44" height="29" aria-hidden="true" fill="currentColor"><path d="M3.6 22.4Q25 24.4 46.4 20.6L39.6 25.6Q33.4 27 30.4 30.6L16.2 30.8Q13 28 9.2 26.4Z"/><rect x="23.5" y=".4" width=".9" height="22.6"/><path d="M23.3 1.6Q19.4 11.8 10.6 21.4H23.3Z"/><path d="M24.9 3.2 42.8 20.9H25.3Z"/></svg></a></p><p class="lede">The same yards built power yachts to the same standard: Hinckley's Picnic Boats and Talarias, the Hatteras
+and Bertram sportfishermen, Grand Banks trawlers, Burger motor yachts. They are here too, kept apart from the sailboats.</p><p class="lede"><a href="/voyages"><b>Where has she been?</b></a> Pick a boat and see her story on a map: where she was built, her races, her films, the port on her papers, and her stops from AIS, in US waters so far.</p></div><div class="orn" aria-hidden="true"><i></i></div><h2 id="classes">The builders</h2><p class="muted">This is a curated collection of some of the finest sail and motor yachts from a bygone era of excellence. Pick a builder to see the boats. You'll find sections on the designers and a rich collection of provenance for many individual hulls. We invite you to find your old girl and help tell her story by adding what you know about her. YachtPedigree is both a repository of classic yachts and a research tool for anyone looking to buy a classic with provenance.</p><h3 id="sail">Sailing yachts <small class="muted">· 136 classes</small></h3><div class="classes builders"><a href="/sail#yard-bristol-yachts"><b class="yard">Bristol Yachts</b></a><a href="/sail#yard-cape-dory-yachts"><b class="yard">Cape Dory Yachts</b></a><a href="/sail#yard-hinckley"><b class="yard">Hinckley</b></a><a href="/sail#yard-kanter-yachts"><b class="yard">Kanter Yachts</b></a><a href="/sail#yard-little-harbor"><b class="yard">Little Harbor</b></a><a href="/sail#yard-lyman-morse"><b class="yard">Lyman-Morse</b></a><a href="/sail#yard-morris-yachts"><b class="yard">Morris Yachts</b></a><a href="/sail#yard-nautor-s-swan"><b class="yard">Nautor&#39;s Swan</b></a><a href="/sail#yard-ocean-cruising-yachts"><b class="yard">Ocean Cruising Yachts</b></a><a href="/sail#yard-oyster-yachts"><b class="yard">Oyster Yachts</b></a><a href="/sail#yard-pacific-seacraft"><b class="yard">Pacific Seacraft</b></a><a href="/sail#yard-palmer-johnson"><b class="yard">Palmer Johnson</b></a><a href="/sail#yard-passport-yachts"><b class="yard">Passport Yachts</b></a><a href="/sail#yard-robinhood-marine"><b class="yard">Robinhood Marine</b></a><a href="/sail#yard-sabre-yachts"><b class="yard">Sabre Yachts</b></a><a href="/sail#yard-shannon-yachts"><b class="yard">Shannon Yachts</b></a><a href="/sail#yard-ta-shing"><b class="yard">Ta Shing</b></a><a href="/sail#yard-tartan-marine"><b class="yard">Tartan Marine</b></a><a href="/sail#yard-valiant-yachts"><b class="yard">Valiant Yachts</b></a></div><p><a href="/sail">See all 136 sailing classes →</a></p><h3 id="power">Power yachts <small class="muted">· 155 classes</small></h3><div class="classes builders"><a href="/power#yard-bertram-yachts"><b class="yard">Bertram Yachts</b></a><a href="/power#yard-burger-boat-company"><b class="yard">Burger Boat Company</b></a><a href="/power#yard-cape-dory-yachts"><b class="yard">Cape Dory Yachts</b></a><a href="/power#yard-egg-harbor-yachts"><b class="yard">Egg Harbor Yachts</b></a><a href="/power#yard-grand-banks"><b class="yard">Grand Banks</b></a><a href="/power#yard-hatteras-yachts"><b class="yard">Hatteras Yachts</b></a><a href="/power#yard-hinckley"><b class="yard">Hinckley</b></a><a href="/power#yard-little-harbor"><b class="yard">Little Harbor</b></a><a href="/power#yard-sabre-yachts"><b class="yard">Sabre Yachts</b></a><a href="/power#yard-viking-yachts"><b class="yard">Viking Yachts</b></a></div><p><a href="/power">See all 155 power classes →</a></p><p>Curated by a Maine-coast sailor. <a href="/about">His story →</a></p><p class="foot">Pedigreed Yacht Guide, powered by Nala. Facts are cited to their sources; broker-claimed facts are marked until verified. Owner names are never published.</p></article></main><footer style="padding:18px 28px;border-top:1px solid var(--line);font-size:13px;color:var(--muted);display:flex;gap:14px;flex-wrap:wrap">
+<span>Pedigreed Yacht Guide · Powered by Nala</span><a href="/about">About</a><a href="/pricing">Pricing</a><a href="/legal/terms">Terms</a><a href="/legal/privacy">Privacy</a><a href="/legal/refunds">Refunds</a><a href="/legal/disclaimer">Disclaimer</a><a href="/legal/credits">Credits</a><a href="/legal/corrections">Corrections</a><a href="https://ca-curators-nala-live.kindrock-2e74a3ef.centralus.azurecontainerapps.io" rel="nofollow" style="margin-left:auto">Curators</a></footer></body></html>

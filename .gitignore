@@ -43,3 +43,12 @@ Untitled.png
 # code/target is a link to the scratch drive /Volumes/yachtpedigree (BJ Dec 3 2026)
 /code/target
 /code/target.old
+
+# Mac mini job scratch (Dec 29 2026): one-off job scripts and their logs, caches, temp pictures
+/*.command
+/*.log
+__pycache__/
+*.pyc
+.mini_push.bundle
+tmp_home_pics/
+backups_to_remove.txt*

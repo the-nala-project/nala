@@ -1,0 +1,90 @@
+<!doctype html><html lang=en><head><meta charset=utf-8><meta name=viewport content="width=device-width"><title>Yacht Pedigree: design and process flow</title><style>
+body{font:16px/1.4 "Helvetica Neue",Arial,sans-serif;margin:24px;background:#fff;color:#0e0e0e}h1{margin:0 0 16px;color:#193C66}h2{color:#193C66;border-bottom:2px solid #193C66;padding-bottom:4px;margin:0 0 12px}
+.g{display:grid;grid-template-columns:2.7fr 1fr 1fr;gap:32px;align-items:start}@media(max-width:900px){.g{grid-template-columns:1fr}}pre{margin:0;text-align:center}pre svg{max-width:100%!important;height:auto}</style></head><body>
+<h1>Yacht Pedigree</h1><div class=g><section><h2>Design</h2><pre class=mermaid>flowchart TB
+  SRC[&quot;Sources&lt;br/&gt;brokers, NOAA AIS,&lt;br/&gt;Coast Guard, Canada, FCC&quot;]
+  OPS[&quot;Owner&#x27;s Mac&lt;br/&gt;loaders, Terraform,&lt;br/&gt;release scripts&quot;]
+  V[&quot;Visitors and&lt;br/&gt;members&quot;]
+  C[&quot;Curators&quot;]
+  GH[&quot;GitHub Actions&lt;br/&gt;builds images&quot;]
+  subgraph azure[&quot;Azure&quot;]
+    subgraph aca[&quot;Container Apps&quot;]
+      J[&quot;Scraper job&lt;br/&gt;Rust, wakes every 30 min&quot;]
+      W[&quot;Public site&lt;br/&gt;Rust, axum&quot;]
+      K[&quot;Curators app&lt;br/&gt;Microsoft sign-in&quot;]
+    end
+    L[&quot;Log Analytics&quot;]
+    BL[(&quot;Blob Storage&lt;br/&gt;raw pages&quot;)]
+    subgraph pg[&quot;PostgreSQL Flexible Server 16&quot;]
+      B[(&quot;bronze&lt;br/&gt;sources, runs&quot;)]
+      R[(&quot;ref&lt;br/&gt;lookups, schedule&quot;)]
+      CO[(&quot;core&lt;br/&gt;boats, JSONB facts,&lt;br/&gt;change log&quot;)]
+      G[(&quot;gold&lt;br/&gt;page views&quot;)]
+      M[(&quot;member&lt;br/&gt;accounts, purchases&quot;)]
+    end
+  end
+  EXT[&quot;Stripe payments&lt;br/&gt;Resend email&quot;]
+  aca -. &quot;logs&quot; .-&gt; L
+  SRC --&gt; J
+  SRC -- &quot;by hand&quot; --&gt; OPS
+  OPS -- &quot;push&quot; --&gt; GH
+  GH -- &quot;images&quot; --&gt; aca
+  OPS -- &quot;loads, migrations&quot; --&gt; B
+  V --&gt; W
+  C --&gt; K
+  J --&gt; BL
+  J --&gt; B
+  B --&gt; CO
+  R --&gt; CO
+  CO --&gt; G
+  W -- &quot;reads&quot; --&gt; G
+  W --&gt; M
+  W --&gt; EXT
+  K -- &quot;review&quot; --&gt; CO
+  classDef app fill:#dbe8f7,stroke:#193C66,color:#0e0e0e
+  classDef data fill:#e3f1e6,stroke:#2f6b3d,color:#0e0e0e
+  classDef ext fill:#f6efdf,stroke:#8a6d2f,color:#0e0e0e
+  class W,K,J,L app
+  class B,CO,G,R,M,BL data
+  class EXT,SRC,OPS,GH,V,C ext
+</pre></section><section><h2>Process flow: source to page</h2><pre class=mermaid>flowchart TB
+    S1[&quot;Schedule says a source is due&quot;] --&gt; S2{&quot;Site policy&lt;br/&gt;allows it?&quot;}
+    S2 -- &quot;no&quot; --&gt; S3[&quot;Not fetched&quot;]
+    S2 -- &quot;yes&quot; --&gt; S4[&quot;Polite fetch&quot;]
+    S4 --&gt; S5[&quot;Keep raw page in Blob Storage&quot;]
+    S5 --&gt; S6[&quot;Rust loaders pull out facts,&lt;br/&gt;each tied to its source&quot;]
+    S6 --&gt; S7[&quot;Facts wait as proposed&quot;]
+    S7 --&gt; S8{&quot;Curator&lt;br/&gt;accepts?&quot;}
+    S8 -- &quot;unsure&quot; --&gt; S7
+    S8 -- &quot;no&quot; --&gt; S9[&quot;Rejected, off the pages&quot;]
+    S8 -- &quot;yes&quot; --&gt; S10[&quot;Accepted fact,&lt;br/&gt;written to the change log&quot;]
+    S10 --&gt; S11[&quot;Gold views&quot;] --&gt; S12[&quot;Public page&lt;br/&gt;with sources shown&quot;]
+    S12 --&gt; S13[&quot;Member signs in,&lt;br/&gt;buys with Stripe&quot;]
+  classDef s fill:#dbe8f7,stroke:#193C66,color:#0e0e0e
+  classDef q fill:#f6efdf,stroke:#8a6d2f,color:#0e0e0e
+  classDef g fill:#e3f1e6,stroke:#2f6b3d,color:#0e0e0e
+  classDef x fill:#f7dede,stroke:#8f2f2f,color:#0e0e0e
+  class S1,S4,S5,S6,S7,S11,S13 s
+  class S2,S8 q
+  class S10,S12 g
+  class S3,S9 x
+</pre></section><section><h2>Process flow: change to live</h2><pre class=mermaid>flowchart TB
+    R1[&quot;Change built and tested&quot;] --&gt; R2{&quot;Owner&lt;br/&gt;says go?&quot;}
+    R2 -- &quot;no&quot; --&gt; R3[&quot;Stays local&quot;]
+    R2 -- &quot;yes&quot; --&gt; R4{&quot;Rehearsal and&lt;br/&gt;page check pass?&quot;}
+    R4 -- &quot;no&quot; --&gt; R5[&quot;Stop, live untouched&quot;]
+    R4 -- &quot;yes&quot; --&gt; R6[&quot;Complete backup before&quot;]
+    R6 --&gt; R7[&quot;Push, build images&quot;]
+    R7 --&gt; R8[&quot;Migrations, then deploy&quot;]
+    R8 --&gt; R9[&quot;Compare every public page&quot;]
+    R9 --&gt; R10[&quot;Complete backup after&quot;]
+  classDef s fill:#dbe8f7,stroke:#193C66,color:#0e0e0e
+  classDef q fill:#f6efdf,stroke:#8a6d2f,color:#0e0e0e
+  classDef g fill:#e3f1e6,stroke:#2f6b3d,color:#0e0e0e
+  classDef x fill:#f7dede,stroke:#8f2f2f,color:#0e0e0e
+  class R1,R7,R8,R9 s
+  class R2,R4 q
+  class R6,R10 g
+  class R3,R5 x
+</pre></section></div>
+<script type=module>import m from "https://cdn.jsdelivr.net/npm/mermaid@11/dist/mermaid.esm.min.mjs";m.initialize({startOnLoad:false,theme:"neutral",themeVariables:{fontFamily:"Arial",fontSize:"16px"},flowchart:{htmlLabels:true,curve:"basis",padding:14}});let i=0;for(const p of document.querySelectorAll("pre.mermaid")){p.innerHTML=(await m.render("yp"+i++,p.textContent)).svg}</script></body></html>

@@ -148,6 +148,7 @@ resource "azurerm_postgresql_flexible_server" "main" {
 
   lifecycle {
     ignore_changes = [zone]
+    # prevent_destroy = true   # TURN ON again once the fresh build is loaded (removed 2026-11-30 so the full teardown can run)
   }
   depends_on = [
     azurerm_private_dns_zone_virtual_network_link.postgres,
@@ -192,6 +193,7 @@ resource "azurerm_postgresql_flexible_server_database" "nala" {
   server_id = azurerm_postgresql_flexible_server.main.id
   charset   = "UTF8"
   collation = "en_US.utf8"
+  # lifecycle { prevent_destroy = true }   # TURN ON again once the fresh build is loaded
 }
 
 # ---------- Locks (turn on once prod is verified) ----------

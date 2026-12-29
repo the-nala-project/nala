@@ -101,3 +101,5 @@ To find: Morris Yachts owners, Little Harbor/Hood owners, Concordia yawl owners,
 
 Ad idea (BJ): a classic yacht hard aground. "Do you know where your classic dream boat has been? The history report for classic
 yachts. yachtpedigree.com". Use a public-domain or licensed photo; don't use "Carfax" (trademark).
+
+- classicyachtinfo.com (Dec 15 2026, BJ asked what it is): UK-style classic yacht archive (yachts by name/designer/rig/class/year, articles on history, restorations, regattas, books, a for-sale list, paid membership). NOT the same as classicyachtinfo.org (Classic Yacht Association register, already in site_policy). robots.txt: search=yes, ai-train=no, use=reference; blocks ClaudeBot, GPTBot and other AI crawlers. So: read by hand for reference and link to it; never scrape or copy its text.
