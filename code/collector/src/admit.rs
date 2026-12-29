@@ -9,6 +9,8 @@ pub const MIN_LOA_FT: f64 = 35.0;
 pub const LOA_EXEMPT_MAKES: [&str; 3] = ["Morris", "Shannon", "Hinckley"];
 /// Builders with their own floor (BJ Nov 30 2026; ref.builder_min_loa, migration 44): very high-end daysailers from 29 ft
 pub const MAKE_MIN_LOA: [(&str, f64); 2] = [("alerion", 29.0), ("spirit yacht", 29.0)];
+/// Builders with a ceiling (BJ Dec 28 2026: Spirit Yachts "nothing over 70'"; their superyachts stay out)
+pub const MAKE_MAX_LOA: [(&str, f64); 1] = [("spirit yacht", 70.0)];
 pub const BANNED_BRANDS: [&str; 6] = ["Hunter", "Catalina", "Beneteau", "Jeanneau", "Bavaria", "Island Packet"];
 
 #[derive(Debug, PartialEq)]
@@ -59,7 +61,9 @@ pub fn loa_check(l: &Listing) -> Verdict {
     };
     let make = l.make.as_deref().unwrap_or("").to_lowercase();
     let floor = MAKE_MIN_LOA.iter().find(|(m, _)| make.contains(m) || (*m == "spirit yacht" && make == "spirit")).map(|(_, f)| *f);
+    let ceiling = MAKE_MAX_LOA.iter().find(|(m, _)| make.contains(m) || (*m == "spirit yacht" && make == "spirit")).map(|(_, c)| *c);
     match l.loa_ft {
+        Some(loa) if ceiling.is_some_and(|c| loa > c) => Verdict::Fail(format!("{} over {} ft (BJ Dec 28 2026)", l.make.as_deref().unwrap_or(""), ceiling.unwrap_or(0.0))),
         Some(loa) if loa >= MIN_LOA_FT => Verdict::Pass,
         Some(loa) if floor.is_some_and(|f| loa >= f) => Verdict::Exempt(format!("{} admitted from {} ft (BJ)", l.make.as_deref().unwrap_or(""), floor.unwrap_or(0.0))),
         _ if exempt => Verdict::Exempt("Morris rule: builder exempt from the 35 ft LOA rule".to_string()),
@@ -98,6 +102,9 @@ mod tests {
         assert!(matches!(loa_check(&boat("Alerion", Some(33.0))), Verdict::Exempt(_)));
         assert!(matches!(loa_check(&boat("Alerion Yachts", Some(28.25))), Verdict::Fail(_)));
         assert!(matches!(loa_check(&boat("Spirit Yachts", Some(30.0))), Verdict::Exempt(_)));
+        assert_eq!(loa_check(&boat("Spirit Yachts", Some(70.0))), Verdict::Pass);   // BJ Dec 28: up to 70 ft
+        assert!(matches!(loa_check(&boat("Spirit Yachts", Some(100.0))), Verdict::Fail(_)));
+        assert!(matches!(loa_check(&boat("Spirit", Some(111.0))), Verdict::Fail(_)));
         assert!(matches!(loa_check(&boat("Sabre", Some(30.0))), Verdict::Fail(_)));
     }
     #[test]
