@@ -211,7 +211,7 @@ async fn brochures(conn: &mut PgConnection, party: &str) -> Result<String> {
 }
 
 /// Designers on /designers for their own sake: (anchor, name as in editorial/designers.md). No class of theirs is on file.
-const HISTORIC: &[(&str, &str)] = &[("starling-burgess", "W. Starling Burgess"), ("bill-lapworth", "Bill Lapworth"), ("jim-taylor", "Jim Taylor"), ("bruce-king", "Bruce King"), ("philip-rhodes", "Philip L. Rhodes"), ("doug-peterson", "Doug Peterson"), ("william-fife", "William Fife"), ("nathanael-herreshoff", "Nathanael Herreshoff")];
+const HISTORIC: &[(&str, &str)] = &[("starling-burgess", "W. Starling Burgess"), ("bill-lapworth", "Bill Lapworth"), ("jim-taylor", "Jim Taylor"), ("bruce-king", "Bruce King"), ("philip-rhodes", "Philip L. Rhodes"), ("doug-peterson", "Doug Peterson"), ("william-fife", "William Fife"), ("nathanael-herreshoff", "Nathanael Herreshoff"), ("hoek", "Hoek Design")];
 
 /// Public /designers: every designer with an accepted role or an accepted class they designed
 pub async fn designers(conn: &mut PgConnection) -> Result<String> {
@@ -377,5 +377,16 @@ mod hunt_art_tests {
         let art = super::designer_art("C. Raymond Hunt Associates");
         assert!(art.contains("/stock/hunt-international-110.jpg") && art.contains("/stock/hunt-boston-whaler-13-1965.jpg"));
         assert!(art.contains("Photo: Mfife") && art.contains("Photo: Joe Ross"));
+    }
+}
+
+#[cfg(test)]
+mod hoek_tests {
+    #[test]
+    fn hoek_is_on_the_designers_page() {   // BJ Dec 29 2026: "do we have Hoek as a designer? we need to"
+        assert!(super::HISTORIC.iter().any(|x| x.1 == "Hoek Design"));
+        assert_eq!(super::surname_key("Hoek Design"), "hoek");
+        let bio = crate::videos::fill_films(&crate::editorial::bio("Hoek Design"));
+        assert!(bio.contains("Edam") && bio.contains("etyFbr-PcaQ"));
     }
 }

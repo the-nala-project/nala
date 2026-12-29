@@ -169,6 +169,15 @@ Power: the deep-V hull is his. In 1958 a 23-foot boat he built with it was runni
 
 He and John Deknatel set up C. Raymond Hunt Associates in the 1960s, and the office carries on in New Bedford, Massachusetts. Its hulls are under the Grand Banks Eastbays and the boats of Hunt Yachts, the builder founded in 1998 to build its designs.
 
+## Hoek Design
+Andre Hoek (born in Amsterdam in 1955) grew up racing the Dutch leeboard boats, the flat, wide, shallow craft that get their stability from their shape and not from a keel. He took his degree in naval architecture in 1980, found no Dutch design office hiring, and spent a year with C&C in Canada. Back home he worked on ships that carried offshore drilling rigs, and in his spare time he made the leeboard racers faster. His designs have won Lemsteraak racing since the 1980s.
+
+In 1986 he started Hoek Design in the attic of his house in Amsterdam. Two years later the office moved to a sixteenth-century building in Edam, an old boatbuilding town on the IJsselmeer, and it has been there since. Ruurt Meulemans, trained in aeronautics and hydrodynamics, joined in 1999 and is now a partner.
+
+The look is the reason to know the name: classic sheer, overhangs and brightwork above the water, a modern keel, rudder and rig below it. The Truly Classic series of the early 1990s, from 65 feet up, was built in aluminium or composite at Dutch yards, and the line has run ever since. The big ones are the ketch Adele, the 62-metre schooner Athos, the J Class Lionheart and the F Class Firefly. Since 2013 the office has drawn motor yachts the same way.
+
+{FILM:etyFbr-PcaQ|DIXBAY (2004), a Hoek Classic 73 in aluminium by Aluboot: a walk through her|Hoek Brokerage}
+
 ## Nathanael Herreshoff
 Captain Nat (1848 to 1938), the Wizard of Bristol, is the dean of American yacht design. He took his engineering at MIT, went to work on steam engines in Providence, and in 1878 came home to Bristol, Rhode Island, to start the Herreshoff Manufacturing Company with his brother John. John had been blind since he was a boy. He ran the business and figured the price of a boat in his head. Nat drew them.
 

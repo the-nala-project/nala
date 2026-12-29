@@ -89,7 +89,7 @@ pub async fn render(conn: &mut PgConnection, design: &str) -> Result<String> {
     let era_note = if base == "Little Harbor 51" { format!(r#"{era_note}<p>Also known as the Ted Hood 51, or Hood Pilothouse 51.
         Four were built by Ted Hood Yacht Builders, hulls one to four, from 1995 to 1997.</p>"#) } else { era_note };
     let mut h = format!(r#"<article class="report"><p class="kicker">{}</p><h1>The {}</h1>{era_note}@@METER@@@@KPIS@@@@BANNER@@"#,
-        if modern { "Nala Class Profile · Post-millennial classic" } else { "Nala Class Profile" }, esc(&label));
+        if modern { "Nala Class Profile · Future classic" } else { "Nala Class Profile" }, esc(&label));
 
     // images of the class (sister-ship images) and the designer's work
     let designer_ids: Vec<String> = designers.iter().map(|d| d.0.clone()).collect();

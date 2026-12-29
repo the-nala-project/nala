@@ -265,9 +265,10 @@ pub async fn modern_cards(conn: &mut PgConnection, kind: &str, style: Option<&st
 }
 
 /// The heading and lead for the post-millennial classics, on the Sail and Power pages and their class pages
-pub const POST_MILLENNIAL: &str = "Post-millennial classics that carry on the tradition";
-pub const POST_MILLENNIAL_LEAD: &str = "Built from 2000 on, often by the same yards and under the same names as the classics above. \
-    They carry the tradition forward; we keep them apart so the classic figures stay classic.";
+// BJ Dec 29 2026: renamed from "Post-millennial classics that carry on the tradition"
+pub const POST_MILLENNIAL: &str = "Future classics: modern builds in the old-school aesthetic";
+pub const POST_MILLENNIAL_LEAD: &str = "Built from 2000 on with the lines of the classics: sheer, overhangs and varnish above the water, a modern keel and rig below. \
+    Hoek Design and Spirit Yachts lead them, with the old yards that carry their own names forward. We keep them apart so the classic figures stay classic.";
 
 /// /sail and /power: every class of that kind
 pub async fn class_list(conn: &mut PgConnection, kind: &str) -> Result<String> {
