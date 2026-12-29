@@ -150,6 +150,7 @@ async fn main() -> Result<()> {
             .route("/thanks", get(|| async { Html(public::page("Thank you", &public::thanks())) }))
             .route("/img/{id}", get(image_file))
             .route("/stock/{name}", get(stock_file))
+            .route("/map/land.json", get(map_land))
             .route("/buy/{product}", get(buy))
             .route("/stripe/webhook", axum::routing::post(stripe_webhook))
             .route("/pricing", get(public_pricing))
@@ -216,6 +217,7 @@ async fn main() -> Result<()> {
         .route("/images", get(images_page))
         .route("/img/{id}", get(image_file))
         .route("/stock/{name}", get(stock_file))
+        .route("/map/land.json", get(map_land))
         .route("/members", get(members_page))
         .route("/images-bulk/{decision}", post(images_bulk))
         .route("/catalog", get(catalog_page))
@@ -1607,6 +1609,13 @@ async fn stripe_webhook(State(app): State<App>, headers: HeaderMap, body: axum::
 }
 
 /// Background artwork from the credit list (decision 72)
+/// The plain AIS map's sea and land (Natural Earth 1:10m land and big lakes, public domain), stored gzipped (BJ Dec 28 2026)
+async fn map_land() -> Response {
+    const GZ: &[u8] = include_bytes!("../static/map/land.json.gz");
+    ([(axum::http::header::CONTENT_TYPE, "application/json"), (axum::http::header::CONTENT_ENCODING, "gzip"),
+      (axum::http::header::CACHE_CONTROL, "public, max-age=604800")], GZ).into_response()
+}
+
 async fn stock_file(Path(name): Path<String>) -> Result<Response, AppError> {
     let bytes = stock::file(&name)?;
     Ok(([(axum::http::header::CONTENT_TYPE, "image/jpeg"), (axum::http::header::CACHE_CONTROL, "max-age=86400")], bytes).into_response())

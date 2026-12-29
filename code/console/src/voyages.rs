@@ -265,7 +265,7 @@ ocean need satellite AIS, which comes later. <span class="muted">{cover}</span><
         let bx = region.map(|r| format!("[[{},{}],[{},{}]]", r.2, r.4, r.3, r.5)).unwrap_or_else(|| "null".into());
         h += &format!(r#"<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
-<script>(function(){{const ev={data}, box={bx}, boat='{}';{STORY_JS}}})();</script>"#, paths(power));
+<script>(function(){{const ev={data}, box={bx}, boat='{}';{PLAIN_MAP}{STORY_JS}}})();</script>"#, paths(power));
     }
     Ok(Some(h))
 }
@@ -284,14 +284,24 @@ const STORY_CSS: &str = r#"<style>
 .vy-bar{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:10px 0}.vy-bar button{padding:5px 14px}.vy-bar label{display:flex;gap:6px;align-items:center;cursor:pointer}
 .vy-ask{display:flex;flex-wrap:wrap;gap:10px 16px;align-items:end;margin:10px 0}.vy-ask label{display:flex;flex-direction:column;font-size:13px;color:var(--muted)}.vy-ask a{font-size:14px}
 .vy-note{background:var(--panel);border-left:3px solid var(--brass);padding:10px 14px;font-size:15px}
-.vy-boat{color:#2f6073;line-height:0;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 1px 1px rgba(0,0,0,.45))}
+.vy-boat{color:var(--brass);line-height:0;filter:drop-shadow(0 0 1px #fff) drop-shadow(0 1px 1px rgba(0,0,0,.45))}
 @media(max-width:900px){.vy-main{grid-template-columns:minmax(0,1fr)}#vy-map{height:52vh;min-height:320px}#vy-story{height:auto;min-height:0}}
 </style>"#;
+
+/// BJ Dec 28 2026: "the land maps are too detailed now, don't need to see highways and cities; I like the plainer map of the ocean
+/// and just the little bronze icon". No map tiles: plain sea, plain land and the big lakes (Natural Earth, public domain, /map/land.json),
+/// drawn under everything else; zoom stops at 11, where that coastline still looks right.
+const PLAIN_MAP: &str = r#"
+function plain(map){map.getContainer().style.background='#dde6e8';map.setMaxZoom(11);map.attributionControl.addAttribution('Coast: Natural Earth');
+const pane=map.createPane('sea');pane.style.zIndex=250;pane.style.pointerEvents='none';const r=L.canvas({pane:'sea',padding:.5});
+fetch('/map/land.json').then(x=>x.json()).then(d=>{L.geoJSON(d.land,{renderer:r,interactive:false,style:{color:'#a89770',weight:.8,fillColor:'#f2ead6',fillOpacity:1}}).addTo(map);
+L.geoJSON(d.lakes,{renderer:r,interactive:false,style:{color:'#a89770',weight:.6,fillColor:'#dde6e8',fillOpacity:1}}).addTo(map);});}
+"#;
 
 /// ev = her story, box = the region asked about or null, boat = the AIS marker's drawing
 const STORY_JS: &str = r#"
 const map=L.map('vy-map',{worldCopyJump:true}),ol=document.getElementById('vy-story'),calm=matchMedia('(prefers-reduced-motion: reduce)').matches;
-L.tileLayer('https://tile.openstreetmap.org/{z}/{x}/{y}.png',{maxZoom:17,attribution:'&copy; OpenStreetMap contributors'}).addTo(map);
+plain(map);
 if(box)L.rectangle(box,{color:'#8a6d3b',weight:1,fill:false,dashArray:'2 6'}).addTo(map);
 const spots=e=>[...(e.at?[e.at]:[]),...(e.frm?[e.frm]:[]),...e.pins.map(p=>[p[0],p[1]])];
 const whole=L.latLngBounds(ev.flatMap(spots));if(box)whole.extend(box);
@@ -487,9 +497,10 @@ pub async fn find(pool: &sqlx::PgPool, q: &str, craft: &str) -> Result<Answer> {
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <style>#vy-all{{height:60vh;min-height:380px;width:min(1500px,calc(100vw - 32px));margin:8px auto;border:1px solid var(--line);border-radius:6px}}</style>
 <script>(function(){{
+{PLAIN_MAP}
 const boats={names}, pts={}, colors=['#8a6d3b','#1f5f8b','#a23b3b','#3f7d4e','#6b4a8a','#c0712b'];
 const map=L.map('vy-all',{{worldCopyJump:true,preferCanvas:true}});
-L.tileLayer('https://tile.openstreetmap.org/{{z}}/{{x}}/{{y}}.png',{{maxZoom:17,attribution:'&copy; OpenStreetMap contributors'}}).addTo(map);
+plain(map);
 map.fitBounds(L.latLngBounds(pts.map(p=>[p[1],p[2]])).pad(0.1),{{maxZoom:9}});
 pts.forEach(p=>{{const b=boats[p[0]];L.circleMarker([p[1],p[2]],{{radius:Math.min(11,4+Math.sqrt(p[3])/2),weight:1,color:'#fff',fillColor:boats.length<=colors.length?colors[p[0]]:colors[0],fillOpacity:.75}})
  .bindPopup(()=>{{const d=document.createElement('div'),a=document.createElement('a');a.href='/dossier/'+b[0]+'/voyages';a.textContent=b[1];d.append(a,document.createElement('br'),p[3]+(p[3]===1?' day':' days')+' seen here');return d;}}).addTo(map);}});
