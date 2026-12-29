@@ -1,3 +1,14 @@
+# NOW Dec 29 2026, 10:45 AM
+- LIVE 08:33: quick release 5ac4c47 (data loaded 07:38 via mutate.sh, dec29_designers_classes.sql): Dieter Empacher; Doug Peterson record (had
+  write-up only) on the Palmer Johnson 40 = New York 40, with figures; Brewer 12.8 (24 boats) and Brewer 44 (21); KAIROS + Yachtwerft Glückstadt;
+  Spirit 42 + 2013 gaff yawl (Wooden Ships ref 31270, name unknown, maybe Spirit of Callisto); Hinckley OC 40 line corrected; Ranger newsreel;
+  Spirit 52 film with BJ's "this is how you spend 50K". After-deploy check timed out once on /voyages; checked by hand 10:40, all 200.
+- Live DB is readable from the Mac mini device shell: python3 psycopg, password from .env.live, options default_transaction_read_only=on.
+  Findings: AIS fine (Dec 2018 to Sep 30 2026, NOAA's newest; 1,430 days to 2015 left); 6 brokers OK; Sandeman/Brooklin/Artisan/Concordia
+  still paused since migration 95 (BJ not yet asked to turn on); 52 registry class candidates (861 boats) waiting; 1,097 hulls with no class.
+- BJ refused-for-copyright: broker/Google photos of Spirits. Asked Wooden Ships and Spirit Yachts by email (drafts given); not sent yet.
+- BJ: less security fuss; repo public is fine.
+
 # NOW Dec 29 2026, 5:30 AM
 - LIVE: point release 444f2c7 at 23:52 Dec 28, BACKUP COMPLETE 23:58 (flashback_2026-12-28_2352 + dev_2026-12-28_2352_after); rolled
   to newest 10 + 9 majors in archive/, 353 GB free. Carries: Spirit Yachts on /builders (BJ's James Bond line, Spirit 54 tour from 4:57,
