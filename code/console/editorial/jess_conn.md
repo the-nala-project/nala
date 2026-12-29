@@ -35,7 +35,7 @@ Nobody took the boat. On September 12, a week after the raid, a delivery crew hi
 ## A marina tale
 What follows is what the curator heard. It is dock talk, not the record, and it has not been checked.
 
-{FILM:2OjAf3yNKHc|The marina tale's theme song: Boats 'N Hoes, from Step Brothers (2008). Explicit.|StepBrothers2008}
+{FILM:2OjAf3yNKHc|The marina tale's theme song: Boats 'N Hoes, from Step Brothers (2008). Explicit. Stay for the crash at the end: it's perfect.|StepBrothers2008}
 
 The party, the curator is told, had some local girls aboard, and it ended in a cat fight with the captain's girlfriend before anybody called the cops. The ketamine was for his pain; the blow was for the boat hoes. The guns? You'd be a fool not to be armed with a yacht like that in the Caribbean, or on parts of the East Coast.
 
