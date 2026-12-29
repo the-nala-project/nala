@@ -73,6 +73,21 @@ def paine(pages):
     return any(i.startswith("image /img/") and i.endswith("| " + PAINE[1]) for i in items) and "text  " + PAINE[1] in items \
         and "link  /class/morris-frances" in items and pages.get("/class/morris-frances", [0])[0] == 200
 
+NUM = re.compile(r"\d+")
+def grew(old, new):
+    """Lines of `old` missing from `new` that are in `new` with the same words and every number the same or larger.
+    A number that went down, or any change of words, still counts as dropped."""
+    gone = [i for i in old if new.get(i, 0) == 0]
+    if not gone: return set()
+    shapes = {}
+    for j in new:
+        shapes.setdefault(NUM.sub("#", j), []).append([int(x) for x in NUM.findall(j)])
+    out = set()
+    for i in gone:
+        a = [int(x) for x in NUM.findall(i)]
+        if a and any(len(b) == len(a) and all(y >= x for x, y in zip(a, b)) and b != a for b in shapes.get(NUM.sub("#", i), [])): out.add(i)
+    return out
+
 def diff(a, b):
     A, B = json.load(open(a)), json.load(open(b)); bad = []
     if not paine(A) : print("the BEFORE pages have no Chuck Paine section: that is already wrong", file=sys.stderr); sys.exit(2)
@@ -85,7 +100,9 @@ def diff(a, b):
             cells = lambda d: sum(n for i, n in d.items() if re.fullmatch(r"text  \d+", i))
             if cells(new) < cells(items): bad.append(f"{p} numbers in the list (were {cells(items)}, now {cells(new)})")
             items = {i: n for i, n in items.items() if not re.fullmatch(r"text  \d+", i)}
+        grown = grew(items, new)   # BJ Dec 28 2026: a line whose numbers only went up ("1083 boats" -> "1084 boats") has not dropped
         for i, n in items.items():
+            if new.get(i, 0) == 0 and i in grown: continue
             if new.get(i, 0) == 0: bad.append(f"{p} {i}")
             elif new[i] < n and not i.startswith("link"): bad.append(f"{p} {i} (was {n} times, now {new[i]})")
     print("\n".join(bad)); sys.exit(1 if bad else 0)
