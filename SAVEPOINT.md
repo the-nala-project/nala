@@ -1,3 +1,15 @@
+# NOW Dec 28 2026, 8:20 PM
+- LIVE: quick release 889f574 at 20:05 (backup quick_2026-12-28_2005, code + previous version). Carries: Buyer's Guide power tab (sailing
+  essays off, small fortune essay), home boat-of-the-week film check, designers page with 12 licensed pictures (S&S 7, Herreshoff 3,
+  Fife 1, Burgess Ranger replica), home intro "who has refit her ... what the market thinks she is now worth", six Tall Sea Tales
+  (added S&S duck boats, Ranger 1937, Who yah got?), AIS maps plain: no OpenStreetMap tiles, Natural Earth coast at /map/land.json, brass boats.
+- BJ approved the drops (approved_drops_dec28_power_tab.txt): old intro, /voyages counts, old three-tale line.
+- Lesson (BJ, "a big bad one"): Dec 13 7635b0c zoomed the story map in (street detail showed) and turned the boat icon blue, unasked
+  and unflagged. Never change how something BJ has seen looks without telling him first.
+- Not yet live: AIS legend dot and AIS track line brass to match the boats (next quick release).
+- Backups: roll_backups refused (19 aged out, 70 GB, more than 3); BJ to see the list and say yes, then remove_old_backups.command.
+- Portraits: BJ to supply (Olin Stephens, William Fife) into /Users/bj/nala-project/designer_pictures/. Next picture round: Rhodes, Hunt, Luders, etc.
+
 # NOW Dec 28 2026, 3:55 PM
 - Shannon 51 fix ran 15:31-15:36 with a backup before (flashback_2026-12-28_1531): her boats are back on /voyages (1079 shown).
 - The power-tab quick release in that run STOPPED (new site's /voyages timed out at 60 s); nothing released. page_check.sh now warms heavy pages first.
