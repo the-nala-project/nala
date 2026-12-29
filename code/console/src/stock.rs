@@ -9,6 +9,9 @@ const DIR_APP: &str = "code/console/static/stock";
 fn dir() -> &'static str { if std::path::Path::new(DIR_APP).exists() { DIR_APP } else { "static/stock" } }
 /// The home page picture, fixed (BJ Dec 15 2026)
 pub const HOME_PICTURE: &str = "navahoe-emerald-1897-johnston.jpg";
+/// Classes that show a frame of their film at the top instead of the home page's schooner (BJ Dec 29 2026: LUCKY STAR first;
+/// 27 more classes have the same schooner and a film, waiting for BJ's word)
+const FILM_ON_TOP: &[&str] = &["807fe18a-1630-4cf1-9bf4-0e96a5e0f61b"];
 
 pub struct Art { pub file: String, pub title: String, pub author: String, pub licence: String, pub source: String, pub use_: String }
 
@@ -93,10 +96,28 @@ pub async fn class_banner(conn: &mut sqlx::PgConnection, design_ids: &[String], 
             return Ok(power_banner(key, style.as_deref(), esc));
         }
     }
-    Ok(banner(key, "banner", esc))
+    // the stock pick would be the home page's own schooner: a frame of her film instead, when she has one (BJ Dec 29 2026: LUCKY STAR)
+    let pick = banner(key, "banner", esc);
+    if pick.contains(HOME_PICTURE) && design_ids.iter().any(|d| FILM_ON_TOP.contains(&d.as_str())) {
+        let films: bool = sqlx::query_scalar("SELECT to_regclass('gold.entity_video') IS NOT NULL").fetch_one(&mut *conn).await?;
+        if films {
+            let film: Option<(String, String, String)> = sqlx::query_as("SELECT url, coalesce(channel, ''), coalesce(title, '') FROM gold.entity_video
+                   WHERE entity_id::text = ANY($1) ORDER BY sort, title LIMIT 1").bind(design_ids).fetch_optional(&mut *conn).await?;
+            if let Some((url, channel, title)) = film { if let Some(b) = film_banner(&url, &channel, &title, esc) { return Ok(b); } }
+        }
+    }
+    Ok(pick)
 }
 
 /// A vintage power boat: the picture for her style when there is one, otherwise one of them all
+/// The top picture from a class's film: YouTube's own frame of it, clicking through to the film (BJ Dec 29 2026)
+pub fn film_banner(url: &str, channel: &str, title: &str, esc: fn(&str) -> String) -> Option<String> {
+    let id = crate::videos::youtube_id(url)?;
+    let by = if channel.is_empty() { String::new() } else { format!(" · film by {}", esc(channel)) };
+    Some(format!(r##"<figure class="banner film-pic"><a href="#watch" title="Watch the film"><img src="https://i.ytimg.com/vi/{id}/hqdefault.jpg" alt="{}"></a><figcaption>{}{by} · <a href="#watch">&#9654; watch it below</a></figcaption></figure>"##,
+        esc(title), esc(title)))
+}
+
 pub fn power_banner(key: &str, style: Option<&str>, esc: fn(&str) -> String) -> String {
     let own = style.map(|s| banner(key, &format!("power:{s}"), esc)).unwrap_or_default();
     if own.is_empty() { banner(key, "power", esc) } else { own }
@@ -154,5 +175,14 @@ mod hero_guard {
         assert!(include_str!("report.rs").contains(".report { max-width:1200px;"), "page column must stay wide");
         let csv = include_str!("../static/stock/credits.csv");
         assert!(csv.lines().any(|l| l.starts_with(super::HOME_PICTURE) && l.ends_with(",banner")), "home picture must stay on the credit list");
+    }
+}
+
+#[cfg(test)]
+mod film_banner_tests {
+    #[test]
+    fn a_class_with_a_film_gets_a_frame_of_it_on_top() {   // BJ Dec 29 2026: LUCKY STAR had the home page's schooner
+        let b = super::film_banner("https://www.youtube.com/watch?v=LPodBEHyfrw", "Swan", "LUCKY STAR", |s| s.to_string()).unwrap();
+        assert!(b.contains("i.ytimg.com/vi/LPodBEHyfrw/hqdefault.jpg") && b.contains(r##"href="#watch""##) && !b.contains(super::HOME_PICTURE));
     }
 }

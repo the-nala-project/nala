@@ -71,7 +71,7 @@ pub fn fill_films(page: &str) -> String {
     out + rest
 }
 
-fn youtube_id(url: &str) -> Option<&str> {
+pub(crate) fn youtube_id(url: &str) -> Option<&str> {
     let v = url.strip_prefix("https://www.youtube.com/watch?v=")?;
     (v.len() == 11 && v.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'_' || b == b'-')).then_some(v)
 }
