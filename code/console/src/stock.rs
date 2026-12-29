@@ -114,7 +114,7 @@ pub async fn class_banner(conn: &mut sqlx::PgConnection, design_ids: &[String], 
 pub fn film_banner(url: &str, channel: &str, title: &str, esc: fn(&str) -> String) -> Option<String> {
     let id = crate::videos::youtube_id(url)?;
     let by = if channel.is_empty() { String::new() } else { format!(" · film by {}", esc(channel)) };
-    Some(format!(r##"<figure class="banner film-pic"><a href="#watch" title="Watch the film"><img src="https://i.ytimg.com/vi/{id}/hqdefault.jpg" alt="{}"></a><figcaption>{}{by} · <a href="#watch">&#9654; watch it below</a></figcaption></figure>"##,
+    Some(format!(r##"<figure class="banner film-pic"><a href="#watch" title="Watch the film"><img src="https://i.ytimg.com/vi/{id}/maxresdefault.jpg" onerror="this.onerror=null;this.src='https://i.ytimg.com/vi/{id}/hqdefault.jpg'" alt="{}"></a><figcaption>{}{by} · <a href="#watch">&#9654; watch it below</a></figcaption></figure>"##,
         esc(title), esc(title)))
 }
 
@@ -183,6 +183,6 @@ mod film_banner_tests {
     #[test]
     fn a_class_with_a_film_gets_a_frame_of_it_on_top() {   // BJ Dec 29 2026: LUCKY STAR had the home page's schooner
         let b = super::film_banner("https://www.youtube.com/watch?v=LPodBEHyfrw", "Swan", "LUCKY STAR", |s| s.to_string()).unwrap();
-        assert!(b.contains("i.ytimg.com/vi/LPodBEHyfrw/hqdefault.jpg") && b.contains(r##"href="#watch""##) && !b.contains(super::HOME_PICTURE));
+        assert!(b.contains("i.ytimg.com/vi/LPodBEHyfrw/maxresdefault.jpg") && b.contains(r##"href="#watch""##) && !b.contains(super::HOME_PICTURE));
     }
 }
