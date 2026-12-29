@@ -153,12 +153,12 @@ pub fn bio(name: &str) -> String { paras(BIOS, name) }
 /// A builder's write-up as HTML paragraphs ("" when none). `name` is the builder's name in the data.
 /// A paragraph that is only "[words](/page)" becomes a link to one of our pages.
 pub fn builder_bio(name: &str) -> String {
-    paras(BUILDERS, name).split_inclusive("</p>").map(|p| {
+    crate::videos::fill_films(&paras(BUILDERS, name).split_inclusive("</p>").map(|p| {
         match p.strip_prefix("<p>[").and_then(|r| r.strip_suffix(")</p>")).and_then(|r| r.split_once("](/")) {
             Some((t, u)) => format!(r#"<p><a href="/{u}">{t}</a></p>"#),
             None => p.to_string(),
         }
-    }).collect()
+    }).collect::<String>())
 }
 /// The races on /races, in order, each with its history (may be empty)
 pub fn ocean_races() -> Vec<(String, String)> {
@@ -311,6 +311,9 @@ mod tests {
         assert!(super::bio("Ted Hood Design Group").contains("Courageous"));
         assert!(super::bio("Hank Hinckley").matches("<p>").count() == 2);
         assert!(super::bio("Nobody").is_empty());
+        let spirit = super::builder_bio("Spirit Yachts");   // BJ Dec 28 2026: his line first, the Spirit 54 tour from 4:57
+        assert!(spirit.starts_with("<p>Spirit Yachts have become James Bond's nautical Aston Martin.</p>"), "{spirit}");
+        assert!(spirit.contains("embed/Wq_oV4qU3GY?start=297&amp;autoplay=1") && spirit.contains("watch?v=Wq_oV4qU3GY&amp;t=297s"), "{spirit}");
         let swan = super::builder_bio("Nautor's Swan");
         assert!(swan.matches("<p>").count() == 5 && swan.contains(r#"<p><a href="/class/de-dood-s-s-42">LUCKY STAR"#) && !swan.contains("](/"));
         assert!(super::reading("Hinckley Bermuda 40").contains("maineboats.com"));

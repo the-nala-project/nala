@@ -58,11 +58,14 @@ pub fn fill_films(page: &str) -> String {
         let Some((spec, after)) = tail.split_once('}') else { break };
         let mut f = spec.splitn(3, '|');
         let (v, t, ch) = (esc(f.next().unwrap_or("")), esc(f.next().unwrap_or("")), esc(f.next().unwrap_or("")));
+        // "id@297": start at 297 seconds (BJ Dec 28 2026: the Spirit 54 tour from 4:57)
+        let (v, at) = match v.split_once('@') { Some((i, s)) if s.chars().all(|c| c.is_ascii_digit()) => (i.to_string(), s.to_string()), _ => (v.clone(), String::new()) };
+        let (start, tlink) = if at.is_empty() { (String::new(), String::new()) } else { (format!("start={at}&amp;"), format!("&amp;t={at}s")) };
         out += before;
         if first { out += FILM_CSS; first = false }
         out += &format!(r#"<div class="films"><details class="film"><summary>{PLAY}<span>{t} <small class="muted">{ch}</small></span></summary>
-<iframe src="https://www.youtube-nocookie.com/embed/{v}?autoplay=1&amp;rel=0" title="{t}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
-<small><a href="https://www.youtube.com/watch?v={v}" target="_blank" rel="noopener">Open it on {ch}'s channel</a></small></details></div>"#);
+<iframe src="https://www.youtube-nocookie.com/embed/{v}?{start}autoplay=1&amp;rel=0" title="{t}" loading="lazy" referrerpolicy="strict-origin-when-cross-origin" allow="autoplay; encrypted-media; picture-in-picture; fullscreen" allowfullscreen></iframe>
+<small><a href="https://www.youtube.com/watch?v={v}{tlink}" target="_blank" rel="noopener">Open it on {ch}'s channel</a></small></details></div>"#);
         rest = after;
     }
     out + rest

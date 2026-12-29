@@ -76,6 +76,17 @@ Every boat was built by Tillotson-Pearson, and Hoyt sold the company to them in 
 
 The known weak point is the mast step. In rough seas a freestanding mast can work loose when the tangs that hold it fail, and a loose mast can hole the hull. Have the step and partners surveyed before you buy.
 
+## Spirit Yachts
+Spirit Yachts have become James Bond's nautical Aston Martin.
+
+Not New England, and not Dutch either: Spirit builds in Ipswich, on the Suffolk coast of England. Sean McMillan and Mick Newman started it in 1993, building the first Spirit 37 in a farm shed. McMillan still draws every boat himself.
+
+They build in wood, cold-moulded in epoxy, with the long overhangs and low sheer of the 1920s and 1930s over a modern keel and rig. Nearly every one is built to its owner's order, so each model is close to a one-off.
+
+Bond sailed a Spirit 54 in Casino Royale (2006), and a Spirit 46 in No Time to Die (2021).
+
+{FILM:Wq_oV4qU3GY@297|007 Yacht Tour: a 2006 Spirit 54|AQUAHOLIC}
+
 ## Whitby Boat Works
 Kurt Hansen came to Canada from Denmark and started out importing boats. In 1960 he bought a plant in Whitby, Ontario, on Lake Ontario, and went into fiberglass. His wife Doris was president of the company.
 
