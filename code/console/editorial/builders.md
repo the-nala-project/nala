@@ -89,6 +89,8 @@ Bond sailed a Spirit 54 in Casino Royale (2006), and a Spirit 46 in No Time to D
 
 {FILM:5rXnEcOpsKY|72ft Spirit Yachts|whitesyachts}
 
+The curator, on the next film: this is how you spend 50K.
+
 {FILM:HZQJ5AHiShU|A Spirit 52 loaded onto a ship for transport|Halcyon Yachts}
 
 ## Whitby Boat Works
