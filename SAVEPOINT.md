@@ -1,3 +1,13 @@
+# NOW Dec 29 2026, 5:30 AM
+- LIVE: point release 444f2c7 at 23:52 Dec 28, BACKUP COMPLETE 23:58 (flashback_2026-12-28_2352 + dev_2026-12-28_2352_after); rolled
+  to newest 10 + 9 majors in archive/, 353 GB free. Carries: Spirit Yachts on /builders (BJ's James Bond line, Spirit 54 tour from 4:57,
+  72 ft Spirit film), Spirit C44/C50/C65 classes (loaded Dec 28 20:56), scraper scope Spirit up to 72 ft, brass AIS legend and track,
+  page check ignores counts that only go up. Verified on live.
+- A second run of the same release started 00:04 and sat at the page check (no log after 00:04); nothing changed. BJ to Ctrl-C it if still open.
+- 755628a: all the Mac mini's uncommitted work pushed (232 files: data/curation, business drafts and outreach, pictures, research,
+  prod scripts). BJ: the repo is public and that's fine; no extra security fuss. Job .command/.log files, caches now in .gitignore.
+- The Mac mini's device shell can't push to GitHub (no sign-in): bundle it, push from the cloud session, update-ref origin on the Mac.
+
 # NOW Dec 28 2026, 8:20 PM
 - LIVE: quick release 889f574 at 20:05 (backup quick_2026-12-28_2005, code + previous version). Carries: Buyer's Guide power tab (sailing
   essays off, small fortune essay), home boat-of-the-week film check, designers page with 12 licensed pictures (S&S 7, Herreshoff 3,
