@@ -9,7 +9,12 @@ He drew 12-Metres of his own, Nefertiti and Independence, and founded Little Har
 ## Hank Hinckley
 Henry R. "Hank" Hinckley is one of the sons of the Hinckley family. After the family yard passed to new owners he went out on his own with the Ocean Cruising series, often called Hinckley clones: built to a very similar standard, with less brand cachet.
 
-The Ocean Cruising 40 and the Hinckley Bermuda 40 are close to the same boat, which makes their asking prices an interesting comparison.
+The Ocean Cruising 40 is Hank's own drawing of 1979, about the size of the Hinckley Bermuda 40 and built to a like standard, but not the same boat: the Bermuda 40 is Bill Tripp's keel-centerboarder of 1959. Set side by side, their asking prices make an interesting comparison.
+
+## Dieter Empacher
+Dieter Empacher came to the United States from Germany in 1963, and the next year joined Ted Hood's design office in Marblehead. He stayed eighteen years, in the end as design manager at Little Harbor. Out of that office came the 12-Metre Independence and several of Hood's own Robins, and production boats for Bristol, Tartan, Gulfstar and Hatteras. Many a Bristol credited to Ted Hood has his hand in it.
+
+In 1982 he opened his own office in Marblehead, Dieter Empacher Inc., and kept drawing for Bristol, the 43.3 among them, and for Kanter Yachts, whose 53 is his.
 
 ## Chuck Paine
 C.W. "Chuck" Paine is an American naval architect known for marrying a timeless, traditional look above the water with modern, efficient shapes below it. He started in 1971 in Dick Carter's Boston office and opened his own in 1974. Over four decades his Camden, Maine studio put roughly 1,000 yachts afloat.

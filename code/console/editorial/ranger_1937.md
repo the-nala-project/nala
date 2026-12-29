@@ -19,5 +19,7 @@ Race 3: Ranger. Vanderbilt owned the start and led all the way.
 
 Race 4: Ranger by 3 minutes 37 seconds, and the Cup.
 
+{FILM:LJWjxRh9MSY|Race for America's Cup, 1937: the newsreel|British Pathé}
+
 ## After
 That was the last America's Cup sailed in J-Class boats; the next one, in 1958, was sailed in 12 Metres. Ranger won 35 of her 37 starts. She was broken up for scrap in 1941. A steel replica, J5, built to the original lines, was launched at Danish Yachts in 2003 and races today.
