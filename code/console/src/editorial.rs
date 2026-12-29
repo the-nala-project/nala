@@ -312,7 +312,7 @@ mod tests {
         assert!(super::bio("Hank Hinckley").matches("<p>").count() == 2);
         assert!(super::bio("Nobody").is_empty());
         let spirit = super::builder_bio("Spirit Yachts");   // BJ Dec 28 2026: his line first, the Spirit 54 tour from 4:57
-        assert!(spirit.starts_with("<p>Spirit Yachts have become James Bond's nautical Aston Martin.</p>"), "{spirit}");
+        assert!(spirit.starts_with("<p>Spirit Yachts have become James Bond&#39;s nautical Aston Martin.</p>"), "{spirit}");
         assert!(spirit.contains("embed/Wq_oV4qU3GY?start=297&amp;autoplay=1") && spirit.contains("watch?v=Wq_oV4qU3GY&amp;t=297s"), "{spirit}");
         let swan = super::builder_bio("Nautor's Swan");
         assert!(swan.matches("<p>").count() == 5 && swan.contains(r#"<p><a href="/class/de-dood-s-s-42">LUCKY STAR"#) && !swan.contains("](/"));
