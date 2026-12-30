@@ -87,7 +87,7 @@ pub async fn landing(conn: &mut PgConnection) -> Result<String> {
 /// The home page from its parts (the database ones gathered by `landing`; the preview passes samples)
 pub(crate) fn landing_page(nums: &str, week: &str, builders: &[(i64, String)]) -> String {
     use crate::home;
-    // BJ Dec 28 2026: open on boats, not the essay (moved whole to /story); the schooner went with it; About the curator last
+    // BJ Dec 28 2026: open on boats, not the essay (moved whole to /story); the schooner went with it; About the curator, then Tall Sea Tales at the very bottom (BJ Dec 30 2026)
     let mut h = format!(r#"<article class="report">{}<p class="kicker">Pedigreed Yacht Guide · Powered by Nala</p><h1>What's left of a great tradition</h1>
 <p class="lede">The yachts American yards, and a few abroad, built to a standard rather than a price, from the 1950s into the 1990s. Every surviving hull we can find, who drew her, who built her, who has refit her, where she has been and what the market thinks she is now worth, each fact with its source.</p>"#, home::top_picture());
     h += &home::find_box("");
@@ -102,14 +102,15 @@ and a recession closed many of them. The yards that came through had never built
 <li><a href="/guide/cheap-classic"><b>How does a boat get in?</b></a> Good designer, good yard, and at least $200,000 all in: the price plus what it takes to put her right.</li>
 <li><a href="/power"><b>Power yachts</b></a> Picnic Boats and Talarias, Hatteras and Bertram, Grand Banks, Burger: built to the same standard, kept apart from the sailboats.</li>
 </ul>"#;
-    h += &home::tales();
     h += r#"<h2 id="classes">The builders</h2><p class="muted">This is a curated collection of some of the finest sail and motor yachts from a mostly bygone era of excellence. We have tried to document and preserve the history and tradition of the men and the boats, and of those who still strive to continue the legacy. Pick a builder to see the boats. You'll find sections on the designers and a rich collection of provenance for many individual hulls. We invite you to find your old girl and help tell her story by adding what you know about her. YachtPedigree is both a repository of classic yachts and a research tool for anyone looking to buy a classic with provenance.</p>"#;
     for ((kind, title, all), (n, list)) in [("sail", "Sailing yachts", "/sail"), ("power", "Power yachts", "/power")].into_iter().zip(builders) {
         h += &format!(r#"<h3 id="{kind}">{title} <small class="muted">· {n} classes</small></h3>{list}<p><a href="{all}">See all {n} {} classes →</a></p>"#,
             if kind == "sail" { "sailing" } else { "power" });
     }
     h += r#"<p class="foot">Pedigreed Yacht Guide, powered by Nala. Facts are cited to their sources; broker-claimed facts are marked until verified. Owner names are never published.</p>"#;
-    h += r#"<p class="lede"><a href="/about"><b>About the curator</b></a> A Maine-coast sailor picks the boats. His story, and who this site is for.</p></article>"#;
+    h += r#"<p class="lede"><a href="/about"><b>About the curator</b></a> A Maine-coast sailor picks the boats. His story, and who this site is for.</p>"#;
+    h += &home::tales();   // BJ Dec 30 2026: "move the tall sea tales section down to the very bottom"
+    h += "</article>";
     h
 }
 
