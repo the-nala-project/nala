@@ -18,6 +18,9 @@ Read this before any site map, home page or reorganising work.
   job with the bugs flying into the two-part poly.
 - Not a DIY site. Not a fix-up-this-old-Catalina site. Refit content is about what a proper yard does and what it costs you,
   so you buy right; it is never a how-to for doing it yourself.
+- Common-sense advice is not DIY and stays: "fix the wiring harness before you put the solar panels on" is the kind of order-of-work
+  sense buyers need (common sense, as we all know, ain't that common). What's out is step-by-step how-to for the owner with a
+  roller and a weekend.
 
 ## Order of work (agreed Dec 30 2026)
 1. Home page speed (done: served from memory, rebuilt behind the visitor).
