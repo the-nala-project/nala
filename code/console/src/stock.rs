@@ -9,9 +9,6 @@ const DIR_APP: &str = "code/console/static/stock";
 fn dir() -> &'static str { if std::path::Path::new(DIR_APP).exists() { DIR_APP } else { "static/stock" } }
 /// The home page picture, fixed (BJ Dec 15 2026)
 pub const HOME_PICTURE: &str = "navahoe-emerald-1897-johnston.jpg";
-/// Classes that show a frame of their film at the top instead of the home page's schooner (BJ Dec 29 2026: LUCKY STAR first;
-/// 27 more classes have the same schooner and a film, waiting for BJ's word)
-const FILM_ON_TOP: &[&str] = &["807fe18a-1630-4cf1-9bf4-0e96a5e0f61b"];
 
 pub struct Art { pub file: String, pub title: String, pub author: String, pub licence: String, pub source: String, pub use_: String }
 
@@ -96,9 +93,10 @@ pub async fn class_banner(conn: &mut sqlx::PgConnection, design_ids: &[String], 
             return Ok(power_banner(key, style.as_deref(), esc));
         }
     }
-    // the stock pick would be the home page's own schooner: a frame of her film instead, when she has one (BJ Dec 29 2026: LUCKY STAR)
+    // the stock pick would be the home page's own schooner: a frame of the class's film instead, when it has one (BJ Dec 29 2026:
+    // LUCKY STAR first, then all of them, 27 more classes)
     let pick = banner(key, "banner", esc);
-    if pick.contains(HOME_PICTURE) && design_ids.iter().any(|d| FILM_ON_TOP.contains(&d.as_str())) {
+    if pick.contains(HOME_PICTURE) {
         let films: bool = sqlx::query_scalar("SELECT to_regclass('gold.entity_video') IS NOT NULL").fetch_one(&mut *conn).await?;
         if films {
             let film: Option<(String, String, String)> = sqlx::query_as("SELECT url, coalesce(channel, ''), coalesce(title, '') FROM gold.entity_video
