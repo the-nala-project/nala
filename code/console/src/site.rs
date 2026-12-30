@@ -76,15 +76,10 @@ pub async fn pricing(conn: &mut PgConnection) -> Result<String> {
     if crate::public::SAMPLE_HULL.is_some() {
         h += r#"</div><p><a href="/sample"><b>See a sample Hull Dossier</b></a>: one whole dossier, free, so you know what you are buying.</p><div>"#;
     }
-    // BJ Dec 15 2026: the three services moved here from the Services tab, as coming soon
-    h += r#"</div><h2>Coming soon</h2><ul>
-<li><b><a href="/services/research">Research report on one boat</a></b>: you name the boat; we write up her pedigree and history, the class's known weak spots, and what to ask your surveyor.</li>
-<li><b><a href="/services/brokers">Pedigree pages for brokers</a></b>: a documented history page for your classic listing, to show buyers why she is worth her asking price.</li>
-<li><b><a href="/services/owners">For owners getting ready to sell</a></b>: your boat's documented history, refits and care in one place a buyer can trust.</li></ul>
-<h2>Planned, not on sale yet</h2><ul>
-<li><b>Hull Dossier 3-pack</b>: three dossiers, used when you choose.</li>
-<li><b>Owner membership</b>: for owners of a boat on file. Everything on your class, including maintenance and yard figures, and a private log for your own boat.</li>
-<li><b>More tracking</b>: you can already watch a class or a boat, free, when signed in; designers and builders later.</li></ul>
+    // BJ Dec 30 2026: "get rid of the coming soon and planned not on sale yet stuff"; why a dossier costs anything, in his words
+    h += r#"</div><h2>Why a dossier costs anything</h2>
+<p>This site isn't run for profit, but it costs about $125 a month to keep up. Dossiers are the only way I ask for support.
+There will never be any subscriptions, spam or adverts, and no mailing lists sold, either. <a href="/legal/privacy#never">The fine print →</a></p>
 <p class="muted">Payments are handled by Stripe; Nala never sees or stores your card. See the <a href="/legal/refunds">refund policy</a>.</p></article>"#;
     Ok(h)
 }
@@ -135,6 +130,10 @@ and the site that sent you. Not your IP address, and no cookie.</li></ul>
 <li>The names of private boat owners: they are never stored or published.</li></ul>
 <h2>Cookies and tracking</h2><p>We set no advertising or tracking cookies. When you sign in we set one cookie that keeps you signed in
 for 30 days; signing out removes it. Stripe sets its own cookies on its checkout page.</p>
+<h2 id="never">No subscriptions, no spam, no adverts, no mailing lists</h2><p>Nothing on this site is sold by subscription and nothing renews or
+charges you again: you pay once, for the dossier you choose. We send you only what you asked for: your receipt, your sign-in link, and an answer when you
+write to us. We send no newsletters or marketing email, and your email address is never sold, rented, traded or lent to anyone. The site carries no
+advertising and no advertising or tracking cookies.</p>
 <h2>Who sees your data</h2><p>Stripe (payments) and our hosting provider, Microsoft Azure. We do not sell or share it with anyone else.</p>
 <h2>Your choices</h2><p>Ask us to show you or delete what we hold about you by emailing <a href="mailto:{CONTACT}">{CONTACT}</a>. Purchase records we must keep for tax are kept
 for as long as the law requires, and nothing more.</p>"#),
