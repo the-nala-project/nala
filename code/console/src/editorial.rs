@@ -33,7 +33,8 @@ const GUIDES: &[(&str, &str)] = &[
     ("jess-conn", include_str!("../editorial/jess_conn.md")),   // BJ Dec 29 2026
     ("roseway", include_str!("../editorial/roseway.md")),   // BJ Dec 30 2026
     ("boatyard-ten", include_str!("../editorial/boatyard_ten.md")),   // BJ Dec 30 2026: the curator, unfiltered
-    ("mame", include_str!("../editorial/mame.md")),   // BJ Dec 30 2026: "our next cover girl"
+    ("mame", include_str!("../editorial/mame.md")),
+    ("mary-ellen", include_str!("../editorial/mary_ellen.md")),   // BJ Dec 30 2026: "I'm in love"   // BJ Dec 30 2026: "our next cover girl"
 ];
 /// The Tall Sea Tales page (/tall-sea-tales; his name for it): every piece on the site, grouped (BJ Dec 16 2026: "these need to be more prominent")
 const STORIES: &str = include_str!("../editorial/tall_sea_tales.md");
@@ -432,6 +433,15 @@ mod hatteras_tests {
         let b = super::builder_bio("Hatteras Yachts");
         assert!(b.contains("Willis Slane") && b.contains("embed/NsK6jo_SNpk?start=338"));
         assert!(b.contains(r#"<a href="/guide/carolina-sportfishermen">"#));
+    }
+}
+
+#[cfg(test)]
+mod mary_ellen_tests {
+    #[test]
+    fn mary_ellen() {
+        let (t, b) = super::guide("mary-ellen").expect("mary-ellen");
+        assert!(t.starts_with("MARY ELLEN") && b.contains("/stock/mary-ellen-concordia-26.jpg") && b.contains("Ivo Tsankov") && b.contains("/dossier/ae793504"));
     }
 }
 
