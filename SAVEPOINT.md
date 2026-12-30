@@ -1,3 +1,15 @@
+# NOW Dec 29 2026, 7:30 PM
+- LIVE 19:00: quick release bd769a2 (dec29k; backup quick_2026-12-29_1851, code + previous version a10475b). Carries: "Future classics:
+  modern builds in the old-school aesthetic" (was Post-millennial) on /sail, /power and class pages; Hoek Design on /designers (DIXBAY
+  film); /guide/jess-conn (Nordhavn 80 KESTREL ex JESS CONN, verified facts + labelled marina tale, Boats 'N Hoes film) on Tall Sea Tales;
+  Hatteras Yachts on /builders?kind=power and every Hatteras class (Willis Slane, Telltale Boats film from 5:38).
+  After-deploy check timed out once on /voyages again; checked by hand 19:25: all named pages 200, every item above present.
+- Earlier today, all live: SPIRIT OF CALLISTO name (dec29g); LUCKY STAR film frame as banner + Watch, Hunt boat pictures (dec29i);
+  data loads dec29j (Hoek Design, Aluboot, Hoek Classic 73 + DIXBAY, Spirit 42/C44/C50/C65 era modern, Nordhavn 80 + KESTREL).
+- ASKED, no answer: film frame instead of the schooner for the other 27 film-but-no-photo classes; name the JESS CONN owner (rule says no).
+- Lesson: never commit while BJ's release runs (dec29g failed at push). Never run git in the Mac device shell (leaves .lock files).
+- Step 6 of quick.sh times out on /voyages after almost every deploy: worth a longer timeout or warm-up there.
+
 # NOW Dec 29 2026, 10:45 AM
 - LIVE 08:33: quick release 5ac4c47 (data loaded 07:38 via mutate.sh, dec29_designers_classes.sql): Dieter Empacher; Doug Peterson record (had
   write-up only) on the Palmer Johnson 40 = New York 40, with figures; Brewer 12.8 (24 boats) and Brewer 44 (21); KAIROS + Yachtwerft Glückstadt;
