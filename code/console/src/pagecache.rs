@@ -37,6 +37,15 @@ pub fn sitemap() -> Option<(bool, Arc<str>)> {
 }
 pub fn put_sitemap(x: String) { *SITEMAP.lock().expect("sitemap") = Some((Instant::now(), x.into())); }
 
+/// The home page is the same for every visitor and cost live 2.6 to 6 seconds (Dec 30 2026, BJ: "start speed fix"): kept like the sitemap.
+/// Up to 10 minutes old: fresh. Older: still served while a new one is made behind it.
+static LANDING: Mutex<Option<(Instant, Arc<str>)>> = Mutex::new(None);
+pub const LANDING_KEY: &str = "landing";   // for claim and done
+pub fn landing() -> Option<(bool, Arc<str>)> {
+    LANDING.lock().expect("landing").as_ref().map(|(t, x)| (t.elapsed().as_secs() < 600, x.clone()))
+}
+pub fn put_landing(x: String) -> Arc<str> { let x: Arc<str> = x.into(); *LANDING.lock().expect("landing") = Some((Instant::now(), x.clone())); x }
+
 #[cfg(test)]
 mod tests {
     use super::*;
@@ -52,5 +61,17 @@ mod tests {
             assert!(!fresh); assert_eq!(&*x, "<urlset/>");
         }
         assert!(claim(SITEMAP_KEY)); assert!(!claim(SITEMAP_KEY)); done(SITEMAP_KEY); assert!(claim(SITEMAP_KEY)); done(SITEMAP_KEY);
+    }
+    #[test]
+    fn home_page_is_kept_and_an_old_one_still_served() {
+        assert!(landing().is_none());
+        put_landing("<article/>".into());
+        let (fresh, x) = landing().expect("kept");
+        assert!(fresh); assert_eq!(&*x, "<article/>");
+        if let Some(long_ago) = Instant::now().checked_sub(std::time::Duration::from_secs(700)) {
+            LANDING.lock().unwrap().as_mut().unwrap().0 = long_ago;
+            let (fresh, _) = landing().expect("still served");
+            assert!(!fresh);
+        }
     }
 }

@@ -294,8 +294,24 @@ async fn db_token() -> Result<String> {
 
 /// Public landing page
 async fn public_landing(State(app): State<App>) -> Result<Html<String>, AppError> {
-    let mut conn = app.pool.acquire().await?;
-    Ok(Html(public::page("Heirloom sailing and power yachts", &public::landing(&mut conn).await?)))
+    // the same for everyone: served from memory, rebuilt behind the visitor when over 10 minutes old (BJ Dec 30 2026: speed fix)
+    let body = match pagecache::landing() {
+        Some((true, x)) => x,
+        Some((false, x)) => { refresh_landing(app.pool.clone()); x }
+        None => { let mut conn = app.pool.acquire().await?; pagecache::put_landing(public::landing(&mut conn).await?) }
+    };
+    Ok(Html(public::page("Heirloom sailing and power yachts", &body)))
+}
+
+/// Build the home page in the background (one at a time); also run once at start so the first visitor after a deploy does not wait
+fn refresh_landing(pool: sqlx::PgPool) {
+    if !pagecache::claim(pagecache::LANDING_KEY) { return; }
+    tokio::spawn(async move {
+        if let Ok(mut c) = pool.acquire().await {
+            match public::landing(&mut c).await { Ok(x) => { pagecache::put_landing(x); } Err(e) => eprintln!("home page: {e:#}") }
+        }
+        pagecache::done(pagecache::LANDING_KEY);
+    });
 }
 
 #[derive(serde::Deserialize, Default)]
@@ -360,6 +376,9 @@ async fn class_search_text(conn: &mut sqlx::PgConnection, id: &str, name: &str) 
 
 /// After a start, build the pages people are most often shown, one at a time, so the first visitor does not wait
 async fn warm(pool: PgPool) {
+    if pagecache::landing().is_none() {   // the home page first: most visitors land there (BJ Dec 30 2026: speed fix)
+        if let Ok(mut c) = pool.acquire().await { match public::landing(&mut c).await { Ok(x) => { pagecache::put_landing(x); } Err(e) => eprintln!("warming home page: {e:#}") } }
+    }
     if let Err(e) = voyages::boats(&pool).await { eprintln!("warming voyages: {e:#}") }
     for key in ["hinckley-bermuda-40", "hinckley-sou-wester-42", "hinckley-sou-wester-51", "morris-m42", "sabre-38", "shannon-28", "hinckley-picnic-boat",
                 "hinckley-talaria-40", "hatteras-53", "bertram-35"] {
