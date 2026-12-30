@@ -35,6 +35,7 @@
 
 ## The curator, unfiltered
 /guide/boatyard-ten | The boatyard ten | Why a street-side six becomes a boatyard ten, why girls don't like to heel, and the night the mooring buoy ended up on port. The curator's own words, nothing filtered.
+/class/little-harbor-53 | BLUE STAR goes to the movies | A Little Harbor 53 in Failure to Launch, a rom-com that made the curator puke, and almost a Boats 'N Hoes story.
 
 ## Before you buy
 /guide/do-you-really-want-to | Do you really want to do this? | Sit down with two cops before you write the check. The bad one goes first.
