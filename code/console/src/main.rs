@@ -733,7 +733,7 @@ async fn public_legal(Path(page): Path<String>) -> Response {
 }
 async fn public_guide(Path(page): Path<String>) -> Response {
     match editorial::guide(&page) {
-        Some((title, body)) => Html(public::page_shared(&title, &body)).into_response(),
+        Some((title, body)) => Html(public::guide_shared(&page, &title, &body)).into_response(),
         None => (StatusCode::NOT_FOUND, Html(public::page("Not found", r#"<article class="report"><h1>Not found</h1><p><a href="/">Home</a></p></article>"#))).into_response(),
     }
 }

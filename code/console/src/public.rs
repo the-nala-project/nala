@@ -37,6 +37,18 @@ pub fn page_shared(title: &str, body: &str) -> String {
     page_full(title, None, None, film.as_deref(), body)
 }
 
+/// Guides whose Facebook picture is not their first film (BJ Dec 30 2026: JESS CONN keeps the Boats 'N Hoes frame, "fucking perfect
+/// the way it is", though Kid Rock's Cowboy now plays first)
+const SHARE_PICK: &[(&str, &str)] = &[("jess-conn", "2OjAf3yNKHc")];
+
+/// `page_shared` for a guide, by its slug
+pub fn guide_shared(slug: &str, title: &str, body: &str) -> String {
+    match SHARE_PICK.iter().find(|(g, _)| *g == slug) {
+        Some((_, id)) => page_full(title, None, None, Some(&format!("https://i.ytimg.com/vi/{id}/hqdefault.jpg")), body),
+        None => page_shared(title, body),
+    }
+}
+
 fn page_full(title: &str, description: Option<&str>, canonical: Option<&str>, image: Option<&str>, body: &str) -> String {
     let image = image.map(esc).unwrap_or_else(|| format!("{}/stock/hinckley-bermuda-40-yawl.jpg", crate::stripe::public_url().trim_end_matches('/')));
     let description = esc(description.unwrap_or("Pedigreed Yacht Guide: the sourced pedigree of classic American and heirloom sailing and power yachts, class by class and hull by hull."));
@@ -606,5 +618,15 @@ mod shared_tests {
         let h = super::page_shared(&title, &body);
         assert!(h.contains(r#"og:image" content="https://i.ytimg.com/vi/BaE_DF_wTHk/hqdefault.jpg""#), "{}", &h[..900]);
         assert!(super::page("x", "<p>y</p>").contains("/stock/hinckley-bermuda-40-yawl.jpg"));
+    }
+}
+
+#[cfg(test)]
+mod share_pick_tests {
+    #[test]
+    fn jess_conn_keeps_boats_n_hoes() {   // BJ Dec 30 2026: Kid Rock plays first, the Facebook picture stays Boats 'N Hoes
+        let (title, body) = crate::editorial::guide("jess-conn").expect("jess-conn");
+        assert!(body.contains("glb2U6y-GdU"));
+        assert!(super::guide_shared("jess-conn", &title, &body).contains(r#"og:image" content="https://i.ytimg.com/vi/2OjAf3yNKHc/hqdefault.jpg""#));
     }
 }
