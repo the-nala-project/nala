@@ -29,6 +29,9 @@
 ## Racing
 /guide/racing-rules | Racing rules, and how they shaped the boats | If you want to know why an old racer looks the way she does, ask what rule she was drawn to.
 
+## The curator, unfiltered
+/guide/boatyard-ten | The boatyard ten | Why a street-side six becomes a boatyard ten, why girls don't like to heel, and the night the mooring buoy ended up on port. The curator's own words, nothing filtered.
+
 ## Before you buy
 /guide/do-you-really-want-to | Do you really want to do this? | Sit down with two cops before you write the check. The bad one goes first.
 /guide/cheap-classic | What a cheap classic really costs: a 1973 Bristol 35 | Pedigree at the price of a used car, and what comes after.

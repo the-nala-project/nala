@@ -32,6 +32,7 @@ const GUIDES: &[(&str, &str)] = &[
     ("refitting-a-classic", include_str!("../editorial/refit_classic.md")),
     ("jess-conn", include_str!("../editorial/jess_conn.md")),   // BJ Dec 29 2026
     ("roseway", include_str!("../editorial/roseway.md")),   // BJ Dec 30 2026
+    ("boatyard-ten", include_str!("../editorial/boatyard_ten.md")),   // BJ Dec 30 2026: the curator, unfiltered
 ];
 /// The Tall Sea Tales page (/tall-sea-tales; his name for it): every piece on the site, grouped (BJ Dec 16 2026: "these need to be more prominent")
 const STORIES: &str = include_str!("../editorial/tall_sea_tales.md");
@@ -430,5 +431,14 @@ mod roseway_tests {
     fn roseway_has_the_races_the_rule_and_the_film() {   // BJ Dec 30 2026: Yankee schooners, Bluenose, one mast one man
         let t = super::GUIDES.iter().find(|g| g.0 == "roseway").expect("roseway guide").1;
         for w in ["BLUENOSE", "ESPERANTO", "GERTRUDE L. THEBAUD", "one mast, one man", "{FILM:BaE_DF_wTHk", "Lunenburg"] { assert!(t.contains(w), "{w}"); }
+    }
+}
+
+#[cfg(test)]
+mod boatyard_ten_tests {
+    #[test]
+    fn the_curator_unfiltered() {   // BJ Dec 30 2026: cleaned up, not sanitized
+        let t = super::GUIDES.iter().find(|g| g.0 == "boatyard-ten").expect("boatyard-ten").1;
+        for w in ["boatyard ten", "Jabsco", "hen's teeth", "Beneteaus and Hunters", "fucking buoy", "wireless headsets", "dating profile"] { assert!(t.contains(w), "{w}"); }
     }
 }
