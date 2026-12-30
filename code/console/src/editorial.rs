@@ -36,6 +36,7 @@ const GUIDES: &[(&str, &str)] = &[
     ("mame", include_str!("../editorial/mame.md")),
     ("mary-ellen", include_str!("../editorial/mary_ellen.md")),   // BJ Dec 30 2026: "I'm in love"   // BJ Dec 30 2026: "our next cover girl"
     ("love-and-war", include_str!("../editorial/love_and_war.md")),   // BJ Dec 30 2026: "my kinda old girl showing them what's what at her age"
+    ("blue-star", include_str!("../editorial/blue_star.md")),   // BJ Dec 30 2026: the curator, unfiltered
     ("shelburne-shipyard", include_str!("../editorial/shelburne_shipyard.md")),   // BJ Dec 30 2026: "definitely a heritage yard... tell the story of the steamers"
 ];
 /// The Tall Sea Tales page (/tall-sea-tales; his name for it): every piece on the site, grouped (BJ Dec 16 2026: "these need to be more prominent")
@@ -67,6 +68,12 @@ fn inline_links(p: &str) -> String {
         rest = after;
     }
     out + rest
+}
+
+/// The curator, unfiltered (BJ Dec 30 2026): these open behind a warning, South Park style, and the reader clicks through it
+pub const UNFILTERED: &[&str] = &["boatyard-ten", "blue-star"];
+fn unfiltered_gate(h: &str) -> String {
+    format!(r#"<div class="warning" style="border:2px solid #b3261e;border-radius:6px;padding:14px 18px;margin:12px 0 18px;background:rgba(179,38,30,.06)"><p class="warn" style="margin:0 0 6px"><b>WARNING</b></p><p class="warn" style="margin:0">What follows is the curator, unfiltered: coarse language, crude jokes and opinions nobody asked for. Due to its content it should not be read by anyone. It is certainly not for the easily offended, the politically correct, or anyone with a shred of common decency.</p></div><details class="unfiltered"><summary style="cursor:pointer;color:var(--accent);font-weight:600;margin-bottom:12px">You have been warned. Read it anyway →</summary>{h}</details>"#)
 }
 
 pub fn guide(slug: &str) -> Option<(String, String)> {
@@ -114,6 +121,7 @@ pub fn guide(slug: &str) -> Option<(String, String)> {
     }
     flush(&mut cur, &mut h);
     let h = close_tables(&h);
+    let h = if UNFILTERED.contains(&slug) { unfiltered_gate(&h) } else { h };
     let body = format!(r#"<article class="report"><p class="kicker">Nala Guide</p><h1>{}</h1>{h}</article>"#, esc(&title));
     Some((title, body))
 }
@@ -534,5 +542,21 @@ mod shelburne_tests {
         assert!(!b.contains("first owner was") && b.contains("Nothing good comes of these corporate acquisitions"));
         let (_, m) = super::guide("mame").expect("mame");
         assert!(m.contains(r#"<a href="/guide/shelburne-shipyard">"#));
+    }
+}
+
+#[cfg(test)]
+mod unfiltered_tests {
+    #[test]
+    fn unfiltered_pieces_open_behind_the_warning() {   // BJ Dec 30 2026
+        for g in super::UNFILTERED {
+            let (_, b) = super::guide(g).expect("unfiltered guide");
+            assert!(b.contains("<b>WARNING</b>") && b.contains("Read it anyway") && b.contains("<details class=\"unfiltered\">"), "{g}");
+            let d = crate::public::description_from(&b).unwrap_or_default();
+            assert!(!d.contains("WARNING") && !d.contains("curator, unfiltered: coarse"), "{g}: the warning is not the search description: {d}");
+        }
+        assert!(super::class_note("Little Harbor 53").contains("/guide/blue-star") && !super::class_note("Little Harbor 53").contains("puke"));
+        let (_, m) = super::guide("mame").expect("mame");
+        assert!(!m.contains("WARNING"));
     }
 }

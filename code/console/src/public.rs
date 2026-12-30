@@ -95,7 +95,7 @@ pub(crate) fn description_from(body: &str) -> Option<String> {
         let tag = &rest[start..open_end];
         let close = open_end + rest[open_end..].find("</p>")?;
         at = close + 4;
-        if !(tag == "<p>" || tag.starts_with("<p ")) || tag.contains("kicker") || tag.contains("tabs") { continue; }
+        if !(tag == "<p>" || tag.starts_with("<p ")) || tag.contains("kicker") || tag.contains("tabs") || tag.contains("warn") { continue; }
         let inner = &rest[open_end..close];
         let mut t = String::new(); let mut linked = 0usize; let mut inside = false; let mut in_link = false;
         let mut tagbuf = String::new();
