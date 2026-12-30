@@ -36,6 +36,7 @@ const GUIDES: &[(&str, &str)] = &[
     ("mame", include_str!("../editorial/mame.md")),
     ("mary-ellen", include_str!("../editorial/mary_ellen.md")),   // BJ Dec 30 2026: "I'm in love"   // BJ Dec 30 2026: "our next cover girl"
     ("love-and-war", include_str!("../editorial/love_and_war.md")),   // BJ Dec 30 2026: "my kinda old girl showing them what's what at her age"
+    ("shelburne-shipyard", include_str!("../editorial/shelburne_shipyard.md")),   // BJ Dec 30 2026: "definitely a heritage yard... tell the story of the steamers"
 ];
 /// The Tall Sea Tales page (/tall-sea-tales; his name for it): every piece on the site, grouped (BJ Dec 16 2026: "these need to be more prominent")
 const STORIES: &str = include_str!("../editorial/tall_sea_tales.md");
@@ -43,12 +44,37 @@ const STORIES: &str = include_str!("../editorial/tall_sea_tales.md");
 const FOR_EVERY_CLASS: &[&str] = &["insurance"];
 
 /// An explainer page as (title, HTML), or None for an unknown slug.
+/// [words](/our/page) inside a paragraph becomes a link; only our own pages (BJ Dec 30 2026, Shelburne Shipyard to MAME and the curator)
+fn inline_links(p: &str) -> String {
+    let mut out = String::new();
+    let mut rest = p;
+    while let Some(i) = rest.find('[') {
+        let after = &rest[i + 1..];
+        if let Some((t, tail)) = after.split_once("](/") {
+            if !t.contains('[') {
+                if let Some(j) = tail.find(')') {
+                    let u = &tail[..j];
+                    if !u.contains(char::is_whitespace) {
+                        out += &rest[..i];
+                        out += &format!(r#"<a href="/{}">{}</a>"#, u, t);
+                        rest = &tail[j + 1..];
+                        continue;
+                    }
+                }
+            }
+        }
+        out += &rest[..=i];
+        rest = after;
+    }
+    out + rest
+}
+
 pub fn guide(slug: &str) -> Option<(String, String)> {
     let text = GUIDES.iter().find(|(s, _)| *s == slug)?.1;
     let mut title = String::new();
     let mut h = String::new();
     let mut cur = String::new();
-    let flush = |cur: &mut String, h: &mut String| if !cur.is_empty() { *h += &format!("<p>{}</p>", esc(cur)); cur.clear(); };
+    let flush = |cur: &mut String, h: &mut String| if !cur.is_empty() { *h += &format!("<p>{}</p>", inline_links(&esc(cur))); cur.clear(); };
     for line in text.lines() {
         let l = line.trim();
         if let Some(t) = l.strip_prefix("## ") { flush(&mut cur, &mut h); h += &format!("<h2>{}</h2>", esc(t)); }
@@ -495,5 +521,18 @@ mod boatyard_ten_tests {
     fn the_curator_unfiltered() {   // BJ Dec 30 2026: cleaned up, not sanitized
         let t = super::GUIDES.iter().find(|g| g.0 == "boatyard-ten").expect("boatyard-ten").1;
         for w in ["boatyard ten", "Jabsco", "hen's teeth", "Beneteaus and Hunters", "fucking buoy", "wireless headsets", "dating profile"] { assert!(t.contains(w), "{w}"); }
+    }
+}
+
+#[cfg(test)]
+mod shelburne_tests {
+    #[test]
+    fn shelburne_tells_the_steamers_and_links_brewster() {   // BJ Dec 30 2026
+        let (t, b) = super::guide("shelburne-shipyard").expect("shelburne-shipyard");
+        assert!(t.starts_with("Shelburne Shipyard"));
+        assert!(b.contains("CHATEAUGAY") && b.contains("John G. Alden") && b.contains("/about#brewster") && b.contains("/guide/mame") && b.contains("Walley World"));
+        assert!(!b.contains("first owner was") && b.contains("Nothing good comes of these corporate acquisitions"));
+        let (_, m) = super::guide("mame").expect("mame");
+        assert!(m.contains(r#"<a href="/guide/shelburne-shipyard">"#));
     }
 }

@@ -8,7 +8,7 @@ In the fall of 1974 a sailor on Lake Champlain who had already owned two Hinckle
 {PIC:mame-tartan-41-dockside.jpg|MAME today. Fifty-odd years on, still turning heads at the dock.}
 
 ## A hull with the deck unattached
-Bob Hinckley, of the Hinckley family, was then Tartan's dealer at Bass Harbor, Maine, and with his help her first owner got to Charlie Britton, Tartan's boss, and talked him into something Tartan did not do: sell him a Tartan 41 hull with the deck left off. The Sparkman & Stephens design came from Grand River, Ohio, as a bare Airex-cored hull with the original deep keel. Everything else was done at Shelburne Shipyard, on Lake Champlain.
+Bob Hinckley, of the Hinckley family, was then Tartan's dealer at Bass Harbor, Maine, and with his help her first owner got to Charlie Britton, Tartan's boss, and talked him into something Tartan did not do: sell him a Tartan 41 hull with the deck left off. The Sparkman & Stephens design came from Grand River, Ohio, as a bare Airex-cored hull with the original deep keel. Everything else was done at [Shelburne Shipyard](/guide/shelburne-shipyard), on Lake Champlain.
 
 They built her for cruising and for comfort. The yard was told to build her interior with little or no regard to weight, and to make it perfect: solid teak, proper joinery, nothing skimped to save a pound. In her first owner's own words no thought at all was given to saving weight. The cockpit was done over in teak, with sail lockers. A teak toe-rail went on. She came out at more than 22,000 pounds, heavy for a 41, and handsome: on the lake, he wrote, she was admired more than most, and he put it down to the teak.
 

@@ -21,6 +21,7 @@
 /guide/mame | MAME: the Tartan 41 that set out to beat a Hinckley | A bare Tartan hull in 1974, finished on Lake Champlain by a two-time Hinckley owner, redrawn by Sparkman & Stephens, 4th in class to Bermuda. Better now than the day she was built.
 /guide/mary-ellen | MARY ELLEN: the little Concordia that won the Bermuda Race | A family cruising yawl from Padanaram won her division to Bermuda in 1978, and broke her starboard frames doing it. Eight names, one boat, rebuilt on a farm in South Carolina.
 /guide/roseway | ROSEWAY: the last of the racing fishermen | Built in Essex in 1925 to beat Bluenose, a Boston pilot boat for thirty years, lost in Rockland Harbor at 101. And how the Yankee schooners and Bluenose raced for the North Atlantic.
+/guide/shelburne-shipyard | Shelburne Shipyard: two hundred years on Lake Champlain | Twelve steamers, a hull cut in twenty pieces to become the MOUNT WASHINGTON, subchasers in 1942, a steamboat graveyard in the basin, and MAME.
 
 ## The people
 /luminaries | Luminaries of American yachting | Dennis Conner, Buddy Melges, Ted Turner and the others who sailed so hard that the sport never looked the same after.

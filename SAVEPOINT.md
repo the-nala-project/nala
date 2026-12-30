@@ -1,4 +1,7 @@
-# NOW Dec 30 2026, 5:45 PM
+# NOW Dec 30 2026, 6:20 PM
+- dec30i READY (BJ yes 18:07): Tall Sea Tales motto; MAME interior-weight line + link to /guide/shelburne-shipyard (new: steamers, Mount
+  Washington hull, Alden, subchasers, graveyard, Griswolds + Walley World joke, BJ's Safe Harbor take); /about#brewster (PG year, Bates);
+  Heritage yards on /services/yards; in-sentence [links](/page) in guides. Drop approved: old MAME weight paragraph. Pricing/legal/titles -> dec30j.
 - LIVE 17:28: dec30h quick release af53bce (BJ: "completed returned 0 success"). One H1 per page (site name is a div, looks the same),
   each page its own meta description from its opening words. Checked live: /, /about, /guide/mame one H1 each, own descriptions.
 - dec30g live 15:43 (100957d): held migration 98 moved to docs/held/20261230000098_image_credited_licenses.sql so quick.sh could ship the
