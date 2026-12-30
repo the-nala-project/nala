@@ -146,6 +146,7 @@ fn is_rig_name(s: &str) -> bool {
 /// /tall-sea-tales: the pieces by group, each with a line on what it is about.
 pub fn stories() -> String {
     let mut h = String::from(r#"<article class="report"><p class="kicker">Pedigreed Yacht Guide</p><h1>Tall Sea Tales</h1>
+<blockquote class="motto" style="margin:4px 0 14px;font-style:italic">“Don’t spoil a good story by telling the truth!” <span style="font-style:normal">— Mrs. Isabella Stewart Gardner</span></blockquote>
 <p class="lede">The boats, the people who built and sailed them, and the ideas that changed them. All in one place. The name is a joke. The stories are real.</p>"#);
     for l in STORIES.lines().map(str::trim) {
         if let Some(g) = l.strip_prefix("## ") { h += &format!("<h2>{}</h2>", esc(g)); }

@@ -22,6 +22,18 @@ Read this before any site map, home page or reorganising work.
   sense buyers need (common sense, as we all know, ain't that common). What's out is step-by-step how-to for the owner with a
   roller and a weekend.
 
+## Pride of ownership (BJ, Dec 30 2026: "very few people fall in love with a Hunter sailboat that way")
+- These boats are loved. They stay in one family for two, sometimes three generations, and their owners are proud of them and
+  glad to share them, as Mr. Reagan did with MAME: the film, the photographs, the history.
+- That fondness is part of the pedigree, so it is a thread through the whole site and not one page: the family boat on the home
+  page, the owner's own words and pictures on a boat's record, the generations a class has stayed in families.
+- These yachts are kinetic art (BJ's words; use them on the site). Each is one of a kind because of the people who sailed her.
+- BJ's line for it, to use as written: people talk about how their great-grandmother found an actual little Degas, but they
+  can't tell the story of how they sailed it to Bermuda or the Bahamas with the children before they became asshole teenagers. Some people can talk... not everybody's grandmom was in Paris in the '20s banging
+  Ernie Hemingway.
+- Beckon families, owners and former owners to share their stories of life aboard: that is what personalises each record.
+  The site should feel like somewhere they want to send their boat's story, not just a catalogue that lists it.
+
 ## Order of work (agreed Dec 30 2026)
 1. Home page speed (done: served from memory, rebuilt behind the visitor).
 2. A site map of every page we have, grouped (yacht records; class, builder and designer directories; buyer education; tall tales

@@ -1,4 +1,19 @@
-# NOW Dec 30 2026, 2:10 PM
+# NOW Dec 30 2026, 5:45 PM
+- LIVE 17:28: dec30h quick release af53bce (BJ: "completed returned 0 success"). One H1 per page (site name is a div, looks the same),
+  each page its own meta description from its opening words. Checked live: /, /about, /guide/mame one H1 each, own descriptions.
+- dec30g live 15:43 (100957d): held migration 98 moved to docs/held/20261230000098_image_credited_licenses.sql so quick.sh could ship the
+  speed fix; it goes back to db/migrations on BJ's word (then re-run add_images for /Users/bj/nala-project/incoming/ss47).
+- OpenSEO wired in (BJ). Ask before batches over 2,000 credits.
+- Revamp brief: docs/REVAMP_BRIEF.md now has "Pride of ownership": family boats over 2-3 generations, Mr. Reagan's MAME, "kinetic art",
+  BJ's Degas / asshole teenagers / grandmom banging Ernie Hemingway line (as written), invite families and former owners to send stories.
+- Site map doc https://claude.ai/artifact/5SQjUZV1Sw6LwyQ3mTzNeG: BJ's answers: 1 five groups ok; 2 Pricing to footer, not conspicuous;
+  3 fold legal into one page; 4 shorten titles as needed; 5 leave Sedans alone; 6 no DIY seen.
+- NEXT RELEASE dec30i (show BJ first): Tall Sea Tales motto (committed, editorial.rs: Mrs. Isabella Stewart Gardner, "Don't spoil a good
+  story by telling the truth!"); Pricing + Sample to a quiet footer link; legal pages folded into one with old URLs forwarding to sections;
+  drop " · Pedigreed Yacht Guide" only where a title is too long. Then: home page mock-up with family boat, kinetic art, the Degas line,
+  the open door to owners.
+
+# Dec 30 2026, 2:10 PM
 - LIVE 14:03: quick release aa46df0 (dec30d, exit 0, 12 min, page check went straight through). Carries: MAME the home cover girl (ANNABELLE
   moved over), Tall Sea Tales at the bottom of the home page, /guide/mame, /guide/mary-ellen (Concordia #26, Facebook photo credited),
   /guide/love-and-war (S&S 47, three Hobarts in 33 years, 4th overall at 53), Roseway refit + NEWS CENTER Maine film, JESS CONN Kid Rock film,
