@@ -35,6 +35,7 @@ const GUIDES: &[(&str, &str)] = &[
     ("boatyard-ten", include_str!("../editorial/boatyard_ten.md")),   // BJ Dec 30 2026: the curator, unfiltered
     ("mame", include_str!("../editorial/mame.md")),
     ("mary-ellen", include_str!("../editorial/mary_ellen.md")),   // BJ Dec 30 2026: "I'm in love"   // BJ Dec 30 2026: "our next cover girl"
+    ("love-and-war", include_str!("../editorial/love_and_war.md")),   // BJ Dec 30 2026: "my kinda old girl showing them what's what at her age"
 ];
 /// The Tall Sea Tales page (/tall-sea-tales; his name for it): every piece on the site, grouped (BJ Dec 16 2026: "these need to be more prominent")
 const STORIES: &str = include_str!("../editorial/tall_sea_tales.md");
@@ -442,6 +443,17 @@ mod mary_ellen_tests {
     fn mary_ellen() {
         let (t, b) = super::guide("mary-ellen").expect("mary-ellen");
         assert!(t.starts_with("MARY ELLEN") && b.contains("/stock/mary-ellen-concordia-26.jpg") && b.contains("Ivo Tsankov") && b.contains("/dossier/ae793504"));
+    }
+}
+
+#[cfg(test)]
+mod love_and_war_tests {
+    #[test]
+    fn love_and_war() {   // BJ Dec 30 2026
+        let (t, b) = super::guide("love-and-war").expect("love-and-war");
+        assert!(t.starts_with("LOVE & WAR") || t.starts_with("LOVE &amp; WAR"));
+        for w in ["1974", "1978", "2006", "FREYA", "Cabbage Tree", "4th overall", "my kind of old girl", "Her particulars"] { assert!(b.contains(w), "{w}"); }
+        for n in ["Simon", "Phil", "Lindsay", "Shipway"] { assert!(!b.contains(n), "no later owners or crew named: {n}"); }
     }
 }
 

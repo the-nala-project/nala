@@ -16,6 +16,7 @@
 /builders?kind=power#b-riva | The Riva legacy: the Italian Hinckley | A storm on an Italian lake in 1842, four generations of one family, and the mahogany Aquarama that people call the Ferrari of the boat world.
 /guide/chris-craft-runabouts | The American Rivas: Chris-Craft's mahogany runabouts | Before there was an Aquarama there was a Chris-Craft.
 /guide/dunkirk-little-ships | The Little Ships of Dunkirk | In 1940 Britain sent everything that floated, and brought its army home.
+/guide/love-and-war | LOVE & WAR: 53 years old and still showing them what's what | A wooden S&S 47 from 1973 that won the Sydney Hobart three times in 33 years, kept by one family for three generations, and led this year's race on handicap at 53.
 /guide/jess-conn | JESS CONN: the first Nordhavn 80, and a hell of a last voyage | Aground at Ocean Reef in May, raided in Nantucket Harbor in September. Not a superyacht: a really, really nice big trawler, with a provenance few can match.
 /guide/mame | MAME: the Tartan 41 that set out to beat a Hinckley | A bare Tartan hull in 1974, finished on Lake Champlain by a two-time Hinckley owner, redrawn by Sparkman & Stephens, 4th in class to Bermuda. Better now than the day she was built.
 /guide/mary-ellen | MARY ELLEN: the little Concordia that won the Bermuda Race | A family cruising yawl from Padanaram won her division to Bermuda in 1978, and broke her starboard frames doing it. Eight names, one boat, rebuilt on a farm in South Carolina.

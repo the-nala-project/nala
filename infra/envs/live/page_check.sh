@@ -60,7 +60,7 @@ if [ -n "$GONE" ]; then
   # instead of the run stopping and being started again with a file of approved lines. Unattended, it still stops.
   if [ -r /dev/tty ] && [ -z "${NO_ASK:-}" ]; then
     printf '\nThese would drop off a public page:\n%s\n\nType yes to let them go and carry on, anything else to stop: ' "$GONE" > /dev/tty
-    while read -r -t 0.3 -n 10000 _ < /dev/tty; do :; done   # throw away keys pressed while the check ran (Dec 30 2026: stray keys spoiled the yes)
+    while read -r -t 1 -n 10000 _ < /dev/tty; do :; done   # throw away keys pressed while the check ran (Dec 30 2026: stray keys spoiled the yes)
     read -r ANS < /dev/tty || ANS=
     ANS=$(printf '%s' "$ANS" | tr -cd '[:alpha:]' | tr '[:upper:]' '[:lower:]')
     case "$ANS" in *yes) ;; *) die "stopped: BJ did not let these go (answer read: '$ANS')" ;; esac
