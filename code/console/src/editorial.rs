@@ -36,6 +36,7 @@ const GUIDES: &[(&str, &str)] = &[
     ("mame", include_str!("../editorial/mame.md")),
     ("mary-ellen", include_str!("../editorial/mary_ellen.md")),   // BJ Dec 30 2026: "I'm in love"   // BJ Dec 30 2026: "our next cover girl"
     ("love-and-war", include_str!("../editorial/love_and_war.md")),   // BJ Dec 30 2026: "my kinda old girl showing them what's what at her age"
+    ("my-blue-moby-dick", include_str!("../editorial/my_blue_moby_dick.md")),   // BJ Dec 30 2026: curator unfiltered, offer and all
     ("blue-star", include_str!("../editorial/blue_star.md")),   // BJ Dec 30 2026: the curator, unfiltered
     ("shelburne-shipyard", include_str!("../editorial/shelburne_shipyard.md")),   // BJ Dec 30 2026: "definitely a heritage yard... tell the story of the steamers"
 ];
@@ -71,7 +72,7 @@ fn inline_links(p: &str) -> String {
 }
 
 /// The curator, unfiltered (BJ Dec 30 2026): these open behind a warning, South Park style, and the reader clicks through it
-pub const UNFILTERED: &[&str] = &["boatyard-ten", "blue-star"];
+pub const UNFILTERED: &[&str] = &["boatyard-ten", "blue-star", "my-blue-moby-dick"];
 fn unfiltered_gate(h: &str) -> String {
     format!(r#"<div class="warning" style="border:2px solid #b3261e;border-radius:6px;padding:14px 18px;margin:12px 0 18px;background:rgba(179,38,30,.06)"><p class="warn" style="margin:0 0 6px"><b>WARNING</b></p><p class="warn" style="margin:0">What follows is the curator, unfiltered: coarse language, crude jokes and opinions nobody asked for. Due to its content it should not be read by anyone. It is certainly not for the easily offended, the politically correct, or anyone with a shred of common decency.</p></div><details class="unfiltered"><summary style="cursor:pointer;color:var(--accent);font-weight:600;margin-bottom:12px">You have been warned. Read it anyway →</summary>{h}</details>"#)
 }
@@ -558,5 +559,15 @@ mod unfiltered_tests {
         assert!(super::class_note("Little Harbor 53").contains("/guide/blue-star") && !super::class_note("Little Harbor 53").contains("puke"));
         let (_, m) = super::guide("mame").expect("mame");
         assert!(!m.contains("WARNING"));
+    }
+}
+
+#[cfg(test)]
+mod moby_tests {
+    #[test]
+    fn my_blue_moby_dick_is_unfiltered_with_her_film() {   // BJ Dec 30 2026
+        let (t, b) = super::guide("my-blue-moby-dick").expect("moby");
+        assert!(t.starts_with("My blue Moby Dick") && b.contains("fiberglass shithouse") && b.contains("$315,000") && b.contains("0Ekkl-MvLYc"));
+        assert!(b.contains("<b>WARNING</b>") && !b.contains("{FILM") && !b.contains('*') && !b.contains("bungalow") && !b.contains("Randy"));
     }
 }

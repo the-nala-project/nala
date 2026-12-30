@@ -1,4 +1,4 @@
-<!-- PRIVATE. Curator Unfiltered, APPROVED by BJ Dec 16 2026: "That's me, keep it". Behind the paywall only: holds the refused $315K offer. Never commit.
+<!-- Draft kept for the record. ON THE SITE since Dec 30 2026 as /guide/my-blue-moby-dick (code/console/editorial/my_blue_moby_dick.md): BJ "I don't care about the offer being public".
 Left out: the Florida home, the brokers, the line about Captain Q and Randy. Song titles only, no lyrics.
 Sources: his words in CURATORS_WORDS.md; film 0Ekkl-MvLYc (ONE LOVE at 0:10, head at 19:19). -->
 
