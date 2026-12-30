@@ -456,3 +456,6 @@ A good sailing boat, but a bit wet in a seaway: that fine bow knifes through the
 One owner has had a 1976 Swan 41, hull 49 of the 61 built, since 2012, and has sailed her more than 15,000 miles: a marvellous boat, top quality construction.
 
 On Lake Erie one Swan 41 raced against eight or ten Tartan 41s. The Tartans were faster unless it was blowing hard upwind; overall she was competitive, and she cost a great deal more.
+
+## Little Harbor 53
+A film star in the class: BLUE STAR, a 1988 Little Harbor 53, had a part in Failure to Launch (2006), with Matthew McConaughey and Sarah Jessica Parker. Off the set she has cruised the East Coast and the Caribbean with only three owners in her first 33 years, kept in her own slip at Oxford, Maryland, and refitted again in 2022 to 2024.
