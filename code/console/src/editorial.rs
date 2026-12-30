@@ -33,6 +33,7 @@ const GUIDES: &[(&str, &str)] = &[
     ("jess-conn", include_str!("../editorial/jess_conn.md")),   // BJ Dec 29 2026
     ("roseway", include_str!("../editorial/roseway.md")),   // BJ Dec 30 2026
     ("boatyard-ten", include_str!("../editorial/boatyard_ten.md")),   // BJ Dec 30 2026: the curator, unfiltered
+    ("mame", include_str!("../editorial/mame.md")),   // BJ Dec 30 2026: "our next cover girl"
 ];
 /// The Tall Sea Tales page (/tall-sea-tales; his name for it): every piece on the site, grouped (BJ Dec 16 2026: "these need to be more prominent")
 const STORIES: &str = include_str!("../editorial/tall_sea_tales.md");
@@ -53,6 +54,14 @@ pub fn guide(slug: &str) -> Option<(String, String)> {
         else if l.starts_with("classes:") || l.starts_with("<!--") { continue; }
         else if l.starts_with('|') { flush(&mut cur, &mut h); h += &table_row(l); }
         else if l.starts_with("{FILM:") { flush(&mut cur, &mut h); h += &crate::videos::fill_films(l); }
+        else if let Some(n) = l.strip_prefix("{PIC:").and_then(|r| r.strip_suffix('}')) {   // {PIC:file in stock|caption}: a picture with its credit (BJ Dec 30 2026, MAME)
+            flush(&mut cur, &mut h);
+            let (file, cap) = n.split_once('|').unwrap_or((n, ""));
+            if let Some(a) = crate::stock::list().into_iter().find(|a| a.file == file) {
+                h += &format!(r#"<figure style="margin:18px 0"><img src="/stock/{}" loading="lazy" style="width:100%;max-width:760px;border-radius:6px" alt="{}"><figcaption style="color:var(--muted);font-size:14px;margin-top:6px">{} <span class="muted">· {}</span></figcaption></figure>"#,
+                    esc(&a.file), esc(&a.title), esc(if cap.is_empty() { &a.title } else { cap }), esc(&a.author));
+            }
+        }
         else if let Some(n) = l.strip_prefix("{NOTE:").and_then(|r| r.strip_suffix('}')) {   // {NOTE:words to click|paragraph|paragraph} opens in place
             flush(&mut cur, &mut h);
             let mut parts = n.split('|');
@@ -422,6 +431,18 @@ mod hatteras_tests {
         let b = super::builder_bio("Hatteras Yachts");
         assert!(b.contains("Willis Slane") && b.contains("embed/NsK6jo_SNpk?start=338"));
         assert!(b.contains(r#"<a href="/guide/carolina-sportfishermen">"#));
+    }
+}
+
+#[cfg(test)]
+mod mame_tests {
+    #[test]
+    fn mame_has_her_pictures() {   // BJ Dec 30 2026
+        let (t, b) = super::guide("mame").expect("mame");
+        assert!(t.starts_with("MAME"));
+        assert_eq!(b.matches(r#"<img src="/stock/mame-tartan-41-"#).count(), 5, "five pictures, every one on the credit list");
+        assert!(b.contains("Courtesy of her owner") && b.contains("4th in class") && b.contains("/class/tartan-41") && !b.contains("{PIC"));
+        assert!(!b.contains("Griswold") && !b.contains("Regan"), "no owner names");
     }
 }
 

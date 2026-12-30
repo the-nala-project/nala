@@ -17,6 +17,7 @@
 /guide/chris-craft-runabouts | The American Rivas: Chris-Craft's mahogany runabouts | Before there was an Aquarama there was a Chris-Craft.
 /guide/dunkirk-little-ships | The Little Ships of Dunkirk | In 1940 Britain sent everything that floated, and brought its army home.
 /guide/jess-conn | JESS CONN: the first Nordhavn 80, and a hell of a last voyage | Aground at Ocean Reef in May, raided in Nantucket Harbor in September. Not a superyacht: a really, really nice big trawler, with a provenance few can match.
+/guide/mame | MAME: the Tartan 41 that set out to beat a Hinckley | A bare Tartan hull in 1974, finished on Lake Champlain by a two-time Hinckley owner, redrawn by Sparkman & Stephens, 4th in class to Bermuda. Better now than the day she was built.
 /guide/roseway | ROSEWAY: the last of the racing fishermen | Built in Essex in 1925 to beat Bluenose, a Boston pilot boat for thirty years, lost in Rockland Harbor at 101. And how the Yankee schooners and Bluenose raced for the North Atlantic.
 
 ## The people

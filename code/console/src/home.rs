@@ -107,8 +107,20 @@ fn film_fits(title: &str, name: Option<&str>, class: Option<&str>) -> bool {
     name.is_some_and(|n| n.len() > 2 && t.contains(&n.to_lowercase())) || builder.is_some_and(|b| b.len() > 2 && t.contains(&b))
 }
 
+/// The boat with a story, chosen by BJ: (picture in stock, name line, two sentences, page). None = back to the weekly pick.
+const COVER_GIRL: Option<(&str, &str, &str, &str)> = Some(("mame-tartan-41-dockside.jpg", "MAME, a 1974 Tartan 41",
+    "Her first owner had owned two Hinckleys and wanted his next boat as good or better. He bought a bare Tartan hull, finished her on Lake Champlain, had Sparkman & Stephens redraw her keel and rudder, and took her to 4th in class in the Bermuda Race.",
+    "/guide/mame"));
+
+fn cover_girl((pic, name, words, page): (&str, &str, &str, &str)) -> String {
+    format!(r#"<section class="weekboat"><p class="kicker">A boat with a story · the curator's pick</p><a class="thumb" href="{page}"><img src="/stock/{}" alt="{}" loading="lazy"></a><div><h2><a href="{page}">{}</a></h2><p>{}</p><p><a href="{page}"><b>Read her story →</b></a> <span class="muted">her papers, her racing, and the boat she is today.</span></p></div></section>"#,
+        esc(pic), esc(name), esc(name), esc(words))
+}
+
 /// A boat with a story: one named hull with a film, a different one each week (the same all week for everyone)
 pub async fn boat_of_the_week(conn: &mut PgConnection) -> Result<String> {
+    // BJ Dec 30 2026: "She is our next 'cover girl'... move annabelle over and feature Mame." The weekly pick waits while a cover girl is set.
+    if let Some(c) = COVER_GIRL { return Ok(cover_girl(c)) }
     let row = sqlx::query(sqlx::AssertSqlSafe(format!("SELECT h.entity_id::text, v.url, v.channel, v.title, {HULL_FACTS}
           FROM gold.hull_video v JOIN core.entity h ON h.entity_id = v.hull_id AND h.merged_into IS NULL
          WHERE v.status = 'accepted' AND v.url LIKE '%youtu%'
