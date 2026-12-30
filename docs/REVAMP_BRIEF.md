@@ -16,6 +16,8 @@ Read this before any site map, home page or reorganising work.
 - Extremely interesting tall tales and trivia, combined with real information that matters to the buyer he is writing for.
 - That buyer: about $200,000 all in, price plus what it takes to put her right. Not the tip-and-roll crowd attempting an Awlgrip
   job with the bugs flying into the two-part poly.
+- Not a DIY site. Not a fix-up-this-old-Catalina site. Refit content is about what a proper yard does and what it costs you,
+  so you buy right; it is never a how-to for doing it yourself.
 
 ## Order of work (agreed Dec 30 2026)
 1. Home page speed (done: served from memory, rebuilt behind the visitor).
