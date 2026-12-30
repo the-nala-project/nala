@@ -26,7 +26,19 @@ pub fn missing() -> String {
 pub fn page(title: &str, body: &str) -> String { page_meta(title, None, None, body) }
 
 /// The same page with its own search-engine description and canonical address (boat pages, BJ Dec 9 2026: "sell")
-pub fn page_meta(title: &str, description: Option<&str>, canonical: Option<&str>, body: &str) -> String {
+pub fn page_meta(title: &str, description: Option<&str>, canonical: Option<&str>, body: &str) -> String { page_full(title, description, canonical, None, body) }
+
+/// A guide page shared on Facebook and the like shows a frame of its first film, not the house picture (BJ Dec 30 2026: ROSEWAY on
+/// the rocks). Only the preview card changes; the page looks the same.
+pub fn page_shared(title: &str, body: &str) -> String {
+    let film = body.split("youtube.com/embed/").nth(1).or_else(|| body.split("youtube-nocookie.com/embed/").nth(1))
+        .map(|r| r.chars().take_while(|c| c.is_ascii_alphanumeric() || *c == '-' || *c == '_').collect::<String>())
+        .filter(|id| id.len() == 11).map(|id| format!("https://i.ytimg.com/vi/{id}/hqdefault.jpg"));
+    page_full(title, None, None, film.as_deref(), body)
+}
+
+fn page_full(title: &str, description: Option<&str>, canonical: Option<&str>, image: Option<&str>, body: &str) -> String {
+    let image = image.map(esc).unwrap_or_else(|| format!("{}/stock/hinckley-bermuda-40-yawl.jpg", crate::stripe::public_url().trim_end_matches('/')));
     let description = esc(description.unwrap_or("Pedigreed Yacht Guide: the sourced pedigree of classic American and heirloom sailing and power yachts, class by class and hull by hull."));
     let canonical = canonical.map(|c| format!(r#"<link rel="canonical" href="{}">"#, esc(c))).unwrap_or_default();
     format!(r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
@@ -34,7 +46,7 @@ pub fn page_meta(title: &str, description: Option<&str>, canonical: Option<&str>
 <title>{} · Pedigreed Yacht Guide</title>
 <meta property="og:type" content="website"><meta property="og:site_name" content="Pedigreed Yacht Guide"><meta property="og:title" content="{}">
 <meta property="og:description" content="The sourced pedigree of classic American and heirloom yachts, class by class and hull by hull.">
-<meta property="og:image" content="{}/stock/hinckley-bermuda-40-yawl.jpg"><meta name="twitter:card" content="summary_large_image">
+<meta property="og:image" content="{image}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%233a1c12'/%3E%3Cpath d='M15 4v19H6zM17 8v15h8zM5 25h22l-3 4H8z' fill='%23c9a46b'/%3E%3C/svg%3E"><style>{}{}{}
 header.pub h1 a.home {{ display:flex; flex-direction:column; line-height:1.05; }} .powered {{ font-family:var(--sans); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--brass); font-weight:600; margin-top:3px; }}
 header.pub {{ display:flex; align-items:center; gap:24px; padding:14px 28px; }} header.pub nav {{ background:none; border:0; padding:0; display:flex; gap:18px; }}
@@ -54,7 +66,7 @@ header.pub nav {{ overflow:visible; max-height:none; min-height:0; flex-wrap:wra
 </style></head><body style="height:auto;display:block">
 <header class="pub"><h1><a href="/" class="home">Pedigreed Yacht Guide<small class="powered">Powered by Nala</small></a></h1><nav><a href="/">Home</a><a href="/sail">Sail</a><a href="/finder">Finder</a><a href="/fleet">Fleet</a><a href="/voyages">Where in the World</a><a href="/power">Power</a><a href="/builders">Builders</a><a href="/designers">Designers</a><a href="/guide/materials-and-techniques">Materials &amp; Techniques</a><a href="/tall-sea-tales">Tall Sea Tales</a><a href="/services">Yard Services</a><a href="/pricing">Pricing</a><a href="/account">Account</a></nav></header>
 <main style="display:block;padding:0 24px 40px">{}</main>{}</body></html>"#,
-        esc(title), esc(title), crate::stripe::public_url().trim_end_matches('/'), crate::CSS, crate::report::REPORT_CSS, crate::home::CSS, body, crate::site::footer())
+        esc(title), esc(title), crate::CSS, crate::report::REPORT_CSS, crate::home::CSS, body, crate::site::footer())
 }
 
 /// "← All classes" trail above a page; on a boat page it also links the boat's class (the first class link in the page)
@@ -582,5 +594,16 @@ mod tests {
         assert_eq!(name_length("Sabre 362 (2000 on)"), None);
         assert_eq!(name_length("Morris Frances"), None);
         assert_eq!(name_length("Grand Banks 47 (2000 on)"), Some(47.0));
+    }
+}
+
+#[cfg(test)]
+mod shared_tests {
+    #[test]
+    fn guide_preview_is_its_first_film() {   // BJ Dec 30 2026: the Facebook post shows ROSEWAY on the rocks
+        let (title, body) = crate::editorial::guide("roseway").expect("roseway");
+        let h = super::page_shared(&title, &body);
+        assert!(h.contains(r#"og:image" content="https://i.ytimg.com/vi/BaE_DF_wTHk/hqdefault.jpg""#), "{}", &h[..900]);
+        assert!(super::page("x", "<p>y</p>").contains("/stock/hinckley-bermuda-40-yawl.jpg"));
     }
 }
