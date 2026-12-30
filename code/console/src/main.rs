@@ -1616,9 +1616,25 @@ async fn map_land() -> Response {
       (axum::http::header::CACHE_CONTROL, "public, max-age=604800")], GZ).into_response()
 }
 
-async fn stock_file(Path(name): Path<String>) -> Result<Response, AppError> {
+async fn stock_file(Path(name): Path<String>, headers: HeaderMap) -> Result<Response, AppError> {
+    use axum::http::{header, StatusCode};
     let bytes = stock::file(&name)?;
-    Ok(([(axum::http::header::CONTENT_TYPE, "image/jpeg"), (axum::http::header::CACHE_CONTROL, "max-age=86400")], bytes).into_response())
+    let mime = if name.ends_with(".mp4") { "video/mp4" } else if name.ends_with(".png") { "image/png" } else { "image/jpeg" };
+    // films (BJ Dec 30 2026, MAME under sail): Safari and phones only play a video when the server answers byte ranges
+    let range = headers.get(header::RANGE).and_then(|v| v.to_str().ok()).and_then(|r| r.strip_prefix("bytes="))
+        .and_then(|r| r.split_once('-')).and_then(|(a, b)| {
+            let n = bytes.len();
+            let (start, end) = if a.is_empty() { let k: usize = b.parse().ok()?; (n.saturating_sub(k), n.checked_sub(1)?) }
+                               else { let s: usize = a.parse().ok()?; (s, if b.is_empty() { n.checked_sub(1)? } else { b.parse::<usize>().ok()?.min(n.checked_sub(1)?) }) };
+            (start <= end && end < n).then_some((start, end))
+        });
+    if let Some((start, end)) = range {
+        let total = bytes.len();
+        return Ok((StatusCode::PARTIAL_CONTENT, [(header::CONTENT_TYPE, mime.to_string()), (header::ACCEPT_RANGES, "bytes".to_string()),
+            (header::CONTENT_RANGE, format!("bytes {start}-{end}/{total}")), (header::CACHE_CONTROL, "max-age=86400".to_string())],
+            bytes[start..=end].to_vec()).into_response());
+    }
+    Ok(([(header::CONTENT_TYPE, mime), (header::ACCEPT_RANGES, "bytes"), (header::CACHE_CONTROL, "max-age=86400")], bytes).into_response())
 }
 
 async fn image_file(State(app): State<App>, Path(id): Path<i64>) -> Result<Response, AppError> {

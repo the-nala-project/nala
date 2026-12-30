@@ -1,3 +1,21 @@
+# NOW Dec 30 2026, 2:10 PM
+- LIVE 14:03: quick release aa46df0 (dec30d, exit 0, 12 min, page check went straight through). Carries: MAME the home cover girl (ANNABELLE
+  moved over), Tall Sea Tales at the bottom of the home page, /guide/mame, /guide/mary-ellen (Concordia #26, Facebook photo credited),
+  /guide/love-and-war (S&S 47, three Hobarts in 33 years, 4th overall at 53), Roseway refit + NEWS CENTER Maine film, JESS CONN Kid Rock film,
+  Tartan 41 and Swan 41 class notes. Checked by hand 14:05: all named pages 200, MAME on the home page, LOVE & WAR on /tall-sea-tales.
+- Earlier today: dec30 failed at push; dec30b live; dec30c stopped; dec30d failed twice (13:28 drop prompt; 13:50 the Mac's bash 3.2 refused
+  read -t 0.3). Fixes 85dec14 (stray keys) and aa46df0 (whole-second wait).
+- BJ'S NEW RULE (Dec 30, "from now on do it that way"): before any release command, run the page check myself, show BJ every line that would
+  drop, and on his yes put them in the APPROVED_DROPS file first, so the release never stops to ask him at the terminal.
+- Cape Dory under 35 ft: BJ did authorize it (migration 66, Dec 2); "No that's ok."
+- READY, not loaded: S&S 47 class with LOVE & WAR, SAUDADE, PROSPECT OF WHITBY (BJ: "3 47's will make a class"): data/curation/ss_47.sql,
+  run with infra/envs/live/mutate.sh bash data/curation/ss_47_live.sh. LOVE & WAR guide now says "classes: S&S 47" and links /class/s-s-47
+  (next release, after the load). Pictures: credits in data/curation/ss47_pics/credits.csv and /Users/bj/nala-project/incoming/ss47/;
+  auto mode blocked my downloads from arhv.sea.museum and yacht.de even with BJ's yes, so BJ saves the files himself.
+- READY for the next release: MAME film under sail (mp4 in stock, 6.8 MB, "Film by Mr. Reagan", BJ Dec 30) and the 1995 M.S. Regatta poster
+  (photograph K. H. Wolvington); {VID:film|poster|caption} in guides; /stock serves mp4 with byte ranges (Safari needs them).
+- BJ: write to people formally (Mr., Mrs., Miss), never first names, especially the first time.
+
 # NOW Dec 29 2026, 10:10 PM
 - LIVE 20:40: quick release 581b80f (dec29l): the 27 classes that showed the home schooner and have a film now show a frame of it. Verified 27/27.
 - OUTAGE about 20:40-21:55: after that deploy, 5 cold reads of the /voyages list (several minutes each, IO-bound on the small database) took

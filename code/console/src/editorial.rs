@@ -64,6 +64,15 @@ pub fn guide(slug: &str) -> Option<(String, String)> {
                     esc(&a.file), esc(&a.title), esc(if cap.is_empty() { &a.title } else { cap }), esc(&a.author));
             }
         }
+        else if let Some(n) = l.strip_prefix("{VID:").and_then(|r| r.strip_suffix('}')) {   // {VID:film in stock|poster in stock|caption}: a film file with its credit (BJ Dec 30 2026, MAME under sail)
+            flush(&mut cur, &mut h);
+            let mut p = n.splitn(3, '|');
+            let (file, poster, cap) = (p.next().unwrap_or(""), p.next().unwrap_or(""), p.next().unwrap_or(""));
+            if let Some(a) = crate::stock::list().into_iter().find(|a| a.file == file) {
+                h += &format!(r#"<figure style="margin:18px 0"><video controls playsinline preload="metadata" poster="/stock/{}" style="width:100%;max-width:760px;border-radius:6px;background:#000"><source src="/stock/{}" type="video/mp4"></video><figcaption style="color:var(--muted);font-size:14px;margin-top:6px">{} <span class="muted">· {}</span></figcaption></figure>"#,
+                    esc(poster), esc(&a.file), esc(if cap.is_empty() { &a.title } else { cap }), esc(&a.author));
+            }
+        }
         else if let Some(n) = l.strip_prefix("{NOTE:").and_then(|r| r.strip_suffix('}')) {   // {NOTE:words to click|paragraph|paragraph} opens in place
             flush(&mut cur, &mut h);
             let mut parts = n.split('|');
@@ -463,9 +472,10 @@ mod mame_tests {
     fn mame_has_her_pictures() {   // BJ Dec 30 2026
         let (t, b) = super::guide("mame").expect("mame");
         assert!(t.starts_with("MAME"));
-        assert_eq!(b.matches(r#"<img src="/stock/mame-tartan-41-"#).count(), 5, "five pictures, every one on the credit list");
+        assert_eq!(b.matches(r#"<img src="/stock/mame-tartan-41-"#).count(), 6, "six pictures, every one on the credit list");
+        assert!(b.contains(r#"<source src="/stock/mame-tartan-41-under-sail.mp4""#) && b.contains("Film by Mr. Reagan") && !b.contains("{VID"), "her film, credited as BJ asked (Dec 30 2026)");
         assert!(b.contains("Courtesy of her owner") && b.contains("4th in class") && b.contains("/class/tartan-41") && !b.contains("{PIC"));
-        assert!(!b.contains("Griswold") && !b.contains("Regan"), "no owner names");
+        assert!(!b.contains("Griswold") && !b.contains("Regan"), "no other names; Mr. Reagan only as the credit BJ asked for");
     }
 }
 
