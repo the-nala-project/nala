@@ -2,7 +2,7 @@
 - LIVE 20:40: quick release 581b80f (dec29l): the 27 classes that showed the home schooner and have a film now show a frame of it. Verified 27/27.
 - OUTAGE about 20:40-21:55: after that deploy, 5 cold reads of the /voyages list (several minutes each, IO-bound on the small database) took
   all 5 pool connections; every page but /healthz said "pool timed out". Cleared on its own before BJ's "kill what you need to"; nothing killed.
-  Fix in code (not yet live): one first read at a time (voyages.rs FIRST), the others wait without a connection. Release: dec29m.command.
+  Fix LIVE 22:27 (04c9c14, dec29m, exit 0): one first read at a time (voyages.rs FIRST). Site stayed up through the deploy.
 
 # NOW Dec 29 2026, 7:30 PM
 - LIVE 19:00: quick release bd769a2 (dec29k; backup quick_2026-12-29_1851, code + previous version a10475b). Carries: "Future classics:
