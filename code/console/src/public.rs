@@ -51,7 +51,9 @@ pub fn guide_shared(slug: &str, title: &str, body: &str) -> String {
 
 fn page_full(title: &str, description: Option<&str>, canonical: Option<&str>, image: Option<&str>, body: &str) -> String {
     let image = image.map(esc).unwrap_or_else(|| format!("{}/stock/hinckley-bermuda-40-yawl.jpg", crate::stripe::public_url().trim_end_matches('/')));
-    let description = esc(description.unwrap_or("Pedigreed Yacht Guide: the sourced pedigree of classic American and heirloom sailing and power yachts, class by class and hull by hull."));
+    // Each page its own search description, from its own opening words (BJ Dec 30 2026, after the SEO audit found one for all 50)
+    let own = if description.is_none() { description_from(body) } else { None };
+    let description = esc(description.or(own.as_deref()).unwrap_or("Pedigreed Yacht Guide: the sourced pedigree of classic American and heirloom sailing and power yachts, class by class and hull by hull."));
     let canonical = canonical.map(|c| format!(r#"<link rel="canonical" href="{}">"#, esc(c))).unwrap_or_default();
     format!(r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="{description}">{canonical}
@@ -60,7 +62,8 @@ fn page_full(title: &str, description: Option<&str>, canonical: Option<&str>, im
 <meta property="og:description" content="The sourced pedigree of classic American and heirloom yachts, class by class and hull by hull.">
 <meta property="og:image" content="{image}"><meta name="twitter:card" content="summary_large_image">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%233a1c12'/%3E%3Cpath d='M15 4v19H6zM17 8v15h8zM5 25h22l-3 4H8z' fill='%23c9a46b'/%3E%3C/svg%3E"><style>{}{}{}
-header.pub h1 a.home {{ display:flex; flex-direction:column; line-height:1.05; }} .powered {{ font-family:var(--sans); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--brass); font-weight:600; margin-top:3px; }}
+header.pub .sitename {{ font-family:var(--serif); font-weight:600; font-size:26px; margin:0; letter-spacing:.01em; }}
+header.pub .sitename a.home {{ display:flex; flex-direction:column; line-height:1.05; }} .powered {{ font-family:var(--sans); font-size:11px; letter-spacing:.18em; text-transform:uppercase; color:var(--brass); font-weight:600; margin-top:3px; }}
 header.pub {{ display:flex; align-items:center; gap:24px; padding:14px 28px; }} header.pub nav {{ background:none; border:0; padding:0; display:flex; gap:18px; }}
 header.pub nav a {{ color:#e9dcc6; text-decoration:none; }} .lede {{ font-family:var(--serif); font-size:21px; line-height:1.5; }}
 .classes {{ display:grid; grid-template-columns:repeat(auto-fill, minmax(230px, 1fr)); gap:12px; margin:14px 0; }}
@@ -76,9 +79,44 @@ header.pub nav {{ overflow:visible; max-height:none; min-height:0; flex-wrap:wra
 @media (max-width: 760px) {{ header.pub {{ flex-wrap:wrap; gap:8px; padding:12px 16px; }} header.pub nav {{ width:100%; gap:4px 16px; font-size:15px; }}
   header.pub nav a {{ padding:4px 0; }} .report table {{ display:block; max-width:100%; overflow-x:auto; }} .report h1 {{ font-size:38px; overflow-wrap:anywhere; }} main {{ padding:0 16px 32px !important; }} }}
 </style></head><body style="height:auto;display:block">
-<header class="pub"><h1><a href="/" class="home">Pedigreed Yacht Guide<small class="powered">Powered by Nala</small></a></h1><nav><a href="/">Home</a><a href="/sail">Sail</a><a href="/finder">Finder</a><a href="/fleet">Fleet</a><a href="/voyages">Where in the World</a><a href="/power">Power</a><a href="/builders">Builders</a><a href="/designers">Designers</a><a href="/guide/materials-and-techniques">Materials &amp; Techniques</a><a href="/tall-sea-tales">Tall Sea Tales</a><a href="/services">Yard Services</a><a href="/pricing">Pricing</a><a href="/account">Account</a></nav></header>
+<header class="pub"><div class="sitename"><a href="/" class="home">Pedigreed Yacht Guide<small class="powered">Powered by Nala</small></a></div><nav><a href="/">Home</a><a href="/sail">Sail</a><a href="/finder">Finder</a><a href="/fleet">Fleet</a><a href="/voyages">Where in the World</a><a href="/power">Power</a><a href="/builders">Builders</a><a href="/designers">Designers</a><a href="/guide/materials-and-techniques">Materials &amp; Techniques</a><a href="/tall-sea-tales">Tall Sea Tales</a><a href="/services">Yard Services</a><a href="/pricing">Pricing</a><a href="/account">Account</a></nav></header>
 <main style="display:block;padding:0 24px 40px">{}</main>{}</body></html>"#,
         esc(title), esc(title), crate::CSS, crate::report::REPORT_CSS, crate::home::CSS, body, crate::site::footer())
+}
+
+/// A page's search description from its own words: the first paragraph after its main heading with some text in it, tags out,
+/// cut near 155 characters at a word. None when the page has no such paragraph (the house line is used then).
+pub(crate) fn description_from(body: &str) -> Option<String> {
+    let rest = &body[body.find("</h1>")? + 5..];
+    let mut at = 0;
+    while let Some(i) = rest[at..].find("<p") {
+        let start = at + i;
+        let open_end = start + rest[start..].find('>')? + 1;
+        let tag = &rest[start..open_end];
+        let close = open_end + rest[open_end..].find("</p>")?;
+        at = close + 4;
+        if !(tag == "<p>" || tag.starts_with("<p ")) || tag.contains("kicker") || tag.contains("tabs") { continue; }
+        let inner = &rest[open_end..close];
+        let mut t = String::new(); let mut linked = 0usize; let mut inside = false; let mut in_link = false;
+        let mut tagbuf = String::new();
+        for c in inner.chars() { match c {
+            '<' => { inside = true; tagbuf.clear() }
+            '>' => { inside = false; if tagbuf.starts_with("a ") || tagbuf == "a" { in_link = true } else if tagbuf == "/a" { in_link = false } t.push(' ') }
+            _ if inside => tagbuf.push(c),
+            _ => { t.push(c); if in_link && !c.is_whitespace() { linked += 1 } } } }
+        // a row of links (a page's own menu) is not a description
+        if linked * 2 > t.chars().filter(|c| !c.is_whitespace()).count() { continue; }
+        let t = t.replace("&amp;", "&").replace("&#39;", "'").replace("&quot;", "\"").replace("&lt;", "<").replace("&gt;", ">").replace("&nbsp;", " ");
+        let t = t.split_whitespace().collect::<Vec<_>>().join(" ");
+        if t.chars().count() < 50 { continue; }
+        if t.chars().count() <= 158 { return Some(t); }
+        let cut: String = t.chars().take(155).collect();
+        // end on a whole sentence when one ends far enough in
+        if let Some(i) = cut.rfind(". ").or_else(|| cut.ends_with('.').then(|| cut.len() - 1)) { if i >= 90 { return Some(cut[..=i].to_string()); } }
+        let cut = cut.rsplit_once(' ').map(|(a, _)| a).unwrap_or(&cut).trim_end_matches(|c: char| c == ',' || c == ';' || c == ':');
+        return Some(format!("{cut}…"));
+    }
+    None
 }
 
 /// "← All classes" trail above a page; on a boat page it also links the boat's class (the first class link in the page)
@@ -628,5 +666,21 @@ mod share_pick_tests {
         let (title, body) = crate::editorial::guide("jess-conn").expect("jess-conn");
         assert!(body.contains("glb2U6y-GdU"));
         assert!(super::guide_shared("jess-conn", &title, &body).contains(r#"og:image" content="https://i.ytimg.com/vi/2OjAf3yNKHc/hqdefault.jpg""#));
+    }
+}
+
+#[cfg(test)]
+mod one_heading_own_description {
+    #[test]
+    fn a_page_has_one_main_heading_and_its_own_description() {
+        let body = r#"<article class="report"><p class="kicker">Nala Guide</p><h1>MAME</h1><p>Short.</p><p class="lede">MAME, a Tartan 41 out of Lake Champlain, set out to beat a Hinckley &amp; did it. She is still sailing on the Sound today, with <a href="/x">her owner</a> aboard and a fresh bottom.</p></article>"#;
+        let h = super::page("MAME", body);
+        assert_eq!(h.matches("<h1").count(), 1, "the site name in the header is not a heading");
+        let d = h.split(r#"<meta name="description" content=""#).nth(1).unwrap().split('"').next().unwrap();
+        assert!(d.starts_with("MAME, a Tartan 41 out of Lake Champlain, set out to beat a Hinckley &amp; did it."), "{d}");
+        assert!(d.ends_with('…') && d.chars().count() <= 170, "{d}");
+        assert!(!d.contains('<'));
+        let bare = super::page("Plain", "<article><h1>Plain</h1></article>");
+        assert!(bare.contains("Pedigreed Yacht Guide: the sourced pedigree"), "the house line when a page has no paragraph");
     }
 }
