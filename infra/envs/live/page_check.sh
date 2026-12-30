@@ -55,6 +55,16 @@ python3 -I tools/page_snap.py diff "$W/live.json" "$W/new.json" > "$W/lost" && R
 ! grep 'CHUCK PAINE' "$W/lost" || die "the Chuck Paine section is not whole"
 LC_ALL=C sort -u "$W/lost" > "$W/l"; LC_ALL=C sort -u "${APPROVED_DROPS:-/dev/null}" > "$W/ok"
 GONE=$(LC_ALL=C comm -23 "$W/l" "$W/ok")
-[ -z "$GONE" ] || die "these would drop off a public page. Show BJ the list and get his yes first:
-$GONE"
+if [ -n "$GONE" ]; then
+  # BJ Dec 30 2026 ("your automation scripts need work... wasting my time"): when BJ is at the terminal he sees the list and answers here,
+  # instead of the run stopping and being started again with a file of approved lines. Unattended, it still stops.
+  if [ -r /dev/tty ] && [ -z "${NO_ASK:-}" ]; then
+    printf '\nThese would drop off a public page:\n%s\n\nType yes to let them go and carry on, anything else to stop: ' "$GONE" > /dev/tty
+    read -r ANS < /dev/tty || ANS=
+    [ "$ANS" = yes ] || die "stopped: BJ did not let these go"
+    [ -z "${APPROVED_SAVE:-}" ] || printf '%s\n' "$GONE" >> "$APPROVED_SAVE"
+    echo "BJ let these go ($(printf '%s\n' "$GONE" | wc -l | tr -d ' ') lines)"
+  else die "these would drop off a public page. Show BJ the list and get his yes first:
+$GONE"; fi
+fi
 echo "page check: nothing drops, Chuck Paine section whole"

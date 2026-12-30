@@ -24,7 +24,7 @@ say "quick release $SHA (live now: $OLD)"; git diff --stat "$OLD" "$SHA" -- code
 say "1 tests"; (cd code && cargo test -q -p console)
 say "2 main pages and the named ones, new against live"
 python3 -I tools/page_snap.py main "$W/pages.json" "$@"
-PAGES_JSON="$W/pages.json" KEEP_LIVE="$W/before.json" "$HERE/page_check.sh"
+touch "$W/approved"; PAGES_JSON="$W/pages.json" KEEP_LIVE="$W/before.json" APPROVED_SAVE="$W/approved" "$HERE/page_check.sh"
 say "3 back up what changes: the code, and the version on live now"
 git bundle create -q "$W/code.bundle" HEAD && git bundle verify -q "$W/code.bundle"; echo "$WAS" > "$W/was_live"; echo "$W"
 say "4 push and build"
@@ -42,10 +42,15 @@ for i in $(seq 1 30); do
   LEFT=$(az containerapp revision list -n ca-web-nala-live -g "$(out resource_group)" --query "[?properties.active && properties.template.containers[0].image!='ghcr.io/the-nala-project/nala-web:$SHA'] | length(@)" -o tsv)
   [ "$LEFT" != 0 ] || break; [ "$i" != 30 ] || die "the old version is still answering after 5 minutes; the new pages were not checked"; sleep 10; done
 BACK="To put the old version back: infra/envs/live/mutate.sh infra/envs/live/deploy_app.sh $OLD"
-python3 -I tools/page_snap.py snap https://yachtpedigree.com "$W/after.json" "$W/pages.json" || die "live could not be read after the deploy. $BACK"
+# the new version answers its heavy pages slowly the first time (Dec 29-30 2026: /voyages timed out here after almost every deploy,
+# though the deploy was fine): ask for them once, up to 5 minutes each, then read; one more try if the reading fails
+for p in /voyages /fleet /finder; do curl -s -o /dev/null -m 300 "https://yachtpedigree.com$p" || echo "warm-up of $p did not finish"; done
+python3 -I tools/page_snap.py snap https://yachtpedigree.com "$W/after.json" "$W/pages.json" \
+  || { echo "reading live failed once; trying again in 30 s"; sleep 30; python3 -I tools/page_snap.py snap https://yachtpedigree.com "$W/after.json" "$W/pages.json"; } \
+  || die "live could not be read after the deploy (the deploy itself is done). $BACK"
 python3 -I tools/page_snap.py diff "$W/before.json" "$W/after.json" > "$W/lost" && RC=0 || RC=$?
 [ $RC -le 1 ] || die "the pages could not be compared. $BACK"
-LOST=$(LC_ALL=C comm -23 <(LC_ALL=C sort -u "$W/lost") <(LC_ALL=C sort -u "${APPROVED_DROPS:-/dev/null}"))
+LOST=$(LC_ALL=C comm -23 <(LC_ALL=C sort -u "$W/lost") <(cat "${APPROVED_DROPS:-/dev/null}" "$W/approved" | LC_ALL=C sort -u))
 [ -z "$LOST" ] || die "GONE FROM PUBLIC PAGES:
 $LOST
 $BACK"
