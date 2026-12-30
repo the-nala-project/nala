@@ -356,6 +356,10 @@ fn asked_words(q: &str) -> Vec<String> {
 type Kept = Option<(std::time::Instant, std::sync::Arc<Vec<Boat>>)>;
 static KEPT: std::sync::LazyLock<std::sync::Mutex<Kept>> = std::sync::LazyLock::new(Default::default);
 static BUSY: std::sync::atomic::AtomicBool = std::sync::atomic::AtomicBool::new(false);
+/// One first read at a time (Dec 29 2026): after a deploy nothing is kept yet, and every visit to /voyages started its own read of
+/// several minutes on a cold database. Five of them took every connection and the whole site answered "pool timed out" for an hour.
+/// Now the first visit reads, and the others wait for it without holding a connection.
+static FIRST: std::sync::LazyLock<tokio::sync::Mutex<()>> = std::sync::LazyLock::new(Default::default);
 
 /// Every listed boat, kept in memory: positions arrive a few times a day at most, and reading them took over a second on every visit.
 /// Over 15 minutes old: served at once and read again in the background.
@@ -372,6 +376,8 @@ pub async fn boats(pool: &sqlx::PgPool) -> Result<std::sync::Arc<Vec<Boat>>> {
         }
         return Ok(v);
     }
+    let _one = FIRST.lock().await;
+    if let Some((_, v)) = KEPT.lock().expect("kept").clone() { return Ok(v) }   // read by the visit we waited for
     read_boats(pool).await
 }
 async fn read_boats(pool: &sqlx::PgPool) -> Result<std::sync::Arc<Vec<Boat>>> {
