@@ -342,6 +342,7 @@ mod tests {
         assert!(b.contains("<h3>Engines, speed and range</h3>") && b.contains("<th>Engines</th>") && b.matches("<tr>").count() == 5);
         assert!(!b.contains("Sou&#39;wester") && !b.contains("|"));
         assert!(super::class_note("Morris M42").contains("<h3>Three versions</h3>"));
+        assert!(super::class_note("Tartan 41").contains(r#"<a href="/guide/mame">"#) && super::class_note("Nautor Swan 41").contains("hull 49 of the 61"));   // BJ Dec 30 2026: the Facebook thread
         let t = super::class_note("Sangermani S&S 56");
         assert!(t.contains("<blockquote>Tyger! Tyger! burning bright<br>In the forests") && t.matches("<br>").count() == 3);
         assert!(super::class_note("De Dood S&S 42").contains("<h3>Is she a Swan?</h3>"));

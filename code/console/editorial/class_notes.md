@@ -427,3 +427,32 @@ Roger Hewson and the Sabre design team drew the 38, and Sabre Yachts built her i
 | Displacement | 15,200 lb | 16,900 lb |
 | Ballast | 6,400 lb | 7,500 lb |
 | Accommodation | bulkhead table, open quarter berth | separate aft cabin |
+
+## Tartan 41
+The Sparkman & Stephens design Tartan built in Grand River, Ohio, from the early 1970s: an IOR racer-cruiser of the same generation, and much the same thinking, as the S&S Swan 44 Nautor built in Finland. For a few years she was one of the boats to beat on the American circuit, and owners did not leave her alone.
+
+### What the sailors say
+From sailors who raced and worked on them, in their own words on Facebook, December 2026. As told, not checked.
+
+They were modified early, with tall rigs and deeper keels. Nautor's boats saw less fiddling: S&S redrew the Swan instead, and the 411 came with a much better rudder and skeg. Both had the typical full S&S sections, and both were outclassed, first by the Carter designs, then by the flatter-bottomed Peterson and Holland boats.
+
+In the winter of 1975 the sailmakers at Ratsey & Lapthorn on City Island took two Tartan 41s out against each other to test new sail designs. The changes mattered, measurably.
+
+On Lake Erie one Swan 41 raced against eight or ten Tartan 41s. The Tartans were faster unless it was blowing hard upwind, and the Swan cost a great deal more.
+
+A man who skippered a Swan 44 through the 1970s raced against several Tartan 41s: it was always a battle.
+
+### MAME
+One Tartan 41 went further than any. MAME was bought in 1974 as a bare hull with the deck unattached, finished on Lake Champlain to beat a Hinckley, and given a new keel, rudder and mast by S&S. Her owner today calls "Swan killer" an understatement. Her story, from her papers:
+
+[MAME: the Tartan 41 that set out to beat a Hinckley](/guide/mame)
+
+## Nautor Swan 41
+### What the sailors say
+From sailors who raced and owned them, in their own words on Facebook, December 2026. As told, not checked.
+
+A good sailing boat, but a bit wet in a seaway: that fine bow knifes through the water, and the foredeck is constantly wet.
+
+One owner has had a 1976 Swan 41, hull 49 of the 61 built, since 2012, and has sailed her more than 15,000 miles: a marvellous boat, top quality construction.
+
+On Lake Erie one Swan 41 raced against eight or ten Tartan 41s. The Tartans were faster unless it was blowing hard upwind; overall she was competitive, and she cost a great deal more.
