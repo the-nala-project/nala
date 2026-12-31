@@ -1,3 +1,9 @@
+# NOW Dec 31 2026, 4:45 PM
+- LIVE (sedans.command; the 16:40 rerun said "already live", correctly): /power/sedans write-up; Riva Aquariva paragraph + photo on /builders.
+- NEXT, ready, not live: JOLIE BRISE, Nautor Swan 38, + Schepenkring Lelystad walkthrough film (swan_38_jolie_brise.sql: name and film only,
+  no year or hull number found); BJ's dorade gripe on the Swan 38 class note ("The curator's one gripe"). Launcher
+  /Users/bj/nala-project/joliebrise.command (load, then quick.sh /class/nautor-swan-38).
+
 # NOW Dec 31 2026, 4:10 PM
 - LIVE 16:02: quick release 61e292f (satori.command, exit 0, 7 min, nothing lost). SATORI postscript checked on /guide/sea-witch.
 - NEXT, ready, not live: /power/sedans write-up (editorial/power_sedans.html: Elco Cruisette/Flat Top, Matthews stock cruiser 1924,

@@ -400,6 +400,11 @@ mod tests {
     }
 
     #[test]
+    fn swan_38_gripe() {
+        let n = super::class_note("Nautor Swan 38");
+        assert!(n.contains("plastic dorades") && n.contains("stainless steel") && !n.contains("RED BEAUTY"));
+    }
+    #[test]
     fn builder_outside_link() {
         let b = super::builder_bio("Riva");
         assert!(b.contains(r#"href="https://antiqueboatamerica.com/Boat/33_ft_Feet_2011_Riva_45530" target="_blank" rel="nofollow noopener""#));
