@@ -1,3 +1,11 @@
+# NOW Dec 31 2026, 4:55 PM
+- NEXT, ready, not live (one launcher, /Users/bj/nala-project/dec31_boats.command): JOLIE BRISE (Swan 38) + film; dorade gripe on the
+  Swan 38 note; OTTER, Concordia No. 19 (41, 1954, A&R #4923, Rockport ME; ex SLY MONGOOSE III, EDELWEISS): her Maine photo (Sandeman Yacht
+  Company) as the Concordia 41 head picture; WINNIE, Concordia No. 11 (39, 1952, ex WINNIE OF BOURNE; sold, asked $150k): her photo
+  (Concordia Company, summer 2025) as the Concordia 39 head picture. Pictures in /Users/bj/nala-project/incoming/concordia41 and /concordia39,
+  licence "Credit pending" (database only takes set licences). BJ rule from now on: a class's own picture replaces the stock head picture.
+- Next session: sweep class pages still on a stock head picture.
+
 # NOW Dec 31 2026, 4:45 PM
 - LIVE (sedans.command; the 16:40 rerun said "already live", correctly): /power/sedans write-up; Riva Aquariva paragraph + photo on /builders.
 - NEXT, ready, not live: JOLIE BRISE, Nautor Swan 38, + Schepenkring Lelystad walkthrough film (swan_38_jolie_brise.sql: name and film only,
