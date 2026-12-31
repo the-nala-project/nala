@@ -1,3 +1,12 @@
+# NOW Dec 31 2026, 4:00 PM
+- LIVE (seawitch.command, ~15:30): /guide/sea-witch with its epilogue, listed on /tall-sea-tales. That run's git push failed (I committed
+  fb537c6 mid-run: never commit while BJ's release runs), but the swap went through; the 15:46 rerun said "already live", correctly.
+  Checked on live: epilogue + Marshallese grape-mix paragraph on /guide/sea-witch; sea-witch and island-piglets on /tall-sea-tales.
+  Also live from 15:0x: SWAN II load + Swan 43 class note (owner's advert link), /guide/island-piglets, /guide/why-some-hate-them.
+- NEXT, ready, not live: SATORI postscript ("the other famous one", Perfect Storm 1991, from Ray Leonard's own account) at the end of
+  sea_witch.md. Launcher /Users/bj/nala-project/satori.command (quick.sh /guide/sea-witch). Only adds.
+- Open: saildrive line in why_some_hate_them.md ("Swan 43" vs "Swan 44 Mk II", asked); SWAN II "2006" refit year; Permissions tab rows.
+
 # NOW Dec 31 2026, 2:55 PM
 - MAJOR RELEASE LIVE 14:08 (fb330c5, major_dec31.command, POINT=1, exit 0). BACKUP COMPLETE (after): flashback_2026-12-31_1402 (1.5G) +
   dev_2026-12-31_1402_after (2.4G), 347 GB free. Rolling archive: 10 stay; dev_2026-12-28_1249_after aged out; then STOP (a live change or

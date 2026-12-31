@@ -50,3 +50,12 @@ Rambo and Christian flew back home, and I lived aboard SEA WITCH in Honolulu for
 
 ## Epilogue
 I am very glad I had that experience of blue-water sailing for such a duration, but I promise you I'd never want to do it again. Newport to Marion is about my speed, I'm afraid.
+
+## Postscript: the other famous one
+If you want the textbook case of what green crew can do to a boat, it's SATORI, the Westsail 32 in the Perfect Storm of October 1991.
+
+Her skipper, Ray Leonard, was no beginner: a 100-ton license and about 18,000 offshore miles. When it got bad he did what a Westsail does best: he lay ahull, battened her down and kept the crew below. She was taking it fine. His two crew were not. They panicked, pushed to call the Coast Guard, and the call went out relayed as a Mayday he never authorized. The Coast Guard took all three off, and SATORI, with nobody aboard, sailed herself onto the beach at Assateague, more or less intact.
+
+Book and film made him the drunk at the helm. The way the legend tells it, there was a lot of rum. In his own account the only drinking was a farewell toast before they left. Take your pick, but the boat was the one that kept her head.
+
+Same lesson as SEA WITCH: the boat will usually take more than the people aboard her. Vet your crew.
