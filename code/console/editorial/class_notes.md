@@ -532,3 +532,14 @@ A one-off. Hoek and her owner started from his 50-foot classic sloop, straighten
 ## Fitzgerald 56 Kiandra
 ### Down east, in wood
 A one-off: Mark Fitzgerald drew her and Brooklin Boat Yard cold-molded her, and she was launched in July 2025. She is an offshore cruiser meant to be sailed by her owners, not a crew, with a dive-tank locker and stowage for surfboards. The yard says she follows its MARJORIE of 2007: more cruising, less racing.
+
+## Puffin 42
+### A design house, not a yard
+Puffin is Olivier van Meer's brand. He owns it and draws every model, and Dutch yards build them: Scheepsbouw Kroes in the 1990s, VMG Yachtbuilders in Enkhuizen today. About 75 Puffins have been built since the 1990s, all of them cutters, and each one is close to custom: the owner lays out the interior on an existing design.
+
+The look is half skûtsje, half ocean cruiser. The early 42s are round-built in steel, with a long keel and a steel centreboard, drawing about a metre with the board up; a fixed lead keel is now the standard, and the newest boats are longer and come in aluminium too. PAPEGAAIDUIKER, built by Kroes in 1996, has the Dutch word for puffin as her name.
+
+### The one that nearly got him
+The film is the 2002 boat the curator came within an inch of buying at Dover Point, New Hampshire.
+
+[Yanks and Dutchmen](/guide/yanks-and-dutchmen)

@@ -421,6 +421,11 @@ mod tests {
         assert!(super::class_note("Fitzgerald 56 Kiandra").contains("cold-molded"));
     }
     #[test]
+    fn puffin_42_note() {
+        let n = super::class_note("Puffin 42");
+        assert!(n.contains("Olivier van Meer") && n.contains("VMG Yachtbuilders") && n.contains(r#"<a href="/guide/yanks-and-dutchmen">"#) && !n.contains("DUCHESS"));
+    }
+    #[test]
     fn swan_38_gripe() {
         let n = super::class_note("Nautor Swan 38");
         assert!(n.contains("plastic dorades") && n.contains("stainless steel") && !n.contains("RED BEAUTY"));

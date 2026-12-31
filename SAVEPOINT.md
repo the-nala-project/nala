@@ -11,8 +11,11 @@
   KIANDRA (2025, Mark Fitzgerald, 56 ft cold-molded) as one-off class Fitzgerald 56 Kiandra, modern; pictures incoming/kiandra.
 - Side effect to tell BJ: Holland Jachtbouw, McMullen & Wing, Dutch Built Yachts, Metur, Henze, Victoire now show on /builders,
   status not checked, no write-up.
-- Waiting on BJ: Puffin scope (Olivier van Meer design house; yards Scheepsbouw Kroes, VMG Enkhuizen; his 2002 Dover Point boat is on
-  /guide/yanks-and-dutchmen with 'too Dutch for our classes' - that line would change). Eggemoggin 47 as a BBY class? (offer).
+- Same launcher, BJ "yes" (18:47): Puffin 42 class (puffin_42.sql): Olivier van Meer designer, Scheepsbouw Kroes + VMG Yachtbuilders
+  builders, original steel figures, PAPEGAAIDUIKER (1996, Kroes) as hull, Yacht Hunters film on the class. BJ's 2002 Dover Point boat
+  gets NO hull record (name/builder/price stay off, his Dec 16 call). /guide/yanks-and-dutchmen: "too Dutch for our classes" sentence
+  rewritten + link to /class/puffin-42; that one drop is in /Users/bj/nala-project/approved_drops_dec31_puffin.txt. Pictures incoming/puffin42.
+- Offer later: Eggemoggin 47 (Brooklin) as a class; short bios for the new Dutch yards on /builders.
 
 # NOW Dec 31 2026, 5:55 PM
 - LIVE 17:35 (dec31_boats.command, exit 0): JOLIE BRISE + film and the dorade gripe on /class/nautor-swan-38; OTTER's Maine photo heads
