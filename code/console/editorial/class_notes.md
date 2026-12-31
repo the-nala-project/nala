@@ -465,3 +465,21 @@ On Lake Erie one Swan 41 raced against eight or ten Tartan 41s. The Tartans were
 A film star in the class: BLUE STAR, a 1988 Little Harbor 53, had a part in Failure to Launch (2006), with Matthew McConaughey and Sarah Jessica Parker. Off the set she has cruised the East Coast and the Caribbean with only three owners in her first 33 years, kept in her own slip at Oxford, Maryland, and refitted again in 2022 to 2024.
 
 [BLUE STAR goes to the movies: the curator's take, unfiltered](/guide/blue-star)
+
+## Swan 43
+### SWAN II, hull no. 12, for sale in Phuket (December 2026)
+SWAN II, hull no. 12, built in 1969 and now registered and based in Phuket, Thailand, is for sale by her owner at US$150,000. Call it at 150: one hell of a boat. Christ, that looks like a nice ride.
+
+Her previous owner had her for more than 50 years. The present one bought her about three years ago and has put real money into her since: in 2024 new electronics, a 120-liter fuel tank and new cushions; in 2025 two new spinnakers, a new electrical circuit and a new windlass; and this year the deck recaulked, paint and varnish, the engine overhauled, a new shaft tube and seal, and new batteries and charger. She won her class in the Bay Regatta in 2025 (the passage-race regatta through Phang Nga Bay, out of Phuket) and carries a current IRC rating of 0.93. From the pictures the decks look incredible.
+
+Look at the rope locker next to the nav station: call it five grand in high-tech line sitting right there, and that is a lowball if it is what the curator thinks it is. That kind of low-stretch aramid fiber line runs six to twelve bucks a foot at 5/8 inch.
+
+She is the owner's to sell, and we are glad to help him find her next skipper. His advert, with the pictures and how to reach him:
+
+[SWAN II on the owner's advert](https://www.facebook.com/groups/449091763605890/posts/1706696231178764/)
+
+### Before you buy a boat on the other side of the world
+| Caveat | What it means |
+| Getting her home | Shipping a 43-footer from Southeast Asia to the US East Coast on a deck carrier runs well into five figures; sailing her back is a long passage with real seasonal timing. |
+| Survey | A fresh recaulk makes a teak deck photograph beautifully. On a 1969 boat the questions are under it: the deck core, the fastenings and the keel bolts. A recaulk can hide old leaks as easily as it fixes them. |
+| Paperwork | She is Thai-registered: deregistration there, US documentation, and import duty on arrival. |

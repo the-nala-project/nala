@@ -24,6 +24,8 @@ const GUIDES: &[(&str, &str)] = &[
     ("rigs", include_str!("../editorial/rigs.md")),
     ("racing-rules", include_str!("../editorial/racing_rules.md")),
     ("who-yah-got", include_str!("../editorial/who_yah_got.md")),
+    ("island-piglets", include_str!("../editorial/island_piglets.md")),
+    ("why-some-hate-them", include_str!("../editorial/why_some_hate_them.md")),
     ("ten-metres", include_str!("../editorial/ten_metres.md")),
     ("carolina-sportfishermen", include_str!("../editorial/carolina_sportfishermen.md")),
     ("chris-craft-runabouts", include_str!("../editorial/chris_craft.md")),
@@ -331,6 +333,11 @@ pub fn class_note(label: &str) -> String {
         else if let Some((t, u)) = l.strip_prefix('[').and_then(|r| r.strip_suffix(')')).and_then(|r| r.split_once("](/")) {
             flush(&mut cur, &mut rows, &mut h); h += &format!(r#"<p><a href="/{}">{}</a></p>"#, esc(u), esc(t));
         }
+        // an outside link on a line of its own (a boat's own advert): opens in a new tab, no link credit passed
+        else if let Some((t, u)) = l.strip_prefix('[').and_then(|r| r.strip_suffix(')')).and_then(|r| r.split_once("](https://")) {
+            flush(&mut cur, &mut rows, &mut h);
+            h += &format!(r#"<p><a href="https://{}" target="_blank" rel="nofollow noopener">{}</a></p>"#, esc(u), esc(t));
+        }
         else if l.is_empty() || l.starts_with('#') { flush(&mut cur, &mut rows, &mut h); }
         else { if !rows.is_empty() { flush(&mut cur, &mut rows, &mut h); } if !cur.is_empty() { cur.push(' '); } cur += l; }
     }
@@ -386,6 +393,8 @@ mod tests {
 
     #[test]
     fn class_notes() {
+        let w = super::class_note("Swan 43");
+        assert!(w.contains(r#"<a href="https://www.facebook.com/groups/449091763605890/posts/1706696231178764/" target="_blank" rel="nofollow noopener">"#));
         let b = super::class_note("Bertram 35");
         assert!(b.contains("<h3>Engines, speed and range</h3>") && b.contains("<th>Engines</th>") && b.matches("<tr>").count() == 5);
         assert!(!b.contains("Sou&#39;wester") && !b.contains("|"));

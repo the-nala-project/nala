@@ -38,9 +38,11 @@
 /guide/boatyard-ten | The boatyard ten | Why a street-side six becomes a boatyard ten, why girls don't like to heel, and the night the mooring buoy ended up on port. The curator's own words, nothing filtered.
 /guide/my-blue-moby-dick | My blue Moby Dick | A blue Dutch steel Puffin 42 the curator nearly bought, and the fiberglass shithouse in the Steinway that saved him $315,000.
 /guide/blue-star | BLUE STAR goes to the movies | A Little Harbor 53 in Failure to Launch, a rom-com that made the curator puke, and almost a Boats 'N Hoes story.
+/guide/island-piglets | Why there are no Island Packets here | Point and counterpoint, the curator and Sherman: the Island Piglet, motor sailing below 12 knots, half an inch of slop in the worm gear, chainplates glassed into the hull. And the Ted Hood Little Harbor that does the same job right.
 
 ## Before you buy
 /guide/do-you-really-want-to | Do you really want to do this? | Sit down with two cops before you write the check. The bad one goes first.
 /guide/cheap-classic | What a cheap classic really costs: a 1973 Bristol 35 | Pedigree at the price of a used car, and what comes after.
+/guide/why-some-hate-them | Jet drives, centerboards and saildrives: why some hate them | Two transmissions off the back of your Yanmar, a pennant that snaps, and a big hole in the hull with a rubber gasket in it. It comes down to cost and care.
 /guide/refitting-a-classic | Refitting a classic: keep it simple or go modern? | Hank-on jibs and wire halyards, or furlers and powered winches, and why hydraulics need a second thought.
 /guide/insurance | Insuring a classic yacht: what to settle before you make an offer | What the underwriter will ask, and why to ask for a quote first.
