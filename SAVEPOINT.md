@@ -1,3 +1,11 @@
+# NOW Dec 31 2026, 5:55 PM
+- LIVE 17:35 (dec31_boats.command, exit 0): JOLIE BRISE + film and the dorade gripe on /class/nautor-swan-38; OTTER's Maine photo heads
+  /class/concordia-41 (img 65); WINNIE's heads /class/concordia-39 (img 66). Checked on live.
+- NEXT, ready, not live: Alerion Express 38 and Alerion 41 (alerion_38_41.sql: designer Carl Schumacher for the 38, Alerion in-house for
+  the 41, published figures); class notes for both (the 41's saildrive links to /guide/why-some-hate-them); head pictures from
+  /Users/bj/nala-project/incoming/alerion38 (Denison listing photo + builder sailing photo) and /alerion41 (builder launch photo via
+  Blue Water Sailing). Launcher /Users/bj/nala-project/alerion.command. Leftover candidate photos moved to incoming/_to_delete/.
+
 # NOW Dec 31 2026, 4:55 PM
 - NEXT, ready, not live (one launcher, /Users/bj/nala-project/dec31_boats.command): JOLIE BRISE (Swan 38) + film; dorade gripe on the
   Swan 38 note; OTTER, Concordia No. 19 (41, 1954, A&R #4923, Rockport ME; ex SLY MONGOOSE III, EDELWEISS): her Maine photo (Sandeman Yacht

@@ -400,6 +400,12 @@ mod tests {
     }
 
     #[test]
+    fn alerion_notes() {
+        assert!(super::class_note("Alerion Express 38").contains("Carl Schumacher"));
+        let n = super::class_note("Alerion 41");
+        assert!(n.contains("saildrive") && n.contains(r#"<a href="/guide/why-some-hate-them">"#) && !n.contains("Schumacher"));
+    }
+    #[test]
     fn swan_38_gripe() {
         let n = super::class_note("Nautor Swan 38");
         assert!(n.contains("plastic dorades") && n.contains("stainless steel") && !n.contains("RED BEAUTY"));

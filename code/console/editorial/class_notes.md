@@ -447,6 +447,20 @@ One Tartan 41 went further than any. MAME was bought in 1974 as a bare hull with
 
 [MAME: the Tartan 41 that set out to beat a Hinckley](/guide/mame)
 
+## Alerion Express 38
+### Herreshoff's name, Schumacher's lines
+The name goes back to 1912, when Nathanael Herreshoff built himself a 26-foot daysailer called ALERION. The fiberglass Alerion Express began in the late 1980s with a 28-footer by Carl Schumacher, the California designer: classic above the water, a modern fin keel and spade rudder below. The 38 is the big sister, first built in 1997 at Tillotson Pearson in Warren, Rhode Island: Schumacher's underbody, with the deck and cabin by the Pearson design group, and Garry Hoyt's ideas on the rig, his jib boom among them. She is meant to be sailed by one or two people.
+
+She is a future classic, not a classic: a modern boat in old clothes. But they are good clothes.
+
+## Alerion 41
+### The cruising Alerion
+Launched in March 2013 as the 650th Alerion, the 41 was the first of the line built to be lived aboard as well as daysailed: standing headroom, two cabins and a proper head, drawn by the builder's in-house design group. Everything still leads to the helm, with push-button winches, so one person can sail her.
+
+Her engine is a 40 hp Yanmar on a saildrive. The curator has views on saildrives.
+
+[Why some people hate jets, centerboards and saildrives](/guide/why-some-hate-them)
+
 ## Nautor Swan 38
 ### The curator's one gripe
 The only bitch about these Swans: the plastic dorades. Such a cheap way to go. A bit of stainless steel would add class instead of plastic.
