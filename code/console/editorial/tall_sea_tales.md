@@ -38,6 +38,7 @@
 /guide/boatyard-ten | The boatyard ten | Why a street-side six becomes a boatyard ten, why girls don't like to heel, and the night the mooring buoy ended up on port. The curator's own words, nothing filtered.
 /guide/my-blue-moby-dick | My blue Moby Dick | A blue Dutch steel Puffin 42 the curator nearly bought, and the fiberglass shithouse in the Steinway that saved him $315,000.
 /guide/blue-star | BLUE STAR goes to the movies | A Little Harbor 53 in Failure to Launch, a rom-com that made the curator puke, and almost a Boats 'N Hoes story.
+/guide/sea-witch | Infidelity, too much rum and a 42-day passage against the trades | Kwajalein, a not-so-discreet affair, and a 1963 Hong Kong schooner sailed 2,100 miles to Honolulu with two Marshallese master mariners and a partner who couldn't sleep.
 /guide/island-piglets | Why there are no Island Packets here | Point and counterpoint, the curator and Sherman: the Island Piglet, motor sailing below 12 knots, half an inch of slop in the worm gear, chainplates glassed into the hull. And the Ted Hood Little Harbor that does the same job right.
 
 ## Before you buy

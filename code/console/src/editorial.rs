@@ -26,6 +26,7 @@ const GUIDES: &[(&str, &str)] = &[
     ("who-yah-got", include_str!("../editorial/who_yah_got.md")),
     ("island-piglets", include_str!("../editorial/island_piglets.md")),
     ("why-some-hate-them", include_str!("../editorial/why_some_hate_them.md")),
+    ("sea-witch", include_str!("../editorial/sea_witch.md")),
     ("ten-metres", include_str!("../editorial/ten_metres.md")),
     ("carolina-sportfishermen", include_str!("../editorial/carolina_sportfishermen.md")),
     ("chris-craft-runabouts", include_str!("../editorial/chris_craft.md")),
