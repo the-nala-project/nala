@@ -15,7 +15,7 @@ CREATE TEMP TABLE a ON COMMIT DROP AS
 SELECT 'ARMANDINA on file: ' || coalesce(string_agg(label, '; '), 'none') AS her_record FROM a;
 INSERT INTO gold.hull_video (hull_id, url, channel, title, note)
 SELECT entity_id, 'https://www.youtube.com/watch?v=btBqLrJufnI', 'Sailing with Coco', '1979 Shannon 38 blue water sailboat tour @sailarmandina',
-       'BJ Dec 30 2026: 1979 Shannon 38, ketch cutter rig, sailarmandina on her transom; matched to the boat on file by name and class'
+       'BJ Dec 30 2026: 1979 Shannon 38, sailarmandina on her transom; matched to the boat on file by name and class'
   FROM a WHERE (SELECT count(*) FROM a) = 1
 ON CONFLICT DO NOTHING;
 SELECT count(*) AS shannon_38_films FROM gold.entity_video v JOIN core.entity e ON e.entity_id = v.entity_id WHERE e.label = 'Shannon 38' AND e.entity_type = 'design';

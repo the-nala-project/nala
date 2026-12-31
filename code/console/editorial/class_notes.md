@@ -383,7 +383,7 @@ Shannon counts 60 of them, built from 1978 to 1984. The hull numbers show one st
 This is the Shoalsailer 32. Shannon built nine, from 2000 to 2004. Build counts from Bill Ramos, Shannon Boat Company.
 
 ## Shannon 38
-Shannon built 99, from 1975 to 1984, nine of them Pilot 38s. Then came the Shannon 37, 16 boats from 1985 to 1994, and the numbering carried straight on: the last 37 is number 116. So read the hull number: NHN38 is a 38, and NHN37 is a 37, whatever the listing says. Build counts from Bill Ramos, Shannon Boat Company.
+Shannon built 99, from 1975 to 1984, nine of them Pilot 38s. Then came the Shannon 37, 16 boats from 1985 to 1994, and the numbering carried straight on: the last 37 is number 116. So read the hull number: NHN38 is a 38, and NHN37 is a 37, whatever the listing says. Build counts from Bill Ramos, Shannon Boat Company. Rigged as a ketch cutter.
 
 ## Shannon 39
 Shannon built nine, from 1994 to 2009. Build counts from Bill Ramos, Shannon Boat Company.
