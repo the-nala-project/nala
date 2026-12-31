@@ -23,6 +23,8 @@ say "quick release $SHA (live now: $OLD)"; git diff --stat "$OLD" "$SHA" -- code
 
 say "1 tests"; (cd code && cargo test -q -p console)
 say "2 main pages and the named ones, new against live"
+# the heavy database pages (/voyages, /fleet, /finder) are not read unless named: the check reading them jammed live twice (Dec 29-30 2026)
+export QUICK_SKIP_HEAVY=1
 python3 -I tools/page_snap.py main "$W/pages.json" "$@"
 touch "$W/approved"; PAGES_JSON="$W/pages.json" KEEP_LIVE="$W/before.json" APPROVED_SAVE="$W/approved" "$HERE/page_check.sh"
 say "3 back up what changes: the code, and the version on live now"
@@ -44,7 +46,7 @@ for i in $(seq 1 30); do
 BACK="To put the old version back: infra/envs/live/mutate.sh infra/envs/live/deploy_app.sh $OLD"
 # the new version answers its heavy pages slowly the first time (Dec 29-30 2026: /voyages timed out here after almost every deploy,
 # though the deploy was fine): ask for them once, up to 5 minutes each, then read; one more try if the reading fails
-for p in /voyages /fleet /finder; do curl -s -o /dev/null -m 300 "https://yachtpedigree.com$p" || echo "warm-up of $p did not finish"; done
+for p in "$@"; do case "$p" in /voyages|/fleet|/finder) curl -s -o /dev/null -m 300 "https://yachtpedigree.com$p" || echo "warm-up of $p did not finish";; esac; done
 python3 -I tools/page_snap.py snap https://yachtpedigree.com "$W/after.json" "$W/pages.json" \
   || { echo "reading live failed once; trying again in 30 s"; sleep 30; python3 -I tools/page_snap.py snap https://yachtpedigree.com "$W/after.json" "$W/pages.json"; } \
   || die "live could not be read after the deploy (the deploy itself is done). $BACK"

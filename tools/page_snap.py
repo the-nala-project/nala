@@ -5,7 +5,7 @@
   page_snap.py main OUT.json [/page ...]             write the short list: the main pages (no sitemap), the Paine class and the named pages
   page_snap.py watch BASE_URL LOG SECONDS            ask for / and /healthz every 5 s; log every answer that is not 200
 Only reads. Exit 2 = could not do the job (never counts as "nothing lost")."""
-import collections, concurrent.futures, json, re, sys, time, urllib.error, urllib.request
+import collections, concurrent.futures, json, os, re, sys, time, urllib.error, urllib.request
 from html.parser import HTMLParser
 MAIN = "/ /sail /sail/motor-sailors /power /power/trawlers /designers /builders /fleet /finder /about /services /voyages /pricing /guide/rigs /sitemap.xml".split()
 INLINE = set("a abbr b bdi br cite code em font i img input label mark s small span strong sub sup u wbr time".split())
@@ -125,5 +125,7 @@ m, a = sys.argv[1], sys.argv[2:]
 if m == "snap": snap(a[0].rstrip("/"), a[1], [p for p in json.load(open(a[2])) if p[0] == "/"] if len(a) > 2 else None)
 elif m == "diff": diff(*a)
 elif m == "watch": watch(*a)
-elif m == "main": json.dump(list(dict.fromkeys([p for p in MAIN if p != "/sitemap.xml"] + ["/class/morris-frances"] + a[1:])), open(a[0], "w"))
+elif m == "main":   # QUICK_SKIP_HEAVY=1 (quick.sh, BJ Dec 30 2026): leave out the heavy database pages unless named; reading them jammed live
+    heavy = {"/voyages", "/fleet", "/finder"} if os.environ.get("QUICK_SKIP_HEAVY") == "1" else set()
+    json.dump(list(dict.fromkeys([p for p in MAIN if p != "/sitemap.xml" and p not in heavy] + ["/class/morris-frances"] + a[1:])), open(a[0], "w"))
 else: sys.exit(2)
