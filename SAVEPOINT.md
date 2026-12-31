@@ -1,3 +1,17 @@
+# NOW Dec 31 2026, 11:05 AM
+- LIVE 01:56: quick release f17ba47 (dec30l via tonight.command, exit 0, nothing lost on the pages compared). Carries: ship's cats
+  (/guide/ships-cats), Shelburne + /about bow-wave wording, Swan 411 note (RED BEAUTY), Tall Sea Tales, Shannon 38 ketch-cutter rig, MAME
+  "Mr. Regan" spelling, Hinckley 48 picture (Credit pending). SLOW: 180 min, nearly all in the page check before the build (22:55-01:50).
+- LOADED 10:59: WHISPER, 1968 Hinckley 48 yawl, 6 facts + class link + Maine Maritime flyer source (whisper_h48.sql). The 01:56 try failed:
+  engine_year is an engine attribute, not a hull one; the load rolled back whole; fixed in 9dd2288 (1991 engine year not loaded).
+- ARMANDINA 10:59: exit 0, inserted nothing: her film was already on file from videos_batch3_2026-12-12.sql.
+- Dec 30 outage fix: ais_position_night index built on live 22:44; NALA_NO_WARM=1, 120 s statement timeout, QUICK_SKIP_HEAVY=1.
+- MAJOR RELEASE waiting on next/permissions (db7364d): Permissions tab + migration 98 ref.permission, migration 99 AIS night index,
+  sea kindliness (Ted Brewer's comfort ratio) on sail class pages and hull dossiers. Before it: full backup; show BJ the MAME
+  "Film by Mr. Reagan" drop line and put it in APPROVED_DROPS on his yes. After: Mr. Regan's and Mr. Ramos's rows on the Permissions tab.
+- MERIDIAN (Bristol 38.8, USCG 677940) already on file with the Jason's Yachts tour since Dec 12.
+- Open: EXPLAIN /voyages on live; why the page check takes ~3 h; Shannon count vs Mr. Ramos's 366; MAME on "Where has she been?".
+
 # NOW Dec 30 2026, 6:20 PM
 - NEXT (uncommitted earlier, now in): bow-wave wording on /guide/shelburne-shipyard and /about; Swan 411 class note (RED BEAUTY nav station, hull 13 confirmed by film title); JAMEILA film load ready (jameila.command). Needs a quick release for the two pages + /class/nautor-swan-411.
 - dec30i LIVE 19:54 (ed0e165, QUICK RELEASE DONE, nothing dropped; BJ yes 18:07): Tall Sea Tales motto; MAME interior-weight line + link to /guide/shelburne-shipyard (new: steamers, Mount
