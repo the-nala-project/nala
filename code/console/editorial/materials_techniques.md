@@ -1,6 +1,6 @@
 # Materials and techniques
 classes: De Dood S&S 42
-<!-- Dec 16 2026, BJ's idea and tab. Ground floor only: he is writing the techniques himself, from production molding to carvel; his words replace these. Facts: westsystem.com book page; epoxyworks.com intro to wood/epoxy; goodoldboat.com How Fiberglass Boatbuilding Evolved; soundingsonline.com Boatbuilding for the rest of us II -->
+<!-- Dec 16 2026, BJ's idea and tab. Ground floor only: he is writing the techniques himself, from production molding to carvel; his words replace these. Facts: westsystem.com book page; epoxyworks.com intro to wood/epoxy; goodoldboat.com How Fiberglass Boatbuilding Evolved; soundingsonline.com Boatbuilding for the rest of us II; SCRIMP Dec 31 2026: TPI overview PDF (MIT OCW), boats.com scrimp-system, compositesworld.com, boatingmag.com (Sabre), Hinckley Facebook post (1994) -->
 
 These are not how-tos. They are executive briefs: an overview of the different methods and techniques in employ today and yesteryear.
 
@@ -61,6 +61,21 @@ Vacuum bagging: the wet lay-up is sealed under plastic and a pump pulls the air 
 Infusion: the cloth goes in dry, the bag goes on, and the vacuum pulls the resin through. SCRIMP, from the 1990s, is the best-known version. More glass and less resin make a lighter, stiffer hull.
 
 Carbon and Kevlar: stiffer or tougher cloths than glass, at a price. They are worth it where the designer needed them. Ask where they are in the boat and why.
+
+## SCRIMP: the whole hull in one shot
+
+SCRIMP stands for Seemann Composites Resin Infusion Molding Process. Bill Seemann, a boat repairer turned builder in Gulfport, Mississippi, worked it out for U.S. Navy jobs, and the first of its patents was granted in February 1990. TPI Composites of Warren, Rhode Island, held the license and took it into yachts. Hinckley went over to it in 1994, one of the first American yacht yards to do so, and J/Boats and Sabre built with it too. Builders paid for a license and a royalty on every hull, which is one reason not every yard did.
+
+How it goes. The mold gets its gelcoat. Then everything goes in dry: the glass, Kevlar or carbon cloth, the balsa or foam core, even the stringers and grid. Nobody is racing a resin clock, so the crew can take all day to get every piece exactly where the drawing says. Over that goes peel ply, a mesh that spreads the resin, and a web of feed lines and vacuum lines. A plastic bag is sealed over the whole mold and the pumps pull the air out, and the atmosphere presses the stack hard against the mold. Once the bag holds vacuum with no leaks, they open the feed valves, and the vacuum draws resin up through the dry laminate from the keel to the sheer in one go.
+
+What you get. A hand-laid hull runs about half glass and half resin, because it takes that much resin to wet the cloth by hand. Infused, the glass content comes up to somewhere between 60 and 75 percent, so the same strength weighs less. The air is out before the resin goes in, and Navy tests couldn't find voids in it with the standard methods. Fewer voids means less to blister and less to come apart. Stringers and skins infused together are bonded in one cure, not glued in afterward. And with the resin sealed under a bag, the shop doesn't fill with styrene; laminators worked without masks.
+
+What it costs. There is no margin for error. One leak in the bag or one badly run feed line and you get a dry patch, and a dry patch in a cured hull is miserable to fix. Every shot also throws away its bag, peel ply, mesh and tubing.
+
+| See it done | Where |
+|---|---|
+| J/Boats infusing the first J/45 hull with SCRIMP | [J/Boats on Facebook](https://www.facebook.com/JBoats/videos/j45-first-hull-molding-watch-this-fascinating-scrimp-resin-infusion-system-using/338644864707098/) |
+| TPI's own overview of SCRIMP, from MIT's yacht design course | [MIT OpenCourseWare PDF](https://ocw.mit.edu/courses/2-996-sailing-yacht-design-13-734-fall-2003/48e0dcf19a21c51e740bcc08c4f1dfdf_scrimp_overview.pdf) |
 
 ## What to ask about a boat you're looking at
 
