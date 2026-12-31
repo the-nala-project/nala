@@ -82,3 +82,22 @@ SELECT calls, round(total_exec_time::numeric / 1000, 1) AS total_s, round(mean_e
 \else
 \echo 'pg_stat_statements is not installed in this database (needs CREATE EXTENSION, a live change: BJ decides).'
 \endif
+
+\echo '== 10. Curator queue: what is waiting, and how much of it repeats (for auto-settle rules)'
+SELECT c.attribute, c.basis, count(*) AS waiting, count(DISTINCT c.entity_id) AS boats,
+       count(*) - count(DISTINCT (c.entity_id, lower(regexp_replace(c.value_text, '[^A-Za-z0-9]+', ' ', 'g')))) AS exact_repeats,
+       count(*) FILTER (WHERE EXISTS (SELECT 1 FROM core.claim a WHERE a.entity_id = c.entity_id AND a.attribute = c.attribute
+           AND a.status = 'accepted' AND a.recorded_to IS NULL
+           AND lower(regexp_replace(a.value_text, '[^A-Za-z0-9]+', ' ', 'g')) = lower(regexp_replace(c.value_text, '[^A-Za-z0-9]+', ' ', 'g')))) AS already_accepted_same,
+       min(c.recorded_from)::date AS oldest
+  FROM core.claim c
+ WHERE c.status IN ('proposed', 'disputed') AND c.recorded_to IS NULL
+ GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 40;
+SELECT count(*) AS waiting_claims, (SELECT count(*) FROM core.relationship WHERE status IN ('proposed','disputed') AND recorded_to IS NULL) AS waiting_links
+  FROM core.claim WHERE status IN ('proposed','disputed') AND recorded_to IS NULL;
+\echo '-- sample of gear/feature/electronics values waiting (to design the matching)'
+SELECT c.attribute, left(c.value_text, 120) AS value, count(*) AS times
+  FROM core.claim c
+ WHERE c.status IN ('proposed','disputed') AND c.recorded_to IS NULL
+   AND c.attribute IN ('gear','feature','electronics','sails','engine','engine_make','engine_model','sailmaker','equipment')
+ GROUP BY 1, 2 ORDER BY 3 DESC LIMIT 60;
