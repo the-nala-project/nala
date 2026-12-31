@@ -1,3 +1,11 @@
+# NOW Dec 31 2026, 1:20 PM
+- MAJOR RELEASE READY (BJ 13:13 "lets do a full release"): next/permissions merged into next/sell (7c0ca80). Carries: Permissions tab +
+  migration 98, migration 99 (index already on live: IF NOT EXISTS), sea kindliness, SCRIMP + hull cores on /guide/materials-and-techniques,
+  Wolfeboro Bay (not Alton Bay) on /about#brewster and /guide/shelburne-shipyard. Launcher /Users/bj/nala-project/major_dec31.command
+  (POINT=1, APPROVED_DROPS=approved_drops_dec31.txt: the two old bow-wave paragraphs, waiting on BJ's yes). MAME "Film by Mr. Regan"
+  already live: no Reagan drop line needed. Today, live: pg_stat_statements + work_mem 16MB; Heel & Hull film on Swan and S&S.
+- After it: savepoint + commit; Mr. Regan's and Mr. Ramos's rows on the Permissions tab.
+
 # NOW Dec 31 2026, 11:05 AM
 - LIVE 01:56: quick release f17ba47 (dec30l via tonight.command, exit 0, nothing lost on the pages compared). Carries: ship's cats
   (/guide/ships-cats), Shelburne + /about bow-wave wording, Swan 411 note (RED BEAUTY), Tall Sea Tales, Shannon 38 ketch-cutter rig, MAME
