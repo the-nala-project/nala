@@ -379,6 +379,9 @@ async fn warm(pool: PgPool) {
     if pagecache::landing().is_none() {   // the home page first: most visitors land there (BJ Dec 30 2026: speed fix)
         if let Ok(mut c) = pool.acquire().await { match public::landing(&mut c).await { Ok(x) => { pagecache::put_landing(x); } Err(e) => eprintln!("warming home page: {e:#}") } }
     }
+    // not in the release check (NALA_NO_WARM=1, page_check.sh): its copy reads live, and this one read of the ship positions took 20+ minutes
+    // there and starved live of disk reads (BJ Dec 30 2026 22:01, "pool timed out")
+    if std::env::var("NALA_NO_WARM").as_deref() == Ok("1") { return }
     if let Err(e) = voyages::boats(&pool).await { eprintln!("warming voyages: {e:#}") }
     for key in ["hinckley-bermuda-40", "hinckley-sou-wester-42", "hinckley-sou-wester-51", "morris-m42", "sabre-38", "shannon-28", "hinckley-picnic-boat",
                 "hinckley-talaria-40", "hatteras-53", "bertram-35"] {

@@ -16,7 +16,7 @@ if [ -z "${REHEARSAL_PORT:-}" ]; then
   if [ -n "$(comm -13 "$W/on_live" "$W/files")" ]; then
     if [ "${NO_REHEARSAL:-0}" = 1 ]; then echo "TEST ONLY: new migrations not rehearsed"   # release.sh never sets this
     else rm -rf "$W"; exec "$HERE/rehearse.sh" "$HERE/page_check.sh"; fi; fi
-  DB="postgres://nala_web:$DB_APP_PASSWORD@$(out db_host):5432/nala?sslmode=require&options=-c%20default_transaction_read_only%3Don"
+  DB="postgres://nala_web:$DB_APP_PASSWORD@$(out db_host):5432/nala?sslmode=require&options=-c%20default_transaction_read_only%3Don%20-c%20statement_timeout%3D120000"   # any one read over 2 minutes is stopped by the database itself, even if this Mac has gone (Dec 30 2026)
 else DB="postgres://postgres@127.0.0.1:$REHEARSAL_PORT/nala"; fi
 ! curl -s -o /dev/null "http://localhost:$PORT/" || die "port $PORT is already in use"
 build() { cargo build -q --release --manifest-path "$1/code/Cargo.toml" -p console; }
@@ -28,7 +28,7 @@ if [ "${REHEARSAL_PHASE:-}" = before ]; then   # the code that is live now, buil
 else build "$ROOT"; BIN="$ROOT/code/target/release/console"; fi
 # the same switches as live, with made-up keys: nothing here can send mail or take money
 CUR=$(sed -nE 's/^curators_url *= *"(.*)"/\1/p' "$HERE/terraform.tfvars")
-NALA_PUBLIC=1 PORT=$PORT NALA_PUBLIC_URL=http://localhost:$PORT NALA_TOKEN_RENEW_SECS=315360000 NALA_STRIPE_LIVE=1 STRIPE_SECRET_KEY=none \
+NALA_NO_WARM=1 NALA_PUBLIC=1 PORT=$PORT NALA_PUBLIC_URL=http://localhost:$PORT NALA_TOKEN_RENEW_SECS=315360000 NALA_STRIPE_LIVE=1 STRIPE_SECRET_KEY=none \
   NALA_EMAIL_PROVIDER=resend NALA_EMAIL_KEY=none NALA_EMAIL_FROM=none NALA_CURATORS_URL="$CUR" STRIPE_WEBHOOK_SECRET=none DATABASE_URL="$DB" \
   "$BIN" --public > "$W/log" 2>&1 & PID=$!
 for i in $(seq 1 40); do curl -s -o /dev/null "http://localhost:$PORT/" && break; [ $i != 40 ] || die "the new site did not start: $(tail -3 "$W/log")"; sleep 1; done
