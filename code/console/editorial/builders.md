@@ -186,3 +186,14 @@ John Bayliss opened the yard in 2002. He came to it from fishing, like the rest 
 The yard at Lemwerder, on the Weser below Bremen, built boats for Americans twice. In 1926 and 1927 it built fourteen 10 Metres for members of the New York Yacht Club. Then from 1950 to 1966 it built 99 of the 103 Concordia yawls for the Howlands' Concordia Company in Massachusetts.
 
 Drayton Cochran, a yachtsman from Oyster Bay, ordered the first one. The war had left the yard with very little yacht work, and it could build her for a good deal less than an American yard.
+
+## Brooklin Boat Yard
+Joel White took a degree in naval architecture at MIT in 1954, came home to Brooklin, Maine, and learned to build boats working for Arno Day. In 1960 he bought Day's shop and yard and renamed it Brooklin Boat Yard. His son Steve started there at thirteen, working on MARTHA, a little Crocker sloop the yard built for Steve's grandfather, E.B. White.
+
+WoodenBoat magazine moved to town in the 1970s, and from 1981, when the yard built the William Hand ketch ALISANDE, wood was its specialty. Joel drew more than twenty-five custom boats that the yard built, along with designs that amateurs still build everywhere: the Nutshell pram, the Haven 12½ and the Center Harbor 31. From 1990 Steve took the yard over and turned to cold-molding, thin layers of wood glued into one seamless shell, for its new boats.
+
+That is still the yard's way. KIANDRA, launched in July 2025 to a design by Mark Fitzgerald, is a 56-foot cold-molded offshore cruiser built to be sailed by her owners. The Dutch roll their steel and their aluminium; down east, they still glue up wood.
+
+{PIC:brooklin-kiandra-2025.jpg|KIANDRA on her mooring at Brooklin after her launching, July 2025.}
+
+[KIANDRA's page at Brooklin Boat Yard](https://www.brooklinboatyard.com/kiandra-2025)

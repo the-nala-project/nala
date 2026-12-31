@@ -7,6 +7,12 @@
   Hoek 55 Tintagel (Vitters 1994 + Hoek Brokerage film) and Hoek 56 Bartelli II (Dutch Built Yachts 1996 + film). All modern (Future classics).
   Facts and hull lists from hoekdesign.com/yacht/... pages. Builders matched to existing parties (Vitters alias). Tested 3x on a scratch DB.
   Class notes for all six; head pictures from Hoek Design's pages in /Users/bj/nala-project/incoming/tc51, tc56, tc65, tc75, hoek55, bartelli2.
+- Same launcher: Brooklin Boat Yard (Joel White, 1960) on /builders with write-up + KIANDRA photo (stock/brooklin-kiandra-2025.jpg);
+  KIANDRA (2025, Mark Fitzgerald, 56 ft cold-molded) as one-off class Fitzgerald 56 Kiandra, modern; pictures incoming/kiandra.
+- Side effect to tell BJ: Holland Jachtbouw, McMullen & Wing, Dutch Built Yachts, Metur, Henze, Victoire now show on /builders,
+  status not checked, no write-up.
+- Waiting on BJ: Puffin scope (Olivier van Meer design house; yards Scheepsbouw Kroes, VMG Enkhuizen; his 2002 Dover Point boat is on
+  /guide/yanks-and-dutchmen with 'too Dutch for our classes' - that line would change). Eggemoggin 47 as a BBY class? (offer).
 
 # NOW Dec 31 2026, 5:55 PM
 - LIVE 17:35 (dec31_boats.command, exit 0): JOLIE BRISE + film and the dorade gripe on /class/nautor-swan-38; OTTER's Maine photo heads

@@ -528,3 +528,7 @@ Not a class, one boat: an aluminium cutter-rigged sloop that Vitters built to AB
 ## Hoek 56 Bartelli II
 ### The 50 that grew
 A one-off. Hoek and her owner started from his 50-foot classic sloop, straightened the lines and lengthened the overhangs. Dutch Built Yachts cold-moulded her in 1996: low coach roof, long flush decks, white topsides for the Mediterranean, and a deck one person can almost sail alone.
+
+## Fitzgerald 56 Kiandra
+### Down east, in wood
+A one-off: Mark Fitzgerald drew her and Brooklin Boat Yard cold-molded her, and she was launched in July 2025. She is an offshore cruiser meant to be sailed by her owners, not a crew, with a dive-tank locker and stowage for surfboards. The yard says she follows its MARJORIE of 2007: more cruising, less racing.

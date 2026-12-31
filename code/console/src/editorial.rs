@@ -414,6 +414,13 @@ mod tests {
         assert!(super::class_note("Hoek 56 Bartelli II").contains("cold-moulded"));
     }
     #[test]
+    fn brooklin_and_kiandra() {
+        let b = super::builder_bio("Brooklin Boat Yard");
+        assert!(b.contains("Joel White") && b.contains("/stock/brooklin-kiandra-2025.jpg") && b.contains("Brooklin Boat Yard</span>") && !b.contains("{PIC"));
+        assert!(b.contains(r#"href="https://www.brooklinboatyard.com/kiandra-2025" target="_blank""#));
+        assert!(super::class_note("Fitzgerald 56 Kiandra").contains("cold-molded"));
+    }
+    #[test]
     fn swan_38_gripe() {
         let n = super::class_note("Nautor Swan 38");
         assert!(n.contains("plastic dorades") && n.contains("stainless steel") && !n.contains("RED BEAUTY"));
