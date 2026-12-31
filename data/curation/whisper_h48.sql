@@ -1,6 +1,7 @@
 -- BJ Dec 30 2026 ("yes absolutely"): WHISPER, 1968 Hinckley 48 yawl (Bill Tripp), from Maine Maritime Academy's 2019 flyer: a donated
 -- vessel offered on term charter with option to purchase, $149,000, Salem MA. Her 2019 price is NOT loaded: the site would show it as
 -- today's asking price. Adds only; rerunnable. Uses her record if one WHISPER is already in the Hinckley 48 class.
+-- Dec 31: engine_year (1991) taken out: it belongs on an engine record, not the hull; the claim check refused it and the load rolled back.
 \set ON_ERROR_STOP on
 BEGIN;
 DO $$ BEGIN
@@ -28,7 +29,7 @@ INSERT INTO w SELECT entity_id FROM core.entity WHERE entity_type = 'hull' AND l
 INSERT INTO core.claim (entity_id, attribute, value, source_id, basis, asserted_by, asserted_kind, confidence, status, decided_by, decided_at, decision_reason, accepted_at)
 SELECT w.h, a, v, k.s, 'broker_claimed', 'curator:bj', 'curator', 'broker_claimed', 'accepted', 'curator:bj', now(), 'WHISPER, Maine Maritime Academy flyer 2019, BJ Dec 30 2026', now()
   FROM w, k, (VALUES ('name', '"WHISPER"'::jsonb), ('year_built', '1968'), ('rig', '"yawl"'), ('loa_ft', '48'), ('lwl_ft', '34.5'),
-                      ('vessel_type', '"sail"'), ('engine_year', '1991')) f(a, v)
+                      ('vessel_type', '"sail"')) f(a, v)
  WHERE NOT EXISTS (SELECT 1 FROM core.claim x WHERE x.entity_id = w.h AND x.attribute = f.a AND x.recorded_to IS NULL);
 INSERT INTO core.relationship (from_entity, to_entity, rel_type, source_id, asserted_by, asserted_kind, confidence, status, decided_by, decided_at, note)
 SELECT w.h, k.c, 'instance_of_design', k.s, 'curator:bj', 'curator', 'broker_claimed', 'accepted', 'curator:bj', now(), 'a Bill Tripp-designed Hinckley 48 yawl, 1968 (flyer)'
