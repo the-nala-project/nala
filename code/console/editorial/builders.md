@@ -137,6 +137,12 @@ Sophia Loren had one. So did Brigitte Bardot. Ferruccio Lamborghini ordered his 
 
 Carlo Riva sold the yard in 1969 to an American company, Whittaker, and left a few years later. The first fiberglass Rivas came out that same year. The Ferretti Group has owned the name since 2000 and still builds yachts under it in Italy.
 
+What the yard builds now, you can see on the market. One example: a 2011 Aquariva Super, 33 feet, black metallic, with a Riva swim-lounge stern deck, a small cabin and head below, and twin 380 hp Yanmar diesels. Her listing gives 143 hours, a cruise of about 22 mph and a top speed of about 26, at US$510,000. She is fiberglass, built under Ferretti, with the Aquarama's lines: on this site that makes her a future classic, not a classic. Call it a Steinway, at around fifteen thousand dollars a foot. In the listing photo she lies beside four varnished Aquaramas: the same lines fifty years apart, and probably two million dollars of mahogany and diesels in one picture.
+
+{PIC:riva-aquariva-and-aquaramas.jpg|Then and now: the black Aquariva, built 2011, and four Aquaramas from Carlo Riva's day.}
+
+[The 2011 Aquariva Super, listed at Antique Boat America](https://antiqueboatamerica.com/Boat/33_ft_Feet_2011_Riva_45530)
+
 ## Hunt Yachts
 Hunt Yachts was founded in Massachusetts in 1998 to build the designs of C. Raymond Hunt Associates, the office Ray Hunt left behind. It moved to Portsmouth, Rhode Island in 2004, and Hinckley, the yard next door, later bought it.
 

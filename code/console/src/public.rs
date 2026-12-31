@@ -498,7 +498,7 @@ pub const POWER_SPLITS: &[(&str, &str, &str, &str, &str)] = &[
     ("sport-fishermen", "sportfisherman", "Sport fishermen", "Built to run offshore, raise big fish and bring everybody home.", include_str!("../editorial/power_sportfishermen.html")),
     ("downeasters", "downeast", "Downeasters", "Yachts that kept the lines of the Maine lobster boat.", ""),
     ("express-cruisers", "express", "Express cruisers", "Low, quick boats with the helm and the living space close to one level.", ""),
-    ("sedans", "sedan", "Sedans", "The main cabin is up on deck, with windows all around.", ""),
+    ("sedans", "sedan", "Sedans", "The main cabin is up on deck, with windows all around.", include_str!("../editorial/power_sedans.html")),
     ("convertibles", "convertible", "Convertibles", "Cruising boats with a fishing cockpit. The offshore ones are with the <a href=\"/power/sport-fishermen\">sport fishermen</a>.", ""),
     ("cabin-cruisers", "cabin cruiser", "Cabin cruisers", "Powerboats with berths, a galley and a head, for a weekend or longer.", ""),
     ("motor-yachts", "motor yacht", "Motor yachts", "The big ones, built for living aboard.", ""),

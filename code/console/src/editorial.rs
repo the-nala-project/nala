@@ -217,10 +217,17 @@ pub fn bio(name: &str) -> String { paras(BIOS, name) }
 /// A paragraph that is only "[words](/page)" becomes a link to one of our pages.
 pub fn builder_bio(name: &str) -> String {
     crate::videos::fill_films(&paras(BUILDERS, name).split_inclusive("</p>").map(|p| {
-        match p.strip_prefix("<p>[").and_then(|r| r.strip_suffix(")</p>")).and_then(|r| r.split_once("](/")) {
-            Some((t, u)) => format!(r#"<p><a href="/{u}">{t}</a></p>"#),
-            None => p.to_string(),
+        // a picture on a line of its own: {PIC:file in stock|caption}, with its credit
+        if let Some(n) = p.strip_prefix("<p>{PIC:").and_then(|r| r.strip_suffix("}</p>")) {
+            let (file, cap) = n.split_once('|').unwrap_or((n, ""));
+            return crate::stock::list().into_iter().find(|a| a.file == file).map(|a| format!(r#"<figure style="margin:18px 0"><img src="/stock/{}" loading="lazy" style="width:100%;max-width:760px;border-radius:6px" alt="{}"><figcaption style="color:var(--muted);font-size:14px;margin-top:6px">{} <span class="muted">· {}</span></figcaption></figure>"#,
+                esc(&a.file), esc(&a.title), if cap.is_empty() { esc(&a.title) } else { cap.to_string() }, esc(&a.author))).unwrap_or_default();
         }
+        let inner = p.strip_prefix("<p>[").and_then(|r| r.strip_suffix(")</p>"));
+        if let Some((t, u)) = inner.and_then(|r| r.split_once("](/")) { return format!(r#"<p><a href="/{u}">{t}</a></p>"#); }
+        // an outside link on a line of its own (a listing): new tab, no link credit passed
+        if let Some((t, u)) = inner.and_then(|r| r.split_once("](https://")) { return format!(r#"<p><a href="https://{u}" target="_blank" rel="nofollow noopener">{t}</a></p>"#); }
+        p.to_string()
     }).collect::<String>())
 }
 /// The races on /races, in order, each with its history (may be empty)
@@ -392,6 +399,13 @@ mod tests {
         assert_eq!(super::reading("Sparkman & Stephens").matches("<li>").count(), 6);
     }
 
+    #[test]
+    fn builder_outside_link() {
+        let b = super::builder_bio("Riva");
+        assert!(b.contains(r#"href="https://antiqueboatamerica.com/Boat/33_ft_Feet_2011_Riva_45530" target="_blank" rel="nofollow noopener""#));
+        assert!(!b.contains("](https://"));
+        assert!(b.contains(r#"<img src="/stock/riva-aquariva-and-aquaramas.jpg""#) && b.contains("Antique Boat America") && !b.contains("{PIC"));
+    }
     #[test]
     fn class_notes() {
         let w = super::class_note("Swan 43");

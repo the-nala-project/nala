@@ -1,3 +1,11 @@
+# NOW Dec 31 2026, 4:10 PM
+- LIVE 16:02: quick release 61e292f (satori.command, exit 0, 7 min, nothing lost). SATORI postscript checked on /guide/sea-witch.
+- NEXT, ready, not live: /power/sedans write-up (editorial/power_sedans.html: Elco Cruisette/Flat Top, Matthews stock cruiser 1924,
+  Chris-Craft 1928 + 30/31 sedan, Grand Banks 32 wood to 1973; no Tollycraft); Riva on /builders: the 2011 Aquariva Super (listed $510k
+  at Antique Boat America, outside link) + photo with four Aquaramas (stock/riva-aquariva-and-aquaramas.jpg, credit Antique Boat America).
+  New: builder write-ups take {PIC:} and outside links. BJ: only a few Rivas ("stratospheric"). Launcher /Users/bj/nala-project/sedans.command.
+- 1940 Chris-Craft 38 Deluxe Sedan Cruiser (antiqueboatamerica.com/Boat/27768, BC, SOLD $84,900): asked BJ 1/2/3, no answer yet.
+
 # NOW Dec 31 2026, 4:00 PM
 - LIVE (seawitch.command, ~15:30): /guide/sea-witch with its epilogue, listed on /tall-sea-tales. That run's git push failed (I committed
   fb537c6 mid-run: never commit while BJ's release runs), but the swap went through; the 15:46 rerun said "already live", correctly.
