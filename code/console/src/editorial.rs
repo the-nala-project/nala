@@ -38,6 +38,7 @@ const GUIDES: &[(&str, &str)] = &[
     ("love-and-war", include_str!("../editorial/love_and_war.md")),   // BJ Dec 30 2026: "my kinda old girl showing them what's what at her age"
     ("my-blue-moby-dick", include_str!("../editorial/my_blue_moby_dick.md")),   // BJ Dec 30 2026: curator unfiltered, offer and all
     ("blue-star", include_str!("../editorial/blue_star.md")),   // BJ Dec 30 2026: the curator, unfiltered
+    ("ships-cats", include_str!("../editorial/ships_cats.md")),   // BJ Dec 30 2026: tall sea tale
     ("shelburne-shipyard", include_str!("../editorial/shelburne_shipyard.md")),   // BJ Dec 30 2026: "definitely a heritage yard... tell the story of the steamers"
 ];
 /// The Tall Sea Tales page (/tall-sea-tales; his name for it): every piece on the site, grouped (BJ Dec 16 2026: "these need to be more prominent")
@@ -569,5 +570,15 @@ mod moby_tests {
         let (t, b) = super::guide("my-blue-moby-dick").expect("moby");
         assert!(t.starts_with("My blue Moby Dick") && b.contains("fiberglass shithouse") && b.contains("$315,000") && b.contains("0Ekkl-MvLYc"));
         assert!(b.contains("<b>WARNING</b>") && !b.contains("{FILM") && !b.contains('*') && !b.contains("bungalow") && !b.contains("Randy"));
+    }
+}
+
+#[cfg(test)]
+mod cats_tests {
+    #[test]
+    fn ships_cats() {
+        let (t, b) = super::guide("ships-cats").expect("cats");
+        assert!(t.contains("Ship's cats") && b.contains("V7r34x2Uxqw") && b.contains("Dickin Medal"));
+        assert!(!super::UNFILTERED.contains(&"ships-cats"));
     }
 }

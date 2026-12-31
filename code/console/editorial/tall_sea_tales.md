@@ -29,6 +29,7 @@
 /guide/carolina-sportfishermen | The Carolina sport fishermen: the builders | As Maine is to classic sailing yachts, North Carolina is to the sport fisherman.
 /builders/great-lakes | The Great Lakes builders | The Sweet Water Seas: yards on the lakes whose story is bound up with the New England boats.
 /kittery-point | The Captain Nemo boat | The curator's childhood memories of Bud McIntosh's barn and the big schooner that grew inside it.
+/guide/ships-cats | Ship's cats: the crew that never stands a watch | Why the cat went to sea, the six-toed mousers behind Hemingway's cats, MRS. CHIPPY and SIMON, and how cruising boats keep one aboard today.
 
 ## Racing
 /guide/racing-rules | Racing rules, and how they shaped the boats | If you want to know why an old racer looks the way she does, ask what rule she was drawn to.
