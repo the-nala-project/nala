@@ -578,7 +578,7 @@ mod cats_tests {
     #[test]
     fn ships_cats() {
         let (t, b) = super::guide("ships-cats").expect("cats");
-        assert!(t.contains("Ship's cats") && b.contains("V7r34x2Uxqw") && b.contains("Dickin Medal"));
+        assert!(t.contains("Ship's cats") && b.contains("V7r34x2Uxqw") && b.contains("Dickin Medal") && b.contains("Sugar, Spice and Betty") && b.contains("Wiscasset"));
         assert!(!super::UNFILTERED.contains(&"ships-cats"));
     }
 }

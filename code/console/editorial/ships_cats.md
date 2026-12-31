@@ -13,6 +13,11 @@ Sailors prized polydactyl cats, the ones with extra toes. They were said to be b
 
 The most famous of them came off a boat. In the 1930s a sea captain, Capt. Stanley Dexter, gave Ernest Hemingway a white six-toed kitten in Key West. The boys named her Snow White. Her descendants still run the Hemingway Home on Whitehead Street, about sixty of them, half with the extra toes and all carrying the gene.
 
+## The Maine Coon: a ship's cat that stayed ashore
+The big shaggy cat of New England is generally thought to have come off the ships too: mousers that went ashore in Maine's trading ports, mixed with the barn cats, and grew heavy coats, big feet and long tails for the winters. Plenty of the early ones had extra toes, the same six-toed line as the Boston-trade cats.
+
+The legends are sea stories. One has an English captain named Coon who kept longhaired cats aboard and let them ashore wherever he traded along the coast. Another has Capt. Samuel Clough of Wiscasset, Maine, ready to carry Marie Antoinette out of France in 1793. The queen never made it aboard, but her cats supposedly did. Neither one holds up as history, but sailors have been telling both for about two hundred years.
+
 ## A few who made the history books
 MRS. CHIPPY sailed on Shackleton's ENDURANCE in 1914 with the carpenter, Harry McNish. Mrs. Chippy turned out to be a tom. When the ship was crushed in the ice he could not come along across the floes, and McNish never forgave Shackleton for it.
 
@@ -24,5 +29,7 @@ Plenty of cruising boats still sail with a cat. They don't need walking, they do
 If you take one, the old hands will tell you the same few things. Net the lifelines, or at least the cockpit. Fit a harness and a cat life jacket, and hang a bit of carpet or a line over the side so a cat that goes in can climb back out. Keep the litter where it won't slide on the first tack. And check the rules for every country before you clear in with her.
 
 {FILM:V7r34x2Uxqw|Sailing cats, a compilation.|MichelleeColucci}
+
+Dedicated to Sugar, Spice and Betty: two Maine Coon sorority girls and a girl from the streets.
 
 [More Tall Sea Tales →](/tall-sea-tales)
