@@ -447,6 +447,10 @@ One Tartan 41 went further than any. MAME was bought in 1974 as a bare hull with
 
 [MAME: the Tartan 41 that set out to beat a Hinckley](/guide/mame)
 
+## Nautor Swan 411
+### RED BEAUTY's nav station
+RED BEAUTY, hull 13, was for sale in Hampshire, England, in her broker's film. She has a pretty modern suite of Raymarine GPS and other instruments. But the old electronics are still in the bulkhead at the nav station too: the vintage Loran and the rest of her original gear. Loran is long obsolete, but it's still kind of cool, though it takes space to keep the non-functioning artifacts of another "high tech" era.
+
 ## Nautor Swan 41
 ### What the sailors say
 From sailors who raced and owned them, in their own words on Facebook, December 2026. As told, not checked.

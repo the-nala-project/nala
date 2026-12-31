@@ -1,5 +1,6 @@
 # NOW Dec 30 2026, 6:20 PM
-- dec30i READY (BJ yes 18:07): Tall Sea Tales motto; MAME interior-weight line + link to /guide/shelburne-shipyard (new: steamers, Mount
+- NEXT (uncommitted earlier, now in): bow-wave wording on /guide/shelburne-shipyard and /about; Swan 411 class note (RED BEAUTY nav station, hull 13 confirmed by film title); JAMEILA film load ready (jameila.command). Needs a quick release for the two pages + /class/nautor-swan-411.
+- dec30i LIVE 19:54 (ed0e165, QUICK RELEASE DONE, nothing dropped; BJ yes 18:07): Tall Sea Tales motto; MAME interior-weight line + link to /guide/shelburne-shipyard (new: steamers, Mount
   Washington hull, Alden, subchasers, graveyard, Griswolds + Walley World joke, BJ's Safe Harbor take); /about#brewster (PG year, Bates);
   Heritage yards on /services/yards; in-sentence [links](/page) in guides. Drop approved: old MAME weight paragraph. Pricing/legal/titles -> dec30j.
 - LIVE 17:28: dec30h quick release af53bce (BJ: "completed returned 0 success"). One H1 per page (site name is a div, looks the same),
