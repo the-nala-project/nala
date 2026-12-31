@@ -406,6 +406,14 @@ mod tests {
         assert!(n.contains("saildrive") && n.contains(r#"<a href="/guide/why-some-hate-them">"#) && !n.contains("Schumacher"));
     }
     #[test]
+    fn hoek_truly_classic_notes() {
+        assert!(super::class_note("Hoek Truly Classic 51").contains("ANNABELLE"));
+        let n = super::class_note("Hoek Truly Classic 65");
+        assert!(n.contains("The custom sister") && n.contains("WEATHERLY") && n.contains("Henze"));
+        assert!(super::class_note("Hoek 55 Tintagel").contains("Round Admiralty Island Race"));
+        assert!(super::class_note("Hoek 56 Bartelli II").contains("cold-moulded"));
+    }
+    #[test]
     fn swan_38_gripe() {
         let n = super::class_note("Nautor Swan 38");
         assert!(n.contains("plastic dorades") && n.contains("stainless steel") && !n.contains("RED BEAUTY"));

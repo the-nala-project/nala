@@ -501,3 +501,30 @@ She is the owner's to sell, and we are glad to help him find her next skipper. H
 | Getting her home | Shipping a 43-footer from Southeast Asia to the US East Coast on a deck carrier runs well into five figures; sailing her back is a long passage with real seasonal timing. |
 | Survey | A fresh recaulk makes a teak deck photograph beautifully. On a 1969 boat the questions are under it: the deck core, the fastenings and the keel bolts. A recaulk can hide old leaks as easily as it fixes them. |
 | Paperwork | She is Thai-registered: deregistration there, US documentation, and import duty on arrival. |
+
+## Hoek Truly Classic 51
+### Nine of them, no two alike
+The smallest of Andre Hoek's Truly Classic family: long overhangs, a low coach roof, flush decks and an aft cockpit above the water, a modern keel and rudder below it. Nine have been built since JOSEPHINE in 1994, the last, ALEXA, in 2013. Each owner chose a layout, a sail plan and either a deep keel or a centreboard, so they are sisters, not twins. ANNABELLE (2009) is a centreboarder in wood-composite epoxy that draws under two metres with the board up.
+
+## Hoek Truly Classic 56
+### The smallest with a deckhouse
+Four built, at three yards on two sides of the world: LADY ANN at McMullen & Wing in New Zealand and LITTLE DRAGON at Holland Jachtbouw, both 1998, PRINCESS OF TIDES at Aluboot in 1999, and CORIAN at Holland Jachtbouw in 2001. She is the smallest of the line with an aft deckhouse, big enough for a chart table and a settee, and she is no lightweight, which is why she goes well in a breeze.
+
+## Hoek Truly Classic 65
+### Spoon bow, sweeping sheer
+The 56 stretched: spoon bow, long overhangs, a saloon that seats eight. Four true sisters: ESPADA (1994, Dutch Built Yachts), JOY (ex RITA, 1999) and WINDROSE (2001) at Holland Jachtbouw, and SCHWANENSEE (2008), built by Holland Jachtbouw with Metur Yachts on a taller rig.
+
+### The custom sister
+WEATHERLY (ex CHELIACAROCA) was built by Henze in Germany in 2002 to a Hoek drawing close to the 65, with shorter overhangs and a deckhouse of her own. She was drawn to be sailed alone and fast: West epoxy, carbon spars, a carbon rudder, three metres of draft and only eighteen tonnes. She has beaten 80-footers boat for boat. She is filed here because she is a 65 in spirit; her figures on her own page are her own, not the class's.
+
+## Hoek Truly Classic 75
+### Room for a crew
+The 65's lines with more volume: the first of the line that can have crew quarters forward and an engine room with full headroom. BRAVEHEART OF SARK, the first, came from Dutch Built Yachts in 1998, was nominated for the International Superyacht Design Award, and has raced beside the J Class.
+
+## Hoek 55 Tintagel
+### A one-off, and a racer
+Not a class, one boat: an aluminium cutter-rigged sloop that Vitters built to ABS rules in 1994, with three watertight bulkheads, a carbon mast and a wing keel. Two can sail her, and she has won the Round Admiralty Island Race in Alaska twice.
+
+## Hoek 56 Bartelli II
+### The 50 that grew
+A one-off. Hoek and her owner started from his 50-foot classic sloop, straightened the lines and lengthened the overhangs. Dutch Built Yachts cold-moulded her in 1996: low coach roof, long flush decks, white topsides for the Mediterranean, and a deck one person can almost sail alone.

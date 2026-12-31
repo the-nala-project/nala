@@ -1,3 +1,13 @@
+# NOW Dec 31 2026, 6:35 PM
+- LIVE 18:41 (alerion.command, exit 0, 27 min, nothing lost): Alerion 38 + 41 pages checked: head pictures img 67 / 69, Schumacher, both notes,
+  saildrive link.
+- NEXT, ready, not live (/Users/bj/nala-project/hoek.command, BJ chose "3"): hoek_truly_classics.sql adds Hoek Truly Classic 51 (9 hulls,
+  ANNABELLE 2009 + YachtFull film), 56 (LADY ANN, LITTLE DRAGON + film, PRINCESS OF TIDES, CORIAN), 65 (ESPADA, JOY ex RITA/DUVA, WINDROSE,
+  SCHWANENSEE; WEATHERLY ex CHELIACAROCA, Henze 2002, as custom sister with her own figures + film), 75 (BRAVEHEART OF SARK); one-off classes
+  Hoek 55 Tintagel (Vitters 1994 + Hoek Brokerage film) and Hoek 56 Bartelli II (Dutch Built Yachts 1996 + film). All modern (Future classics).
+  Facts and hull lists from hoekdesign.com/yacht/... pages. Builders matched to existing parties (Vitters alias). Tested 3x on a scratch DB.
+  Class notes for all six; head pictures from Hoek Design's pages in /Users/bj/nala-project/incoming/tc51, tc56, tc65, tc75, hoek55, bartelli2.
+
 # NOW Dec 31 2026, 5:55 PM
 - LIVE 17:35 (dec31_boats.command, exit 0): JOLIE BRISE + film and the dorade gripe on /class/nautor-swan-38; OTTER's Maine photo heads
   /class/concordia-41 (img 65); WINNIE's heads /class/concordia-39 (img 66). Checked on live.
