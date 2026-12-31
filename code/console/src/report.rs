@@ -117,6 +117,17 @@ pub(crate) const SAIL_FIGURES: [(&str, &str, &str, usize); 7] = [
     ("hull_speed_kn", "Hull speed", " kn", 2),
     ("pounds_per_inch", "Pounds per inch immersion", " lb", 0),
 ];
+/// Ted Brewer's comfort ratio: displacement (lb) ÷ (0.65 × (0.7 LWL + 0.3 LOA) × beam^1.33). BJ Dec 30 2026: shown as "Sea kindliness",
+/// the old-school word, with Brewer's name and the figures it came from in small print.
+pub(crate) fn sea_kindliness(disp_lb: f64, lwl: f64, loa: f64, beam: f64) -> Option<f64> {
+    (disp_lb > 0.0 && lwl > 0.0 && loa > 0.0 && beam > 0.0).then(|| disp_lb / (0.65 * (0.7 * lwl + 0.3 * loa) * beam.powf(4.0 / 3.0)))
+}
+pub(crate) fn sea_kindliness_words(cr: f64) -> &'static str {
+    if cr >= 40.0 { "heavy bluewater: a very easy motion" } else if cr >= 30.0 { "a serious offshore boat: an easy motion" }
+    else if cr >= 20.0 { "a coastal cruiser's motion" } else { "lively: a racer's or daysailer's quick motion" }
+}
+pub(crate) const SEA_KINDLINESS_SCALE: &str = "under 20 lively, 20-30 coastal cruiser, 30-40 serious offshore, over 40 heavy bluewater";
+
 pub(crate) fn sail_figure(v: f64, unit: &str, dec: usize) -> String {
     let t = format!("{v:.dec$}");
     format!("{}{unit}", if dec == 0 { thousands(&t) } else { t })
@@ -324,12 +335,13 @@ pub async fn render(conn: &mut PgConnection, hull: &str) -> Result<String> {
                         if sad >= 18.0 { "powerful: lively in light air" } else if sad >= 15.0 { "moderate sail plan" } else { "modest sail plan: wants a breeze" });
                 }
                 if let (Some(l), Some(b)) = (loa, beam.filter(|b| *b > 0.0)) {
-                    let cr = d / (0.65 * (0.7 * lwl + 0.3 * l) * b.powf(4.0 / 3.0));
-                    h += &format!(r#"<tr><th>Comfort ratio</th><td>{cr:.1} <small class="muted">Ted Brewer's motion comfort: 30-40 is a serious offshore boat, over 40 very easy</small></td></tr>"#);
+                    if let Some(cr) = sea_kindliness(d, lwl, l, b) {
+                        h += &format!(r#"<tr><th>Sea kindliness</th><td>{cr:.1}: {} <small class="muted">Ted Brewer's comfort ratio ({SEA_KINDLINESS_SCALE})</small></td></tr>"#, sea_kindliness_words(cr));
+                    }
                 }
             }
         }
-        _ => h += r#"<tr><th>Hull speed, D/L, SA/D, comfort ratio</th><td class="muted">need waterline length, displacement and sail area: not on file for her or her class yet</td></tr>"#,
+        _ => h += r#"<tr><th>Hull speed, D/L, SA/D, sea kindliness</th><td class="muted">need waterline length, displacement and sail area: not on file for her or her class yet</td></tr>"#,
     }
     h += "</table>";
     if class_used.get() { h += r#"<p class="muted"><small>Worked out from her class's published figures where she has no record of her own.</small></p>"#; }
@@ -834,7 +846,7 @@ async fn engines(conn: &mut PgConnection, hull: &str, sail: bool) -> Result<Stri
     if unverified { h += r#"<p class="muted">Engine details are as broker listings state them, until verified.</p>"#; }
     Ok(h)
 }
-fn thousands(n: &str) -> String {
+pub(crate) fn thousands(n: &str) -> String {
     let d: String = n.split('.').next().unwrap_or(n).to_string();
     d.as_bytes().rchunks(3).rev().map(|c| std::str::from_utf8(c).unwrap_or("")).collect::<Vec<_>>().join(",")
 }
@@ -890,6 +902,16 @@ fn boat_word(w: &str) -> String {
 
 #[cfg(test)]
 mod boat_word_tests {
+    #[test]
+    fn sea_kindliness_is_brewers_ratio() {
+        let cr = super::sea_kindliness(27000.0, 34.5, 48.0, 12.9).unwrap();
+        assert!((cr - 35.6).abs() < 0.1, "{cr}");
+        assert_eq!(super::sea_kindliness_words(cr), "a serious offshore boat: an easy motion");
+        assert_eq!(super::sea_kindliness_words(45.0), "heavy bluewater: a very easy motion");
+        assert_eq!(super::sea_kindliness_words(18.0), "lively: a racer's or daysailer's quick motion");
+        assert!(super::sea_kindliness(0.0, 34.5, 48.0, 12.9).is_none());
+    }
+
     #[test]
     fn swaps() { assert_eq!(super::boat_word("toilet"), "head"); assert_eq!(super::boat_word("Kitchen"), "galley"); assert_eq!(super::boat_word("dodger"), "dodger"); }
 }
