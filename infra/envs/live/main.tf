@@ -86,7 +86,13 @@ resource "azurerm_postgresql_flexible_server_firewall_rule" "all" {
 resource "azurerm_postgresql_flexible_server_configuration" "extensions" {
   name      = "azure.extensions"
   server_id = azurerm_postgresql_flexible_server.main.id
-  value     = "VECTOR,AGE,PG_TRGM,FUZZYSTRMATCH,UNACCENT,CITEXT,BTREE_GIST,PGCRYPTO,UUID-OSSP,PG_CRON"
+  value     = "VECTOR,AGE,PG_TRGM,FUZZYSTRMATCH,UNACCENT,CITEXT,BTREE_GIST,PGCRYPTO,UUID-OSSP,PG_CRON,PG_STAT_STATEMENTS"
+}
+# BJ Dec 31 2026: sorts spilled 3.2 GB to disk at 4 MB; 16 MB (in kB), no restart needed (data/curation/db_settings_live.sh set it first)
+resource "azurerm_postgresql_flexible_server_configuration" "work_mem" {
+  name      = "work_mem"
+  server_id = azurerm_postgresql_flexible_server.main.id
+  value     = "16384"
 }
 resource "azurerm_postgresql_flexible_server_configuration" "preload" {
   name       = "shared_preload_libraries"
