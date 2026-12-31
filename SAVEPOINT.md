@@ -1,3 +1,15 @@
+# NOW Dec 31 2026, 2:55 PM
+- MAJOR RELEASE LIVE 14:08 (fb330c5, major_dec31.command, POINT=1, exit 0). BACKUP COMPLETE (after): flashback_2026-12-31_1402 (1.5G) +
+  dev_2026-12-31_1402_after (2.4G), 347 GB free. Rolling archive: 10 stay; dev_2026-12-28_1249_after aged out; then STOP (a live change or
+  backup was running), nothing more removed. Checked on live: SCRIMP + hull cores on /guide/materials-and-techniques; Wolfeboro Bay (no Alton
+  Bay) on /about and /guide/shelburne-shipyard; Sea kindliness (no Comfort ratio) on /class/swan-43. Fast: about 45 min, not 3 h.
+- NEXT, ready, not live: SWAN II (Swan 43 #12, 1969, Phuket, owner selling at US$150k; data/curation/swan_43_hull_12.sql + _live.sh), her
+  note on the Swan 43 class page (outside link to the owner's advert: new class-note line type), /guide/island-piglets (point/counterpoint,
+  the curator and "Sherman": never "Claude" in site text), /guide/why-some-hate-them (jets, centerboards, saildrives). Photos: BJ to save
+  them in data/curation/swan_ii_pics/, credit "the owner". After the load: SWAN II on BJ's own watchlist.
+- SWAN II case study is PRIVATE: business/case_swan_ii.md (uncommitted). Monthly web watch scheduled task: blocked by auto mode, waiting on BJ.
+- Still open: Mr. Regan's and Mr. Ramos's rows on the Permissions tab; the "2006" refit year on SWAN II filed as 2026 (BJ to confirm).
+
 # NOW Dec 31 2026, 1:20 PM
 - MAJOR RELEASE READY (BJ 13:13 "lets do a full release"): next/permissions merged into next/sell (7c0ca80). Carries: Permissions tab +
   migration 98, migration 99 (index already on live: IF NOT EXISTS), sea kindliness, SCRIMP + hull cores on /guide/materials-and-techniques,
