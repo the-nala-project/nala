@@ -8,7 +8,7 @@
 - dec30g live 15:43 (100957d): held migration 98 moved to docs/held/20261230000098_image_credited_licenses.sql so quick.sh could ship the
   speed fix; it goes back to db/migrations on BJ's word (then re-run add_images for /Users/bj/nala-project/incoming/ss47).
 - OpenSEO wired in (BJ). Ask before batches over 2,000 credits.
-- Revamp brief: docs/REVAMP_BRIEF.md now has "Pride of ownership": family boats over 2-3 generations, Mr. Reagan's MAME, "kinetic art",
+- Revamp brief: docs/REVAMP_BRIEF.md now has "Pride of ownership": family boats over 2-3 generations, Mr. Regan's MAME, "kinetic art",
   BJ's Degas / asshole teenagers / grandmom banging Ernie Hemingway line (as written), invite families and former owners to send stories.
 - Site map doc https://claude.ai/artifact/5SQjUZV1Sw6LwyQ3mTzNeG: BJ's answers: 1 five groups ok; 2 Pricing to footer, not conspicuous;
   3 fold legal into one page; 4 shorten titles as needed; 5 leave Sedans alone; 6 no DIY seen.
@@ -31,7 +31,7 @@
   run with infra/envs/live/mutate.sh bash data/curation/ss_47_live.sh. LOVE & WAR guide now says "classes: S&S 47" and links /class/s-s-47
   (next release, after the load). Pictures: credits in data/curation/ss47_pics/credits.csv and /Users/bj/nala-project/incoming/ss47/;
   auto mode blocked my downloads from arhv.sea.museum and yacht.de even with BJ's yes, so BJ saves the files himself.
-- READY for the next release: MAME film under sail (mp4 in stock, 6.8 MB, "Film by Mr. Reagan", BJ Dec 30) and the 1995 M.S. Regatta poster
+- READY for the next release: MAME film under sail (mp4 in stock, 6.8 MB, "Film by Mr. Regan", BJ Dec 30) and the 1995 M.S. Regatta poster
   (photograph K. H. Wolvington); {VID:film|poster|caption} in guides; /stock serves mp4 with byte ranges (Safari needs them).
 - BJ: write to people formally (Mr., Mrs., Miss), never first names, especially the first time.
 

@@ -510,9 +510,9 @@ mod mame_tests {
         let (t, b) = super::guide("mame").expect("mame");
         assert!(t.starts_with("MAME"));
         assert_eq!(b.matches(r#"<img src="/stock/mame-tartan-41-"#).count(), 6, "six pictures, every one on the credit list");
-        assert!(b.contains(r#"<source src="/stock/mame-tartan-41-under-sail.mp4""#) && b.contains("Film by Mr. Reagan") && !b.contains("{VID"), "her film, credited as BJ asked (Dec 30 2026)");
+        assert!(b.contains(r#"<source src="/stock/mame-tartan-41-under-sail.mp4""#) && b.contains("Film by Mr. Regan") && !b.contains("{VID"), "her film, credited as BJ asked (Dec 30 2026)");
         assert!(b.contains("Courtesy of her owner") && b.contains("4th in class") && b.contains("/class/tartan-41") && !b.contains("{PIC"));
-        assert!(!b.contains("Griswold") && !b.contains("Regan"), "no other names; Mr. Reagan only as the credit BJ asked for");
+        assert!(!b.contains("Griswold") && !b.contains("Thomas") && !b.contains("Reagan"), "no other names; Mr. Regan only as the credit BJ asked for (spelling BJ Dec 30 2026)");
     }
 }
 
