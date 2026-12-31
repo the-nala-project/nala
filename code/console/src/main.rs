@@ -12,6 +12,7 @@ mod curators;
 mod pagecache;
 mod entry;
 mod pictures;
+mod permissions;
 mod checks;
 mod finder;
 mod fleet;
@@ -249,6 +250,7 @@ async fn main() -> Result<()> {
         .route("/race/{hull}/{rid}/{decision}", post(race_decide))
         .route("/traffic", get(traffic_page))
         .route("/inquiries", get(inquiries_page))
+        .route("/permissions", get(permissions_page).post(permissions_add))
         .route("/inquiry/{id}/{decision}", post(inquiry_decide))
         .route("/references", get(references_page))
         .route("/references-bulk/{decision}", post(references_bulk))
@@ -667,6 +669,22 @@ async fn inquiry_decide(State(app): State<App>, Path((id, decision)): Path<(i64,
     let mut tx = app.pool.begin().await?;
     services::decide(&mut tx, id, &decision, &f.note).await?;
     let body = services::console_page(&mut tx).await?;
+    finish(tx, app.dry_run).await?;
+    Ok(Html(body))
+}
+async fn permissions_page(State(app): State<App>, headers: HeaderMap) -> Result<Html<String>, AppError> {
+    let mut conn = app.pool.acquire().await?;
+    let body = permissions::page(&mut conn, "").await?;
+    drop(conn);
+    panel_or_page(&app, &headers, body).await
+}
+async fn permissions_add(State(app): State<App>, axum::Form(f): axum::Form<permissions::Form>) -> Result<Html<String>, AppError> {
+    let mut tx = app.pool.begin().await?;
+    let msg = match permissions::add(&mut tx, &f, &curators::who()).await? {
+        Ok(()) => r#"<p class="ok">Added.</p>"#.to_string(),
+        Err(m) => format!(r#"<p class="err">{}</p>"#, esc(&m)),
+    };
+    let body = permissions::page(&mut tx, &msg).await?;
     finish(tx, app.dry_run).await?;
     Ok(Html(body))
 }
@@ -1128,6 +1146,7 @@ document.addEventListener("htmx:beforeSwap", function (e) {{
   <a class="tab" data-tab="/entry" href="/entry" hx-get="/entry" hx-target="#detail" hx-push-url="true">Add / correct</a>
   <a class="tab" data-tab="/videos" href="/videos" hx-get="/videos" hx-target="#detail" hx-push-url="true">Videos</a>
   <a class="tab" data-tab="/inquiries" href="/inquiries" hx-get="/inquiries" hx-target="#detail" hx-push-url="true">Inquiries</a>
+  <a class="tab" data-tab="/permissions" href="/permissions" hx-get="/permissions" hx-target="#detail" hx-push-url="true">Permissions</a>
   <a class="tab" data-tab="/traffic" href="/traffic" hx-get="/traffic" hx-target="#detail" hx-push-url="true">Traffic</a>
   <a class="tab" data-tab="/admin" href="/admin" hx-get="/admin" hx-target="#detail" hx-push-url="true">Admin</a></span>
   <span class="muted"><span id="waiting">{total}</span> waiting · <a href="" onclick="location.reload(); return false;">refresh</a></span></header>

@@ -142,6 +142,8 @@ pub async fn render(conn: &mut PgConnection, design: &str) -> Result<String> {
     h += r#"<h2>Specifications across the fleet</h2><p class="muted">What the hulls on file report: the middle value, the range, and how many hulls give it. Rigs, keels and model years vary.
 The design's own published figure is shown beside it, with its source.</p><table>"#;
     let mut specs = 0;
+    // the figures sea kindliness is worked out from: the design's own figure first, else the middle value of the hulls (BJ Dec 30 2026)
+    let mut basis: std::collections::HashMap<&str, (f64, bool)> = Default::default();
     for (attr, title, unit) in CLASS_SPECS {
         // a draft over 20 ft is inches read as feet (no yacht here draws that much)
         let val = if attr == "draft_max_ft" { "(CASE WHEN c.value_num > 20 THEN c.value_num / 12 ELSE c.value_num END)" } else { "c.value_num" };
@@ -160,6 +162,7 @@ The design's own published figure is shown beside it, with its source.</p><table
               WHERE c.entity_id = $1::uuid AND c.attribute = $2 AND c.recorded_to IS NULL AND c.status = 'accepted' AND c.value_num IS NOT NULL
               ORDER BY c.recorded_from DESC LIMIT 1")
             .bind(design).bind(attr).fetch_optional(&mut *conn).await?;
+        if let Some((v, _)) = &own { basis.insert(attr, (*v, true)); }
         let own_txt = own.as_ref().map(|(v, src)| format!(r#" <small class="muted">· {} ({})</small>"#, show(*v), esc(src))).unwrap_or_default();
         // two drafts: the centerboard (or shoal) figure beside the deep one
         if attr == "draft_max_ft" {
@@ -182,6 +185,7 @@ The design's own published figure is shown beside it, with its source.</p><table
         }
         specs += 1;
         let (mid, lo, hi): (f64, f64, f64) = (r.get(1), r.get(2), r.get(3));
+        basis.entry(attr).or_insert((mid, false));
         let range = if (hi - lo).abs() < 0.01 { String::new() } else { format!(" <small class=\"muted\">range {} to {}</small>", show(lo), show(hi)) };
         // BJ Dec 13: no board-up draft on file = plan on the deepest, never the middle value
         if attr == "draft_max_ft" {
@@ -198,6 +202,22 @@ The design's own published figure is shown beside it, with its source.</p><table
     }
     h += "</table>";
     filled.push(("Specifications", specs >= 3));
+
+    // sea kindliness: Ted Brewer's comfort ratio from the figures above, sailboats only (BJ Dec 30 2026: "the old school term")
+    let kind: String = sqlx::query_scalar("SELECT gold.design_kind($1::uuid)").bind(design).fetch_one(&mut *conn).await?;
+    if kind != "power" {
+        if let (Some(d), Some(w), Some(l), Some(b)) = (basis.get("displacement_lb"), basis.get("lwl_ft"), basis.get("loa_ft"), basis.get("beam_ft")) {
+            if let Some(cr) = crate::report::sea_kindliness(d.0, w.0, l.0, b.0) {
+                let ft = |v: f64| crate::checks::ft_in(v, false);
+                let from = if [d, w, l, b].iter().all(|x| x.1) { "the design's published figures" }
+                    else if [d, w, l, b].iter().any(|x| x.1) { "the design's published figures, and the hulls' middle values where it has none" }
+                    else { "the middle values the hulls on file report" };
+                h += &format!(r#"<h2>Sea kindliness</h2><p><b>{cr:.1}</b>: {}<br><small class="muted">Ted Brewer's comfort ratio, worked out from displacement {} lb, waterline {}, length {} and beam {} ({from}).
+Scale: {}. It leaves out hull shape and where the weight sits, so compare boats of a kind.</small></p>"#,
+                    crate::report::sea_kindliness_words(cr), crate::report::thousands(&format!("{:.0}", d.0)), ft(w.0), ft(l.0), ft(b.0), crate::report::SEA_KINDLINESS_SCALE);
+            }
+        }
+    }
 
     // the design's published sailing figures (migration 83), only those on file
     let figs: std::collections::HashMap<String, (f64, String)> = sqlx::query_as::<_, (String, f64, String)>("SELECT c.attribute, c.value_num::float8, coalesce(s.publisher, s.title, c.locator, 'curator')
