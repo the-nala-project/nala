@@ -47,3 +47,6 @@ Then it started to get real nasty. The poor bastard, in his sleep-deprived state
 The irony is that when we finally got there, he arrived thinking he was a conquering hero, regaling folk in the bars about the passage and how heroic he was. I'd had enough. I bought him out, and made damn sure I fucked him good on the price, because I knew he wanted out and no part of the rest.
 
 Rambo and Christian flew back home, and I lived aboard SEA WITCH in Honolulu for six months. I finally decided to sell her and head back to New England. I couldn't handle her by myself, and I wasn't about to take on any more unvetted crew or partners.
+
+## Epilogue
+I am very glad I had that experience of blue-water sailing for such a duration, but I promise you I'd never want to do it again. Newport to Marion is about my speed, I'm afraid.
