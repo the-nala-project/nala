@@ -1,6 +1,6 @@
 # Materials and techniques
 classes: De Dood S&S 42
-<!-- Dec 16 2026, BJ's idea and tab. Ground floor only: he is writing the techniques himself, from production molding to carvel; his words replace these. Facts: westsystem.com book page; epoxyworks.com intro to wood/epoxy; goodoldboat.com How Fiberglass Boatbuilding Evolved; soundingsonline.com Boatbuilding for the rest of us II; SCRIMP Dec 31 2026: TPI overview PDF (MIT OCW), boats.com scrimp-system, compositesworld.com, boatingmag.com (Sabre), Hinckley Facebook post (1994) -->
+<!-- Dec 16 2026, BJ's idea and tab. Ground floor only: he is writing the techniques himself, from production molding to carvel; his words replace these. Facts: westsystem.com book page; epoxyworks.com intro to wood/epoxy; goodoldboat.com How Fiberglass Boatbuilding Evolved; soundingsonline.com Boatbuilding for the rest of us II; SCRIMP Dec 31 2026: TPI overview PDF (MIT OCW), boats.com scrimp-system, compositesworld.com, boatingmag.com (Sabre), Hinckley Facebook post (1994); cores Dec 31 2026: cruisingworld.com Inner Layer, cnc-list balsa history (Pearson, Contourkore, Red Jacket 1965) -->
 
 These are not how-tos. They are executive briefs: an overview of the different methods and techniques in employ today and yesteryear.
 
@@ -76,6 +76,25 @@ What it costs. There is no margin for error. One leak in the bag or one badly ru
 |---|---|
 | J/Boats infusing the first J/45 hull with SCRIMP | [J/Boats on Facebook](https://www.facebook.com/JBoats/videos/j45-first-hull-molding-watch-this-fascinating-scrimp-resin-infusion-system-using/338644864707098/) |
 | TPI's own overview of SCRIMP, from MIT's yacht design course | [MIT OpenCourseWare PDF](https://ocw.mit.edu/courses/2-996-sailing-yacht-design-13-734-fall-2003/48e0dcf19a21c51e740bcc08c4f1dfdf_scrimp_overview.pdf) |
+
+## Hull cores: then and now
+
+A core does for a hull what the web does for an I-beam. Two thin glass skins held apart by something light are far stiffer than the same glass laid up solid, and lighter too. What that something is, and how it behaves once water finds it, is the whole story.
+
+Then. The first balsa came as planks with the grain running along the skins. Wood is a bundle of straws, so water that got in at one fitting ran down the grain and soaked the panel. Everett Pearson had that trouble, and in the early 1960s he started sawing the planks the other way, so the grain stood up between the skins. Baltek saw what he was doing and turned it into Contourkore: small end-grain blocks on a cloth backing that bend to the curve of a hull. With the grain on end, water that gets in stays in the few blocks around the leak. It went into decks first. Red Jacket in 1965 is thought to be the first with it in the hull too. Plywood went into decks and transoms for its low cost and the way it holds a screw, and its glue lines carry water much as flat balsa did once the bedding goes.
+
+Now. End-grain balsa is still everywhere: stiff, cheap, and a strong bond, because the end grain soaks up resin. It needs to be kept dry, which means solid glass, not balsa, around every through-hull, bolt and fitting. Most new hulls use closed-cell foam instead, which can't rot and doesn't wick. Cross-linked PVC like Divinycell is the stiff general-purpose one. Linear PVC like Airex, and Core-Cell, give a little and take a pounding without cracking, so they go where the bow slams. PET foam, often recycled, takes the heat of infusion well. Honeycombs are at the ends of the range: polypropylene for light-duty soles and liners, and aramid honeycomb like Nomex under carbon on race boats, where weight is everything and money isn't.
+
+| Core | When | Good at | Watch for | Where it goes |
+|---|---|---|---|---|
+| Flat-grain balsa | Earliest cored boats | Light, cheap | Water runs the length of the grain and rots the panel | Gone; replaced by end grain |
+| Plywood | Older decks and transoms | Cheap, holds screws, takes a load | Heavy; water travels the glue lines | Backing plates under winches, cleats and chainplates |
+| End-grain balsa | 1960s to now | Stiff, strong, cheap, quiet | Rots if a fitting leaks; can crush under a hard point load | Decks, topsides, performance hulls with fittings sealed in solid glass |
+| Cross-linked PVC foam (Divinycell, Klegecell) | Now | Can't rot, stiff, holds its shape | More brittle; can shear apart under heavy slamming | Hulls, topsides and decks of production boats |
+| Linear PVC and SAN foam (Airex, Core-Cell) | Now | Bends and takes a hit without cracking; waterproof | Less stiff than balsa; costs more | Bottoms of offshore boats, slamming zones |
+| PET foam | Now | Takes infusion heat, can be formed, often recycled | A little heavier and weaker than the best PVC and SAN | Infused production hulls, bulkheads, stringers |
+| Polypropylene honeycomb (Nida-Core) | Now | Very light, can't rot, damps vibration | Weak in compression; skins peel if not bagged well | Cabin soles, liners, lightly loaded decks |
+| Aramid honeycomb (Nomex) | Now, at the top end | The best strength for the weight; won't burn | Very expensive; tiny bond area needs prepreg or careful bagging | Grand-prix racers, foilers, carbon decks, kept above the waterline |
 
 ## What to ask about a boat you're looking at
 
