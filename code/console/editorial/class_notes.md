@@ -454,6 +454,13 @@ One Tartan 41 went further than any. MAME was bought in 1974 as a bare hull with
 
 [MAME: the Tartan 41 that set out to beat a Hinckley](/guide/mame)
 
+### The bridge deck
+The Tartan 41, like the Swan 411, has her companionway separated from the cockpit by a big bridge deck. That is as good as it gets offshore: when you take green water with the companionway open, you won't swamp the boat, soak your electronics and kill the engine.
+
+Recently (I wish I could remember where, when and what it was) a modern broad-assed boat with an open transom and dual wheels took a following sea, and they lost the boat and crew. The investigation pointed out that the lip from her huge open cockpit to the top of the companionway was only 5.42 inches, and the report stated clearly that the boat was not suitable for offshore passage making.
+
+But, and there is always a but: the ergonomics of that bridge deck make going in and out much more difficult, especially for arthritis-crippled old fucks like myself. The companionway is an 8 ft ladder, not a three-step walk-in. I remember saying to myself on the Tartan 41 I was on, "Oh my, that would be a nasty tumble in a seaway." I did see one boat, though, that had a "stair master" electric type lift to go up and down.
+
 ## Alerion Express 38
 ### Herreshoff's name, Schumacher's lines
 The name goes back to 1912, when Nathanael Herreshoff built himself a 26-foot daysailer called ALERION. The fiberglass Alerion Express began in the late 1980s with a 28-footer by Carl Schumacher, the California designer: classic above the water, a modern fin keel and spade rudder below. The 38 is the big sister, first built in 1997 at Tillotson Pearson in Warren, Rhode Island: Schumacher's underbody, with the deck and cabin by the Pearson design group, and Garry Hoyt's ideas on the rig, his jib boom among them. She is meant to be sailed by one or two people.
@@ -475,6 +482,13 @@ The only bitch about these Swans: the plastic dorades. Such a cheap way to go. A
 ## Nautor Swan 411
 ### RED BEAUTY's nav station
 RED BEAUTY, hull 13, was for sale in Hampshire, England, in her broker's film. She has a pretty modern suite of Raymarine GPS and other instruments. But the old electronics are still in the bulkhead at the nav station too: the vintage Loran and the rest of her original gear. Loran is long obsolete, but it's still kind of cool, though it takes space to keep the non-functioning artifacts of another "high tech" era.
+
+### The bridge deck
+The Swan 411, like the Tartan 41, has her companionway separated from the cockpit by a big bridge deck. That is as good as it gets offshore: when you take green water with the companionway open, you won't swamp the boat, soak your electronics and kill the engine.
+
+Recently (I wish I could remember where, when and what it was) a modern broad-assed boat with an open transom and dual wheels took a following sea, and they lost the boat and crew. The investigation pointed out that the lip from her huge open cockpit to the top of the companionway was only 5.42 inches, and the report stated clearly that the boat was not suitable for offshore passage making.
+
+But, and there is always a but: the ergonomics of that bridge deck make going in and out much more difficult, especially for arthritis-crippled old fucks like myself. The companionway is an 8 ft ladder, not a three-step walk-in. I remember saying to myself on the Tartan 41 I was on, "Oh my, that would be a nasty tumble in a seaway." I did see one boat, though, that had a "stair master" electric type lift to go up and down.
 
 ## Nautor Swan 41
 ### What the sailors say
