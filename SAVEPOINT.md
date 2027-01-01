@@ -5,8 +5,10 @@
   other 7 not logged, likely the placeholder lines the new notes replaced). Checked: /class/puffin-42 (img 90), TC 65, KIANDRA, guide link, /builders.
 - AUSTRALIAN AIS: dead end. AMSA's monthly CTS files delete MMSI, IMO, callsign, rego and name before publishing (CRAFT_ID only,
   1 position/hour) and are CC BY-NC 3.0 AU (non-commercial). Nothing built; the month itself was not downloaded (needs agreeing to terms).
-- NEXT, ready, not live: Bruce King on /designers: the curator owned hull #1 of the Pacific Seacraft 32 Regatta Edition (Ericson 32
-  hull, PS build), pointed well, beat boats with 6 ft more waterline. Launcher /Users/bj/nala-project/bruceking.command.
+- LIVE 19:46 (bruceking.command, exit 0, 8 min, nothing lost): Bruce King on /designers: the curator's Pacific Seacraft 32 Regatta
+  Edition, hull #1. Checked on live.
+- NEXT, pictures only: HMY/Powerboat Guide Sedan photo as the Shannon Brendan 32 head picture (was stock Bermuda 40 yawl) + floor plan,
+  /Users/bj/nala-project/incoming/brendan32; launcher /Users/bj/nala-project/brendan32.command (no release needed).
 
 # NOW Dec 31 2026, 6:35 PM
 - LIVE 18:41 (alerion.command, exit 0, 27 min, nothing lost): Alerion 38 + 41 pages checked: head pictures img 67 / 69, Schumacher, both notes,
