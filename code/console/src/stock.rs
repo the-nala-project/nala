@@ -50,7 +50,9 @@ pub fn strip(file: &str, esc: fn(&str) -> String) -> String {
 
 /// The page header for a class or one of its hulls (BJ): an approved picture of THAT class when we have one
 /// (bronze.image, sister-ship pictures of the model), otherwise the sailing art above.
-pub async fn class_banner(conn: &mut sqlx::PgConnection, design_ids: &[String], key: &str, esc: fn(&str) -> String) -> anyhow::Result<String> {
+/// `stock_ok` false (class pages, BJ Dec 31 2026: "replace stock photos on the class page with a photo of the actual boat", else blank):
+/// the class's own picture, else a frame of its own film, else nothing. No family art, no vintage power boat, no stock.
+pub async fn class_banner(conn: &mut sqlx::PgConnection, design_ids: &[String], key: &str, esc: fn(&str) -> String, stock_ok: bool) -> anyhow::Result<String> {
     use sqlx::Row;
     let have: bool = sqlx::query_scalar("SELECT to_regclass('bronze.image') IS NOT NULL").fetch_one(&mut *conn).await?;
     if have && !design_ids.is_empty() {
@@ -72,6 +74,15 @@ pub async fn class_banner(conn: &mut sqlx::PgConnection, design_ids: &[String], 
             return Ok(format!(r#"<figure class="banner class-pic"><img src="/img/{id}" alt="{}"><figcaption>{}</figcaption></figure>{}"#,
                 esc(&subj), caption_line(&[esc(&what), known(&author, esc), if known(&lic, esc).is_empty() { String::new() } else { lic_html }]), gallery(conn, design_ids, id, esc).await?));
         }
+    }
+    if !stock_ok {
+        let films: bool = sqlx::query_scalar("SELECT to_regclass('gold.entity_video') IS NOT NULL").fetch_one(&mut *conn).await?;
+        if films && !design_ids.is_empty() {
+            let film: Option<(String, String, String)> = sqlx::query_as("SELECT url, coalesce(channel, ''), coalesce(title, '') FROM gold.entity_video
+                   WHERE entity_id::text = ANY($1) ORDER BY sort, title LIMIT 1").bind(design_ids).fetch_optional(&mut *conn).await?;
+            if let Some((url, channel, title)) = film { if let Some(b) = film_banner(&url, &channel, &title, esc) { return Ok(b); } }
+        }
+        return Ok(String::new());
     }
     // no picture of the class itself: art for its family when we have some (credits.csv use "banner:<word>", e.g. banner:swan)
     if !design_ids.is_empty() {

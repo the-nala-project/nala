@@ -249,6 +249,7 @@ pub async fn designers(conn: &mut PgConnection) -> Result<String> {
         let mut portrait = crate::images::mark(conn, &id, "portrait", &name, 220).await?;
         if portrait.is_empty() { portrait = stock_portrait(&name); }   // BJ Dec 28 2026: a portrait from the stock list, as for Burgess
         let art = designer_art(&name);   // BJ Dec 28 2026: pictures of their work for every designer, several for S&S
+        let art = art + &crate::images::designer_work(conn, &id, esc).await?;   // BJ Dec 31 2026: moved here off the class pages
         let vids = crate::videos::entity_block(conn, &id).await?;
         h += &format!(r#"<section class="dir" id="d-{id}">{portrait}<h3 style="font-size:1em">{}</h3>{}{}{}{}{art}{vids}</section>"#, esc(&name),
             if !bio.is_empty() { bio } else if note.is_empty() { String::new() } else { format!("<p>{}</p>", esc(&note)) },

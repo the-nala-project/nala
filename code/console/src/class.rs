@@ -92,10 +92,9 @@ pub async fn render(conn: &mut PgConnection, design: &str) -> Result<String> {
         if modern { "Nala Class Profile · Future classic" } else { "Nala Class Profile" }, esc(&label));
 
     // images of the class (sister-ship images) and the designer's work
-    let designer_ids: Vec<String> = designers.iter().map(|d| d.0.clone()).collect();
-    let imgs = crate::images::for_report(conn, &[design.to_string()], &designer_ids, esc).await?;
-    filled.push(("Images", imgs.contains("<img")));
-    h += &imgs;
+    // BJ Dec 31 2026: no designer's-work strip on a class page ("the vintage stock photos everywhere just ruin it"); only the boat herself
+    let banner = crate::stock::class_banner(conn, &[design.to_string()], design, esc, false).await?;
+    filled.push(("Images", banner.contains("<img")));
 
     // lineage: designer, and builders as recorded on the hulls
     let builders: Vec<(String, i64)> = sqlx::query_as(sqlx::AssertSqlSafe(format!("SELECT e.label, count(*) FROM core.relationship b JOIN core.entity e ON e.entity_id = b.to_entity
@@ -395,7 +394,6 @@ Scale: {}. It leaves out hull shape and where the weight sits, so compare boats 
         ("Sources", sources.to_string(), "behind these figures".into()),
     ]);
     h = h.replacen("@@KPIS@@", &strip, 1);
-    let banner = crate::stock::class_banner(conn, &[design.to_string()], design, esc).await?;
     h = h.replacen("@@BANNER@@", &banner, 1);
     h += r#"<p class="foot">Class Profile built from the Nala database. Free for registered members.</p></article>"#;
     Ok(h)

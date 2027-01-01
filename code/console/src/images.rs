@@ -125,3 +125,41 @@ pub async fn mark(conn: &mut PgConnection, entity: &str, kind: &str, alt: &str, 
     Ok(row.map(|(id, credit)| format!(r#"<img class="mark {kind}" src="/img/{id}" alt="{}" title="{}" style="max-height:{px}px;max-width:{px}px">"#,
         crate::esc(alt), crate::esc(credit.as_deref().unwrap_or("")))).unwrap_or_default())
 }
+
+/// A designer's work on /designers (BJ Dec 31 2026, "c": off the class pages, kept on the designer's own entry). Each picture is
+/// captioned with the boat's name when the Commons file name gives it ("Anitra_by_Sparkman-Stephens..." -> ANITRA).
+pub async fn designer_work(conn: &mut PgConnection, party_id: &str, esc: fn(&str) -> String) -> Result<String> {
+    let rows = sqlx::query(sqlx::AssertSqlSafe(format!(
+        "{SQL} WHERE status = 'accepted' AND depicts = 'designer_work' AND party_id::text = $1 ORDER BY kind <> 'brochure', image_id LIMIT 12")))
+        .bind(party_id).fetch_all(&mut *conn).await?;
+    if rows.is_empty() { return Ok(String::new()) }
+    let mut h = String::from(r#"<div style="display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px;margin:1em 0">"#);
+    for r in &rows {
+        let id: i64 = r.get("image_id");
+        let page: Option<String> = r.get("page_url");
+        let boat = page.as_deref().and_then(boat_from_commons).unwrap_or_default();
+        let subj: String = r.get("subject");
+        let cap = if boat.is_empty() { esc(&subj) } else { format!("{} · {}", esc(&boat), esc(&subj)) };
+        h += &format!(r#"<figure style="margin:0"><a href="/img/{id}" target="_blank"><img src="/img/{id}" loading="lazy" alt="{cap}" style="width:100%;height:auto"></a><figcaption>{cap}<br><small>{}</small></figcaption></figure>"#, credit_line(r, esc));
+    }
+    Ok(h + "</div>")
+}
+
+/// "https://commons.wikimedia.org/wiki/File:Ballad_-_Sparkman-Stephens_Neglingevarvet_1950_-_detalj_01.jpg" -> "BALLAD (1950)"
+fn boat_from_commons(url: &str) -> Option<String> {
+    let f = url.split("File:").nth(1)?;
+    let name = f.split("_-_").next()?.split("_by_").next()?.replace('_', " ");
+    if name.is_empty() || name.contains('.') { return None }
+    let year = f.split(|c: char| !c.is_ascii_digit()).find(|y| y.len() == 4 && (y.starts_with("18") || y.starts_with("19") || y.starts_with("20")));
+    Some(match year { Some(y) => format!("{} ({y})", name.to_uppercase()), None => name.to_uppercase() })
+}
+
+#[cfg(test)]
+mod designer_work_tests {
+    #[test]
+    fn names_from_commons() {
+        assert_eq!(super::boat_from_commons("https://commons.wikimedia.org/wiki/File:Ballad_-_Sparkman-Stephens_Neglingevarvet_1950_-_detalj_01.jpg").as_deref(), Some("BALLAD (1950)"));
+        assert_eq!(super::boat_from_commons("https://commons.wikimedia.org/wiki/File:Anitra_by_Sparkman-Stephens_Neglingevarvet_1959_at_Big_Boat_Race_2021.jpg").as_deref(), Some("ANITRA (1959)"));
+        assert_eq!(super::boat_from_commons("https://example.com/x.jpg"), None);
+    }
+}

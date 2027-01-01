@@ -47,7 +47,7 @@ pub async fn entity_block(conn: &mut PgConnection, entity: &str) -> Result<Strin
         }
     }
     if !links.is_empty() { links = format!("<p><b>More:</b> {links}</p>") }
-    if !vids.is_empty() { vids = format!(r#"{FILM_CSS}<p id="watch"><b>Watch</b></p><div class="films">{vids}</div>"#) }
+    if !vids.is_empty() { vids = format!(r#"{FILM_CSS}<p id="watch"><b>Watch</b></p><div class="films">{vids}</div>{OPEN_FILM}"#) }
     Ok(links + &vids)
 }
 
@@ -116,3 +116,7 @@ pub async fn add(conn: &mut PgConnection, f: &Add) -> Result<String> {
     r?;
     Ok(r#"<p class="ok-msg">Added: it shows on her dossier now.</p>"#.into())
 }
+
+/// "Watch the film" and the film picture at the top open the first film and start it, instead of only scrolling to a closed row
+/// (BJ Dec 31 2026: "Watch the video doesn't work")
+const OPEN_FILM: &str = r##"<script>document.querySelectorAll('a[href="#watch"]').forEach(function(a){a.addEventListener('click',function(){var d=document.querySelector('.films details.film');if(d){d.open=true;}});});</script>"##;
