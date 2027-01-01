@@ -461,6 +461,8 @@ Recently (I wish I could remember where, when and what it was) a modern broad-as
 
 But, and there is always a but: the ergonomics of that bridge deck make going in and out much more difficult, especially for arthritis-crippled old fucks like myself. The companionway is an 8 ft ladder, not a three-step walk-in. I remember saying to myself on the Tartan 41 I was on, "Oh my, that would be a nasty tumble in a seaway." I did see one boat, though, that had a "stair master" electric type lift to go up and down.
 
+Everything is a trade-off.
+
 ## Alerion Express 38
 ### Herreshoff's name, Schumacher's lines
 The name goes back to 1912, when Nathanael Herreshoff built himself a 26-foot daysailer called ALERION. The fiberglass Alerion Express began in the late 1980s with a 28-footer by Carl Schumacher, the California designer: classic above the water, a modern fin keel and spade rudder below. The 38 is the big sister, first built in 1997 at Tillotson Pearson in Warren, Rhode Island: Schumacher's underbody, with the deck and cabin by the Pearson design group, and Garry Hoyt's ideas on the rig, his jib boom among them. She is meant to be sailed by one or two people.
@@ -491,6 +493,8 @@ Recently (I wish I could remember where, when and what it was) a modern broad-as
 But, and there is always a but: the ergonomics of that bridge deck make going in and out much more difficult, especially for arthritis-crippled old fucks like myself. The companionway is an 8 ft ladder, not a three-step walk-in. I remember saying to myself on the Tartan 41 I was on, "Oh my, that would be a nasty tumble in a seaway." I did see one boat, though, that had a "stair master" electric type lift to go up and down.
 
 The bridge deck on the rear-cockpit Swans also lets them have those ziggy aft cabin setups, which are way better than most quarter berth arrangements I've seen.
+
+Everything is a trade-off.
 
 ## Nautor Swan 41
 ### What the sailors say
