@@ -7,8 +7,9 @@
   1 position/hour) and are CC BY-NC 3.0 AU (non-commercial). Nothing built; the month itself was not downloaded (needs agreeing to terms).
 - LIVE 19:46 (bruceking.command, exit 0, 8 min, nothing lost): Bruce King on /designers: the curator's Pacific Seacraft 32 Regatta
   Edition, hull #1. Checked on live.
-- NEXT, pictures only: HMY/Powerboat Guide Sedan photo as the Shannon Brendan 32 head picture (was stock Bermuda 40 yawl) + floor plan,
-  /Users/bj/nala-project/incoming/brendan32; launcher /Users/bj/nala-project/brendan32.command (no release needed).
+- NEXT, one launcher /Users/bj/nala-project/shannon_power.command: AVALON (1993), one-off Shannon Custom Downeast 36 (Royal Lowell; not a
+  Voyager) as her own power class + note + 3 HMY photos (load stops if a Shannon AVALON is already on file); head pictures for the
+  Brendan 32 (HMY/Powerboat Guide Sedan photo + plan) and the Voyager 36 (shannonyachts.com v_36.jpg); quick release for the note.
 
 # NOW Dec 31 2026, 6:35 PM
 - LIVE 18:41 (alerion.command, exit 0, 27 min, nothing lost): Alerion 38 + 41 pages checked: head pictures img 67 / 69, Schumacher, both notes,

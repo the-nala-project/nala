@@ -543,3 +543,7 @@ The look is half skûtsje, half ocean cruiser. The early 42s are round-built in 
 The film is the 2002 boat the curator came within an inch of buying at Dover Point, New Hampshire.
 
 [Yanks and Dutchmen](/guide/yanks-and-dutchmen)
+
+## Shannon Custom Downeast 36
+### A one-off, not a Voyager
+Shannon built her once, in 1993, to a Royal Lowell drawing: a down east hull in the line of the Bruno Stillman 35, the Harris Cuttyhunk 36 and the Nauset 36, not the yard's own Voyager 36. One 350 hp Caterpillar diesel, three feet of draft, a flybridge with the helm on the centerline, and a hinged mast with a boom, the way a working boat carries one. She was refitted from the hull up in 2018.

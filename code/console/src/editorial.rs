@@ -431,6 +431,11 @@ mod tests {
         assert!(b.contains("hull #1 of the Pacific Seacraft 32 Regatta Edition") && b.contains("six more feet of waterline") && b.contains("Whitehawk"));
     }
     #[test]
+    fn shannon_downeast_36_note() {
+        let n = super::class_note("Shannon Custom Downeast 36");
+        assert!(n.contains("Royal Lowell") && n.contains("own Voyager 36"));
+    }
+    #[test]
     fn swan_38_gripe() {
         let n = super::class_note("Nautor Swan 38");
         assert!(n.contains("plastic dorades") && n.contains("stainless steel") && !n.contains("RED BEAUTY"));
