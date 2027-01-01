@@ -8,6 +8,12 @@ Jack Hargrave drew him a 41-footer, and she was launched in 1960: a production b
 
 {FILM:NsK6jo_SNpk@338|The story of Hatteras: how one man built the sport fishing yacht that changed the ocean|Telltale Boats}
 
+The curator: a great, informative film. They used the craftsmen of the North Carolina furniture-building tradition to build their plugs and molds, and I imagine the interior joinery was top notch too. Hull #1, KNIT WITS, is still afloat, restored several times, and is the company's ambassador boat.
+
+{FILM:bjVBxaNaWvs|Hatteras Yachts: how America's luxury sportfishing legend changed the sea|Tool Titans}
+
+{FILM:0pDduUHWOjA|Hatteras hull #1 KNIT WITS, the first fiberglass boat of her size|BoatTEST}
+
 [The Carolina sport fishermen: the builders](/guide/carolina-sportfishermen)
 
 ## Nautor's Swan
