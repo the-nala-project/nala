@@ -121,6 +121,8 @@ The Valiants were built in this country, first by Uniflite in Bellingham, Washin
 ## Bruce King
 Bruce King, born in California in 1939, studied physics, took the Westlawn course in yacht design and apprenticed with Hugh Angelman. Most sailors met him through Ericson: he drew some two dozen of their production boats, the 32 among them. When Ericson closed, Pacific Seacraft took over some of the molds and built the last of the 32s.
 
+The curator owned hull #1 of the Pacific Seacraft 32 Regatta Edition: an Ericson 32 molded hull with Pacific Seacraft build quality, fit and finish. She pointed up wind incredibly well and routinely beat boats with six more feet of waterline.
+
 Then he went the other way. Whitehawk, a wooden ketch of more than a hundred feet, was launched in Rockland, Maine, in 1978 and took her looks from L. Francis Herreshoff's Ticonderoga. She led to Whitefin, Signe, Hetairos, Antonisa and Scheherazade: traditional above the water, modern below it. He moved to Maine in 1981.
 
 Hinckley owners know him too. He drew the original 36-foot Picnic Boat, launched in 1994, with the lines of a Maine lobster boat.

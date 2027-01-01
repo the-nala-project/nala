@@ -426,6 +426,11 @@ mod tests {
         assert!(n.contains("Olivier van Meer") && n.contains("VMG Yachtbuilders") && n.contains(r#"<a href="/guide/yanks-and-dutchmen">"#) && !n.contains("DUCHESS"));
     }
     #[test]
+    fn bruce_king_regatta_edition() {
+        let b = super::bio("Bruce King");
+        assert!(b.contains("hull #1 of the Pacific Seacraft 32 Regatta Edition") && b.contains("six more feet of waterline") && b.contains("Whitehawk"));
+    }
+    #[test]
     fn swan_38_gripe() {
         let n = super::class_note("Nautor Swan 38");
         assert!(n.contains("plastic dorades") && n.contains("stainless steel") && !n.contains("RED BEAUTY"));

@@ -1,3 +1,13 @@
+# NOW Dec 31 2026, 7:40 PM
+- LIVE 18:46 (hoek.command, which I broke by editing it mid-run and pushing mid-run: never again): Hoek + Brooklin data and all pictures.
+- LIVE 19:14 (finish_dec31.command, exit 0, 9 min): Puffin 42 load + 3 pictures; code 889d00b (class notes for the Hoeks, KIANDRA,
+  Puffin; Brooklin Boat Yard write-up; Yanks and Dutchmen line). BJ let 8 lines go at the terminal (1 from the approved file; the
+  other 7 not logged, likely the placeholder lines the new notes replaced). Checked: /class/puffin-42 (img 90), TC 65, KIANDRA, guide link, /builders.
+- AUSTRALIAN AIS: dead end. AMSA's monthly CTS files delete MMSI, IMO, callsign, rego and name before publishing (CRAFT_ID only,
+  1 position/hour) and are CC BY-NC 3.0 AU (non-commercial). Nothing built; the month itself was not downloaded (needs agreeing to terms).
+- NEXT, ready, not live: Bruce King on /designers: the curator owned hull #1 of the Pacific Seacraft 32 Regatta Edition (Ericson 32
+  hull, PS build), pointed well, beat boats with 6 ft more waterline. Launcher /Users/bj/nala-project/bruceking.command.
+
 # NOW Dec 31 2026, 6:35 PM
 - LIVE 18:41 (alerion.command, exit 0, 27 min, nothing lost): Alerion 38 + 41 pages checked: head pictures img 67 / 69, Schumacher, both notes,
   saildrive link.
