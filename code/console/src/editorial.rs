@@ -651,7 +651,7 @@ mod cats_tests {
     #[test]
     fn mustangs_and_swans() {   // BJ Dec 31 2026
         let (t, b) = super::guide("mustangs-and-swans").expect("mustangs");
-        assert!(t.contains("A Mustang a minute") && b.contains("680,989") && b.contains("203") && b.contains(r#"<a href="/class/nautor-swan-44">"#) && b.contains(r#"<a href="/class/hinckley-bermuda-40">"#));
+        assert!(t.contains("A Mustang a minute") && b.contains("680,989") && b.contains("203") && b.contains("Beast Jesus") && b.contains("crayons") && b.contains(r#"<a href="/class/nautor-swan-44">"#) && b.contains(r#"<a href="/class/hinckley-bermuda-40">"#));
         assert!(!b.contains("Claude") && !b.contains("<!--"));
         assert!(super::guides_for("Nautor Swan 44").iter().any(|(s, _)| *s == "mustangs-and-swans"));
     }
