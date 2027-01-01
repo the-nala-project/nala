@@ -32,5 +32,5 @@ def one(path):
 if __name__ == "__main__":
     import concurrent.futures as cf
     paths=[l.strip() for l in open(sys.argv[1])]
-    with cf.ThreadPoolExecutor(1)   # one at a time: 8 slowed the live site (Dec 31 2026) as ex:
+    with cf.ThreadPoolExecutor(1) as ex:   # one at a time: 8 slowed the live site (Dec 31 2026)
         for o in ex.map(one, paths): print("\n".join(o)) if o else None
