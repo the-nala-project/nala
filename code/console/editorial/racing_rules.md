@@ -48,7 +48,7 @@ Most club racing in this country is sailed under PHRF, the Performance Handicap 
 
 The number is seconds per mile. Say you rate 120 and the boat beside you rates 180. You owe her 60 seconds a mile. On a six-mile race round the buoys, that is 18 minutes. This is where a good old boat can still have fun and win.
 
-The curator, on his own boats: rated cruising canvas only, his Tartan 34C was 172 on Fishers Island Sound, effectively making her a wolf in sheep's clothing. His only silver was a third in class in an 80-boat regatta. He never sailed his Pacific Seacraft 32 competitively; she would have been around 150.
+The curator, on his own boats: rated cruising canvas only, his Tartan 34C was 172 on Fishers Island Sound, effectively making her a wolf in sheep's clothing. His only silver was a third in fleet in an 80-boat regatta. He never sailed his Pacific Seacraft 32 competitively; she would have been around 150.
 
 ## One design and class racing
 In one design racing all the boats are alike and nobody gives anybody time. First across the line wins, so it comes down to the people sailing her.

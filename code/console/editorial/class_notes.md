@@ -238,7 +238,7 @@ A marginal boat, but one with great bones.
 ## Tartan 34C
 On a Tartan 34 the engine is in a box in the salon, not under the cockpit like most boats. It sits right in the center of the boat. Neutral weight, super easy to get to, and it's just part of the furniture.
 
-PHRF: rated cruising canvas only, the curator's 34C was 172 on Fishers Island Sound, effectively making her a wolf in sheep's clothing. His only silver was a third in class in an 80-boat regatta.
+PHRF: rated cruising canvas only, the curator's 34C was 172 on Fishers Island Sound, effectively making her a wolf in sheep's clothing. His only silver was a third in fleet in an 80-boat regatta.
 
 ## Pacific Seacraft 37
 Bill Crealock drew her, and the first boats came out in 1978 as the Crealock 37, from Cruising Consultants of Newport Beach, California. Pacific Seacraft took over the design in 1980. She has a canoe stern, a fin keel and a rudder hung on a skeg, with 6,200 lb of lead in a boat of 16,200 lb.
