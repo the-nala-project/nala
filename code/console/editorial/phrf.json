@@ -1,0 +1,2672 @@
+{
+"alberg-37": [
+{
+"listed": "ALBERG 37",
+"median": 168,
+"low": 162,
+"high": 174,
+"new_england": null,
+"fleets": 7
+},
+{
+"listed": "ALBERG 37 KTH",
+"median": 168,
+"low": 168,
+"high": 168,
+"new_england": null,
+"fleets": 1
+},
+{
+"listed": "ALBERG 37 YWL",
+"median": 168,
+"low": 162,
+"high": 177,
+"new_england": 162,
+"fleets": 7
+}
+],
+"alden-44": [
+{
+"listed": "ALDEN 44",
+"median": 111,
+"low": 105,
+"high": 120,
+"new_england": 111,
+"fleets": 6
+},
+{
+"listed": "ALDEN 44 CUT",
+"median": 120,
+"low": 120,
+"high": 120,
+"new_england": null,
+"fleets": 1
+},
+{
+"listed": "ALDEN 44 TM",
+"median": 114,
+"low": 114,
+"high": 114,
+"new_england": null,
+"fleets": 2
+}
+],
+"alerion-41": [
+{
+"listed": "ALERION 41",
+"median": 105,
+"low": 105,
+"high": 105,
+"new_england": null,
+"fleets": 1
+}
+],
+"baba-35": [
+{
+"listed": "BABA 35",
+"median": 193,
+"low": 168,
+"high": 195,
+"new_england": null,
+"fleets": 4
+},
+{
+"listed": "BABA 35 SM",
+"median": 192,
+"low": 192,
+"high": 192,
+"new_england": null,
+"fleets": 1
+}
+],
+"baba-40": [
+{
+"listed": "BABA 40",
+"median": 178,
+"low": 144,
+"high": 201,
+"new_england": 183,
+"fleets": 6
+},
+{
+"listed": "BABA 40 TM",
+"median": 148,
+"low": 138,
+"high": 159,
+"new_england": null,
+"fleets": 2
+}
+],
+"baltic-35": [
+{
+"listed": "BALTIC 35",
+"median": 117,
+"low": 114,
+"high": 117,
+"new_england": 117,
+"fleets": 6
+},
+{
+"listed": "BALTIC 35 TM",
+"median": 115,
+"low": 111,
+"high": 120,
+"new_england": null,
+"fleets": 4
+},
+{
+"listed": "BALTIC 35 VTM",
+"median": 111,
+"low": 111,
+"high": 114,
+"new_england": 111,
+"fleets": 3
+},
+{
+"listed": "BALTIC 35 WK",
+"median": 120,
+"low": 120,
+"high": 120,
+"new_england": null,
+"fleets": 1
+}
+],
+"baltic-37": [
+{
+"listed": "BALTIC 37",
+"median": 114,
+"low": 111,
+"high": 120,
+"new_england": 114,
+"fleets": 10
+}
+],
+"baltic-38": [
+{
+"listed": "BALTIC 38 DP",
+"median": 96,
+"low": 90,
+"high": 105,
+"new_england": 96,
+"fleets": 13
+},
+{
+"listed": "BALTIC 38 DP CB",
+"median": 105,
+"low": 102,
+"high": 108,
+"new_england": null,
+"fleets": 5
+}
+],
+"baltic-42": [
+{
+"listed": "BALTIC 42 DP",
+"median": 72,
+"low": 66,
+"high": 75,
+"new_england": 66,
+"fleets": 7
+},
+{
+"listed": "BALTIC 42 DP CB",
+"median": 85,
+"low": 81,
+"high": 90,
+"new_england": null,
+"fleets": 2
+},
+{
+"listed": "BALTIC 42 DP SM",
+"median": 78,
+"low": 78,
+"high": 78,
+"new_england": null,
+"fleets": 1
+},
+{
+"listed": "BALTIC 42 DP TM",
+"median": 66,
+"low": 66,
+"high": 75,
+"new_england": null,
+"fleets": 3
+}
+],
+"baltic-43": [
+{
+"listed": "BALTIC 43",
+"median": 58,
+"low": 51,
+"high": 66,
+"new_england": 63,
+"fleets": 8
+},
+{
+"listed": "BALTIC 43 TM",
+"median": 54,
+"low": 48,
+"high": 63,
+"new_england": 57,
+"fleets": 5
+}
+],
+"baltic-47": [
+{
+"listed": "BALTIC 47",
+"median": 18,
+"low": 12,
+"high": 24,
+"new_england": 12,
+"fleets": 2
+}
+],
+"baltic-48": [
+{
+"listed": "BALTIC 48 DP",
+"median": 48,
+"low": 42,
+"high": 54,
+"new_england": null,
+"fleets": 5
+}
+],
+"baltic-51": [
+{
+"listed": "BALTIC 51",
+"median": 45,
+"low": 36,
+"high": 60,
+"new_england": 45,
+"fleets": 4
+},
+{
+"listed": "BALTIC 51 CB",
+"median": 51,
+"low": 45,
+"high": 57,
+"new_england": 51,
+"fleets": 3
+},
+{
+"listed": "BALTIC 51 SM",
+"median": 39,
+"low": 39,
+"high": 39,
+"new_england": null,
+"fleets": 1
+}
+],
+"baltic-55": [
+{
+"listed": "BALTIC 55",
+"median": 27,
+"low": 27,
+"high": 27,
+"new_england": null,
+"fleets": 1
+}
+],
+"brewer-12-8": [
+{
+"listed": "BREWER 12.8/44",
+"median": 135,
+"low": 126,
+"high": 156,
+"new_england": 126,
+"fleets": 9
+},
+{
+"listed": "BREWER 12.8/44 TM",
+"median": 141,
+"low": 141,
+"high": 141,
+"new_england": null,
+"fleets": 1
+},
+{
+"listed": "BREWER 12.8/44 KTH",
+"median": 147,
+"low": 147,
+"high": 147,
+"new_england": null,
+"fleets": 1
+}
+],
+"brewer-44": [
+{
+"listed": "BREWER 44",
+"median": 153,
+"low": 153,
+"high": 153,
+"new_england": null,
+"fleets": 1
+}
+],
+"bristol-38-8": [
+{
+"listed": "BRISTOL 38.8",
+"median": 135,
+"low": 126,
+"high": 144,
+"new_england": 126,
+"fleets": 13
+}
+],
+"bristol-39": [
+{
+"listed": "BRISTOL 39",
+"median": 162,
+"low": 159,
+"high": 162,
+"new_england": 162,
+"fleets": 3
+},
+{
+"listed": "BRISTOL 39 CB",
+"median": 168,
+"low": 162,
+"high": 177,
+"new_england": 168,
+"fleets": 4
+},
+{
+"listed": "BRISTOL 39 CB TM",
+"median": 174,
+"low": 174,
+"high": 174,
+"new_england": null,
+"fleets": 1
+},
+{
+"listed": "BRISTOL 39 TM",
+"median": 160,
+"low": 159,
+"high": 162,
+"new_england": null,
+"fleets": 2
+}
+],
+"bristol-40": [
+{
+"listed": "BRISTOL 40",
+"median": 162,
+"low": 132,
+"high": 180,
+"new_england": 162,
+"fleets": 9
+},
+{
+"listed": "BRISTOL 40 CB",
+"median": 186,
+"low": 168,
+"high": 186,
+"new_england": 168,
+"fleets": 3
+},
+{
+"listed": "BRISTOL 40 CUT",
+"median": 156,
+"low": 156,
+"high": 156,
+"new_england": 156,
+"fleets": 1
+},
+{
+"listed": "BRISTOL 40 YWL",
+"median": 168,
+"low": 156,
+"high": 180,
+"new_england": 162,
+"fleets": 5
+},
+{
+"listed": "BRISTOL 40 YWL CB",
+"median": 187,
+"low": 186,
+"high": 189,
+"new_england": null,
+"fleets": 2
+}
+],
+"bristol-41-1": [
+{
+"listed": "BRISTOL 41.1",
+"median": 123,
+"low": 120,
+"high": 152,
+"new_england": 120,
+"fleets": 11
+},
+{
+"listed": "BRISTOL 41.1 CUT",
+"median": 117,
+"low": 114,
+"high": 120,
+"new_england": 114,
+"fleets": 2
+}
+],
+"bristol-43-3": [
+{
+"listed": "BRISTOL 43.3",
+"median": 117,
+"low": 114,
+"high": 126,
+"new_england": 117,
+"fleets": 7
+}
+],
+"bristol-45-5": [
+{
+"listed": "BRISTOL 45.5 SLP",
+"median": 111,
+"low": 108,
+"high": 114,
+"new_england": 111,
+"fleets": 8
+},
+{
+"listed": "BRISTOL 45.5 KTH",
+"median": 117,
+"low": 117,
+"high": 120,
+"new_england": 117,
+"fleets": 3
+},
+{
+"listed": "BRISTOL 45.5 KEEL",
+"median": 105,
+"low": 105,
+"high": 105,
+"new_england": null,
+"fleets": 1
+}
+],
+"cape-dory-25": [
+{
+"listed": "CAPE DORY 25",
+"median": 264,
+"low": 255,
+"high": 276,
+"new_england": null,
+"fleets": 13
+}
+],
+"cape-dory-26": [
+{
+"listed": "CAPE DORY 26",
+"median": 250,
+"low": 246,
+"high": 255,
+"new_england": null,
+"fleets": 2
+}
+],
+"cape-dory-27": [
+{
+"listed": "CAPE DORY 27",
+"median": 231,
+"low": 216,
+"high": 243,
+"new_england": 243,
+"fleets": 15
+}
+],
+"cape-dory-28": [
+{
+"listed": "CAPE DORY 28",
+"median": 229,
+"low": 228,
+"high": 246,
+"new_england": null,
+"fleets": 8
+}
+],
+"cape-dory-30": [
+{
+"listed": "CAPE DORY 30",
+"median": 213,
+"low": 201,
+"high": 216,
+"new_england": null,
+"fleets": 6
+},
+{
+"listed": "CAPE DORY 30 TM",
+"median": 192,
+"low": 192,
+"high": 192,
+"new_england": null,
+"fleets": 1
+}
+],
+"cape-dory-32": [
+{
+"listed": "CAPE DORY 32",
+"median": 192,
+"low": 192,
+"high": 192,
+"new_england": null,
+"fleets": 1
+}
+],
+"cape-dory-33": [
+{
+"listed": "CAPE DORY 33",
+"median": 186,
+"low": 183,
+"high": 192,
+"new_england": null,
+"fleets": 9
+}
+],
+"cape-dory-36": [
+{
+"listed": "CAPE DORY 36 CUT",
+"median": 174,
+"low": 156,
+"high": 210,
+"new_england": 180,
+"fleets": 13
+},
+{
+"listed": "CAPE DORY 36 KTH",
+"median": 186,
+"low": 186,
+"high": 186,
+"new_england": null,
+"fleets": 2
+}
+],
+"cape-dory-40": [
+{
+"listed": "CAPE DORY 40",
+"median": 163,
+"low": 159,
+"high": 168,
+"new_england": 168,
+"fleets": 2
+}
+],
+"concordia-41": [
+{
+"listed": "CONCORDIA 41",
+"median": 171,
+"low": 168,
+"high": 174,
+"new_england": 168,
+"fleets": 4
+},
+{
+"listed": "CONCORDIA 41 YWL",
+"median": 171,
+"low": 171,
+"high": 171,
+"new_england": null,
+"fleets": 1
+}
+],
+"gozzard-44": [
+{
+"listed": "GOZZARD 44",
+"median": 150,
+"low": 150,
+"high": 150,
+"new_england": null,
+"fleets": 1
+}
+],
+"hallberg-rassy-35": [
+{
+"listed": "HALBERG-RASSY 35",
+"median": 180,
+"low": 180,
+"high": 180,
+"new_england": null,
+"fleets": 4
+}
+],
+"hallberg-rassy-42": [
+{
+"listed": "HALBERG-RASSY 42",
+"median": 163,
+"low": 162,
+"high": 168,
+"new_england": null,
+"fleets": 4
+}
+],
+"hallberg-rassy-43": [
+{
+"listed": "HALBERG-RASSY 43",
+"median": 135,
+"low": 135,
+"high": 138,
+"new_england": null,
+"fleets": 3
+}
+],
+"hallberg-rassy-49": [
+{
+"listed": "HALBERG-RASSY 49",
+"median": 120,
+"low": 120,
+"high": 120,
+"new_england": null,
+"fleets": 2
+},
+{
+"listed": "HALBERG-RASSY 49 KETCH",
+"median": 132,
+"low": 132,
+"high": 132,
+"new_england": null,
+"fleets": 1
+}
+],
+"hinckley-34": [
+{
+"listed": "HINCKLEY 34",
+"median": 204,
+"low": 195,
+"high": 213,
+"new_england": null,
+"fleets": 2
+}
+],
+"hinckley-36": [
+{
+"listed": "HINCKLEY 36",
+"median": 252,
+"low": 213,
+"high": 252,
+"new_england": null,
+"fleets": 3
+},
+{
+"listed": "HINCKLEY 36 YWL",
+"median": 240,
+"low": 240,
+"high": 240,
+"new_england": null,
+"fleets": 1
+}
+],
+"hinckley-43": [
+{
+"listed": "HINCKLEY 43",
+"median": 108,
+"low": 93,
+"high": 117,
+"new_england": 105,
+"fleets": 5
+}
+],
+"hinckley-44": [
+{
+"listed": "HINCKLEY 44",
+"median": 63,
+"low": 63,
+"high": 63,
+"new_england": 63,
+"fleets": 1
+}
+],
+"hinckley-48": [
+{
+"listed": "HINCKLEY 48",
+"median": 105,
+"low": 102,
+"high": 108,
+"new_england": 108,
+"fleets": 2
+},
+{
+"listed": "HINCKLEY 48 YAWL",
+"median": 120,
+"low": 108,
+"high": 132,
+"new_england": null,
+"fleets": 2
+}
+],
+"hinckley-49": [
+{
+"listed": "HINCKLEY 49",
+"median": 150,
+"low": 120,
+"high": 162,
+"new_england": 150,
+"fleets": 4
+}
+],
+"hinckley-bermuda-40": [
+{
+"listed": "HINCKLEY BRM 40-1 YWL",
+"median": 168,
+"low": 165,
+"high": 186,
+"new_england": 165,
+"fleets": 8
+},
+{
+"listed": "HINCKLEY BRM 40-2 YWL",
+"median": 168,
+"low": 162,
+"high": 168,
+"new_england": null,
+"fleets": 3
+},
+{
+"listed": "HINCKLEY BRM 40-3 SLP",
+"median": 150,
+"low": 144,
+"high": 165,
+"new_england": 144,
+"fleets": 5
+},
+{
+"listed": "HINCKLEY BRM 40-3 YWL",
+"median": 150,
+"low": 144,
+"high": 165,
+"new_england": null,
+"fleets": 5
+}
+],
+"hinckley-bermuda-40-mkiii": [
+{
+"listed": "HINCKLEY BRM 40-3 SLP",
+"median": 150,
+"low": 144,
+"high": 165,
+"new_england": 144,
+"fleets": 5
+},
+{
+"listed": "HINCKLEY BRM 40-3 YWL",
+"median": 150,
+"low": 144,
+"high": 165,
+"new_england": null,
+"fleets": 5
+}
+],
+"hinckley-sou-wester-42": [
+{
+"listed": "HINCKLEY SW 42",
+"median": 114,
+"low": 108,
+"high": 120,
+"new_england": null,
+"fleets": 2
+},
+{
+"listed": "HINCKLEY SW 42 CB",
+"median": 111,
+"low": 105,
+"high": 132,
+"new_england": 111,
+"fleets": 11
+},
+{
+"listed": "HINCKLEY SW 42-2 CB",
+"median": 99,
+"low": 90,
+"high": 108,
+"new_england": 108,
+"fleets": 2
+}
+],
+"hinckley-sou-wester-50": [
+{
+"listed": "HINCKLEY SW 50",
+"median": 120,
+"low": 114,
+"high": 126,
+"new_england": 114,
+"fleets": 5
+}
+],
+"hinckley-sou-wester-51": [
+{
+"listed": "HINCKLEY SW 51",
+"median": 64,
+"low": 57,
+"high": 72,
+"new_england": 57,
+"fleets": 4
+},
+{
+"listed": "HINCKLEY SW 51 CB",
+"median": 78,
+"low": 69,
+"high": 87,
+"new_england": 69,
+"fleets": 6
+}
+],
+"hinckley-sou-wester-59": [
+{
+"listed": "HINCKLEY SW 59 CB",
+"median": 72,
+"low": 57,
+"high": 72,
+"new_england": 72,
+"fleets": 3
+},
+{
+"listed": "HINCKLEY SW 59 CB TM",
+"median": 60,
+"low": 60,
+"high": 60,
+"new_england": 60,
+"fleets": 1
+}
+],
+"hylas-46": [
+{
+"listed": "HYLAS 46",
+"median": 106,
+"low": 102,
+"high": 111,
+"new_england": null,
+"fleets": 2
+},
+{
+"listed": "HYLAS 46 TM",
+"median": 84,
+"low": 84,
+"high": 99,
+"new_england": 84,
+"fleets": 3
+}
+],
+"hylas-49": [
+{
+"listed": "HYLAS 49",
+"median": 99,
+"low": 93,
+"high": 150,
+"new_england": 93,
+"fleets": 9
+},
+{
+"listed": "HYLAS 49 TM",
+"median": 90,
+"low": 90,
+"high": 90,
+"new_england": 90,
+"fleets": 1
+}
+],
+"hylas-54": [
+{
+"listed": "HYLAS 54",
+"median": 60,
+"low": 57,
+"high": 63,
+"new_england": 57,
+"fleets": 5
+}
+],
+"hylas-54-center-cockpit": [
+{
+"listed": "HYLAS 54",
+"median": 60,
+"low": 57,
+"high": 63,
+"new_england": 57,
+"fleets": 5
+}
+],
+"hylas-70": [
+{
+"listed": "HYLAS 70",
+"median": 6,
+"low": 6,
+"high": 6,
+"new_england": null,
+"fleets": 1
+}
+],
+"little-harbor-36": [
+{
+"listed": "LITTLE HARBOR 36",
+"median": 181,
+"low": 180,
+"high": 183,
+"new_england": 183,
+"fleets": 2
+}
+],
+"little-harbor-37": [
+{
+"listed": "LITTLE HARBOR 37",
+"median": 171,
+"low": 171,
+"high": 177,
+"new_england": 177,
+"fleets": 3
+}
+],
+"little-harbor-38": [
+{
+"listed": "LITTLE HARBOR 38",
+"median": 126,
+"low": 126,
+"high": 132,
+"new_england": 126,
+"fleets": 11
+}
+],
+"little-harbor-42": [
+{
+"listed": "LITTLE HARBOR 42",
+"median": 114,
+"low": 114,
+"high": 114,
+"new_england": null,
+"fleets": 1
+}
+],
+"little-harbor-44": [
+{
+"listed": "LITTLE HARBOR 44",
+"median": 108,
+"low": 108,
+"high": 108,
+"new_england": null,
+"fleets": 1
+}
+],
+"little-harbor-46": [
+{
+"listed": "LITTLE HARBOR 46",
+"median": 108,
+"low": 102,
+"high": 108,
+"new_england": 108,
+"fleets": 6
+}
+],
+"little-harbor-48": [
+{
+"listed": "LITTLE HARBOR 48",
+"median": 90,
+"low": 90,
+"high": 90,
+"new_england": null,
+"fleets": 1
+}
+],
+"little-harbor-50": [
+{
+"listed": "LITTLE HARBOR 50",
+"median": 69,
+"low": 66,
+"high": 69,
+"new_england": 66,
+"fleets": 3
+}
+],
+"little-harbor-53": [
+{
+"listed": "LITTLE HARBOR 53",
+"median": 69,
+"low": 69,
+"high": 72,
+"new_england": 69,
+"fleets": 3
+},
+{
+"listed": "LITTLE HARBOR 53 CC",
+"median": 72,
+"low": 72,
+"high": 72,
+"new_england": null,
+"fleets": 1
+}
+],
+"little-harbor-54": [
+{
+"listed": "LITTLE HARBOR 54",
+"median": 72,
+"low": 66,
+"high": 108,
+"new_england": 66,
+"fleets": 7
+}
+],
+"little-harbor-60": [
+{
+"listed": "LITTLE HARBOR 60",
+"median": 39,
+"low": 30,
+"high": 48,
+"new_england": 48,
+"fleets": 2
+}
+],
+"little-harbor-62": [
+{
+"listed": "LITTLE HARBOR 62",
+"median": 42,
+"low": 30,
+"high": 42,
+"new_england": 42,
+"fleets": 3
+}
+],
+"luders-16": [
+{
+"listed": "LUDERS 16",
+"median": 256,
+"low": 216,
+"high": 276,
+"new_england": 216,
+"fleets": 7
+}
+],
+"lyman-morse-seguin-40": [
+{
+"listed": "SEGUIN 40",
+"median": 99,
+"low": 96,
+"high": 102,
+"new_england": 96,
+"fleets": 2
+}
+],
+"lyman-morse-seguin-44-46": [
+{
+"listed": "SEGUIN 44 TM",
+"median": 99,
+"low": 99,
+"high": 99,
+"new_england": 99,
+"fleets": 2
+},
+{
+"listed": "SEGUIN 44 CB TM",
+"median": 111,
+"low": 96,
+"high": 126,
+"new_england": null,
+"fleets": 2
+}
+],
+"lyman-morse-seguin-49": [
+{
+"listed": "SEGUIN 49",
+"median": 75,
+"low": 72,
+"high": 75,
+"new_england": 72,
+"fleets": 3
+}
+],
+"mason-43": [
+{
+"listed": "MASON 43",
+"median": 150,
+"low": 150,
+"high": 150,
+"new_england": null,
+"fleets": 1
+},
+{
+"listed": "MASON 43 KTH",
+"median": 151,
+"low": 147,
+"high": 156,
+"new_england": null,
+"fleets": 2
+},
+{
+"listed": "MASON 43 SM",
+"median": 153,
+"low": 153,
+"high": 153,
+"new_england": 153,
+"fleets": 1
+}
+],
+"mason-44": [
+{
+"listed": "MASON 44",
+"median": 141,
+"low": 141,
+"high": 141,
+"new_england": null,
+"fleets": 2
+}
+],
+"morris-32": [
+{
+"listed": "MORRIS 32",
+"median": 187,
+"low": 183,
+"high": 192,
+"new_england": 183,
+"fleets": 2
+}
+],
+"morris-34": [
+{
+"listed": "MORRIS 34",
+"median": 168,
+"low": 168,
+"high": 168,
+"new_england": null,
+"fleets": 1
+}
+],
+"morris-34-2000-on": [
+{
+"listed": "MORRIS 34",
+"median": 168,
+"low": 168,
+"high": 168,
+"new_england": null,
+"fleets": 1
+}
+],
+"morris-38": [
+{
+"listed": "MORRIS 38",
+"median": 144,
+"low": 144,
+"high": 159,
+"new_england": 144,
+"fleets": 3
+}
+],
+"morris-42": [
+{
+"listed": "MORRIS 42 DS ODR",
+"median": 85,
+"low": 66,
+"high": 105,
+"new_england": 66,
+"fleets": 2
+},
+{
+"listed": "MORRIS 42 DS SD ODR",
+"median": 81,
+"low": 81,
+"high": 81,
+"new_england": 81,
+"fleets": 1
+}
+],
+"morris-45": [
+{
+"listed": "MORRIS 45",
+"median": 45,
+"low": 45,
+"high": 45,
+"new_england": null,
+"fleets": 1
+}
+],
+"morris-45-2000-on": [
+{
+"listed": "MORRIS 45",
+"median": 45,
+"low": 45,
+"high": 45,
+"new_england": null,
+"fleets": 1
+}
+],
+"morris-46": [
+{
+"listed": "MORRIS 44/46",
+"median": 100,
+"low": 96,
+"high": 105,
+"new_england": null,
+"fleets": 2
+}
+],
+"morris-46-2000-on": [
+{
+"listed": "MORRIS 44/46",
+"median": 100,
+"low": 96,
+"high": 105,
+"new_england": null,
+"fleets": 2
+}
+],
+"morris-486": [
+{
+"listed": "MORRIS 486",
+"median": 57,
+"low": 48,
+"high": 66,
+"new_england": 48,
+"fleets": 2
+},
+{
+"listed": "MORRIS 486 TM DK",
+"median": 27,
+"low": 27,
+"high": 27,
+"new_england": null,
+"fleets": 1
+}
+],
+"morris-annie": [
+{
+"listed": "MORRIS 30 ANNIE",
+"median": 204,
+"low": 204,
+"high": 204,
+"new_england": 204,
+"fleets": 1
+}
+],
+"morris-justine": [
+{
+"listed": "MORRIS 36 JUSTINE",
+"median": 156,
+"low": 150,
+"high": 156,
+"new_england": 156,
+"fleets": 3
+},
+{
+"listed": "MORRIS 36 JUSTINE SD",
+"median": 162,
+"low": 156,
+"high": 165,
+"new_england": 162,
+"fleets": 3
+},
+{
+"listed": "MORRIS 36 JUSTINE TM",
+"median": 156,
+"low": 156,
+"high": 156,
+"new_england": null,
+"fleets": 1
+}
+],
+"morris-leigh-30": [
+{
+"listed": "LEIGH 30",
+"median": 195,
+"low": 195,
+"high": 195,
+"new_england": 195,
+"fleets": 1
+}
+],
+"morris-linda": [
+{
+"listed": "MORRIS 28 LINDA",
+"median": 220,
+"low": 219,
+"high": 222,
+"new_england": null,
+"fleets": 2
+}
+],
+"morris-m29": [
+{
+"listed": "MORRIS 29",
+"median": 148,
+"low": 141,
+"high": 156,
+"new_england": null,
+"fleets": 2
+}
+],
+"morris-m36": [
+{
+"listed": "MORRIS M36",
+"median": 111,
+"low": 105,
+"high": 117,
+"new_england": 105,
+"fleets": 3
+},
+{
+"listed": "MORRIS M36 SD",
+"median": 123,
+"low": 120,
+"high": 123,
+"new_england": 120,
+"fleets": 3
+}
+],
+"morris-m42": [
+{
+"listed": "MORRIS 42 DS ODR",
+"median": 85,
+"low": 66,
+"high": 105,
+"new_england": 66,
+"fleets": 2
+},
+{
+"listed": "MORRIS 42 DS SD ODR",
+"median": 81,
+"low": 81,
+"high": 81,
+"new_england": 81,
+"fleets": 1
+}
+],
+"morris-ocean-series-44": [
+{
+"listed": "MORRIS 44/46",
+"median": 100,
+"low": 96,
+"high": 105,
+"new_england": null,
+"fleets": 2
+}
+],
+"nautor-swan-36": [
+{
+"listed": "SWAN 36",
+"median": 144,
+"low": 144,
+"high": 144,
+"new_england": null,
+"fleets": 2
+}
+],
+"nautor-swan-37": [
+{
+"listed": "SWAN 37",
+"median": 124,
+"low": 114,
+"high": 141,
+"new_england": 141,
+"fleets": 8
+},
+{
+"listed": "SWAN 37 TM",
+"median": 126,
+"low": 123,
+"high": 141,
+"new_england": null,
+"fleets": 3
+}
+],
+"nautor-swan-371": [
+{
+"listed": "SWAN 371",
+"median": 120,
+"low": 114,
+"high": 132,
+"new_england": 114,
+"fleets": 10
+},
+{
+"listed": "SWAN 371 SD",
+"median": 123,
+"low": 120,
+"high": 126,
+"new_england": null,
+"fleets": 2
+}
+],
+"nautor-swan-38": [
+{
+"listed": "SWAN 38",
+"median": 121,
+"low": 114,
+"high": 126,
+"new_england": 120,
+"fleets": 8
+},
+{
+"listed": "SWAN 38 SM",
+"median": 129,
+"low": 126,
+"high": 132,
+"new_england": null,
+"fleets": 2
+}
+],
+"nautor-swan-39": [
+{
+"listed": "SWAN 39",
+"median": 84,
+"low": 78,
+"high": 90,
+"new_england": 84,
+"fleets": 11
+}
+],
+"nautor-swan-391": [
+{
+"listed": "SWAN 391",
+"median": 90,
+"low": 81,
+"high": 96,
+"new_england": 90,
+"fleets": 9
+},
+{
+"listed": "SWAN 391 SD",
+"median": 102,
+"low": 102,
+"high": 102,
+"new_england": null,
+"fleets": 3
+}
+],
+"nautor-swan-40": [
+{
+"listed": "SWAN 40",
+"median": 126,
+"low": 120,
+"high": 129,
+"new_england": 120,
+"fleets": 3
+},
+{
+"listed": "SWAN 40 TM",
+"median": 123,
+"low": 123,
+"high": 123,
+"new_england": null,
+"fleets": 1
+}
+],
+"nautor-swan-41": [
+{
+"listed": "SWAN 41",
+"median": 106,
+"low": 102,
+"high": 114,
+"new_england": 102,
+"fleets": 8
+}
+],
+"nautor-swan-411": [
+{
+"listed": "SWAN 411",
+"median": 87,
+"low": 66,
+"high": 99,
+"new_england": 90,
+"fleets": 8
+}
+],
+"nautor-swan-44": [
+{
+"listed": "SWAN 44",
+"median": 84,
+"low": 81,
+"high": 87,
+"new_england": 81,
+"fleets": 12
+},
+{
+"listed": "SWAN 44 SM",
+"median": 90,
+"low": 90,
+"high": 96,
+"new_england": null,
+"fleets": 6
+}
+],
+"nautor-swan-44-frers": [
+{
+"listed": "SWAN 44 MK II",
+"median": 81,
+"low": 81,
+"high": 81,
+"new_england": null,
+"fleets": 1
+}
+],
+"nautor-swan-441": [
+{
+"listed": "SWAN 441",
+"median": 70,
+"low": 54,
+"high": 75,
+"new_england": 72,
+"fleets": 8
+},
+{
+"listed": "SWAN 441 R",
+"median": 63,
+"low": 60,
+"high": 66,
+"new_england": 60,
+"fleets": 2
+}
+],
+"nautor-swan-45": [
+{
+"listed": "SWAN 45",
+"median": -15,
+"low": -18,
+"high": -6,
+"new_england": -18,
+"fleets": 8
+}
+],
+"nautor-swan-47": [
+{
+"listed": "SWAN 47",
+"median": 75,
+"low": 66,
+"high": 81,
+"new_england": 72,
+"fleets": 7
+},
+{
+"listed": "SWAN 47 CB",
+"median": 78,
+"low": 69,
+"high": 84,
+"new_england": 78,
+"fleets": 7
+}
+],
+"nautor-swan-48": [
+{
+"listed": "SWAN 48",
+"median": 69,
+"low": 39,
+"high": 78,
+"new_england": 72,
+"fleets": 8
+},
+{
+"listed": "SWAN 48 SM",
+"median": 72,
+"low": 72,
+"high": 72,
+"new_england": null,
+"fleets": 1
+},
+{
+"listed": "SWAN 48 TM",
+"median": 67,
+"low": 54,
+"high": 72,
+"new_england": null,
+"fleets": 6
+}
+],
+"nautor-swan-51": [
+{
+"listed": "SWAN 51",
+"median": 36,
+"low": 27,
+"high": 57,
+"new_england": 36,
+"fleets": 11
+},
+{
+"listed": "SWAN 51 CB",
+"median": 46,
+"low": 42,
+"high": 54,
+"new_england": 45,
+"fleets": 4
+}
+],
+"nautor-swan-53": [
+{
+"listed": "SWAN 53",
+"median": 24,
+"low": 21,
+"high": 27,
+"new_england": 24,
+"fleets": 3
+},
+{
+"listed": "SWAN 53 CB",
+"median": 43,
+"low": 27,
+"high": 51,
+"new_england": null,
+"fleets": 8
+},
+{
+"listed": "SWAN 53 CB SM",
+"median": 48,
+"low": 36,
+"high": 48,
+"new_england": null,
+"fleets": 3
+},
+{
+"listed": "SWAN 53 DK SM",
+"median": 30,
+"low": 27,
+"high": 42,
+"new_england": null,
+"fleets": 3
+},
+{
+"listed": "SWAN 53 SM SD",
+"median": 49,
+"low": 42,
+"high": 57,
+"new_england": null,
+"fleets": 2
+}
+],
+"nautor-swan-56": [
+{
+"listed": "SWAN 56",
+"median": -15,
+"low": -21,
+"high": 33,
+"new_england": -12,
+"fleets": 5
+},
+{
+"listed": "SWAN 56 R",
+"median": -12,
+"low": -36,
+"high": -12,
+"new_england": -36,
+"fleets": 3
+},
+{
+"listed": "SWAN 56 SD",
+"median": -9,
+"low": -9,
+"high": -9,
+"new_england": null,
+"fleets": 1
+}
+],
+"nautor-swan-57": [
+{
+"listed": "SWAN 57",
+"median": 42,
+"low": 21,
+"high": 63,
+"new_england": 45,
+"fleets": 9
+},
+{
+"listed": "SWAN 57 CB",
+"median": 42,
+"low": 39,
+"high": 51,
+"new_england": null,
+"fleets": 3
+},
+{
+"listed": "SWAN 57 RS",
+"median": 43,
+"low": 42,
+"high": 45,
+"new_england": null,
+"fleets": 2
+},
+{
+"listed": "SWAN 57 KTH",
+"median": 57,
+"low": 57,
+"high": 57,
+"new_england": null,
+"fleets": 1
+},
+{
+"listed": "SWAN 57 CB KTH",
+"median": 54,
+"low": 54,
+"high": 60,
+"new_england": 54,
+"fleets": 3
+}
+],
+"nautor-swan-59": [
+{
+"listed": "SWAN 59",
+"median": 9,
+"low": 6,
+"high": 12,
+"new_england": null,
+"fleets": 2
+},
+{
+"listed": "SWAN 59 CB SM",
+"median": 24,
+"low": 24,
+"high": 24,
+"new_england": 24,
+"fleets": 1
+}
+],
+"nautor-swan-60": [
+{
+"listed": "SWAN 60",
+"median": -6,
+"low": -6,
+"high": -6,
+"new_england": null,
+"fleets": 1
+},
+{
+"listed": "SWAN 60 R",
+"median": -36,
+"low": -36,
+"high": -33,
+"new_england": null,
+"fleets": 3
+}
+],
+"nautor-swan-61": [
+{
+"listed": "SWAN 61",
+"median": 9,
+"low": 9,
+"high": 9,
+"new_england": null,
+"fleets": 1
+}
+],
+"nicholson-55": [
+{
+"listed": "NICHOLSON 55",
+"median": 66,
+"low": 66,
+"high": 66,
+"new_england": null,
+"fleets": 1
+}
+],
+"ocean-cruising-40": [
+{
+"listed": "OCEAN CRUISING 40",
+"median": 135,
+"low": 135,
+"high": 135,
+"new_england": 135,
+"fleets": 2
+},
+{
+"listed": "OCEAN CRUISING 40 TM",
+"median": 138,
+"low": 120,
+"high": 156,
+"new_england": null,
+"fleets": 2
+}
+],
+"oyster-46": [
+{
+"listed": "OYSTER 46",
+"median": 135,
+"low": 135,
+"high": 135,
+"new_england": null,
+"fleets": 1
+}
+],
+"oyster-49": [
+{
+"listed": "OYSTER 49",
+"median": 102,
+"low": 102,
+"high": 102,
+"new_england": null,
+"fleets": 1
+}
+],
+"pacific-seacraft-37": [
+{
+"listed": "PACIFIC SEACRAFT 37",
+"median": 189,
+"low": 174,
+"high": 204,
+"new_england": null,
+"fleets": 2
+},
+{
+"listed": "PACIFIC SEACRAFT 37 SD",
+"median": 183,
+"low": 177,
+"high": 189,
+"new_england": null,
+"fleets": 2
+}
+],
+"pacific-seacraft-37-2000-on": [
+{
+"listed": "PACIFIC SEACRAFT 37",
+"median": 189,
+"low": 174,
+"high": 204,
+"new_england": null,
+"fleets": 2
+},
+{
+"listed": "PACIFIC SEACRAFT 37 SD",
+"median": 183,
+"low": 177,
+"high": 189,
+"new_england": null,
+"fleets": 2
+}
+],
+"palmer-johnson-40": [
+{
+"listed": "PALMER JOHNSON 40",
+"median": 106,
+"low": 87,
+"high": 129,
+"new_england": 114,
+"fleets": 4
+}
+],
+"passport-40": [
+{
+"listed": "PASSPORT 40",
+"median": 141,
+"low": 138,
+"high": 144,
+"new_england": 138,
+"fleets": 7
+},
+{
+"listed": "PASSPORT 40 SD",
+"median": 144,
+"low": 135,
+"high": 153,
+"new_england": null,
+"fleets": 3
+},
+{
+"listed": "PASSPORT 40 TM",
+"median": 138,
+"low": 135,
+"high": 141,
+"new_england": null,
+"fleets": 2
+}
+],
+"passport-470": [
+{
+"listed": "PASSPORT 470",
+"median": 120,
+"low": 120,
+"high": 120,
+"new_england": null,
+"fleets": 1
+}
+],
+"passport-51": [
+{
+"listed": "PASSPORT 51",
+"median": 96,
+"low": 96,
+"high": 96,
+"new_england": null,
+"fleets": 1
+}
+],
+"sabre-36": [
+{
+"listed": "SABRE 36",
+"median": 120,
+"low": 117,
+"high": 126,
+"new_england": 117,
+"fleets": 12
+},
+{
+"listed": "SABRE 36 CB",
+"median": 129,
+"low": 123,
+"high": 132,
+"new_england": 129,
+"fleets": 7
+}
+],
+"sabre-362": [
+{
+"listed": "SABRE 362",
+"median": 129,
+"low": 129,
+"high": 129,
+"new_england": null,
+"fleets": 1
+}
+],
+"sabre-362-2000-on": [
+{
+"listed": "SABRE 362",
+"median": 129,
+"low": 129,
+"high": 129,
+"new_england": null,
+"fleets": 1
+}
+],
+"sabre-38": [
+{
+"listed": "SABRE 38",
+"median": 117,
+"low": 108,
+"high": 126,
+"new_england": 111,
+"fleets": 9
+},
+{
+"listed": "SABRE 38 CB",
+"median": 123,
+"low": 120,
+"high": 132,
+"new_england": 123,
+"fleets": 8
+},
+{
+"listed": "SABRE 38 SD",
+"median": 121,
+"low": 120,
+"high": 123,
+"new_england": null,
+"fleets": 2
+}
+],
+"sabre-386": [
+{
+"listed": "SABRE 386 TR",
+"median": 82,
+"low": 81,
+"high": 84,
+"new_england": 84,
+"fleets": 2
+},
+{
+"listed": "SABRE 386 WK",
+"median": 96,
+"low": 93,
+"high": 120,
+"new_england": 93,
+"fleets": 6
+}
+],
+"sabre-40": [
+{
+"listed": "SABRE 40-2",
+"median": 75,
+"low": 66,
+"high": 108,
+"new_england": 75,
+"fleets": 9
+},
+{
+"listed": "SABRE 40-2 DK",
+"median": 69,
+"low": 63,
+"high": 74,
+"new_england": 69,
+"fleets": 3
+},
+{
+"listed": "SABRE 40-2 WK",
+"median": 87,
+"low": 84,
+"high": 87,
+"new_england": null,
+"fleets": 3
+},
+{
+"listed": "SABRE 40-2 TM DK",
+"median": 67,
+"low": 66,
+"high": 69,
+"new_england": null,
+"fleets": 2
+}
+],
+"sabre-42": [
+{
+"listed": "SABRE 42",
+"median": 96,
+"low": 78,
+"high": 108,
+"new_england": 96,
+"fleets": 5
+},
+{
+"listed": "SABRE 42 CB",
+"median": 105,
+"low": 99,
+"high": 108,
+"new_england": 108,
+"fleets": 11
+}
+],
+"sabre-42-cn-sloop": [
+{
+"listed": "SABRE 42",
+"median": 96,
+"low": 78,
+"high": 108,
+"new_england": 96,
+"fleets": 5
+},
+{
+"listed": "SABRE 42 CB",
+"median": 105,
+"low": 99,
+"high": 108,
+"new_england": 108,
+"fleets": 11
+}
+],
+"sabre-425": [
+{
+"listed": "SABRE 425",
+"median": 96,
+"low": 96,
+"high": 99,
+"new_england": 96,
+"fleets": 3
+},
+{
+"listed": "SABRE 425 CB",
+"median": 102,
+"low": 102,
+"high": 102,
+"new_england": 102,
+"fleets": 1
+},
+{
+"listed": "SABRE 425 WK",
+"median": 100,
+"low": 93,
+"high": 108,
+"new_england": 108,
+"fleets": 6
+}
+],
+"sabre-426": [
+{
+"listed": "SABRE 426",
+"median": 79,
+"low": 72,
+"high": 84,
+"new_england": null,
+"fleets": 6
+},
+{
+"listed": "SABRE 426 WK",
+"median": 78,
+"low": 78,
+"high": 87,
+"new_england": 78,
+"fleets": 6
+}
+],
+"sabre-spirit": [
+{
+"listed": "SABRE SPIRIT",
+"median": 93,
+"low": 90,
+"high": 99,
+"new_england": 99,
+"fleets": 3
+}
+],
+"shannon-28": [
+{
+"listed": "SHANNON 28",
+"median": 237,
+"low": 222,
+"high": 246,
+"new_england": 222,
+"fleets": 6
+}
+],
+"shannon-37": [
+{
+"listed": "SHANNON 37 CUTTER",
+"median": 171,
+"low": 153,
+"high": 174,
+"new_england": null,
+"fleets": 3
+}
+],
+"shannon-38": [
+{
+"listed": "SHANNON 38 SLP",
+"median": 183,
+"low": 171,
+"high": 201,
+"new_england": 171,
+"fleets": 3
+},
+{
+"listed": "SHANNON 38 KTH",
+"median": 198,
+"low": 177,
+"high": 210,
+"new_england": 177,
+"fleets": 6
+},
+{
+"listed": "SHANNON 38 KTH CB",
+"median": 180,
+"low": 180,
+"high": 180,
+"new_england": null,
+"fleets": 1
+}
+],
+"shannon-39": [
+{
+"listed": "SHANNON 39",
+"median": 174,
+"low": 174,
+"high": 174,
+"new_england": null,
+"fleets": 1
+}
+],
+"shannon-39-2000-on": [
+{
+"listed": "SHANNON 39",
+"median": 174,
+"low": 174,
+"high": 174,
+"new_england": null,
+"fleets": 1
+}
+],
+"shannon-43": [
+{
+"listed": "SHANNON 43 CB",
+"median": 129,
+"low": 114,
+"high": 132,
+"new_england": 132,
+"fleets": 4
+}
+],
+"shannon-51": [
+{
+"listed": "SHANNON 51 KTH",
+"median": 90,
+"low": 90,
+"high": 90,
+"new_england": null,
+"fleets": 1
+}
+],
+"swan-43": [
+{
+"listed": "SWAN 43",
+"median": 102,
+"low": 96,
+"high": 114,
+"new_england": 96,
+"fleets": 7
+},
+{
+"listed": "SWAN 43 TM",
+"median": 102,
+"low": 96,
+"high": 108,
+"new_england": null,
+"fleets": 2
+}
+],
+"tartan-34c": [
+{
+"listed": "TARTAN 34",
+"median": 177,
+"low": 168,
+"high": 186,
+"new_england": 174,
+"fleets": 23
+},
+{
+"listed": "TARTAN 34 (201+)",
+"median": 177,
+"low": 174,
+"high": 183,
+"new_england": null,
+"fleets": 4
+}
+],
+"tartan-3500": [
+{
+"listed": "TARTAN 3500",
+"median": 114,
+"low": 114,
+"high": 126,
+"new_england": null,
+"fleets": 3
+},
+{
+"listed": "TARTAN 3500 SD",
+"median": 120,
+"low": 114,
+"high": 132,
+"new_england": null,
+"fleets": 7
+},
+{
+"listed": "TARTAN 3500 WK",
+"median": 120,
+"low": 114,
+"high": 130,
+"new_england": 126,
+"fleets": 11
+}
+],
+"tartan-37": [
+{
+"listed": "TARTAN 37-1",
+"median": 151,
+"low": 132,
+"high": 171,
+"new_england": null,
+"fleets": 2
+},
+{
+"listed": "TARTAN 37-1 CB",
+"median": 168,
+"low": 135,
+"high": 177,
+"new_england": 177,
+"fleets": 5
+}
+],
+"tartan-3700": [
+{
+"listed": "TARTAN 3700",
+"median": 105,
+"low": 99,
+"high": 129,
+"new_england": 102,
+"fleets": 8
+},
+{
+"listed": "TARTAN 3700 TM",
+"median": 105,
+"low": 105,
+"high": 105,
+"new_england": null,
+"fleets": 1
+},
+{
+"listed": "TARTAN 3700 WK",
+"median": 114,
+"low": 111,
+"high": 129,
+"new_england": 114,
+"fleets": 8
+}
+],
+"tartan-38": [
+{
+"listed": "TARTAN 38",
+"median": 117,
+"low": 111,
+"high": 120,
+"new_england": null,
+"fleets": 4
+}
+],
+"tartan-3800": [
+{
+"listed": "TARTAN 3800",
+"median": 114,
+"low": 114,
+"high": 123,
+"new_england": 114,
+"fleets": 5
+},
+{
+"listed": "TARTAN 3800 SD",
+"median": 120,
+"low": 120,
+"high": 123,
+"new_england": 123,
+"fleets": 3
+}
+],
+"tartan-40": [
+{
+"listed": "TARTAN 40",
+"median": 97,
+"low": 96,
+"high": 99,
+"new_england": null,
+"fleets": 2
+},
+{
+"listed": "TARTAN 40 CB",
+"median": 105,
+"low": 102,
+"high": 111,
+"new_england": 102,
+"fleets": 9
+},
+{
+"listed": "TARTAN 40 SD",
+"median": 105,
+"low": 102,
+"high": 108,
+"new_england": 102,
+"fleets": 3
+},
+{
+"listed": "TARTAN 40 TM CB",
+"median": 105,
+"low": 102,
+"high": 108,
+"new_england": null,
+"fleets": 2
+}
+],
+"tartan-41": [
+{
+"listed": "TARTAN 41",
+"median": 102,
+"low": 99,
+"high": 108,
+"new_england": null,
+"fleets": 3
+},
+{
+"listed": "TARTAN 41 DK",
+"median": 102,
+"low": 93,
+"high": 105,
+"new_england": 96,
+"fleets": 5
+},
+{
+"listed": "TARTAN 41 DK TM",
+"median": 99,
+"low": 99,
+"high": 99,
+"new_england": null,
+"fleets": 1
+},
+{
+"listed": "TARTAN 41 KET",
+"median": 102,
+"low": 102,
+"high": 102,
+"new_england": null,
+"fleets": 1
+},
+{
+"listed": "TARTAN 41 SK",
+"median": 102,
+"low": 102,
+"high": 102,
+"new_england": null,
+"fleets": 1
+},
+{
+"listed": "TARTAN 41 TM",
+"median": 111,
+"low": 111,
+"high": 111,
+"new_england": null,
+"fleets": 1
+}
+],
+"tartan-4100": [
+{
+"listed": "TARTAN 4100",
+"median": 96,
+"low": 96,
+"high": 96,
+"new_england": null,
+"fleets": 2
+},
+{
+"listed": "TARTAN 4100 CB",
+"median": 84,
+"low": 84,
+"high": 84,
+"new_england": null,
+"fleets": 1
+},
+{
+"listed": "TARTAN 4100 CB TM",
+"median": 102,
+"low": 102,
+"high": 102,
+"new_england": null,
+"fleets": 1
+},
+{
+"listed": "TARTAN 4100 SD",
+"median": 102,
+"low": 90,
+"high": 105,
+"new_england": 102,
+"fleets": 4
+},
+{
+"listed": "TARTAN 4100 TM",
+"median": 96,
+"low": 96,
+"high": 96,
+"new_england": null,
+"fleets": 1
+},
+{
+"listed": "TARTAN 4100 TM SD",
+"median": 91,
+"low": 81,
+"high": 102,
+"new_england": null,
+"fleets": 10
+},
+{
+"listed": "TARTAN 4100 WK TM",
+"median": 84,
+"low": 84,
+"high": 84,
+"new_england": null,
+"fleets": 1
+}
+],
+"tartan-42": [
+{
+"listed": "TARTAN 42",
+"median": 111,
+"low": 108,
+"high": 123,
+"new_england": null,
+"fleets": 5
+},
+{
+"listed": "TARTAN 42 CB",
+"median": 118,
+"low": 118,
+"high": 118,
+"new_england": null,
+"fleets": 1
+},
+{
+"listed": "TARTAN 42 SD",
+"median": 114,
+"low": 114,
+"high": 132,
+"new_england": 114,
+"fleets": 5
+},
+{
+"listed": "TARTAN 42 SM SD",
+"median": 126,
+"low": 126,
+"high": 126,
+"new_england": null,
+"fleets": 1
+}
+],
+"tartan-4400": [
+{
+"listed": "TARTAN 4400",
+"median": 96,
+"low": 93,
+"high": 111,
+"new_england": null,
+"fleets": 6
+}
+],
+"tartan-46": [
+{
+"listed": "TARTAN 46",
+"median": 81,
+"low": 81,
+"high": 81,
+"new_england": null,
+"fleets": 1
+},
+{
+"listed": "TARTAN 46 CB",
+"median": 108,
+"low": 108,
+"high": 108,
+"new_england": null,
+"fleets": 1
+}
+],
+"tartan-4600": [
+{
+"listed": "TARTAN 4600",
+"median": 90,
+"low": 78,
+"high": 102,
+"new_england": null,
+"fleets": 2
+},
+{
+"listed": "TARTAN 4600 CB",
+"median": 84,
+"low": 69,
+"high": 90,
+"new_england": null,
+"fleets": 4
+}
+],
+"tartan-tock-41": [
+{
+"listed": "TARTAN 41",
+"median": 102,
+"low": 99,
+"high": 108,
+"new_england": null,
+"fleets": 3
+},
+{
+"listed": "TARTAN 41 DK",
+"median": 102,
+"low": 93,
+"high": 105,
+"new_england": 96,
+"fleets": 5
+},
+{
+"listed": "TARTAN 41 SK",
+"median": 102,
+"low": 102,
+"high": 102,
+"new_england": null,
+"fleets": 1
+},
+{
+"listed": "TARTAN 41 TM",
+"median": 111,
+"low": 111,
+"high": 111,
+"new_england": null,
+"fleets": 1
+},
+{
+"listed": "TARTAN 41 KET",
+"median": 102,
+"low": 102,
+"high": 102,
+"new_england": null,
+"fleets": 1
+}
+],
+"taswell-43-all-season": [
+{
+"listed": "TASWELL 43",
+"median": 108,
+"low": 102,
+"high": 144,
+"new_england": 144,
+"fleets": 5
+}
+],
+"valiant-40": [
+{
+"listed": "VALIANT 40-1 (101-199)",
+"median": 141,
+"low": 135,
+"high": 153,
+"new_england": 138,
+"fleets": 9
+},
+{
+"listed": "VALIANT 40-1 (200-235)",
+"median": 148,
+"low": 147,
+"high": 150,
+"new_england": null,
+"fleets": 2
+},
+{
+"listed": "VALIANT 40-2",
+"median": 138,
+"low": 132,
+"high": 153,
+"new_england": 132,
+"fleets": 10
+},
+{
+"listed": "VALIANT 40 CUTTER",
+"median": 146,
+"low": 141,
+"high": 152,
+"new_england": null,
+"fleets": 2
+}
+],
+"valiant-42": [
+{
+"listed": "VALIANT 42",
+"median": 138,
+"low": 138,
+"high": 138,
+"new_england": null,
+"fleets": 1
+}
+],
+"valiant-42-2000-on": [
+{
+"listed": "VALIANT 42",
+"median": 138,
+"low": 138,
+"high": 138,
+"new_england": null,
+"fleets": 1
+}
+],
+"valiant-47": [
+{
+"listed": "VALIANT 47",
+"median": 91,
+"low": 78,
+"high": 126,
+"new_england": null,
+"fleets": 6
+}
+],
+"valiant-47-2000-on": [
+{
+"listed": "VALIANT 47",
+"median": 91,
+"low": 78,
+"high": 126,
+"new_england": null,
+"fleets": 6
+}
+],
+"valiant-50": [
+{
+"listed": "VALIANT 50 SM",
+"median": 103,
+"low": 102,
+"high": 105,
+"new_england": null,
+"fleets": 4
+}
+],
+"whitby-42": [
+{
+"listed": "WHITBY 42",
+"median": 174,
+"low": 147,
+"high": 184,
+"new_england": 174,
+"fleets": 10
+}
+]
+}

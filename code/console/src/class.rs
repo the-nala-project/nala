@@ -227,6 +227,7 @@ Scale: {}. It leaves out hull shape and where the weight sits, so compare boats 
         r#"<tr><th>{title}</th><td>{} <small class="muted">({})</small></td></tr>"#, crate::report::sail_figure(*v, unit, *dec),
         esc(if s.starts_with("http") { s.split('/').nth(2).unwrap_or(s).trim_start_matches("www.") } else { s })))).collect();
     if !rows.is_empty() { h += &format!("<h2>Sailing figures, as published</h2><table>{rows}</table>"); }
+    h += &phrf(&crate::public::slug(&label));
 
     h += &propulsion(conn, design).await?;
 
@@ -397,4 +398,53 @@ Scale: {}. It leaves out hull shape and where the weight sits, so compare boats 
     h = h.replacen("@@BANNER@@", &banner, 1);
     h += r#"<p class="foot">Class Profile built from the Nala database. Free for registered members.</p></article>"#;
     Ok(h)
+}
+
+/// PHRF base handicaps for the class (BJ, Jan 1 2027), from US Sailing's "PHRF Fleets by Class" (2017 edition): each fleet's reported
+/// base number gathered per listed model (editorial/phrf.json, built by tools/phrf_parse.py and tools/phrf_mapping.py). Classes the
+/// report does not list show nothing. Not counted in the class meter.
+static PHRF: std::sync::LazyLock<serde_json::Value> =
+    std::sync::LazyLock::new(|| serde_json::from_str(include_str!("../editorial/phrf.json")).unwrap_or_default());
+
+pub(crate) fn phrf(slug: &str) -> String {
+    let Some(rows) = PHRF.get(slug).and_then(|v| v.as_array()).filter(|r| !r.is_empty()) else { return String::new() };
+    let n = |r: &serde_json::Value, k: &str| r.get(k).and_then(|v| v.as_i64());
+    let body: String = rows.iter().map(|r| {
+        let (lo, hi) = (n(r, "low").unwrap_or(0), n(r, "high").unwrap_or(0));
+        let range = if lo == hi { lo.to_string() } else { format!("{lo} to {hi}") };
+        let fleets = n(r, "fleets").unwrap_or(0);
+        format!("<tr><td>{}</td><td><b>{}</b></td><td>{range}</td><td>{}</td><td>{fleets}</td></tr>",
+            esc(r.get("listed").and_then(|v| v.as_str()).unwrap_or("")), n(r, "median").unwrap_or(0),
+            n(r, "new_england").map(|v| v.to_string()).unwrap_or("—".into()))
+    }).collect();
+    format!(r#"<h2>PHRF handicap</h2><p>Base handicaps in seconds per mile, as the PHRF fleets reported them to US Sailing. Lower is faster:
+        a boat rating 150 gives a boat rating 180 thirty seconds a mile. Each fleet sets its own number for its own waters, so the range
+        matters as much as the middle.</p>
+        <table><tr><th>As the report lists her</th><th>Middle</th><th>Range</th><th>New England</th><th>Fleets</th></tr>{body}</table>
+        <p class="muted"><small>Source: US Sailing, <i>PHRF Fleets by Class</i>, 2017 edition. A base handicap assumes a boat in racing trim:
+        a 150 to 155% genoa, a standard spinnaker, and a folding or feathering prop (or a two-blade solid prop in an aperture).
+        Your own certificate starts from your fleet's base and is then adjusted for your boat.</small></p>
+        <details><summary>What moves your number</summary><p>PHRF New England's adjustments, in seconds per mile (a plus is a credit,
+        a slower rating):</p><ul>
+        <li>Solid prop on an exposed shaft: two blades +6, three blades +9, four blades +12.</li>
+        <li>In an aperture: three-blade solid +3, four-blade solid +6; two-blade folding or feathering −3, three-blade 0.</li>
+        <li>Genoa over 155%: −3, and −3 more for each further 10%. A headsail of 135% or less: +3.</li>
+        <li>Self-tacking jib that did not come with the boat: +3.</li>
+        <li>Furling mainsail that did not come with the boat: +6 without battens, +3 with.</li>
+        <li>Standard roller furling taken off: −3. Rod rigging for wire: −1. Carbon mast for aluminum: −3 at 40 feet and under, −6 over.</li>
+        <li>Sailing without a spinnaker (cruising canvas only): a separate non-spinnaker rating, set by each fleet.</li></ul>
+        <p class="muted"><small>Source: PHRF New England, <i>Handicap Adjustments</i>, revised May 2020. Other fleets use their own
+        figures.</small></p></details>"#)
+}
+
+#[cfg(test)]
+mod phrf_tests {
+    #[test]
+    fn tartan_34c_has_her_phrf_and_unknown_classes_nothing() {
+        let t = super::phrf("tartan-34c");
+        assert!(t.contains("<h2>PHRF handicap</h2>") && t.contains("TARTAN 34") && t.contains("<b>177</b>") && t.contains("168 to 186"), "{t}");
+        assert!(t.contains("two blades +6"));
+        assert_eq!(super::phrf("no-such-class"), "");
+        assert!(super::PHRF.as_object().map(|o| o.len()).unwrap_or(0) > 150);
+    }
 }
