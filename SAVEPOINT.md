@@ -17,7 +17,11 @@
   Works with curl: yachtbuyer.com vessel pages, curtisstokes.net/listings/x-<MLS id> (ACTIVE YachtBroker MLS listings only), denison.
   Blocked: boats.com, boattrader, hmy (403); WebFetch returns no photo URLs. Search results go stale (sold = 404). Next: Hatteras 43,
   41, Bertram 46, 42, 35, Viking 43, 35, Viking 62 (2000 on), Hatteras 45, 38, 36, 58... (power_classes_no_picture.csv), then sail.
-- AVALON note + Mustang + Tartan pieces ride in release_jan1 too (avalon2.command retired, never run).
+- CORRECTION: BJ DID run avalon2.command (22:49-22:59, exit 0, code 700bd5e, nothing lost): AVALON's note, /guide/mustangs-and-swans and
+  /guide/retired-race-horse (with Brewer Pilots Point, TICONDEROGA) are LIVE; checked. release_jan1 adds only the stock-photo work.
+- AVALON is on file twice in her class: 'AVALON' (USCG record, moved) and 'Avalon' (HMY listing, $249,900). A merge: destructive, needs
+  BJ's yes + BEFORE=1. Not done.
+- BJ ran release_jan1.command at 00:08 Jan 1: stopped at the guard (no approved_drops_jan1.txt yet), nothing done.
 
 # NOW Dec 31 2026, 10:30 PM
 - AVALON, 21:10-21:19 (avalon.command): complete backup BEFORE (flashback_2026-12-31_2110, BACKUP COMPLETE 21:16), AVALON moved to
