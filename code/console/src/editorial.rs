@@ -44,6 +44,7 @@ const GUIDES: &[(&str, &str)] = &[
     ("ships-cats", include_str!("../editorial/ships_cats.md")),   // BJ Dec 30 2026: tall sea tale
     ("shelburne-shipyard", include_str!("../editorial/shelburne_shipyard.md")),   // BJ Dec 30 2026: "definitely a heritage yard... tell the story of the steamers"
     ("mustangs-and-swans", include_str!("../editorial/mustangs_and_swans.md")),   // BJ Dec 31 2026: "write it up"
+    ("retired-race-horse", include_str!("../editorial/retired_race_horse.md")),   // BJ Dec 31 2026: his Tartan 34C, "before you buy"
 ];
 /// The Tall Sea Tales page (/tall-sea-tales; his name for it): every piece on the site, grouped (BJ Dec 16 2026: "these need to be more prominent")
 const STORIES: &str = include_str!("../editorial/tall_sea_tales.md");
@@ -646,6 +647,13 @@ mod cats_tests {
         let (t, b) = super::guide("ships-cats").expect("cats");
         assert!(t.contains("Ship's cats") && b.contains("V7r34x2Uxqw") && b.contains("Dickin Medal") && b.contains("Sugar, Spice and Betty") && b.contains("Wiscasset"));
         assert!(!super::UNFILTERED.contains(&"ships-cats"));
+    }
+
+    #[test]
+    fn retired_race_horse() {   // BJ Dec 31 2026
+        let (t, b) = super::guide("retired-race-horse").expect("race horse");
+        assert!(t.contains("retired race horse") && b.contains("mast partners") && b.contains("waste your money") && !b.contains("<!--") && !b.contains("Claude"));
+        assert!(super::guides_for("Tartan 34C").iter().any(|(s, _)| *s == "retired-race-horse"));
     }
 
     #[test]

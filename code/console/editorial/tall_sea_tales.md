@@ -44,6 +44,7 @@
 
 ## Before you buy
 /guide/do-you-really-want-to | Do you really want to do this? | Sit down with two cops before you write the check. The bad one goes first.
+/guide/retired-race-horse | The retired race horse: what the survey didn't say | The curator's 1972 Tartan 34C, the broker's surveyor, and a splice at the mast partners nobody mentioned.
 /guide/cheap-classic | What a cheap classic really costs: a 1973 Bristol 35 | Pedigree at the price of a used car, and what comes after.
 /guide/why-some-hate-them | Jet drives, centerboards and saildrives: why some hate them | Two transmissions off the back of your Yanmar, a pennant that snaps, and a big hole in the hull with a rubber gasket in it. It comes down to cost and care.
 /guide/refitting-a-classic | Refitting a classic: keep it simple or go modern? | Hank-on jibs and wire halyards, or furlers and powered winches, and why hydraulics need a second thought.
