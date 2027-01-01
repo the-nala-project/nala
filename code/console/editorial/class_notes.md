@@ -461,7 +461,7 @@ Recently (I wish I could remember where, when and what it was) a modern broad-as
 
 But, and there is always a but: the ergonomics of that bridge deck make going in and out much more difficult, especially for arthritis-crippled old fucks like myself. The companionway is an 8 ft ladder, not a three-step walk-in. I remember saying to myself on the Tartan 41 I was on, "Oh my, that would be a nasty tumble in a seaway." I did see one boat, though, that had a "stair master" electric type lift to go up and down.
 
-Everything is a trade-off.
+Everything is a trade-off. But for me, two wheels, a sugar scoop and no transom? No thanks.
 
 ## Alerion Express 38
 ### Herreshoff's name, Schumacher's lines
@@ -494,7 +494,7 @@ But, and there is always a but: the ergonomics of that bridge deck make going in
 
 The bridge deck on the rear-cockpit Swans also lets them have those ziggy aft cabin setups, which are way better than most quarter berth arrangements I've seen.
 
-Everything is a trade-off.
+Everything is a trade-off. But for me, two wheels, a sugar scoop and no transom? No thanks.
 
 ## Nautor Swan 41
 ### What the sailors say
