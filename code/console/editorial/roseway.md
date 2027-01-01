@@ -45,7 +45,9 @@ She was moved to Rockland's South End harbor to ride out the Christmas storm, an
 
 By 2:15 on Tuesday afternoon she lay partly underwater toward Owls Head. There is diesel aboard; no pollution has been reported. When the weather clears, the city, the Coast Guard, the state and her owner will decide whether she can be saved. Down on the waterfront, a lot of people think they have watched her last sail.
 
-{FILM:2PEj5Bcg_Kc|The whole story: sold for a dollar, then sunk in Rockland|Acorn To Arabella}
+Acorn To Arabella is a traditional shipwright who filmed his own build of ARABELLA, from the acorn up. In this film he tells ROSEWAY's story and makes an appeal: an old folks' home for ships like her, where they can be hauled out on the hard, under cover, until the money and the materials are found to rebuild them.
+
+{FILM:2PEj5Bcg_Kc|Sold for a dollar, then sunk: ROSEWAY's story, and an appeal for a home for old ships|Acorn To Arabella}
 
 The curator's take: the poor old girl was on her last legs. Gusts in the forties are not much of a blow for a Grand Banks schooner riding to proper ground tackle, and she was built for far worse. It is hard to believe they could not get enough anchor down to hold her. Something must have let go.
 
