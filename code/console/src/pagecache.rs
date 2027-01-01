@@ -46,9 +46,29 @@ pub fn landing() -> Option<(bool, Arc<str>)> {
 }
 pub fn put_landing(x: String) -> Arc<str> { let x: Arc<str> = x.into(); *LANDING.lock().expect("landing") = Some((Instant::now(), x.clone())); x }
 
+/// The class lists (/sail, /power, /power/<style>) are the same for every visitor and took live 1.1 to 1.9 seconds (OpenSEO crawl,
+/// Jan 1 2027): kept like the home page, whole, by their address. Only addresses that exist are ever put here.
+static LISTS: LazyLock<Mutex<HashMap<String, (Instant, Arc<str>)>>> = LazyLock::new(Default::default);
+pub fn list(key: &str) -> Option<(bool, Arc<str>)> {
+    LISTS.lock().expect("lists").get(key).map(|(t, x)| (t.elapsed().as_secs() < 600, x.clone()))
+}
+pub fn put_list(key: &str, x: String) -> Arc<str> {
+    let x: Arc<str> = x.into();
+    LISTS.lock().expect("lists").insert(key.into(), (Instant::now(), x.clone()));
+    x
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn class_lists_are_kept_by_address() {
+        assert!(list("power/zz").is_none());
+        put_list("power/zz", "<article/>".into());
+        let (fresh, x) = list("power/zz").expect("kept");
+        assert!(fresh); assert_eq!(&*x, "<article/>");
+        assert!(list("sail/zz").is_none());
+    }
     #[test]
     fn sitemap_is_kept_and_an_old_one_still_served() {
         assert!(sitemap().is_none());

@@ -195,6 +195,7 @@ async fn main() -> Result<()> {
             .fallback(|| async { (StatusCode::NOT_FOUND, Html(public::missing())) })
             .layer(axum::middleware::from_fn_with_state(app.clone(), traffic::record))
             .layer(axum::middleware::from_fn(fresh_pages))
+            .layer(axum::middleware::from_fn(seo_pages))
             .with_state(app);
         let listener = tokio::net::TcpListener::bind(&cli.addr).await?;
         tokio::spawn(warm(pool_for_warm));
@@ -384,6 +385,14 @@ async fn warm(pool: PgPool) {
     // not in the release check (NALA_NO_WARM=1, page_check.sh): its copy reads live, and this one read of the ship positions took 20+ minutes
     // there and starved live of disk reads (BJ Dec 30 2026 22:01, "pool timed out")
     if std::env::var("NALA_NO_WARM").as_deref() == Ok("1") { return }
+    // the class lists next (Jan 1 2027: 1.1 to 1.9 seconds each live)
+    let mut lists = vec!["sail".to_string(), "power".to_string()];
+    lists.extend(public::POWER_SPLITS.iter().map(|p| format!("power/{}", p.0)));
+    for key in lists {
+        if pagecache::list(&key).is_some() { continue }
+        let Ok(mut c) = pool.acquire().await else { return };
+        match build_list(&mut c, &key).await { Ok(Some(x)) => { pagecache::put_list(&key, x); } Ok(None) => {} Err(e) => eprintln!("warming {key}: {e:#}") }
+    }
     if let Err(e) = voyages::boats(&pool).await { eprintln!("warming voyages: {e:#}") }
     for key in ["hinckley-bermuda-40", "hinckley-sou-wester-42", "hinckley-sou-wester-51", "morris-m42", "sabre-38", "shannon-28", "hinckley-picnic-boat",
                 "hinckley-talaria-40", "hatteras-53", "bertram-35"] {
@@ -781,22 +790,46 @@ async fn public_races(State(app): State<App>) -> Result<Html<String>, AppError> 
     let mut conn = app.pool.acquire().await?;
     Ok(Html(public::page("Ocean races", &races::public_page(&mut conn).await?)))
 }
-async fn public_sail(State(app): State<App>) -> Result<Html<String>, AppError> {
-    let mut conn = app.pool.acquire().await?;
-    Ok(Html(public::page("Sailing yachts", &public::class_list(&mut conn, "sail").await?)))
-}
 
-async fn public_power(State(app): State<App>) -> Result<Html<String>, AppError> {
-    let mut conn = app.pool.acquire().await?;
-    Ok(Html(public::page("Power yachts", &public::class_list(&mut conn, "power").await?)))
-}
-
+async fn public_sail(State(app): State<App>) -> Result<Response, AppError> { class_list_page(&app, "sail").await }
+async fn public_power(State(app): State<App>) -> Result<Response, AppError> { class_list_page(&app, "power").await }
 async fn public_power_split(State(app): State<App>, Path(split): Path<String>) -> Result<Response, AppError> {
-    let mut conn = app.pool.acquire().await?;
-    Ok(match public::power_split(&mut conn, &split).await? {
-        Some((title, body)) => Html(public::page(title, &body)).into_response(),
+    class_list_page(&app, &format!("power/{split}")).await
+}
+
+/// /sail, /power and /power/<style>, whole, from memory (pagecache::list): rebuilt behind the visitor when over 10 minutes old
+async fn class_list_page(app: &App, key: &str) -> Result<Response, AppError> {
+    let html = match pagecache::list(key) {
+        Some((true, x)) => Some(x),
+        Some((false, x)) => { refresh_list(app.pool.clone(), key.to_string()); Some(x) }
+        None => { let mut conn = app.pool.acquire().await?; build_list(&mut conn, key).await?.map(|h| pagecache::put_list(key, h)) }
+    };
+    Ok(match html {
+        Some(h) => Html(h.to_string()).into_response(),
         None => (StatusCode::NOT_FOUND, Html(public::missing())).into_response(),
     })
+}
+
+/// One class list page; None for a power style that does not exist (never kept)
+async fn build_list(conn: &mut sqlx::PgConnection, key: &str) -> anyhow::Result<Option<String>> {
+    Ok(match key {
+        "sail" => Some(public::page("Sailing yachts", &public::class_list(conn, "sail").await?)),
+        "power" => Some(public::page("Power yachts", &public::class_list(conn, "power").await?)),
+        k => match k.strip_prefix("power/") {
+            Some(split) => public::power_split(conn, split).await?.map(|(title, body)| public::page(title, &body)),
+            None => None,
+        },
+    })
+}
+
+fn refresh_list(pool: PgPool, key: String) {
+    if !pagecache::claim(&key) { return; }
+    tokio::spawn(async move {
+        if let Ok(mut c) = pool.acquire().await {
+            match build_list(&mut c, &key).await { Ok(Some(x)) => { pagecache::put_list(&key, x); } Ok(None) => {} Err(e) => eprintln!("{key}: {e:#}") }
+        }
+        pagecache::done(&key);
+    });
 }
 async fn public_motor_sailors(State(app): State<App>) -> Result<Html<String>, AppError> {
     let mut conn = app.pool.acquire().await?;
@@ -1793,6 +1826,22 @@ async fn entry_unlink(State(app): State<App>, Path((id, rel)): Path<(String, i64
     Ok(Html(h).into_response())
 }
 /// Pages are asked for again each visit, never shown from an old browser copy after a release (BJ, Dec 3). Pictures keep theirs.
+/// Public pages on the way out: their canonical address and structured data (public::seo_head). Only finished HTML pages of the
+/// public site that answered 200 to a GET; everything else passes through untouched.
+async fn seo_pages(req: axum::extract::Request, next: axum::middleware::Next) -> Response {
+    use axum::http::header::{CONTENT_LENGTH, CONTENT_TYPE};
+    let get = req.method() == axum::http::Method::GET;
+    let (path, query) = (req.uri().path().to_string(), req.uri().query().map(str::to_string));
+    let res = next.run(req).await;
+    let html = res.headers().get(CONTENT_TYPE).and_then(|v| v.to_str().ok()).is_some_and(|v| v.starts_with("text/html"));
+    if !get || !html || res.status() != StatusCode::OK { return res }
+    let (mut parts, body) = res.into_parts();
+    let Ok(bytes) = axum::body::to_bytes(body, 64 * 1024 * 1024).await else { return (StatusCode::INTERNAL_SERVER_ERROR, "page too large").into_response() };
+    let out = match std::str::from_utf8(&bytes) { Ok(s) => public::seo_head(s, &path, query.as_deref()).into_bytes(), Err(_) => bytes.to_vec() };
+    parts.headers.remove(CONTENT_LENGTH);
+    Response::from_parts(parts, axum::body::Body::from(out))
+}
+
 async fn fresh_pages(req: axum::extract::Request, next: axum::middleware::Next) -> Response {
     use axum::http::header::{CACHE_CONTROL, CONTENT_TYPE, HeaderValue};
     let mut res = next.run(req).await;

@@ -49,6 +49,73 @@ pub fn guide_shared(slug: &str, title: &str, body: &str) -> String {
     }
 }
 
+/// The browser and search title: the page's own subject first, then the site name, unless that runs past the 60 characters search
+/// engines show; then the subject alone (OpenSEO crawl, Jan 1 2027: 17 titles too long)
+pub(crate) const SITE_NAME: &str = "Pedigreed Yacht Guide";
+pub(crate) fn shown_title(title: &str) -> String {
+    let full = format!("{title} · {SITE_NAME}");
+    if title == SITE_NAME || full.chars().count() > 60 { title.to_string() } else { full }
+}
+
+/// Pages that are a piece of writing to read (search engines told so with Article markup)
+fn is_article(path: &str) -> bool {
+    path.starts_with("/guide/") || path.starts_with("/kittery-point") || matches!(path, "/story" | "/west" | "/luminaries" | "/tall-sea-tales"
+        | "/sail/vintage-customs" | "/sail/far-east-built" | "/sail/motor-sailors" | "/builders/great-lakes" | "/ocean-races")
+}
+
+/// The section a page sits under, for its breadcrumb trail (only pages that exist)
+fn parent(path: &str) -> Option<(&'static str, &'static str)> {
+    let first = path.trim_start_matches('/').split('/').next()?;
+    if path.trim_start_matches('/').split('/').count() < 2 { return None }
+    match first {
+        "power" => Some(("/power", "Power yachts")),
+        "sail" => Some(("/sail", "Sailing yachts")),
+        "builders" => Some(("/builders", "Builders")),
+        "fleet" => Some(("/fleet", "State of the Fleet")),
+        "kittery-point" => Some(("/kittery-point", "The Captain Nemo boat")),
+        _ => None,
+    }
+}
+
+fn unesc(s: &str) -> String {
+    s.replace("&lt;", "<").replace("&gt;", ">").replace("&quot;", "\"").replace("&#39;", "'").replace("&amp;", "&")
+}
+
+/// Search-engine extras for a finished public page, added once on the way out (OpenSEO crawl, Jan 1 2027): its own canonical address
+/// when the page did not set one, and structured data (the site on the home page; Article and a breadcrumb trail on the written pieces,
+/// the power and sail pages, classes and boats). Nothing a visitor sees changes. `query` is kept only where it picks the page (?kind=).
+pub fn seo_head(html: &str, path: &str, query: Option<&str>) -> String {
+    let Some(at) = html.find("<title>").filter(|&i| html[..i].contains("<head>")) else { return html.to_string() };
+    let base = crate::stripe::public_url().trim_end_matches('/').to_string();
+    let path = if path.len() > 1 { path.trim_end_matches('/') } else { path };
+    let kind = query.into_iter().flat_map(|q| q.split('&')).find(|kv| kv.starts_with("kind=") && matches!(path, "/builders" | "/designers"));
+    let url = format!("{base}{path}{}", kind.map(|k| format!("?{k}")).unwrap_or_default());
+    let mut add = String::new();
+    if !html[..at].contains(r#"rel="canonical""#) { add += &format!(r#"<link rel="canonical" href="{}">"#, esc(&url)); }
+    let title = html[at + 7..].split("</title>").next().map(unesc).unwrap_or_default();
+    let headline = title.strip_suffix(&format!(" · {SITE_NAME}")).unwrap_or(&title).to_string();
+    let mut ld: Vec<serde_json::Value> = Vec::new();
+    if path == "/" {
+        ld.push(serde_json::json!({"@context": "https://schema.org", "@type": "WebSite", "name": SITE_NAME, "url": format!("{base}/")}));
+    }
+    if is_article(path) {
+        ld.push(serde_json::json!({"@context": "https://schema.org", "@type": "Article", "headline": headline, "url": url, "inLanguage": "en",
+            "publisher": {"@type": "Organization", "name": SITE_NAME, "url": format!("{base}/")}}));
+    }
+    let crumbs = is_article(path) || ["/power/", "/sail/", "/class/", "/dossier/", "/fleet/"].iter().any(|p| path.starts_with(p));
+    if crumbs && !path.ends_with("/mine") {
+        let mut items = vec![(format!("{base}/"), "Home".to_string())];
+        if let Some((p, name)) = parent(path) { items.push((format!("{base}{p}"), name.to_string())); }
+        items.push((url.clone(), headline.clone()));
+        let list: Vec<serde_json::Value> = items.iter().enumerate().map(|(i, (u, n))|
+            serde_json::json!({"@type": "ListItem", "position": i + 1, "name": n, "item": u})).collect();
+        ld.push(serde_json::json!({"@context": "https://schema.org", "@type": "BreadcrumbList", "itemListElement": list}));
+    }
+    for v in ld { add += &format!(r#"<script type="application/ld+json">{}</script>"#, v.to_string().replace("</", "<\\/")); }
+    if add.is_empty() { return html.to_string() }
+    format!("{}{add}\n{}", &html[..at], &html[at..])
+}
+
 fn page_full(title: &str, description: Option<&str>, canonical: Option<&str>, image: Option<&str>, body: &str) -> String {
     let image = image.map(esc).unwrap_or_else(|| format!("{}/stock/hinckley-bermuda-40-yawl.jpg", crate::stripe::public_url().trim_end_matches('/')));
     // Each page its own search description, from its own opening words (BJ Dec 30 2026, after the SEO audit found one for all 50)
@@ -57,7 +124,7 @@ fn page_full(title: &str, description: Option<&str>, canonical: Option<&str>, im
     let canonical = canonical.map(|c| format!(r#"<link rel="canonical" href="{}">"#, esc(c))).unwrap_or_default();
     format!(r#"<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="description" content="{description}">{canonical}
-<title>{} · Pedigreed Yacht Guide</title>
+<title>{}</title>
 <meta property="og:type" content="website"><meta property="og:site_name" content="Pedigreed Yacht Guide"><meta property="og:title" content="{}">
 <meta property="og:description" content="The sourced pedigree of classic American and heirloom yachts, class by class and hull by hull.">
 <meta property="og:image" content="{image}"><meta name="twitter:card" content="summary_large_image">
@@ -81,7 +148,7 @@ header.pub nav {{ overflow:visible; max-height:none; min-height:0; flex-wrap:wra
 </style></head><body style="height:auto;display:block">
 <header class="pub"><div class="sitename"><a href="/" class="home">Pedigreed Yacht Guide<small class="powered">Powered by Nala</small></a></div><nav><a href="/">Home</a><a href="/sail">Sail</a><a href="/finder">Finder</a><a href="/fleet">Fleet</a><a href="/voyages">Where in the World</a><a href="/power">Power</a><a href="/builders">Builders</a><a href="/designers">Designers</a><a href="/guide/materials-and-techniques">Materials &amp; Techniques</a><a href="/tall-sea-tales">Tall Sea Tales</a><a href="/services">Yard Services</a><a href="/pricing">Pricing</a><a href="/account">Account</a></nav></header>
 <main style="display:block;padding:0 24px 40px">{}</main>{}</body></html>"#,
-        esc(title), esc(title), crate::CSS, crate::report::REPORT_CSS, crate::home::CSS, body, crate::site::footer())
+        esc(&shown_title(title)), esc(title), crate::CSS, crate::report::REPORT_CSS, crate::home::CSS, body, crate::site::footer())
 }
 
 /// A page's search description from its own words: the first paragraph after its main heading with some text in it, tags out,
@@ -139,7 +206,7 @@ pub(crate) fn landing_page(nums: &str, week: &str, builders: &[(i64, String)]) -
     use crate::home;
     // BJ Dec 28 2026: open on boats, not the essay (moved whole to /story); the schooner went with it; About the curator, then Tall Sea Tales at the very bottom (BJ Dec 30 2026)
     let mut h = format!(r#"<article class="report">{}<p class="kicker">Pedigreed Yacht Guide · Powered by Nala</p><h1>What's left of a great tradition</h1>
-<p class="lede">The yachts American yards, and a few abroad, built to a standard rather than a price, from the 1950s into the 1990s. Every surviving hull we can find, who drew her, who built her, who has refit her, where she has been and what the market thinks she is now worth, each fact with its source.</p>"#, home::top_picture());
+<p class="lede">The yachts American yards, and a few abroad, built to a standard rather than a price: mostly from the 1950s into the 1990s, with the wooden boats that came before them and the few yards still building that way today. Every surviving hull we can find, who drew her, who built her, who has refit her, where she has been and what the market thinks she is now worth, each fact with its source.</p>"#, home::top_picture());
     h += &home::find_box("");
     h += &home::strip();
     h += nums;
@@ -570,13 +637,13 @@ pub async fn dossier(conn: &mut PgConnection, hull: &str, checkout: Option<&str>
     let can_buy = (pct as f64) >= min;
     let price = if can_buy { crate::site::dossier_price(conn).await? } else { None };
     let mut h = full[..cut].to_string();
-    if can_buy { h = h.replacen("<!--buy-->", &buy_box(hull, price.as_deref()), 1); }   // the first one near the top, above the photos
+    if can_buy { h = h.replacen("<!--buy-->", &buy_box(hull, price.as_deref(), min), 1); }   // the first one near the top, above the photos
     h += &format!(r#"<h2>The full Hull Dossier</h2><p class="locked">Includes: {}. Every fact with its source.</p>"#, esc(&sections.join(" · ")));
     // never a count or a "none" in public (BJ Dec 3): the same line on every boat, so it says nothing about this one
     h += r#"<p class="locked"><b>USCG accidents reported</b>: the U.S. Coast Guard accident record is checked in every full dossier.</p>"#;
     h += &crate::races::teaser(conn, hull).await?;
     h += &crate::voyages::teaser(conn, hull).await?;
-    if can_buy { h += &buy_box(hull, price.as_deref()); } else { h += &crate::stripe::sparse_message(pct, min); }
+    if can_buy { h += &buy_box(hull, price.as_deref(), min); } else { h += &crate::stripe::sparse_message(pct, min); }
     Ok(h + "</article>")
 }
 
@@ -585,12 +652,13 @@ pub async fn dossier(conn: &mut PgConnection, hull: &str, checkout: Option<&str>
 pub const SAMPLE_HULL: Option<&str> = Some("44af8e63-d609-451b-b7d0-7f3042412ac5");   // SKIMMER, 1966 Hinckley Bermuda 40 (66%, 3 sources; picked Dec 9)
 
 /// "Buy this Hull Dossier" with the price, what it holds and the sample; shown twice on a boat page (top and bottom)
-fn buy_box(hull: &str, price: Option<&str>) -> String {
+fn buy_box(hull: &str, price: Option<&str>, min: f64) -> String {
     let price = price.map(|p| format!(" · <b>{}</b>", esc(p))).unwrap_or_default();
     let sample = if SAMPLE_HULL.is_some() { r#" <a href="/sample">See a sample dossier</a>."# } else { "" };
     format!(r#"<div class="buy"><form action="/buy/dossier_1" method="get"><input type="hidden" name="hull" value="{hull}">
             <p><b>Buy this Hull Dossier</b>{price} · one boat, yours to keep: lineage, registry record, sister ships, survival record,
             and the source of every fact.{sample} Payment is handled by Stripe; Nala never sees your card.</p>
+            <p><small><b>Never charged for a thin dossier:</b> one under {min:.0}% complete can't be bought, and you are told so before you pay.</small></p>
             <input name="email" type="email" placeholder="your email, for the receipt" required> <button class="ok">Continue to payment</button></form></div>"#)
 }
 
@@ -598,8 +666,16 @@ fn buy_box(hull: &str, price: Option<&str>) -> String {
 pub async fn sample(conn: &mut PgConnection) -> Result<Option<String>> {
     let Some(hull) = SAMPLE_HULL else { return Ok(None) };
     let full = full_dossier(conn, hull, None).await?;
+    let (pct, min): (i32, f64) = sqlx::query_as(
+        "SELECT gold.dossier_completeness($1::uuid), (SELECT value::float8 FROM member.setting WHERE name = 'min_dossier_pct')")
+        .bind(hull).fetch_one(&mut *conn).await?;
+    // SKIMMER at 66% read as an unfinished report (review, Jan 1 2027): say what the figure is, and the promise, before the dossier starts
     Ok(Some(format!(r#"<div class="buy"><p><b>This is a sample Hull Dossier</b>: everything a buyer gets for one boat, shown free. Every other
-        boat on file has the same dossier for sale on its page. <a href="/#classes">Find your boat</a>.</p></div>{full}"#)))
+        boat on file has the same dossier for sale on its page. <a href="/#classes">Find your boat</a>.</p>
+        <p>She shows <b>{pct}% complete</b>. That is the share of the dossier's sections a source has documented for her, not a report
+        left half written: what is on file is all here, and what isn't found yet is listed at the bottom. Open <i>What the % means</i>
+        under her meter for the sections one by one.</p>
+        <p><b>You are never charged for a thin dossier.</b> One under {min:.0}% complete can't be bought, and you are told so before you pay.</p></div>{full}"#)))
 }
 
 /// After a purchase that was not for one boat (a 3-pack, a membership)
@@ -682,5 +758,34 @@ mod one_heading_own_description {
         assert!(!d.contains('<'));
         let bare = super::page("Plain", "<article><h1>Plain</h1></article>");
         assert!(bare.contains("Pedigreed Yacht Guide: the sourced pedigree"), "the house line when a page has no paragraph");
+    }
+}
+
+#[cfg(test)]
+mod seo_tests {
+    use super::*;
+    #[test]
+    fn long_titles_drop_the_site_name() {
+        assert_eq!(shown_title("Pricing"), "Pricing · Pedigreed Yacht Guide");
+        assert_eq!(shown_title("Centerboards: shoal draft without giving up the windward work"),
+            "Centerboards: shoal draft without giving up the windward work");
+        assert_eq!(shown_title(SITE_NAME), SITE_NAME);
+    }
+    #[test]
+    fn every_page_gets_its_own_canonical_and_guides_get_article_markup() {
+        let p = page("What a cheap classic really costs: a 1973 Bristol 35", "<article><h1>x</h1><p>y</p></article>");
+        let out = seo_head(&p, "/guide/cheap-classic/", Some("utm=1"));
+        assert!(out.contains(r#"rel="canonical" href="http://localhost:3001/guide/cheap-classic">"#), "{out}");
+        assert!(out.contains(r#""@type":"Article""#) && out.contains(r#""@type":"BreadcrumbList""#));
+        assert!(out.contains(r#""headline":"What a cheap classic really costs: a 1973 Bristol 35""#));
+        assert_eq!(out.matches("<title>").count(), 1);
+        // a page that set its own canonical keeps it, only one
+        let own = page_meta("Tartan 41", None, Some("https://yachtpedigree.com/class/tartan-41"), "<p>x</p>");
+        assert_eq!(seo_head(&own, "/class/tartan-41", None).matches(r#"rel="canonical""#).count(), 1);
+        // ?kind= picks the page; other queries do not
+        assert!(seo_head(&page("Builders", "<p>x</p>"), "/builders", Some("kind=power")).contains("/builders?kind=power\""));
+        assert!(seo_head(&page("Home", "<p>x</p>"), "/", None).contains(r#""@type":"WebSite""#));
+        // the power list's breadcrumb goes through /power
+        assert!(seo_head(&page("Sport fishermen", "<p>x</p>"), "/power/sport-fishermen", None).contains(r#""name":"Power yachts""#));
     }
 }

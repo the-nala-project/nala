@@ -491,10 +491,42 @@ async fn meter(conn: &mut PgConnection, hull: &str, filled: &[(&str, bool)]) -> 
         (d as usize, t as usize)
     } else { (filled.iter().filter(|(_, ok)| *ok).count(), filled.len()) };
     let pct = (100 * done).checked_div(total).unwrap_or(0);
-    let filled = vec![(); total];
+    let names: Vec<(String, bool)> = if has_fn {
+        sqlx::query_as("SELECT section, filled FROM gold.dossier_sections($1::uuid)").bind(hull).fetch_all(&mut *conn).await?
+    } else { filled.iter().map(|(n, ok)| (n.to_string(), *ok)).collect() };
+    let min: Option<f64> = sqlx::query_scalar("SELECT value::float8 FROM member.setting WHERE name = 'min_dossier_pct'")
+        .fetch_optional(&mut *conn).await.ok().flatten();
+    let why = meter_why(&names, min);
     Ok(format!(r#"<div class="meter"><div class="bar"><span style="width:{pct}%"></span></div>
-        <p><b>{pct}% complete</b> · {done} of {} sections · {sources} source{}</p></div>"#,
-        filled.len(), if sources == 1 { "" } else { "s" }))
+        <p><b>{pct}% complete</b> · {done} of {total} sections · {sources} source{}</p>{why}</div>"#,
+        if sources == 1 { "" } else { "s" }))
+}
+
+/// Sections no boat has yet, because we have not started collecting them for any boat: in gold.dossier_sections (migration 67)
+/// both are fixed at false. Keep this list in step with that function.
+const NOT_COLLECTED_YET: &[&str] = &["Races and regattas", "Ownership turnover"];
+
+/// Under the meter, folded: what the % counts, which sections this boat has, and the buying floor (SKIMMER sample, Jan 1 2027:
+/// a buyer seeing "66%" should not wonder if he is paying for an unfinished report)
+pub(crate) fn meter_why(sections: &[(String, bool)], min: Option<f64>) -> String {
+    if sections.is_empty() { return String::new() }
+    let has: Vec<&str> = sections.iter().filter(|(_, ok)| *ok).map(|(n, _)| n.as_str()).collect();
+    let not: Vec<&str> = sections.iter().filter(|(n, ok)| !ok && !NOT_COLLECTED_YET.contains(&n.as_str())).map(|(n, _)| n.as_str()).collect();
+    let later: Vec<&str> = sections.iter().filter(|(n, ok)| !ok && NOT_COLLECTED_YET.contains(&n.as_str())).map(|(n, _)| n.as_str()).collect();
+    let total = sections.len();
+    let best = (100 * (total - later.len())).checked_div(total).unwrap_or(100);
+    let mut p = format!("A Hull Dossier has {total} sections. A section counts once a source documents it for this boat; nothing is filled in by guesswork.");
+    if !has.is_empty() { p += &format!(" <b>On file for her:</b> {}.", crate::esc(&has.join(", "))); }
+    if !not.is_empty() { p += &format!(" <b>Not found yet:</b> {}.", crate::esc(&not.join(", "))); }
+    if !later.is_empty() {
+        let words = ["", "One section", "Two sections", "Three sections", "Four sections"];
+        let count = words.get(later.len()).map(|w| w.to_string()).unwrap_or_else(|| format!("{} sections", later.len()));
+        let verb = if later.len() == 1 { "isn't" } else { "aren't" };
+        p += &format!(" {count} ({}) {verb} collected for any boat yet, so today no dossier goes past {best}%.",
+            crate::esc(&later.join(", ").to_lowercase()));
+    }
+    if let Some(m) = min { p += &format!(" A dossier under {m:.0}% is never sold."); }
+    format!(r#"<details class="why"><summary>What the % means</summary><p class="muted"><small>{p}</small></p></details>"#)
 }
 
 /// N2 survival and registry status
@@ -914,4 +946,17 @@ mod boat_word_tests {
 
     #[test]
     fn swaps() { assert_eq!(super::boat_word("toilet"), "head"); assert_eq!(super::boat_word("Kitchen"), "galley"); assert_eq!(super::boat_word("dodger"), "dodger"); }
+}
+
+#[cfg(test)]
+mod meter_tests {
+    #[test]
+    fn the_percent_is_explained() {
+        let s: Vec<(String, bool)> = [("Images", true), ("Lineage", true), ("Equipment", false), ("Races and regattas", false), ("Ownership turnover", false)]
+            .iter().map(|(n, ok)| (n.to_string(), *ok)).collect();
+        let w = super::meter_why(&s, Some(40.0));
+        assert!(w.contains("5 sections") && w.contains("On file for her:</b> Images, Lineage.") && w.contains("Not found yet:</b> Equipment."), "{w}");
+        assert!(w.contains("Two sections (races and regattas, ownership turnover) aren't collected") && w.contains("past 60%"), "{w}");
+        assert!(w.contains("under 40% is never sold"));
+    }
 }
