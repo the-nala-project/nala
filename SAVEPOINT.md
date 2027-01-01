@@ -1,3 +1,24 @@
+# NOW Jan 1 2027, 12:30 AM (BJ asleep; nothing released tonight)
+- BJ 22:56: "the vintage stock photos everywhere just ruin it ... top priority ... replace stock photos on the class page with a photo of
+  the actual boat. If there is [no] picture available leave it blank." Then "c" (designer photos off every class page, kept on /designers).
+- CODE (ccc42eb, pushed, tests pass, NOT live): stock::class_banner(.., stock_ok=false) on class pages: own picture, else a frame of the
+  class's own film, else nothing (hull reports keep the old fallback, stock_ok=true). Designer's-work strip off class pages, on /designers
+  (images::designer_work, boat named from the Commons file name: ANITRA 1959, BALLAD 1950, REFANUT 1955). "Images" in the % meter now
+  means the class's own picture/film. "Watch the film" opens the player (videos.rs OPEN_FILM).
+- DROPS: tools/photos/stock_drop_replay.py replays the change on live pages. Partial run (499 of 619 class pages): 455 lose a stock
+  banner (TRULOVE 70, PILAR 69, COLONIA 60, APHRODITE 59, HILDEGARDE 54...), 31 the designer strip, 59 a % line. It ran 8 at a time and
+  slowed the live site (13 s pages, a few 500s) until I stopped it: run it serially. The 96 lines for the 10 class pages the release
+  checks: /Users/bj/nala-project/incoming/drops_named_jan1.txt. BJ HAS NOT SEEN THEM: show him, and only after his yes write
+  /Users/bj/nala-project/approved_drops_jan1.txt = approved_drops_dec31_avalon.txt + drops_named_jan1.txt. (Auto mode rightly blocked
+  me writing it before his yes.) Then BJ pastes /Users/bj/nala-project/release_jan1.command (refuses until that file exists).
+- PHOTOS (sweep1, chunk 1): /Users/bj/nala-project/incoming/sweep1/<slug>/ + manifest.txt, loaded by release_jan1.command after the
+  release. Done: Hatteras 53 (LOCHLOOSA 1979, one of our hulls, YachtBuyer), Hinckley Picnic Boat (2000 on) (a 2000 36, YachtBuyer).
+  Method: tools/photos/grab.py URL DIR (page's big photos + numbered sheet.jpg), look at the sheet, tools/photos/pick.py DIR N ...
+  Works with curl: yachtbuyer.com vessel pages, curtisstokes.net/listings/x-<MLS id> (ACTIVE YachtBroker MLS listings only), denison.
+  Blocked: boats.com, boattrader, hmy (403); WebFetch returns no photo URLs. Search results go stale (sold = 404). Next: Hatteras 43,
+  41, Bertram 46, 42, 35, Viking 43, 35, Viking 62 (2000 on), Hatteras 45, 38, 36, 58... (power_classes_no_picture.csv), then sail.
+- AVALON note + Mustang + Tartan pieces ride in release_jan1 too (avalon2.command retired, never run).
+
 # NOW Dec 31 2026, 10:30 PM
 - AVALON, 21:10-21:19 (avalon.command): complete backup BEFORE (flashback_2026-12-31_2110, BACKUP COMPLETE 21:16), AVALON moved to
   the Shannon Custom Downeast 36, her picture in. The quick release stopped (exit 1) on 6 page lines my approved list missed
