@@ -12,8 +12,12 @@
 - LIVE 08:56 (04b28d8, nothing lost): PHRF base handicaps on 163 sail class pages (class::phrf, editorial/phrf.json from US
   Sailing "PHRF Fleets by Class" 2017 via tools/phrf_parse.py + tools/phrf_mapping.py; middle/range/New England/fleets per listed
   model; PHRF NE 2020 adjustments fold).
-- NEXT: argyll.command (BJ yes 08:52): ARGYLL 1948 S&S 57 yawl (design 381, Simms Brothers) as her own class "Simms S&S 57 Yawl",
-  class note with the coffee-grinder winch; photo by Mr. Ivo Tsankov (Facebook) to come in incoming/argyll.
+- LIVE 10:27 (b72ba81, nothing lost): ARGYLL 1948 S&S 57 yawl (class "Simms S&S 57 Yawl", coffee-grinder note, Mr. Ivo Tsankov's
+  photo, Credit pending); SUNSET ON FIRE 1978 Swarbrick S&S 34 (new class S&S 34, Fremantle listing, film); WHISPERING WIND ex MACH 2,
+  S&S 2232, 1975 Palmer Johnson One Ton (class "Palmer Johnson S&S One Ton", note, Weymouth listing).
+- tools/page_snap.py only_added (BJ 10:20 "do that"): a text line that keeps every word in order and only gains words is not a drop
+  (4+ words; each changed line excuses one). Next release uses it.
+- Not asked again: LOVE & WAR 2025 line (3rd overall 2025; page's 2026 4th is right).
 - Found: live image has no data/rosters, so Corroboration ("research rosters") never matches on live. Fix = COPY data/rosters in
   infra/docker/console.Dockerfile: next major release.
 - Open: count only the 10 collected dossier sections in the % (BJ's call; not asked again yet).

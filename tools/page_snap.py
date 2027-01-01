@@ -88,6 +88,25 @@ def grew(old, new):
         if a and any(len(b) == len(a) and all(y >= x for x, y in zip(a, b)) and b != a for b in shapes.get(NUM.sub("#", i), [])): out.add(i)
     return out
 
+def words(t):
+    """A text line as its words, split where inline pieces ran together ("RasmussenBaltic" -> Rasmussen, Baltic)."""
+    return re.findall(r"[A-Z]?[a-z]+|[A-Z]+(?![a-z])|\d+|[^\sA-Za-z\d]", re.sub(r"^text  ", "", t))
+
+def only_added(items, new):
+    """BJ Jan 1 2027: a line that kept every word it had, in order, and only gained some (a new card in a list, a new jump link) has
+    not dropped. Each changed new line can stand for one old line; lines of fewer than 4 words are never excused."""
+    fresh = [i for i in new if i.startswith("text  ") and i not in items]
+    out, used = set(), set()
+    for i in items:
+        if not i.startswith("text  ") or new.get(i, 0) > 0: continue
+        w = words(i)
+        if len(w) < 4: continue
+        for j in fresh:
+            if j in used: continue
+            it = iter(words(j))
+            if all(x in it for x in w): out.add(i); used.add(j); break
+    return out
+
 def diff(a, b):
     A, B = json.load(open(a)), json.load(open(b)); bad = []
     if not paine(A) : print("the BEFORE pages have no Chuck Paine section: that is already wrong", file=sys.stderr); sys.exit(2)
@@ -101,6 +120,7 @@ def diff(a, b):
             if cells(new) < cells(items): bad.append(f"{p} numbers in the list (were {cells(items)}, now {cells(new)})")
             items = {i: n for i, n in items.items() if not re.fullmatch(r"text  \d+", i)}
         grown = grew(items, new)   # BJ Dec 28 2026: a line whose numbers only went up ("1083 boats" -> "1084 boats") has not dropped
+        grown |= only_added(items, new)
         for i, n in items.items():
             if new.get(i, 0) == 0 and i in grown: continue
             if new.get(i, 0) == 0: bad.append(f"{p} {i}")
