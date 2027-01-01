@@ -1,3 +1,21 @@
+# NOW Jan 1 2027, 08:45 AM (BJ up; everything tonight is live, nothing running)
+- LIVE, all "Nothing lost": release_jan1 (00:55, class pages: own picture or film, no stock; guides), AVALON merge (01:18, backup
+  first), El Tiburon + 1965 Hatteras 50 film (01:30), Hatteras films (01:43: Tool Titans + BoatTEST Knit Wits on the Hatteras builder
+  section, Open Tides sport-fish film on /power/sport-fishermen only), harlen_wood (02:07: Voyager 36 HMY guide; THE HARLEN WOOD
+  2010 Shannon 53 HPS + HMY listing), review_fixes 2dc6709 (08:42): from the ChatGPT review: the sample dossier explains its %
+  ("What the % means" fold under every meter) and the thin-dossier promise (sample + every buy box); home scope line ("mostly from the
+  1950s into the 1990s, with the wooden boats that came before them..."); canonical + JSON-LD (public::seo_head, seo_pages middleware);
+  titles drop " · Pedigreed Yacht Guide" only past 80 chars (BJ set 80); /sail, /power, /power/<style> served from memory (pagecache
+  LISTS, 10 min; sport fishermen 0.16 s, was 1.1-1.8); ROSEWAY film 2PEj5Bcg_Kc (Acorn To Arabella's appeal for a home for old
+  ships); PHRF curator note (Tartan 34C 172 cruising canvas, Fishers Island Sound, third in fleet of 80; PS32 ~150) on the 34C page and
+  the racing-rules guide; Shannon 53 HPS head photo (Credit pending).
+- NOT LIVE (04b28d8, pushed, tests pass): PHRF base handicaps on 163 sail class pages (class::phrf, editorial/phrf.json from US
+  Sailing "PHRF Fleets by Class" 2017 via tools/phrf_parse.py + tools/phrf_mapping.py; middle/range/New England/fleets per listed
+  model; PHRF NE 2020 adjustments fold). Adds only. Needs a quick release: BJ's word first.
+- Found: live image has no data/rosters, so Corroboration ("research rosters") never matches on live. Fix = COPY data/rosters in
+  infra/docker/console.Dockerfile: next major release.
+- Open: count only the 10 collected dossier sections in the % (BJ's call; not asked again yet).
+
 # NOW Jan 1 2027, 12:30 AM (BJ asleep; nothing released tonight)
 - BJ 22:56: "the vintage stock photos everywhere just ruin it ... top priority ... replace stock photos on the class page with a photo of
   the actual boat. If there is [no] picture available leave it blank." Then "c" (designer photos off every class page, kept on /designers).
