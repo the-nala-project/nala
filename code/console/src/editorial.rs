@@ -43,6 +43,7 @@ const GUIDES: &[(&str, &str)] = &[
     ("blue-star", include_str!("../editorial/blue_star.md")),   // BJ Dec 30 2026: the curator, unfiltered
     ("ships-cats", include_str!("../editorial/ships_cats.md")),   // BJ Dec 30 2026: tall sea tale
     ("shelburne-shipyard", include_str!("../editorial/shelburne_shipyard.md")),   // BJ Dec 30 2026: "definitely a heritage yard... tell the story of the steamers"
+    ("mustangs-and-swans", include_str!("../editorial/mustangs_and_swans.md")),   // BJ Dec 31 2026: "write it up"
 ];
 /// The Tall Sea Tales page (/tall-sea-tales; his name for it): every piece on the site, grouped (BJ Dec 16 2026: "these need to be more prominent")
 const STORIES: &str = include_str!("../editorial/tall_sea_tales.md");
@@ -475,7 +476,7 @@ mod tests {
         let (t, b) = super::guide("refitting-a-classic").unwrap();
         assert!(t.starts_with("Refitting a classic") && b.contains("<h2>Think twice</h2>") && b.contains(r#"<a href="/guide/where-dreams-meet-heartbreak">"#) && !b.contains("<!--"));
         // centerboard guide where it fits, the insurance guide on every class
-        assert_eq!(super::guides_for("Hinckley Bermuda 40").len(), 5);
+        assert_eq!(super::guides_for("Hinckley Bermuda 40").len(), 6);   // + mustangs-and-swans, Dec 31 2026
         let (_, b) = super::guide("where-dreams-meet-heartbreak").unwrap();
         assert!(b.matches(r#"<details class="note""#).count() == 1 && !b.contains("{NOTE"));
         assert!(b.matches("youtube-nocookie.com/embed/").count() == 7 && b.matches("<table>").count() == 2 && !b.contains("{FILM") && !b.contains("<!--"));
@@ -645,5 +646,13 @@ mod cats_tests {
         let (t, b) = super::guide("ships-cats").expect("cats");
         assert!(t.contains("Ship's cats") && b.contains("V7r34x2Uxqw") && b.contains("Dickin Medal") && b.contains("Sugar, Spice and Betty") && b.contains("Wiscasset"));
         assert!(!super::UNFILTERED.contains(&"ships-cats"));
+    }
+
+    #[test]
+    fn mustangs_and_swans() {   // BJ Dec 31 2026
+        let (t, b) = super::guide("mustangs-and-swans").expect("mustangs");
+        assert!(t.contains("A Mustang a minute") && b.contains("680,989") && b.contains("203") && b.contains(r#"<a href="/class/nautor-swan-44">"#) && b.contains(r#"<a href="/class/hinckley-bermuda-40">"#));
+        assert!(!b.contains("Claude") && !b.contains("<!--"));
+        assert!(super::guides_for("Nautor Swan 44").iter().any(|(s, _)| *s == "mustangs-and-swans"));
     }
 }

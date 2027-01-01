@@ -1,3 +1,11 @@
+# NOW Dec 31 2026, 10:30 PM
+- AVALON, 21:10-21:19 (avalon.command): complete backup BEFORE (flashback_2026-12-31_2110, BACKUP COMPLETE 21:16), AVALON moved to
+  the Shannon Custom Downeast 36, her picture in. The quick release stopped (exit 1) on 6 page lines my approved list missed
+  (her report link and counts on /class/shannon-35; her page's section bar). BJ said yes 22:20; lines added to approved_drops_dec31_avalon.txt.
+- New guide /guide/mustangs-and-swans (BJ "write it up"): 680,989 first-year Mustangs vs 203 Bermuda 40s and 76 Swan 44s.
+  Linked from the Swan 44 and Bermuda 40 class pages and Tall Sea Tales. Goes out with AVALON's note: avalon2.command.
+- FOUR WINDS (Swan 44, Grabau film 6tUex1McfJg): already live since Dec 14; BJ re-sent it, nothing to do.
+
 # NOW Dec 31 2026, 7:40 PM
 - LIVE 18:46 (hoek.command, which I broke by editing it mid-run and pushing mid-run: never again): Hoek + Brooklin data and all pictures.
 - LIVE 19:14 (finish_dec31.command, exit 0, 9 min): Puffin 42 load + 3 pictures; code 889d00b (class notes for the Hoeks, KIANDRA,
