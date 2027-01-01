@@ -581,3 +581,6 @@ Shannon built her once, in 1993, to a Royal Lowell drawing: a down east hull in 
 ARGYLL, Sparkman & Stephens design 381, drawn in 1946 and launched in 1948 by Simms Brothers of Marshfield, Massachusetts: 57 ft 5 in on deck, 40 ft on the waterline, double-planked mahogany on laminated cedar frames. She won the Bermuda Cup in 1950 for her first owner, was restored in Falmouth by Ed Burnett, and has since raced the Mediterranean classic circuit.
 
 The curator: look at the vintage coffee-grinder winch on her stern. That is cool.
+
+## Palmer Johnson S&S One Ton
+WHISPERING WIND, Sparkman & Stephens design 2232, built in aluminium by Palmer Johnson in 1975 for the World One Ton Cup in Rhode Island, where she raced as MACH 2. She went to the United States in 1979 and by 2006 had spent several years out of the water under cover in Racine, Wisconsin. Taken to Britain, she was refitted with a new mast, rigging, engine, sails, wiring and plumbing, relaunched in 2010, and has since cruised about 12,000 miles around the British Isles and France. From her 2026 sale listing with the Sparkman & Stephens Association.
