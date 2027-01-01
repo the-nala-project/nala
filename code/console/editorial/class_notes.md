@@ -584,3 +584,6 @@ The curator: look at the vintage coffee-grinder winch on her stern. That is cool
 
 ## Palmer Johnson S&S One Ton
 WHISPERING WIND, Sparkman & Stephens design 2232, built in aluminium by Palmer Johnson in 1975 for the World One Ton Cup in Rhode Island, where she raced as MACH 2. She went to the United States in 1979 and by 2006 had spent several years out of the water under cover in Racine, Wisconsin. Taken to Britain, she was refitted with a new mast, rigging, engine, sails, wiring and plumbing, relaunched in 2010, and has since cruised about 12,000 miles around the British Isles and France. From her 2026 sale listing with the Sparkman & Stephens Association.
+
+## Hinckley Sou'wester 50
+VINTAGE PORT, 1982. The curator: this Hinckley has an ash interior rather than teak.
