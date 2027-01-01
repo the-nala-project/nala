@@ -7,9 +7,16 @@
   1 position/hour) and are CC BY-NC 3.0 AU (non-commercial). Nothing built; the month itself was not downloaded (needs agreeing to terms).
 - LIVE 19:46 (bruceking.command, exit 0, 8 min, nothing lost): Bruce King on /designers: the curator's Pacific Seacraft 32 Regatta
   Edition, hull #1. Checked on live.
-- NEXT, one launcher /Users/bj/nala-project/tonight2.command: AVALON (1993), one-off Shannon Custom Downeast 36 (Royal Lowell; not a
-  Voyager) as her own power class + note + 3 HMY photos (load stops if a Shannon AVALON is already on file); head pictures for the
-  Brendan 32 (HMY/Powerboat Guide Sedan photo + plan) and the Voyager 36 (shannonyachts.com v_36.jpg) and the Hatteras 40 (GRAND CRU, Curtis Stokes listing, cropped from portrait); quick release for the note.
+- LIVE 20:36 / 21:05: head pictures for Shannon Brendan 32 (img 92, + plan 93), Shannon Voyager 36 (img 94), Hatteras 40 (GRAND CRU;
+  first try failed on an unquoted comma in credits.csv, my error). tonight2.command stopped at the AVALON guard, nothing changed.
+- AVALON (1993) was on file in the Shannon 35 (3 hulls, sail class; Coast Guard length). BJ "yes to avalon": shannon_downeast_36_avalon.sql
+  now MOVES her (closes the Shannon 35 link, recorded_to; adds her own class, facts, note). Shannon 43 AVALON (1993) is another boat, untouched.
+  Launcher /Users/bj/nala-project/avalon.command: BEFORE=1 (complete backup before), pictures, quick release with
+  /Users/bj/nala-project/approved_drops_dec31_avalon.txt (15 lines of /class/shannon-35: her row, counts 3->2) and NO_ASK=1.
+  Caveat: a later fleet run might put her back on the Shannon 35 by length; check after the next fleet run.
+- POWER PICTURE SWEEP (BJ: every power class shows the same stock photo; chunks of 25-50): export done 21:05 (read-only,
+  tools/sql/power_classes_without_picture.sql): 331 power classes with no picture of their own, only 20 listing rows with a URL. Next:
+  listing photos where we have URLs, then find listings for the rest; one launcher per chunk.
 
 # NOW Dec 31 2026, 6:35 PM
 - LIVE 18:41 (alerion.command, exit 0, 27 min, nothing lost): Alerion 38 + 41 pages checked: head pictures img 67 / 69, Schumacher, both notes,
