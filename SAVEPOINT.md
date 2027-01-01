@@ -9,9 +9,11 @@
   LISTS, 10 min; sport fishermen 0.16 s, was 1.1-1.8); ROSEWAY film 2PEj5Bcg_Kc (Acorn To Arabella's appeal for a home for old
   ships); PHRF curator note (Tartan 34C 172 cruising canvas, Fishers Island Sound, third in fleet of 80; PS32 ~150) on the 34C page and
   the racing-rules guide; Shannon 53 HPS head photo (Credit pending).
-- NOT LIVE (04b28d8, pushed, tests pass): PHRF base handicaps on 163 sail class pages (class::phrf, editorial/phrf.json from US
+- LIVE 08:56 (04b28d8, nothing lost): PHRF base handicaps on 163 sail class pages (class::phrf, editorial/phrf.json from US
   Sailing "PHRF Fleets by Class" 2017 via tools/phrf_parse.py + tools/phrf_mapping.py; middle/range/New England/fleets per listed
-  model; PHRF NE 2020 adjustments fold). Adds only. Needs a quick release: BJ's word first.
+  model; PHRF NE 2020 adjustments fold).
+- NEXT: argyll.command (BJ yes 08:52): ARGYLL 1948 S&S 57 yawl (design 381, Simms Brothers) as her own class "Simms S&S 57 Yawl",
+  class note with the coffee-grinder winch; photo by Mr. Ivo Tsankov (Facebook) to come in incoming/argyll.
 - Found: live image has no data/rosters, so Corroboration ("research rosters") never matches on live. Fix = COPY data/rosters in
   infra/docker/console.Dockerfile: next major release.
 - Open: count only the 10 collected dossier sections in the % (BJ's call; not asked again yet).

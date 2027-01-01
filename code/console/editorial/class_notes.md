@@ -576,3 +576,8 @@ The film is the 2002 boat the curator came within an inch of buying at Dover Poi
 ## Shannon Custom Downeast 36
 ### A one-off, not a Voyager
 Shannon built her once, in 1993, to a Royal Lowell drawing: a down east hull in the line of the Bruno Stillman 35, the Harris Cuttyhunk 36 and the Nauset 36, not the yard's own Voyager 36. One 350 hp Caterpillar diesel, three feet of draft, a flybridge with the helm on the centerline, and a hinged mast with a boom, the way a working boat carries one. She was refitted from the hull up in 2018.
+
+## Simms S&S 57 Yawl
+ARGYLL, Sparkman & Stephens design 381, drawn in 1946 and launched in 1948 by Simms Brothers of Marshfield, Massachusetts: 57 ft 5 in on deck, 40 ft on the waterline, double-planked mahogany on laminated cedar frames. She won the Bermuda Cup in 1950 for her first owner, was restored in Falmouth by Ed Burnett, and has since raced the Mediterranean classic circuit.
+
+The curator: look at the vintage coffee-grinder winch on her stern. That is cool.
