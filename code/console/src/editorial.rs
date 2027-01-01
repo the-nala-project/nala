@@ -652,7 +652,7 @@ mod cats_tests {
     #[test]
     fn retired_race_horse() {   // BJ Dec 31 2026
         let (t, b) = super::guide("retired-race-horse").expect("race horse");
-        assert!(t.contains("retired race horse") && b.contains("mast partners") && b.contains("waste your money") && b.contains("internal halyards") && b.contains("Brewer Pilots Point") && !b.contains("<!--") && !b.contains("Claude"));
+        assert!(t.contains("retired race horse") && b.contains("mast partners") && b.contains("waste your money") && b.contains("internal halyards") && b.contains("Brewer Pilots Point") && b.contains("sailing madness") && !b.contains("<!--") && !b.contains("Claude"));
         assert!(super::guides_for("Tartan 34C").iter().any(|(s, _)| *s == "retired-race-horse"));
     }
 

@@ -16,6 +16,8 @@ The curator felt stupid for not finding the splice himself. He ordered a new ext
 ## The happy ending
 Frankly, he got a great deal on the extrusion. His yard, Brewer Pilots Point in Westbrook, Connecticut, rebuilt the masthead crane, rewired the mast and went to internal halyards. The new section was about the same as the old one, so nobody would ever really be able to tell the spar wasn't the one Tartan put in her.
 
+While the Tartan was in the shed, the yard was working on TICONDEROGA, L. Francis Herreshoff's great 72-foot ketch. Not a bad place to have your boat, if you could afford it, which the curator really couldn't. But sailing madness finds a way.
+
 ## What to take from it
 - **Hire your own surveyor.** The broker is paid when the boat sells, and a surveyor who lives on a broker's referrals has no reason to kill the deal. He doesn't have to lie. He only has to not volunteer.
 - **Ask the seller, in writing**, whether she has ever been dismasted, grounded or holed, and when the rig was last replaced.
