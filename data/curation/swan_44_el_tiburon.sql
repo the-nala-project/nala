@@ -1,7 +1,7 @@
 -- EL TIBURON, 1973 Nautor Swan 44 (S&S design 2112), hull 44/037, and the broker's film of her (BJ sent it Jan 1 2027).
 -- Her owners' listing: third owners; first the French boat MOANA II based in Nice, then FAVONA, now EL TIBURON. Year 1973 (YATCO).
 -- Film: Vortec Marine Brokerage, "SWAN 44-037 | FOR SALE | COWES, ISLE OF WIGHT". Owners never named. Not in the Coast Guard file.
--- Adds only. Safe to repeat.
+-- Film about six years old (BJ). Adds only. Safe to repeat.
 \set ON_ERROR_STOP on
 BEGIN;
 DO $$ BEGIN
@@ -27,7 +27,7 @@ SELECT e, a, v, p, src, 'text', 'broker_claimed', 'curator:bj', 'curator', 'brok
   FROM b CROSS JOIN LATERAL (VALUES
     (hull, 'name',       '"EL TIBURON"'::jsonb, '(,)'::daterange, 'Hull 44/037. First MOANA II (French, based in Nice), then FAVONA, now EL TIBURON; her third owners, says their listing'),
     (hull, 'year_built', '1973', '(,)', '1973, says YATCO'),
-    (listing, 'listing_status', '"active"', '[2027-01-01,2027-01-02)', 'For sale in Cowes, Isle of Wight, when BJ found the film'),
+    (listing, 'listing_status', '"active"', '[2021-01-01,2022-01-01)', 'For sale in Cowes, Isle of Wight, when the film was posted, about 2021 (BJ: a six year old video)'),
     (listing, 'listing_url',  '"https://www.youtube.com/watch?v=cEdS8xnyTv4"', '(,)', NULL)) f(e, a, v, p, n)
  WHERE NOT EXISTS (SELECT 1 FROM core.claim x WHERE x.entity_id = e AND x.attribute = a AND x.recorded_to IS NULL);
 INSERT INTO core.relationship (from_entity, to_entity, rel_type, source_id, asserted_by, asserted_kind, confidence, status, decided_by, decided_at, note)

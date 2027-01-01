@@ -228,6 +228,13 @@ At least one boat has had her stern modified and a deeper spade rudder fitted, t
 
 Source: Wikipedia, Swan 44 (which draws on sailboatdata.com and sailboat.guide).
 
+### Reading a listing: EL TIBURON, hull 037
+She looks good in Vortec's film. The teak decks aren't bunged, which means she's probably had a new teak deck laid in epoxy rather than screwed down the way they did originally. The listing says new prop shaft and PSS seal, and that's a flag for me: what did she strike to need a new prop shaft?
+
+This is a six year old video, but they list work done in the 2000s as if it were "recent upgrades". A Baby Blake head from 2003 is hardly something I'd call a recent upgrade (Baby Blakes are high end shitters). The docking lines look ratty. The note says she's been under the same ownership 12 years with many upgrades; I fear some may be owner work. The interior joinery looks intact.
+
+A marginal boat, but one with great bones.
+
 ## Tartan 34C
 On a Tartan 34 the engine is in a box in the salon, not under the cockpit like most boats. It sits right in the center of the boat. Neutral weight, super easy to get to, and it's just part of the furniture.
 
