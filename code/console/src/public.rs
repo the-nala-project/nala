@@ -49,12 +49,12 @@ pub fn guide_shared(slug: &str, title: &str, body: &str) -> String {
     }
 }
 
-/// The browser and search title: the page's own subject first, then the site name, unless that runs past the 60 characters search
-/// engines show; then the subject alone (OpenSEO crawl, Jan 1 2027: 17 titles too long)
+/// The browser and search title: the page's own subject first, then the site name, unless that runs past 80 characters; then the
+/// subject alone (OpenSEO crawl, Jan 1 2027, flagged titles over 60; BJ set the limit at 80)
 pub(crate) const SITE_NAME: &str = "Pedigreed Yacht Guide";
 pub(crate) fn shown_title(title: &str) -> String {
     let full = format!("{title} · {SITE_NAME}");
-    if title == SITE_NAME || full.chars().count() > 60 { title.to_string() } else { full }
+    if title == SITE_NAME || full.chars().count() > 80 { title.to_string() } else { full }
 }
 
 /// Pages that are a piece of writing to read (search engines told so with Article markup)
@@ -769,6 +769,7 @@ mod seo_tests {
         assert_eq!(shown_title("Pricing"), "Pricing · Pedigreed Yacht Guide");
         assert_eq!(shown_title("Centerboards: shoal draft without giving up the windward work"),
             "Centerboards: shoal draft without giving up the windward work");
+        assert_eq!(shown_title("ROSEWAY: the last of the racing fishermen"), "ROSEWAY: the last of the racing fishermen · Pedigreed Yacht Guide");
         assert_eq!(shown_title(SITE_NAME), SITE_NAME);
     }
     #[test]
