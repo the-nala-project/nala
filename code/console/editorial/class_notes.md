@@ -590,3 +590,6 @@ VINTAGE PORT, 1982. The curator: this Hinckley has an ash interior rather than t
 
 ## Eggemoggin 47
 Brooklin Boat Yard's cold-molded daysailer, the spirit of tradition done at speed: a traditional sheer and long overhangs over a fin and bulb lead keel and a carbon spade rudder. Robert W. Stephens drew the first, LENA, launched in 2001; Jim Taylor designed the foil, keel and rudder. LARK followed in 2012, IRIS and LYNNETTE in 2013. In 2022 the yard launched TINK, the Eggemoggin 47+, a Will Sturdy redesign in which no part of the original was left untouched; HARPER is another 47+. One broker called IRIS a wolf in sheep's clothing.
+
+## Chris-Craft 38 Deluxe Sedan Cruiser
+Chris-Craft's prewar twin-engine sedan cruiser. The one on file is a 1940 boat from British Columbia, sold through Antique Boat America at $84,900: 38 feet, sleeps six, twin Chrysler Crown six-cylinder engines of 100 hp each (1947 engines, restored). She was sold in original condition and prepped for paint, with her original spec sheet, fridge, propane stove and Onan generator, and the fishing chairs she came with. Oak had been laid over her original back deck, and that needs redoing. The seller says only 20 were ever made; we have not yet found a production record that confirms it.

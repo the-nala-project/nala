@@ -116,6 +116,17 @@
   no year or hull number found); BJ's dorade gripe on the Swan 38 class note ("The curator's one gripe"). Launcher
   /Users/bj/nala-project/joliebrise.command (load, then quick.sh /class/nautor-swan-38).
 
+# NOW Jan 2 2027, 1:40 AM
+- LIVE 01:28: major release 8453434 (major_jan2.command, exit 0). Migration 100: hull dossier is 10 sections (Races and Ownership
+  turnover out); SKIMMER reads 80%, 8 of 10 on live. Also live: rosters built in (include_str!), LOVE & WAR 2025 Hobart, Eggemoggin
+  note, Holland Jachtbouw + Victoire write-ups, Gozzard designer data. page_snap.py: fewer "no record on file" lines no longer stop
+  a release (BJ: "altering a listing isn't deleting it"). Page check: nothing lost. BACKUP COMPLETE flashback_2027-01-02_0128.
+- Rolling archive STOPPED: it wants to remove 4 old dev backups (dev_2026-12-28_1249_after, _1531_before, _1634_before,
+  _1639_before, 15 GB). More than 3, so asked BJ. Nothing removed.
+- Class pages still count 12 sections (class.rs own list), hull dossiers 10: asked BJ whether classes go to 10 too.
+- Chris-Craft 38 Deluxe Sedan Cruiser: BJ chose "1" (own class page + boat record). Committed data/curation/chris_craft_38_sedan_1940.sql
+  + _live.sh + class note; tested twice on nt3. NOT live yet: needs mutate.sh load, then quick release for the note.
+
 # NOW Dec 31 2026, 4:10 PM
 - LIVE 16:02: quick release 61e292f (satori.command, exit 0, 7 min, nothing lost). SATORI postscript checked on /guide/sea-witch.
 - NEXT, ready, not live: /power/sedans write-up (editorial/power_sedans.html: Elco Cruisette/Flat Top, Matthews stock cruiser 1924,
