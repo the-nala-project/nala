@@ -686,11 +686,23 @@ async fn asking(conn: &mut PgConnection, entity: &str) -> Result<Option<String>>
     }))
 }
 
+/// The research rosters, built into the program (Jan 2 2027: the live image never had data/rosters, so no boat matched on live).
+/// Copies of data/rosters; the test below fails if they drift apart.
+fn roster_file(f: &str) -> &'static str {
+    match f {
+        "bermuda_40_roster.csv" => include_str!("../rosters/bermuda_40_roster.csv"),
+        "boat_org_links.csv" => include_str!("../rosters/boat_org_links.csv"),
+        "archives.csv" => include_str!("../rosters/archives.csv"),
+        "organizations.csv" => include_str!("../rosters/organizations.csv"),
+        _ => "",
+    }
+}
+
 /// Matches in data/rosters (boat name in the Bermuda 40 roster / org links; designer in archives and orgs)
 fn rosters(name: &str, design: &str, designers: &[String]) -> Vec<String> {
     let mut out = Vec::new();
     let up = name.to_uppercase();
-    let read = |f: &str| std::fs::read_to_string(format!("data/rosters/{f}")).unwrap_or_default();
+    let read = |f: &str| roster_file(f).to_string();
     let rows = |f: &str| -> Vec<Vec<String>> {
         let text = read(f);
         let mut rdr = csv::ReaderBuilder::new().from_reader(text.as_bytes());
@@ -958,5 +970,16 @@ mod meter_tests {
         assert!(w.contains("5 sections") && w.contains("On file for her:</b> Images, Lineage.") && w.contains("Not found yet:</b> Equipment."), "{w}");
         assert!(w.contains("Two sections (races and regattas, ownership turnover) aren't collected") && w.contains("past 60%"), "{w}");
         assert!(w.contains("under 40% is never sold"));
+    }
+}
+
+#[cfg(test)]
+mod roster_tests {
+    #[test]
+    fn built_in_rosters_match_data_rosters() {
+        for f in ["bermuda_40_roster.csv", "boat_org_links.csv", "archives.csv", "organizations.csv"] {
+            let disk = std::fs::read_to_string(format!("{}/../../data/rosters/{f}", env!("CARGO_MANIFEST_DIR"))).expect(f);
+            assert_eq!(super::roster_file(f), disk, "code/console/rosters/{f} differs from data/rosters/{f}: copy it over");
+        }
     }
 }

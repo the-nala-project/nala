@@ -587,3 +587,6 @@ WHISPERING WIND, Sparkman & Stephens design 2232, built in aluminium by Palmer J
 
 ## Hinckley Sou'wester 50
 VINTAGE PORT, 1982. The curator: this Hinckley has an ash interior rather than teak.
+
+## Eggemoggin 47
+Brooklin Boat Yard's cold-molded daysailer, the spirit of tradition done at speed: a traditional sheer and long overhangs over a fin and bulb lead keel and a carbon spade rudder. Robert W. Stephens drew the first, LENA, launched in 2001; Jim Taylor designed the foil, keel and rudder. LARK followed in 2012, IRIS and LYNNETTE in 2013. In 2022 the yard launched TINK, the Eggemoggin 47+, a Will Sturdy redesign in which no part of the original was left untouched; HARPER is another 47+. One broker called IRIS a wolf in sheep's clothing.

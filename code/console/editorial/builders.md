@@ -203,3 +203,9 @@ That is still the yard's way. KIANDRA, launched in July 2025 to a design by Mark
 {PIC:brooklin-kiandra-2025.jpg|KIANDRA on her mooring at Brooklin after her launching, July 2025.}
 
 [KIANDRA's page at Brooklin Boat Yard](https://www.brooklinboatyard.com/kiandra-2025)
+
+## Holland Jachtbouw
+Chris Gongriep started the yard in Zaandam in 1990, under the name De Hemmes, to finish a 13-metre wooden barge of his own, and for its first years it built traditional Dutch lemsteraken, the flat-bottomed sailing boats with leeboards. Then he set out to build the ideal charter yacht: SAPPHIRE, a classic 31-metre sailing yacht, came out in 1996, and the yard went over to aluminium sailing and motor yachts. It built ATHOS in 2010, which the yard calls the largest two-masted schooner ever built, and two J Class yachts, RAINBOW in 2012, after Starling Burgess's 1934 Cup defender, and TOPAZ. Gongriep died in December 2016; Royal Huisman later took on the Zaandam sheds for refits, and the Holland Jachtbouw name moved to Enkhuizen with the VMG group.
+
+## Victoire
+A Dutch yard with roots in 1934, when Cor Vader began building canoes, and then wooden sailing boats, BMs, pampuses and Dragons. In the 1960s it was one of the first Dutch yards to build in polyester, starting with the Victoire 22, drawn by Dick Koopmans. Koopmans drew the line that followed, the 1044, 1122, 1200 and 1270 among them: round-bilged, deep-cockpit cruisers for the North Sea, the 1044 the best known. Klaas Vader took over from his father in 1987. The yard went bankrupt in September 2005, restarted in 2006, and was gone by 2017.
