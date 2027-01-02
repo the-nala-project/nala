@@ -107,6 +107,11 @@ def only_added(items, new):
             if all(x in it for x in w): out.add(i); used.add(j); break
     return out
 
+# BJ Jan 2 2027 ("altering a listing isn't deleting it"): these lines mark a blank. Fewer of them, or none, means a blank was
+# filled in, never that something dropped off the page.
+GAPS = {"no record on file", "not on file yet", "not on file"}
+def is_gap(i): return i.startswith("text  ") and i[6:].strip().lower() in GAPS
+
 def diff(a, b):
     A, B = json.load(open(a)), json.load(open(b)); bad = []
     if not paine(A) : print("the BEFORE pages have no Chuck Paine section: that is already wrong", file=sys.stderr); sys.exit(2)
@@ -122,6 +127,7 @@ def diff(a, b):
         grown = grew(items, new)   # BJ Dec 28 2026: a line whose numbers only went up ("1083 boats" -> "1084 boats") has not dropped
         grown |= only_added(items, new)
         for i, n in items.items():
+            if is_gap(i): continue
             if new.get(i, 0) == 0 and i in grown: continue
             if new.get(i, 0) == 0: bad.append(f"{p} {i}")
             elif new[i] < n and not i.startswith("link"): bad.append(f"{p} {i} (was {n} times, now {new[i]})")
