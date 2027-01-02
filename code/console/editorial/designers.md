@@ -63,6 +63,10 @@ Drake did the selling, Olin the drawing, and Rod saw that the boats were built a
 
 Olin Stephens sailed aboard Stormy Weather again in 2007, in his late nineties.
 
+The summer of 1977 at Newport, in photographs: the defender trials between Courageous, Enterprise and Independence. The curator: there's a great picture of Olin Stephens in there, checking out his creation.
+
+{FILM:mPX63oDhr6c|America's Cup, summer 1977: a photo montage|stephen lirakis}
+
 ## W. Starling Burgess
 William Starling Burgess was born in Boston on Christmas Day 1878, into the trade. His father, Edward Burgess, designed three America's Cup defenders in a row: Puritan in 1885, Mayflower in 1886 and Volunteer in 1887.
 
