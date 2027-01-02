@@ -608,7 +608,7 @@ async fn prices(conn: &mut PgConnection, hull: &str, design: Option<&str>, fille
     } else {
         h += "<table><tr><th>Date</th><th>Price</th><th>Kind</th></tr>";
         for r in &rows {
-            h += &format!("<tr><td>{}</td><td>{} {}</td><td>{}</td></tr>", esc(&r.get::<String, _>(0)), money(r.get(1)),
+            h += &format!("<tr><td>{}</td><td>{} {}</td><td>{}</td></tr>", r.get::<Option<String>, _>(0).map(|d| esc(&d)).unwrap_or_else(|| r#"<span class="muted">date not given</span>"#.into()), money(r.get(1)),   // BJ Jan 2 2027: an undated ask (Chris-Craft 38) crashed the page
                 esc(&r.get::<String, _>(2)), esc(&r.get::<String, _>(3)));
         }
         h += "</table>";

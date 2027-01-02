@@ -196,6 +196,7 @@ async fn main() -> Result<()> {
             .layer(axum::middleware::from_fn_with_state(app.clone(), traffic::record))
             .layer(axum::middleware::from_fn(fresh_pages))
             .layer(axum::middleware::from_fn(seo_pages))
+            .layer(axum::middleware::from_fn(one_address))
             .with_state(app);
         let listener = tokio::net::TcpListener::bind(&cli.addr).await?;
         tokio::spawn(warm(pool_for_warm));
@@ -1840,6 +1841,21 @@ async fn seo_pages(req: axum::extract::Request, next: axum::middleware::Next) ->
     let out = match std::str::from_utf8(&bytes) { Ok(s) => public::seo_head(s, &path, query.as_deref()).into_bytes(), Err(_) => bytes.to_vec() };
     parts.headers.remove(CONTENT_LENGTH);
     Response::from_parts(parts, axum::body::Body::from(out))
+}
+
+/// BJ Jan 2 2027: www.yachtpedigree.com answered every page as well as yachtpedigree.com, so Google saw the site twice.
+/// www now sends a permanent redirect to the same page at the one address the canonical tags already name.
+async fn one_address(req: axum::extract::Request, next: axum::middleware::Next) -> Response {
+    let host = req.headers().get(axum::http::header::HOST).and_then(|v| v.to_str().ok()).unwrap_or("").to_ascii_lowercase();
+    let base = crate::stripe::public_url();
+    let page = matches!(*req.method(), axum::http::Method::GET | axum::http::Method::HEAD);   // never a POST: a Stripe notice sent to www still arrives
+    if let Some(bare) = host.strip_prefix("www.").filter(|_| page) {
+        if base.trim_end_matches('/').ends_with(&format!("//{bare}")) {
+            let rest = req.uri().path_and_query().map(|p| p.as_str().to_string()).unwrap_or_else(|| "/".into());
+            return (StatusCode::MOVED_PERMANENTLY, [(axum::http::header::LOCATION, format!("{}{rest}", base.trim_end_matches('/')))]).into_response();
+        }
+    }
+    next.run(req).await
 }
 
 async fn fresh_pages(req: axum::extract::Request, next: axum::middleware::Next) -> Response {

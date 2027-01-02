@@ -73,7 +73,7 @@ async fn changes(conn: &mut PgConnection, member: &str, since: &str) -> Result<V
           WHERE p.seen_on > $2::timestamptz::date AND p.currency = 'USD' AND p.status <> 'rejected'
           ORDER BY p.hull_id, p.seen_on DESC").bind(member).bind(since).fetch_all(&mut *conn).await?;
     for r in rows {
-        let (id, label, amt, _seen, changed): (String, String, f64, String, bool) = (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4));
+        let (id, label, amt, _seen, changed): (String, String, f64, Option<String>, bool) = (r.get(0), r.get(1), r.get(2), r.get(3), r.get(4));
         let name = label.split(" [").next().unwrap_or(&label).to_string();
         let what = if changed { "new asking price" } else { "listed for sale" };
         out.push((format!("{name}: {what}, ${:.0}k  {base}/dossier/{id}", amt / 1000.0),

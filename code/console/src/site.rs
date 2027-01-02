@@ -213,8 +213,16 @@ pub async fn sitemap(conn: &mut PgConnection) -> Result<String> {
         urls.push(format!("{base}/class/{}", crate::public::slug(&name)));
     }
     // every boat whose dossier is for sale, at its one address (BJ Dec 9 2026: boats findable by name, to sell dossiers)
-    for id in sqlx::query_scalar::<_, String>("SELECT entity_id::text FROM core.entity WHERE entity_type = 'hull'
-            AND gold.dossier_completeness(entity_id) >= (SELECT value FROM member.setting WHERE name = 'min_dossier_pct') ORDER BY 1")
+    // BJ Jan 2 2027 (Search Console: 3,598 "duplicate", 3,534 "crawled, not indexed", 10,482 "discovered, not indexed"): a boat file from one
+    // source at 4-5 of 10 sections reads to Google as a copy of the next one, and 14,000 of them crowd out the class pages. Only files with
+    // two or more sources, or 70% and up, are offered for crawling; the rest stay on the site as they are and join by themselves as they fill.
+    for id in sqlx::query_scalar::<_, String>("WITH src AS (
+            SELECT coalesce(r.to_entity, c.entity_id) AS hull, count(DISTINCT c.source_id) AS n FROM core.claim c
+              LEFT JOIN core.relationship r ON r.from_entity = c.entity_id AND r.rel_type = 'listing_of' AND r.recorded_to IS NULL AND r.status <> 'rejected'
+             WHERE c.recorded_to IS NULL AND c.status <> 'rejected' AND c.source_id IS NOT NULL GROUP BY 1),
+          h AS (SELECT entity_id, gold.dossier_completeness(entity_id) AS pct FROM core.entity WHERE entity_type = 'hull')
+        SELECT h.entity_id::text FROM h LEFT JOIN src ON src.hull = h.entity_id
+         WHERE h.pct >= (SELECT value FROM member.setting WHERE name = 'min_dossier_pct') AND (coalesce(src.n, 0) >= 2 OR h.pct >= 70) ORDER BY 1")
         .fetch_all(&mut *conn).await? {
         urls.push(format!("{base}/dossier/{id}"));
     }
