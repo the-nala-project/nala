@@ -124,7 +124,7 @@ boats it rests on; under {MIN_N} boats we say "too few to say". Not a valuation 
     }
 
     // 3 trend
-    let t = sqlx::query("SELECT decade, price_points, median_ask_nominal::float8, median_ask_today_usd::float8 FROM gold.design_price_trend WHERE design_id = $1::uuid ORDER BY decade")
+    let t = sqlx::query("SELECT decade, price_points, median_ask_nominal::float8, median_ask_today_usd::float8 FROM gold.design_price_trend WHERE design_id = $1::uuid AND decade IS NOT NULL ORDER BY decade")
         .bind(design).fetch_all(&mut *conn).await?;
     h += r#"<h2>Asking prices over time</h2>"#;
     if t.is_empty() { h += "<p>No price history yet.</p>" } else {

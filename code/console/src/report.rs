@@ -615,7 +615,7 @@ async fn prices(conn: &mut PgConnection, hull: &str, design: Option<&str>, fille
     }
     if let Some(d) = design {
         let t = sqlx::query("SELECT decade, price_points, median_ask_nominal::float8, median_ask_today_usd::float8
-                               FROM gold.design_price_trend WHERE design_id = $1::uuid ORDER BY decade")
+                               FROM gold.design_price_trend WHERE design_id = $1::uuid AND decade IS NOT NULL ORDER BY decade")
             .bind(d).fetch_all(&mut *conn).await?;
         if !t.is_empty() {
             h += "<p><b>This design's asking prices by decade</b></p><table><tr><th>Decade</th><th>Prices</th><th>Median ask</th><th>In today's dollars</th></tr>";

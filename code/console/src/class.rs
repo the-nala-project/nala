@@ -249,7 +249,7 @@ Scale: {}. It leaves out hull shape and where the weight sits, so compare boats 
 
     // N5 prices by decade
     let t = sqlx::query("SELECT decade, price_points, median_ask_nominal::float8, median_ask_today_usd::float8
-                           FROM gold.design_price_trend WHERE design_id = $1::uuid ORDER BY decade")
+                           FROM gold.design_price_trend WHERE design_id = $1::uuid AND decade IS NOT NULL ORDER BY decade")
         .bind(design).fetch_all(&mut *conn).await?;
     filled.push(("Price trend", !t.is_empty()));
     h += "<h2>Asking prices by decade</h2>";
@@ -371,8 +371,10 @@ Scale: {}. It leaves out hull shape and where the weight sits, so compare boats 
     h += "</table>";
 
     filled.push(("Race history", crate::races::class_has(conn, design).await?));
-    for later in ["Design brief", "Naval architect profile"] { filled.push((later, false)); }
-    let missing: Vec<&str> = filled.iter().filter(|(_, ok)| !ok).map(|(n, _)| *n).collect();
+    // BJ Jan 2 2027 ("put the 10 criteria on everything"): Design brief and Naval architect profile are never collected, so they
+    // stay in "Not on file yet" as research gaps but no longer count toward the %, as on the hull dossiers (migration 100).
+    let mut missing: Vec<&str> = filled.iter().filter(|(_, ok)| !ok).map(|(n, _)| *n).collect();
+    missing.extend(["Design brief", "Naval architect profile"]);
     h += &format!(r#"<h2>Not on file yet</h2><p class="muted">{}. Nala shows these only when a source documents them.</p>"#, esc(&missing.join(" · ")));
 
     let sources: i64 = sqlx::query_scalar(sqlx::AssertSqlSafe(format!("SELECT count(DISTINCT c.source_id) FROM core.claim c WHERE c.recorded_to IS NULL AND c.status <> 'rejected' AND c.source_id IS NOT NULL
@@ -384,7 +386,7 @@ Scale: {}. It leaves out hull shape and where the weight sits, so compare boats 
         <p><b>{pct}% complete</b> · {done} of {} sections · {sources} sources · {} hulls</p></div>"#, filled.len(), hulls.len()), 1);
     let years = crate::report::build_years(conn, design).await?;
     let latest_ask: Option<(i32, f64, i64)> = sqlx::query_as(
-        "SELECT decade, median_ask_nominal::float8, price_points FROM gold.design_price_trend WHERE design_id = $1::uuid ORDER BY decade DESC LIMIT 1")
+        "SELECT decade, median_ask_nominal::float8, price_points FROM gold.design_price_trend WHERE design_id = $1::uuid AND decade IS NOT NULL ORDER BY decade DESC LIMIT 1")
         .bind(design).fetch_optional(&mut *conn).await?;
     let strip = crate::report::kpis(&[
         ("Hulls on file", hulls.len().to_string(), "records Nala holds".into()),

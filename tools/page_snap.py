@@ -111,6 +111,17 @@ def only_added(items, new):
 # filled in, never that something dropped off the page.
 GAPS = {"no record on file", "not on file yet", "not on file"}
 def is_gap(i): return i.startswith("text  ") and i[6:].strip().lower() in GAPS
+# BJ Jan 2 2027 ("put the 10 criteria on everything"): the completeness meter counting fewer sections is a recount, not a drop, as
+# long as the filled sections did not go down. "9 of 12 sections" -> "9 of 10 sections" passes; "9 of 12" -> "8 of 10" still stops.
+METER = re.compile(r"\d+ of \d+ sections")
+def recounted(old, new):
+    shape = lambda t: re.sub(r"\d+", "#", METER.sub("@", t))
+    filled = lambda t: int(METER.search(t).group(0).split()[0])
+    out = set()
+    for i in old:
+        if new.get(i, 0) or not METER.search(i): continue
+        if any(METER.search(j) and shape(j) == shape(i) and filled(j) >= filled(i) for j in new): out.add(i)
+    return out
 
 def diff(a, b):
     A, B = json.load(open(a)), json.load(open(b)); bad = []
@@ -126,6 +137,7 @@ def diff(a, b):
             items = {i: n for i, n in items.items() if not re.fullmatch(r"text  \d+", i)}
         grown = grew(items, new)   # BJ Dec 28 2026: a line whose numbers only went up ("1083 boats" -> "1084 boats") has not dropped
         grown |= only_added(items, new)
+        grown |= recounted(items, new)   # BJ Jan 2 2027: a meter counting fewer sections, with no fewer filled
         for i, n in items.items():
             if is_gap(i): continue
             if new.get(i, 0) == 0 and i in grown: continue
